@@ -12,6 +12,7 @@ import Toast from '@/utils/extendComponent/toast';
 import VueClipboard from 'vue-clipboard2';
 import download from 'downloadjs';
 import base from '@/utils/js/base';
+import "./theme/index.css";
 
 VueClipboard.config.autoSetContainer = true;
 

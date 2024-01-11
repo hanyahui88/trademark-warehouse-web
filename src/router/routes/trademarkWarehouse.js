@@ -11,6 +11,15 @@ const trademarkWarehouse = [
         breadCrumbName: '全网闲置转让商标查询'
       }
   },
+  {
+      path: '/basicSetting',
+      name: 'basicSetting',
+      component: () => import('@/views/trademarkWarehouse/basicSetting/index'),
+      meta: {
+        name: '交易商标基础配置',
+        breadCrumbName: '全网闲置转让商标查询'
+      }
+  },
 ];
 
 export default trademarkWarehouse

@@ -25,7 +25,7 @@ export default {
   },
   computed: {
     ...mapState('userInfo', {
-      
+
     }),
   },
   watch: {
@@ -35,7 +35,7 @@ export default {
     }
   },
   methods: {
-    
+
     backTop(){
       var target = 0,leader = 0,timer = null;
       clearInterval(timer);
@@ -53,7 +53,7 @@ export default {
         }
       },30)
     },
-    
+
   }
 }
 </script>
@@ -68,7 +68,7 @@ export default {
   font-family: MicrosoftYaHei;
 }
   .render-payload {
-    padding: 10px 20px 20px;
+    padding-top: 10px;
     position: relative;
     box-sizing: border-box;
     width: 100%;

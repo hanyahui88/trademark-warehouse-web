@@ -1,0 +1,200 @@
+// 全局修改element-ui 将内容插到body下的样式的组件， 比如将dialog插入到body下
+  // 首页更多菜单选项
+  .home-more-drop {
+    li {
+      color: #222;
+      font-size: $font-size-small;
+    }
+  }
+  .share-price .el-dialog .el-dialog__header .el-dialot__title {
+    font-size: $font-size-medium-x;
+    color: #222;
+    font-weight: bold;
+  }
+  .share-price .el-dialog .el-dialog__footer .dialog-footer .el-button {
+    width: 185px;
+    height: 34px;
+    font-size: $font-size-medium;
+    background-color: $color-background;
+    border-color: $color-background;
+    span {
+      display: inline-block;
+      transform: translateY(-2px);
+    }
+  }
+  .share-price .el-dialog .el-dialog__header .el-dialog__headerbtn .el-dialog__close.el-icon.el-icon-close:hover {
+    color: $color-text;
+  }
+
+ // 分享改价弹窗样式
+  .price-body-tab .el-tabs .el-tabs__header .el-tabs__nav-wrap::after {
+    content: none;
+  }
+  .price-body-tab .el-tabs .el-tabs__header .el-tabs__nav-wrap .el-tabs__nav-scroll .el-tabs__nav .el-tabs__active-bar {
+    display: none;
+  }
+  .price-body-tab .el-tabs .el-tabs__header .el-tabs__nav-wrap .el-tabs__nav-scroll .el-tabs__nav .el-tabs__item.is-top.is-active {
+    width: 80px;
+    height: 32px;
+    line-height: 32px;
+    padding: 0;
+    text-align: center;
+    color: $color-background;
+    border-color: $color-background;
+    background-color: rgba(255, 114, 0, 0.1);
+  }
+  .price-body-tab .el-tabs .el-tabs__header .el-tabs__nav-wrap .el-tabs__nav-scroll .el-tabs__nav .el-tabs__item.is-top {
+    width: 80px;
+    height: 32px;
+    line-height: 32px;
+    padding: 0;
+    text-align: center;
+    border: 1px solid #ddd;
+  }
+  .price-body-tab .el-tabs .el-tabs__header .el-tabs__nav-wrap .el-tabs__nav-scroll .el-tabs__nav .el-tabs__item:hover {
+    color: #222;
+  }
+  .price-body-tab .el-tabs .el-tabs__header .el-tabs__nav-wrap .el-tabs__nav-scroll .el-tabs__nav .el-tabs__item:focus {
+    border-color: #ddd;
+  }
+  .users.el-input {
+    width: 35%;
+    margin-right: 10px;
+  }
+  .users.el-input .el-input__inner {
+    height: 32px;
+    padding: 5px;
+  }
+  .users.el-input .el-input__inner:focus {
+    border-color: $color-background;
+  }
+  .phone-no.el-input {
+    flex: 1;
+  }
+  .phone-no.el-input .el-input__inner {
+    height: 32px;
+    padding: 5px;
+  }
+  .phone-no.el-input .el-input__inner:focus {
+    border-color: $color-background;
+  }
+  .change-price-tab .el-tabs .el-tabs__header .el-tabs__nav-wrap::after {
+    content: none;
+  }
+  .change-price-tab .el-tabs .el-tabs__header .el-tabs__nav-wrap .el-tabs__nav-scroll .el-tabs__nav .el-tabs__active-bar {
+    display: none;
+  }
+  .change-price-tab .el-tabs .el-tabs__header .el-tabs__nav-wrap .el-tabs__nav-scroll .el-tabs__nav .el-tabs__item.is-top.is-active {
+    width: 44px;
+    height: 32px;
+    line-height: 32px;
+    padding: 0;
+    text-align: center;
+    color: $color-background;
+    border-color: $color-background;
+    background-color: rgba(255, 114, 0, 0.1);
+  }
+  .change-price-tab .el-tabs .el-tabs__header .el-tabs__nav-wrap .el-tabs__nav-scroll .el-tabs__nav .el-tabs__item.is-top {
+    width: 44px;
+    height: 32px;
+    line-height: 32px;
+    padding: 0;
+    text-align: center;
+    border: 1px solid #ddd;
+  }
+  .change-price-tab .el-tabs .el-tabs__header .el-tabs__nav-wrap .el-tabs__nav-scroll .el-tabs__nav .el-tabs__item:hover {
+    color: #222;
+  }
+  .change-price-tab .el-tabs .el-tabs__header .el-tabs__nav-wrap .el-tabs__nav-scroll .el-tabs__nav .el-tabs__item:focus {
+    border-color: #ddd;
+  }
+  .modify-price.el-input {
+    width: 78px;
+  }
+  .modify-price.el-input .el-input__inner {
+    height: 32px;
+    padding: 5px;
+    border-radius: 0;
+  }
+  .modify-price.el-input .el-input__inner:focus {
+    border-color: $color-background;
+  }
+  // 经纪人主页综合评分右侧hover框样式
+  .agent-rules-info {
+    width: 420px;
+    height: 270px;
+    padding: 12px 20px 12px 20px;
+    background: #FFFFFF;
+    box-shadow: 0px 2px 10px 0px rgba(34, 34, 34, .2);
+    box-sizing: border-box;
+    .agent-rules-desc {
+      color: #666;
+      font-size: $font-size-small;
+      letter-spacing: 1px;
+      padding-bottom: 10px;
+    }
+    ul {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      border-top: 1px solid #E4E4E4;
+      border-left: 1px solid #e4e4e4;
+      li {
+        font-size: $font-size-small;
+        color: #222;
+        width: 50%;
+        height: 40px;
+        line-height: 40px;
+        border-right: 1px solid #e4e4e4;
+        border-bottom: 1px solid #e4e4e4;
+        padding-left: 10px;
+        box-sizing: border-box;
+        span {
+          color: #0099FF;
+        }
+      }
+      .error {
+        width: 100%;
+        span {
+          color: #FF4422;
+        }
+      }
+    }
+  }
+  // 商标经纪人首页主页访客表格备注全部记录显示隐藏
+  .trade-mark-cont {
+    .show-all-record {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .hide-all-record {
+      opacity: 0;
+    }
+  }
+
+  // 单个商标详情 头部分享popover样式
+  .brand-lock-over {
+    width: 680px;
+    color: #666;
+    font-size: 12px;
+    background: #fff;
+    box-shadow: 0px 2px 10px 0px rgba(34, 34, 34, .1);
+    padding: 15px;
+    border-radius: 2px;
+  }
+  // 单个商标详情 商品信息popover样式
+  .goods-info-all {
+    padding: 15px;
+    width: 500px;
+    font-size: 12px;
+    border-radius: 2px;
+    box-shadow: 0px 2px 10px 0px rgba(34, 34, 34, .1);
+    background-color: #fff;
+  }
+  // 单个商标详情 发布人微信popover样式
+  .contact-wechat-img {
+    width: 230px;
+    img {
+      width: 100%;
+    }
+  }

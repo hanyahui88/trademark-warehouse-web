@@ -3,28 +3,58 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "serve": "vue-cli-service serve --open",
+    "lint": "vue-cli-service lint",
+    "serve:prod": "vue-cli-service serve --mode production",
+    "build": "cross-env PROXY_URL=pro vue-cli-service build --mode production",
+    "build:dev": "vue-cli-service build --mode development",
+    "develop": "npm run build:dev",
+    "test": "cross-env PROXY_URL=test vue-cli-service build --mode production",
+    "pre": "cross-env PROXY_URL=pre vue-cli-service build --mode production"
   },
   "dependencies": {
     "core-js": "^3.8.3",
-    "vue": "^2.6.14"
+    "cross-env": "^7.0.3",
+    "crypto-js": "^4.1.1",
+    "downloadjs": "^1.4.7",
+    "file-saver": "^2.0.5",
+    "html2canvas": "^1.4.1",
+    "js-pinyin": "^0.1.9",
+    "jsencrypt": "^3.3.1",
+    "jszip": "^3.10.1",
+    "lodash": "^4.17.21",
+    "qrcodejs2": "^0.0.2",
+    "qs": "^6.10.3",
+    "vue": "^2.6.14",
+    "vue-clipboard2": "^0.3.3",
+    "vue-infinite-scroll": "^2.0.2",
+    "vue-router": "^3.5.1",
+    "vuex": "^3.6.2",
+    "vuex-persistedstate": "^4.1.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@babel/core": "^7.12.16",
     "@babel/eslint-parser": "^7.12.16",
     "@vue/cli-plugin-babel": "~5.0.0",
     "@vue/cli-plugin-eslint": "~5.0.0",
+    "@vue/cli-plugin-router": "~5.0.0",
     "@vue/cli-service": "~5.0.0",
+    "axios": "^0.26.0",
+    "babel-eslint": "^10.1.0",
+    "dart-sass": "^1.25.0",
+    "element-ui": "^2.15.6",
     "eslint": "^7.32.0",
+    "eslint-plugin-html": "^6.2.0",
     "eslint-plugin-vue": "^8.0.3",
+    "sass": "^1.51.0",
+    "sass-loader": "^12.6.0",
     "vue-template-compiler": "^2.6.14"
   },
   "eslintConfig": {
-    "root": true,
+    "root": false,
     "env": {
-      "node": true
+      "node": false
     },
     "extends": [
       "plugin:vue/essential",

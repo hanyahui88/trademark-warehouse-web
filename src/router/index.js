@@ -2,6 +2,7 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 import trademarkWarehouse from './routes/trademarkWarehouse'
 import nineGridShare from '@/router/routes/nineGridShare';
+import orgManage from './routes/orgManage'
 
 import base from '@/utils/js/base';
 import store from '@/store';
@@ -23,6 +24,7 @@ const routes = [
   },
   ...trademarkWarehouse,
   ...nineGridShare,
+  ...orgManage,
 ]
 
 const router = new VueRouter({
@@ -47,7 +49,7 @@ function initLoginInfo() {
   localStorage.removeItem('tokenValue');
   localStorage.removeItem('tokenName');
   localStorage.removeItem('warehouseLoginInfoOffice_'+document.domain);
-  
+
   store.commit('userInfo/setRoleMenuList', []);
   store.commit('userInfo/setRolePermissionList', []);
   base.clearCookie('warehouseLoginInfoOffice_'+document.domain);
@@ -92,7 +94,7 @@ async function getLoginInfoByToken(token) {
     store.commit('userInfo/setRoleMenuList', menuList);
     // getRoleMenu({userIdStr: data.userId}).then(req=>{
     //   if(req.code=='00000'){
-    //     store.commit('userInfo/setRoleMenuList', req.data.menuList); 
+    //     store.commit('userInfo/setRoleMenuList', req.data.menuList);
     //   } else {
     //     if(req.subCode == 10001 && req.subMessage.indexOf('token')>-1){
     //       window.parent.postMessage("logout", "*");
@@ -132,7 +134,7 @@ router.beforeEach(async (to, from, next) => {
     setTitle();
   }
   store.commit('userInfo/setCurrentRoute', JSON.stringify(to));
-  
+
   if((to.path == '/trademarkWarehouse' || to.path == '/brandInfo') && JSON.stringify(to.query)!='{}' && (to.query.qdsToken && to.query.qdsToken !='' && to.query.qdsToken != null && to.query.qdsToken != 'null')){
     await getLoginInfoByToken(to.query.qdsToken);
   }

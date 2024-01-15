@@ -6,6 +6,7 @@
   >
     <home-header></home-header>
     <div class="render-payload">
+      <div class="breadCrumbName">{{ breadCrumbName }}</div>
       <router-view></router-view>
     </div>
   </div>
@@ -20,6 +21,7 @@ export default {
   },
   data() {
     return {
+      breadCrumbName: '商标仓库', // 面包屑名字
       whiteBgRouter: ['/brandInfo','/nineGridShare'], // 背景为白色的
     }
   },
@@ -31,7 +33,9 @@ export default {
   watch: {
     $route(newVal){
       let main = this.$refs.main;
+      console.log(newVal);
       main.scrollTo(0,0);
+      this.breadCrumbName = newVal.meta.breadCrumbName || '商标仓库';
     }
   },
   methods: {
@@ -67,13 +71,20 @@ export default {
   background-color: #f5f5f5;
   font-family: MicrosoftYaHei;
 }
-  .render-payload {
-    padding-top: 10px;
-    position: relative;
-    box-sizing: border-box;
-    width: 100%;
-  }
-  #app.app-white {
-    background-color: #fff;
-  }
+.render-payload {
+  padding-top: 2px;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+}
+#app.app-white {
+  background-color: #fff;
+}
+.breadCrumbName{
+  padding: 0 10px;
+  line-height: 36px;
+  height: 36px;
+  background: #fff;
+  margin-bottom: 10px;
+}
 </style>

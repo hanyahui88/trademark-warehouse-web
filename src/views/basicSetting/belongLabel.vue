@@ -1,5 +1,5 @@
 <template>
-  <div class="belongLabel">
+  <div v-loading="belongLabelLoading" class="belongLabel">
     <div class="tableTool">
       <div>
         标签名称
@@ -8,10 +8,12 @@
       </div>
       <el-button class="tableAdd">添加</el-button>
     </div>
-    <el-pagination style="float: right;" @size-change="handleSizeChange" @current-change="handleCurrentChange"
-      :current-page="currentPage4" :page-sizes="[100, 200, 300, 400]" :page-size="100"
-      layout="total, sizes, prev, pager, next, jumper" :total="400">
-    </el-pagination>
+    <div class="label-pagination" >
+      <g-pagination
+        :query-params="labelPagination"
+        @handlePaginationChange="handlePaginationChange"
+      ></g-pagination>
+    </div>
     <el-table class="tableInfo" :data="tableData">
       <el-table-column prop="date" label="编码" width="180"></el-table-column>
       <el-table-column prop="name" label="标签名称"></el-table-column>
@@ -28,11 +30,21 @@
 </template>
 
 <script>
+import GPagination from '@/components/g-pagination';
   export default {
     name: '',
-    components: {},
+    components: {
+      GPagination
+    },
     data() {
       return {
+        belongLabelLoading: false,
+        labelPagination: {
+          pageSize: 20,
+          pageNo: 1,
+          total: 0
+        },
+        input: '',
         addTypeFlag: false,
         currentPage4: 4,
         tableData: [{
@@ -57,7 +69,12 @@
     computed: {},
     watch: {},
     created() {},
-    mounted() {},
+    mounted() {
+      this.belongLabelLoading = true;
+      setTimeout(() => {
+        this.belongLabelLoading = false;
+      }, 3000);
+    },
 
     methods: {
       tableAdd() {
@@ -69,12 +86,9 @@
       deleteLabel (item) {
         console.log(item);
       },
-      handleSizeChange(val) {
-        console.log(`每页 ${val} 条`);
+      handlePaginationChange(params) {
+        console.log({ ...params });
       },
-      handleCurrentChange(val) {
-        console.log(`当前页: ${val}`);
-      }
     },
   }
 </script>
@@ -104,5 +118,9 @@
       width: 100%;
     }
 
+    .label-pagination{
+      text-align: right;
+      margin: 5px 0;
+    }
   }
 </style>

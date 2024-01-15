@@ -5,7 +5,7 @@ const trademarkWarehouse = [
       // route level code-splitting
       // this generates a separate chunk (about.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import(/* webpackChunkName: "home" */ '@/views/trademarkWarehouse/trademarkWarehouse'),
+      component: () => import(/* webpackChunkName: "trademarkWarehouse" */ '@/views/trademarkWarehouse/trademarkWarehouse'),
       meta: {
         name: '交易商标仓库',
         breadCrumbName: '全网闲置转让商标查询'
@@ -14,7 +14,7 @@ const trademarkWarehouse = [
   {
       path: '/trademarkDetails',
       name: 'trademarkDetails',
-      component: () => import('@/views/trademarkWarehouse/trademarkDetails'),
+      component: () => import(/* webpackChunkName: "trademarkWarehouse" */ '@/views/trademarkWarehouse/trademarkDetails'),
       meta: {
         name: '交易商标基础配置',
         breadCrumbName: '全网闲置转让商标查询'
@@ -23,7 +23,7 @@ const trademarkWarehouse = [
   {
       path: '/basicSetting',
       name: 'basicSetting',
-      component: () => import('@/views/basicSetting/index'),
+      component: () => import(/* webpackChunkName: "basicSetting" */ '@/views/basicSetting/index'),
       meta: {
         name: '交易商标基础配置',
         breadCrumbName: '全网闲置转让商标查询'

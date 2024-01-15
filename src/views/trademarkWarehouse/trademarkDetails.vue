@@ -105,7 +105,7 @@
                     applicantProxy.indexOf('http://') > -1 ||
                       applicantProxy.indexOf('https://') > -1
                       ? applicantProxy
-                      : $imgBaseUrl + applicantProxy
+                      : imgBaseUrl + applicantProxy
                   " alt="" />
             <div class="upload-hove-loading">
               <p @click="onPreview('applicantProxy')">预览</p>
@@ -160,6 +160,7 @@
     methods: {
       // 上传成功回调PDF
       handleAvatarSuccessPDF(res, file, name, obj) {
+        console.log(res);
         let self = this;
         self.loadingInstance.close();
         if (res.code == 9091 && res.subCode == 10002) {
@@ -271,7 +272,7 @@
             self.applicantData[name].indexOf("http://") > -1 ||
             self.applicantData[name].indexOf("https://") > -1 ?
             self.applicantData[name] :
-            self.$imgBaseUrl + self.applicantData[name];
+            self.imgBaseUrl + self.applicantData[name];
           window.open(url, "_blank");
         } else {
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
@@ -376,6 +377,118 @@
       .left-bottom {
         flex: 1;
         background-color: #c0c0c0;
+
+        .upload-box {
+          width: 100%;
+          display: flex;
+          align-items: flex-end;
+
+          .upload-item {
+            width: 114px;
+            height: 160px;
+            background: #f8f9f9;
+            border-radius: 2px;
+            border: 1px solid #f0f0f0;
+
+            .upload-item-no {
+              width: 100%;
+              height: 100%;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              font-size: 12px;
+              font-family: SourceHanSansSC-Normal, SourceHanSansSC;
+              font-weight: 400;
+              color: #d2d2d2;
+
+              .icon-size {
+                font-size: 29px;
+                margin-bottom: 8px;
+                font-weight: 700;
+              }
+            }
+          }
+
+          .upload-hover {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+
+            .file-img {
+              width: 100px;
+              height: 142px;
+              object-fit: cover;
+            }
+
+            .upload-hove-loading {
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 114px;
+              height: 160px;
+              background: rgba(34, 34, 34, 0.8);
+              color: #fff;
+              display: none;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+
+              p {
+                width: 70px;
+                height: 30px;
+                text-align: center;
+                line-height: 32px;
+                line-height: 30px;
+                border: 1px solid #fff;
+                border-radius: 2px;
+                margin-bottom: 8px;
+                cursor: pointer;
+              }
+            }
+
+            &:hover {
+              .upload-hove-loading {
+                display: flex;
+              }
+            }
+          }
+
+          .upload-give {
+            width: 77px;
+            height: 97px;
+            background: #f8f9f9;
+            border-radius: 2px;
+            border: 1px solid #f0f0f0;
+            margin-left: 8px;
+            position: relative;
+
+            .icon-give {
+              position: absolute;
+              width: 25px;
+              height: 26px;
+              top: 0;
+              right: 0;
+            }
+          }
+
+          .icon-file {
+            width: 59px;
+            height: 87px;
+            margin: 4px 0 0 8px;
+            cursor: pointer;
+          }
+
+          .upload-type-size {
+            font-size: 12px;
+            font-family: SourceHanSansSC-Normal, SourceHanSansSC;
+            font-weight: 400;
+            color: #999999;
+            line-height: 20px;
+            padding-left: 16px;
+          }
+        }
       }
     }
 

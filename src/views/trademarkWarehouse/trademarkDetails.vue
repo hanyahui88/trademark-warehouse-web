@@ -131,10 +131,12 @@
 </template>
 
 <script>
-  export default {
+import _validate from "@/utils/js/validate.js";
+export default {
     name: 'trademarkDetails',
     data() {
       return {
+        applicantData: {},
         applicantProxy: '',
         uploadUrl: `https://phoenix.quandashi.com/upload/upload`,
         imgBaseUrl: "https://tm-files.oss-cn-beijing.aliyuncs.com/",
@@ -162,80 +164,9 @@
       handleAvatarSuccessPDF(res, file, name, obj) {
         console.log(res);
         let self = this;
-        self.loadingInstance.close();
         if (res.code == 9091 && res.subCode == 10002) {
-          if (obj.ocr) {
-            if (!_validate.checkListEmpty(res.data.url.urls)) {
-              self.applicantData[name] = res.data.url.urls[0];
-              if (obj.type == 0) {
-                if (!_validate.checkEmpty(res.data.ocr)) {
-                  if (_validate.checkEmpty(self.applicantData.applicantName)) {
-                    self.applicantData.applicantName = res.data.ocr.words_result['姓名'].words;
-                  }
-                  if (_validate.checkEmpty(self.applicantData.applicantAddress)) {
-                    self.applicantData.applicantAddress = res.data.ocr.words_result['住址'].words;
-                  }
-                  self.checkAddress();
-                  if (_validate.checkEmpty(self.applicantData.idCard)) {
-                    self.applicantData.idCard = res.data.ocr.words_result['公民身份号码'].words;
-                  }
-                  if (_validate.checkEmpty(self.effectiveDateStart) && !_validate.checkEmpty(res.data.ocr.words_result[
-                      '签发日期'].words)) {
-                    let year = res.data.ocr.words_result['签发日期'].words.toString().slice(0, 4);
-                    let mounth = res.data.ocr.words_result['签发日期'].words.toString().slice(4, 6);
-                    let date = res.data.ocr.words_result['签发日期'].words.toString().slice(6, 8);
-                    self.applicantData.limitStartTime = year + '-' + mounth + '-' + date + " 00:00:00"
-                    self.effectiveDateStart = year + '-' + mounth + '-' + date + " 00:00:00"
-                  }
-                  if (_validate.checkEmpty(self.effectiveDateEnd) && !_validate.checkEmpty(res.data.ocr.words_result[
-                      '失效日期'].words)) {
-                    let year = res.data.ocr.words_result['失效日期'].words.toString().slice(0, 4);
-                    let mounth = res.data.ocr.words_result['失效日期'].words.toString().slice(4, 6);
-                    let date = res.data.ocr.words_result['失效日期'].words.toString().slice(6, 8);
-                    self.applicantData.limitEndTime = year + '-' + mounth + '-' + date + " 23:59:59"
-                    self.effectiveDateEnd = year + '-' + mounth + '-' + date + " 23:59:59"
-                  }
-                }
-              } else if (obj.type == 1) {
-                if (!_validate.checkEmpty(res.data.ocr)) {
-                  if (_validate.checkEmpty(self.applicantData.applicantName)) {
-                    self.applicantData.applicantName = res.data.ocr.words_result['单位名称'].words;
-                  }
-                  if (_validate.checkEmpty(self.applicantData.applicantAddress)) {
-                    self.applicantData.applicantAddress = res.data.ocr.words_result['地址'].words;
-                  }
-                  if (_validate.checkEmpty(self.applicantData.creditCode)) {
-                    self.applicantData.creditCode = res.data.ocr.words_result['社会信用代码'].words;
-                    if (self.applicantData.applicantType == 0 && self.applicantData.applicantDetailType == 2 && self
-                      .applicantData.idCard == '') {
-                      self.applicantData.idCard = self.applicantData.creditCode
-                    }
-                  }
-                  if (_validate.checkEmpty(self.effectiveDateStart) && res.data.ocr.words_result['成立日期'].words != '无') {
-                    self.applicantData.limitStartTime = res.data.ocr.words_result['成立日期'].words.replace('年', '-')
-                      .replace('月', '-').replace('日', '') + ' 00:00:00'
-                    self.effectiveDateStart = res.data.ocr.words_result['成立日期'].words.replace('年', '-').replace('月',
-                      '-').replace('日', '') + ' 00:00:00'
-                    self.applicantData.limitType = true;
-                  }
-                  self.checkAddress();
-                  // if (_validate.checkEmpty(self.applicantData.limitEndTime) && res.data.ocr.words_result['有效期'].words != '无' && res.data.ocr.words_result['有效期'].words != '年月日') {
-                  //   if (res.data.ocr.words_result['有效期'].words == '不约定期限' && res.data.ocr.words_result['有效期起始日期'].words != '无' && res.data.ocr.words_result['有效期起始日期'].words != '年月日') {
-                  //     self.applicantData.limitEndTime = res.data.ocr.words_result['有效期起始日期'].words.replace('年', '-').replace('月', '-').replace('日', '') + ' 00:00:00'
-                  //   } else {
-                  //     self.applicantData.limitEndTime = res.data.ocr.words_result['有效期'].words.replace('年', '-').replace('月', '-').replace('日', '') + ' 23:59:59'
-                  //   }
-                  // }
-                }
-              }
-            }
-          } else {
-            if (!_validate.checkListEmpty(res.data.urls)) {
-              self.applicantData[name] = res.data.urls[0];
-            }
-          }
-          if (name == 'applicantProxy') {
-            self.genWtsJpgV2(res.data.urls[0]);
+          if (!_validate.checkListEmpty(res.data.urls)) {
+            self.applicantProxy = res.data.urls[0];
           }
         } else {
           self.$message.warning(res.subMessage);
@@ -257,9 +188,6 @@
             this.$message.error("上传文件大小不能超过 2MB!");
             reject();
           } else {
-            this.loadingInstance = Loading.service({
-              text: "上传中...",
-            });
             resolve();
           }
         });
@@ -297,6 +225,8 @@
     display: flex;
     height: calc(100vh - 70px);
     gap: 10px;
+    box-sizing: border-box;
+    padding: 10px;
 
     .left {
       width: 70%;

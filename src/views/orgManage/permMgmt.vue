@@ -3,7 +3,7 @@
     <!-- 左侧菜单组件 -->
     <div class="menu">
       <div style="font-size: 12px;color: #aaa;padding: 10px 0;">注：鼠标右击组织岗位可管理岗位</div>
-      <el-button type="primary">添加岗位</el-button>
+      <el-button type="primary" @click="addPosition">添加岗位</el-button>
       <div @contextmenu.prevent="openContextMenu">
         <el-menu default-active="1" class="el-menu-vertical-demo" @select="handleSelect">
           <el-menu-item index="1">菜单项一</el-menu-item>
@@ -30,6 +30,24 @@
 
       </div>
     </div>
+    <el-dialog title="添加岗位" :visible.sync="addPositionFlag" width="30%">
+      <div>
+        <el-form ref="form" :model="form" label-width="100px">
+          <el-form-item label="岗位名称：">
+            <el-input v-model="form.name"></el-input>
+          </el-form-item>
+          <el-form-item label="所属组织：">
+            <el-select v-model="form.org" placeholder="请选择活动区域">
+              <el-option label="区域一" value="shanghai"></el-option>
+              <el-option label="区域二" value="beijing"></el-option>
+            </el-select>
+          </el-form-item>
+        </el-form>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="addPositionFlag = false">确认添加</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
@@ -39,6 +57,7 @@
     data() {
       return {
         showContextMenu: false,
+        addPositionFlag: false,
         menuPosition: {
           x: 0,
           y: 0
@@ -82,7 +101,11 @@
         defaultProps: {
           children: 'children',
           label: 'label'
-        }
+        },
+        form: {
+          name: '',
+          org: '',
+        },
       };
     },
     computed: {
@@ -121,14 +144,17 @@
       },
       handleNodeClick(data) {
         console.log(data);
-      }
+      },
+      addPosition() {
+        this.addPositionFlag = true;
+      },
     }
   };
 </script>
 
 <style scoped>
   .container {
-    height: calc(100vh - 70px);
+    height: calc(100vh - 110px);
     display: flex;
   }
 
@@ -171,5 +197,9 @@
 
   ::v-deep .el-checkbox-group {
     margin-left: 20px;
+  }
+
+  .el-select {
+    width: 100%;
   }
 </style>

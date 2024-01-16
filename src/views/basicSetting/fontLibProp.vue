@@ -1,6 +1,6 @@
 <template>
   <div class="fontLibProp">
-    <el-button class="tableAdd">添加</el-button>
+    <el-button class="tableAdd" @click="addRepository()">添加</el-button>
     <el-table class="tableInfo" :data="tableData">
       <el-table-column prop="date" label="编码" width="180"></el-table-column>
       <el-table-column prop="name" label="名称"></el-table-column>
@@ -8,11 +8,38 @@
       <el-table-column prop="address" label="创建时间"></el-table-column>
       <el-table-column prop="address" label="操作">
         <template slot-scope="scope">
-          <el-button type="text" size="small" @click="edit(scope)">编辑</el-button>
+          <el-button type="text" size="small" @click="addRepository(scope)">编辑</el-button>
           <el-button type="text" size="small" @click="deleteLabel(scope)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
+      <!-- dialog -->
+        <!-- 编辑仓库 -->
+        <el-dialog title="编辑仓库" :visible.sync="editRepositoryFlag" width="30%">
+          <div>
+            <el-form ref="form" :model="editRepositoryForm" label-width="100px">
+              <el-form-item label="仓库名称：">
+                <el-input v-model="editRepositoryForm.name"></el-input>
+              </el-form-item>
+              <el-form-item label="所属部门：">
+                <el-select v-model="editRepositoryForm.department" placeholder="请选择活动区域">
+                  <el-option label="区域一" value="shanghai"></el-option>
+                  <el-option label="区域二" value="beijing"></el-option>
+                </el-select>
+              </el-form-item>
+            </el-form>
+          </div>
+          <span slot="footer" class="dialog-footer">
+            <el-button type="primary" @click="editRepositoryFlag = false">确认添加</el-button>
+          </span>
+        </el-dialog>
+        <!-- 删除仓库 -->
+        <el-dialog title="删除仓库" :visible.sync="deleteRepositoryFlag" width="30%">
+          <div>此操作删除当前仓库后，该仓库下商标默认重置为空，确认删除？</div>
+          <span slot="footer" class="dialog-footer">
+            <el-button type="primary" @click="deleteRepositoryFlag = false">确认添加</el-button>
+          </span>
+        </el-dialog>
   </div>
 </template>
 
@@ -23,6 +50,12 @@
     data() {
       return {
         addTypeFlag: false,
+        editRepositoryFlag: false,
+        deleteRepositoryFlag: false,
+        editRepositoryForm: {
+          name: '',
+          department: ''
+        },
         tableData: [{
           date: '2016-05-02',
           name: '王小虎',
@@ -51,10 +84,12 @@
       tableAdd() {
         this.addTypeFlag = true
       },
-      edit(item) {
+      addRepository (item) {
+        this.editRepositoryFlag = true
         console.log(item);
       },
-      hideleteLabelde(item) {
+      deleteLabel (item) {
+        this.deleteRepositoryFlag = true
         console.log(item);
       },
     },
@@ -76,5 +111,8 @@
       padding-top: 10px;
       width: 100%;
     }
+  }
+  .el-select{
+    width: 100%;
   }
 </style>

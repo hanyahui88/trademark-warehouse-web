@@ -223,7 +223,7 @@ export default {
 <style scoped lang="scss">
   .trademarkDetails {
     display: flex;
-    height: calc(100vh - 70px);
+    height: calc(100vh - 110px);
     gap: 10px;
     box-sizing: border-box;
     padding: 10px;
@@ -279,7 +279,6 @@ export default {
       }
 
       .left-middle {
-        flex: 2;
         display: flex;
         gap: 10px;
 

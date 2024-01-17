@@ -12,7 +12,9 @@ base = {
         return {
             userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
             userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
-            userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || ''
+            userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || '',
+            agencyId: localStorage.getItem('storageWhAgencyId') || '',
+            agencyName: localStorage.getItem('storageWhAgencyName') || '',
         }
     },
 
@@ -100,6 +102,53 @@ base = {
         } else {
             return name
         }
+    },
+    pickerOptions: {
+        shortcuts: [
+          {
+            text: '今天',
+            onClick(picker) {
+              const end = new Date();
+              const start = new Date();
+              start.setTime(start.getTime());
+              picker.$emit('pick', [start, end]);
+            }
+          },
+          {
+            text: '昨天',
+            onClick(picker) {
+              const end = new Date();
+              const start = new Date();
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 1);
+              picker.$emit('pick', [start, end]);
+            }
+          },
+          {
+          text: '最近7天',
+          onClick(picker) {
+            const end = new Date();
+            const start = new Date();
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 7);
+            picker.$emit('pick', [start, end]);
+          }
+          }, {
+            text: '最近30天',
+            onClick(picker) {
+              const end = new Date();
+              const start = new Date();
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+              picker.$emit('pick', [start, end]);
+            }
+          }, {
+            text: '最近60天',
+            onClick(picker) {
+              const end = new Date();
+              const start = new Date();
+              start.setTime(start.getTime() - 3600 * 1000 * 24 * 60);
+              picker.$emit('pick', [start, end]);
+            }
+          }
+        ]
     },
 };
 

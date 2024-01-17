@@ -7,21 +7,20 @@ import initGeetest from "@/assets/js/gt";
 import base from "@/utils/js/base";
 
 const baseUrlMap = new Map([
-  ["apre-www.quandashi.com", "https://apre-www.quandashi.com/"],
   ["localhost", `http://${location.host}/`],
   ["172.19.154.128", "http://172.19.154.128:8080/"],
   ["172.19.154.106", "http://172.19.154.106:30012/"],
-  ["apre-by.ipjy365.com", "https://apre-by.ipjy365.com/"],
-  ["test-by.ipjy365.com", "https://test-by.ipjy365.com/"],
-  ["by.ipjy365.com", "https://by.ipjy365.com/"]
+  ["apre-wh.quandashi.com", "https://apre-wh.quandashi.com/"],
+  ["test-wh.quandashi.com", "https://test-wh.quandashi.com/"],
+  ["wh.quandashi.com", "https://wh.quandashi.com/"]
 ]);
 
 //如果有上面的几个走上面几个，没有的话走默认，可扩展性强一些
 const rootbBaseUrl = baseUrlMap.get(location.hostname)
   ? baseUrlMap.get(location.hostname)
   : location.hostname.indexOf("apre") > -1
-  ? "https://apre-by.ipjy365.com/"
-  : "https://by.ipjy365.com/";
+  ? "https://apre-wh.quandashi.com/"
+  : "https://wh.quandashi.com/";
 // 全局设置
 axios.defaults.withCredentials = true;
 // axios.defaults.timeout = 100;
@@ -102,6 +101,8 @@ export default class BaseRequest {
           localStorage.setItem('warehouse_history_expired_token_'+document.domain, JSON.stringify(historyExpiredQdsToken));
           localStorage.removeItem("tokenValue");
           localStorage.removeItem("tokenName");
+          localStorage.removeItem("storageWhAgencyId");
+          localStorage.removeItem("storageWhAgencyName");
           localStorage.removeItem("warehouseLoginInfoOffice_" + document.domain);
           let info = {
             userId: "",
@@ -136,7 +137,6 @@ export default class BaseRequest {
         } else {
           let geeTestInterface = [
             "/api/source/brandSourceList",
-            "/qdsuaa/uaa/auth/user/loginByPwd"
           ]; // 定义过极验的接口
           // 走极验 这里的处理是只要拦截到接口报A0020就弹极验弹窗，然后验证完成后重新请求失败的接口即可
           if (

@@ -32,7 +32,7 @@ const router = new VueRouter({
   mode: 'history'
 });
 
-const setTitle = (title='全网闲置转让商标查询') => {
+const setTitle = (title='商标仓库') => {
   document.title = title
   document.head.querySelector('title').innerText = title
 };
@@ -48,6 +48,8 @@ function initLoginInfo() {
   store.commit('userInfo/setLoginInfoOffice', info);
   localStorage.removeItem('tokenValue');
   localStorage.removeItem('tokenName');
+  localStorage.removeItem('storageWhAgencyId');
+  localStorage.removeItem('storageWhAgencyName');
   localStorage.removeItem('warehouseLoginInfoOffice_'+document.domain);
 
   store.commit('userInfo/setRoleMenuList', []);
@@ -135,14 +137,17 @@ router.beforeEach(async (to, from, next) => {
   }
   store.commit('userInfo/setCurrentRoute', JSON.stringify(to));
 
-  if((to.path == '/trademarkWarehouse' || to.path == '/brandInfo') && JSON.stringify(to.query)!='{}' && (to.query.qdsToken && to.query.qdsToken !='' && to.query.qdsToken != null && to.query.qdsToken != 'null')){
+  if((to.path == '/trademarkWarehouse') && JSON.stringify(to.query)!='{}' && (to.query.qdsToken && to.query.qdsToken !='' && to.query.qdsToken != null && to.query.qdsToken != 'null')){
     await getLoginInfoByToken(to.query.qdsToken);
   }
 
-  let storageWhClientAgentOrganName = '';
+  let storageWhAgencyId = '';
+  let storageWhAgencyName = '';
   if(to.path == '/trademarkWarehouse'){
-    storageWhClientAgentOrganName = to.query.agentOrganName || localStorage.getItem('storageWhClientAgentOrganName');
-    localStorage.setItem('storageWhClientAgentOrganName',storageWhClientAgentOrganName);
+    storageWhAgencyId = to.query.storageWhAgencyName || localStorage.getItem('storageWhAgencyId');
+    storageWhAgencyName = to.query.storageWhAgencyName || localStorage.getItem('storageWhAgencyName');
+    localStorage.setItem('storageWhAgencyId',storageWhAgencyId);
+    localStorage.setItem('storageWhAgencyName',storageWhAgencyName);
   }
 
   const tokenStr = base.localStorageGet('tokenValue')!==null;

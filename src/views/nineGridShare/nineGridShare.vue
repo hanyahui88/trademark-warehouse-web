@@ -556,7 +556,7 @@
 
 <script>
 import { mapState } from 'vuex';
-import { addShare, createQrcode, oss2Base64, clickRecord, sysDict } from "@/apis/common/common";
+import { addShare, createQrcode, oss2Base64, sysDict } from "@/apis/common/common";
 import singleUpload from "@/components/singleUpload";
 import Html2Canvas from "html2canvas";
 import JSZip from "jszip";
@@ -805,28 +805,6 @@ export default{
     this.handleData();
     this.createBrokerQrcode();
 
-    // 埋点
-    let ipStaParam = {
-      appKey: 'quandashi4106565062',
-      signMethod: 'md5',
-      inputType: 1,
-      v: '1.0',
-      executor: "140fcf1dfb9b6368d33e1d16d14fcad3",
-      inputType: 1,
-      format: 'json',
-      timestamp: new Date().getTime(),
-      sign: new Date().getTime(),
-
-      userId: this.userInfo.userId,
-      userIdStr: this.userInfo.userId,
-      projectCode: '144116',
-      projectName: '九宫格分享',
-      source: 4,
-      requestUlr: `/nineGridShare`
-    }
-    clickRecord(ipStaParam).then(req=>{
-      console.log(req);
-    })
   },
   methods: {
     // 去商标详情页面

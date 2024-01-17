@@ -46,7 +46,8 @@ window.addEventListener("message", function(event) {
 }, false);
 
 function clearUserLoginInfo() {
-  localStorage.removeItem('storageWhClientAgentOrganName');
+  localStorage.removeItem('storageWhAgencyId');
+  localStorage.removeItem('storageWhAgencyName');
   localStorage.removeItem('tokenValue');
   localStorage.removeItem('tokenName');
   localStorage.removeItem('warehouseLoginInfoOffice_'+document.domain);

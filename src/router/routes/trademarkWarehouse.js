@@ -8,7 +8,7 @@ const trademarkWarehouse = [
       component: () => import(/* webpackChunkName: "trademarkWarehouse" */ '@/views/trademarkWarehouse/trademarkWarehouse'),
       meta: {
         name: '交易商标仓库',
-        breadCrumbName: '全网闲置转让商标查询'
+        breadCrumbName: '商标仓库'
       }
   },
   {

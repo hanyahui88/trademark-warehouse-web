@@ -12,7 +12,7 @@ const debug = process.env.NODE_ENV !== 'production'
 
 const persistedstateOptions = {
     storage: window.sessionStorage,
-    key: 'brand-source'
+    key: 'trademark-warehouse'
 }
 
 export default new Vuex.Store({

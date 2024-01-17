@@ -76,12 +76,13 @@ export default {
   position: relative;
   box-sizing: border-box;
   width: 100%;
+  min-width: 1440px;
 }
 #app.app-white {
   background-color: #fff;
 }
 .breadCrumbName{
-  padding: 0 10px;
+  padding: 0 20px;
   line-height: 36px;
   height: 36px;
   background: #fff;

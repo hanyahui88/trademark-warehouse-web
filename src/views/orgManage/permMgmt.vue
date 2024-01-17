@@ -124,7 +124,6 @@
     },
     methods: {
       openContextMenu(event) {
-        console.log(event);
         this.menuPosition.x = event.clientX;
         this.menuPosition.y = event.clientY - 60;
         this.showContextMenu = true;

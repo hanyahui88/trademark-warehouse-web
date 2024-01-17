@@ -82,7 +82,8 @@
       </div>
       <div class="left-bottom">
         <div class="upload-box">
-          <el-upload v-show="!applicantProxy" ref="applicantProxy" :action="uploadUrl" :on-success="
+          <el-upload 
+            v-show="!applicantProxy" ref="applicantProxy" :action="uploadUrl" :on-success="
                   (response, file) => {
                     return handleAvatarSuccessPDF(
                       response,
@@ -101,7 +102,8 @@
             </div>
           </el-upload>
           <div class="upload-item upload-hover" v-show="applicantProxy">
-            <img class="file-img" :src="
+            <img 
+              class="file-img" :src="
                     applicantProxy.indexOf('http://') > -1 ||
                       applicantProxy.indexOf('https://') > -1
                       ? applicantProxy
@@ -133,7 +135,7 @@
 <script>
 import _validate from "@/utils/js/validate.js";
 export default {
-    name: 'trademarkDetails',
+    name: 'TrademarkDetails',
     data() {
       return {
         applicantData: {},

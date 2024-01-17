@@ -22,6 +22,28 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- dialog -->
+    <!-- 编辑商标属性 -->
+    <el-dialog title="编辑商标属性" :visible.sync="editBrandAttrFlag" width="30%">
+      <div>
+        <el-form ref="form" :model="editBrandAttrForm" label-width="100px">
+          <el-form-item label="名称：">
+            <el-input v-model="editBrandAttrForm.name"></el-input>
+          </el-form-item>
+        </el-form>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="editBrandAttrFlag = false">确认添加</el-button>
+      </span>
+    </el-dialog>
+    <!-- 展示/隐藏 -->
+    <el-dialog :title="showOrHideForm.title" :visible.sync="showOrHideFlag" width="30%">
+      <div>{{ showOrHideForm.info }}</div>
+      <span slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="showOrHideFlag = false">确认添加</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
@@ -32,6 +54,15 @@
     data() {
       return {
         addTypeFlag: false,
+        editBrandAttrFlag: false,
+        showOrHideFlag: false,
+        showOrHideForm: {
+          title: '',
+          info: '',
+        },
+        editBrandAttrForm: {
+          name: ''
+        },
         tableData: [{
           date: '2016-05-02',
           name: '王小虎',
@@ -62,11 +93,23 @@
       },
       edit(item) {
         console.log(item);
+        this.editBrandAttrFlag = true
       },
       hide(item) {
+        this.showOrHideFlag = true
+        this.showOrHideForm = {
+          title: '隐藏商标属性',
+          info: `此操作将隐藏当前属性，确认隐藏？
+            分类隐藏后将不在下拉列表中展示，并不影响历史数据。`
+        }
         console.log(item);
       },
       show(item) {
+        this.showOrHideFlag = true
+        this.showOrHideForm = {
+          title: '展示商标属性',
+          info: `此操作将展示当前属性，确认展示？`
+        }
         console.log(item);
       },
     },
@@ -88,5 +131,8 @@
       padding-top: 10px;
       width: 100%;
     }
+  }
+  .el-select{
+    width: 100%;
   }
 </style>

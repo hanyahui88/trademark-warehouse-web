@@ -52,7 +52,7 @@
 
 <style lang='scss' scoped>
   #basicSetting {
-    height: calc(100vh - 70px);
+    height: calc(100vh - 110px);
     display: flex;
     flex-direction: row;
     font-size: 12px;

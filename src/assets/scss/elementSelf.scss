@@ -121,3 +121,7 @@
     }
   }
 }
+::v-deep .is-current .el-tree-node__content {
+    background-color: #fff4eb;
+    color: #FF7200;
+}

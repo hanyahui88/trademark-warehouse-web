@@ -72,7 +72,7 @@
             <template slot="header">
               <div class="flex-container">
                 <span>数据权限</span>
-                <span class="otherData">批量设置</span>
+                <span class="otherData" @click="otherData">批量设置</span>
               </div>
             </template>
             <template slot-scope="scope">
@@ -107,21 +107,21 @@
         <el-button type="primary" @click="addPositionFlag = false">确认添加</el-button>
       </span>
     </el-dialog>
-      <!-- 删除组织 -->
-      <el-dialog :visible.sync="delOrganizationFlag" width="380px" :before-close="closeDialog" center :show-close="false"
-        class="confirmDialog">
-        <div class="content-wrapper">
-          <img src="@/assets/images/common/warning.png" alt="" />
-          <div>
-            <div class="title">操作提醒</div>
-            <div class="text">此操作将删除当前所选岗位，确认删除？</div>
-          </div>
+    <!-- 删除组织 -->
+    <el-dialog :visible.sync="delOrganizationFlag" width="380px" :before-close="closeDialog" center :show-close="false"
+      class="confirmDialog">
+      <div class="content-wrapper">
+        <img src="@/assets/images/common/warning.png" alt="" />
+        <div>
+          <div class="title">操作提醒</div>
+          <div class="text">此操作将删除当前所选岗位，确认删除？</div>
         </div>
-        <div class="btn-wrapper">
-          <div class="btn cancel" @click="delOrganizationFlag = false">取 消</div>
-          <div class="btn" @click="delOrganizationFlag = false">确 认</div>
-        </div>
-      </el-dialog>
+      </div>
+      <div class="btn-wrapper">
+        <div class="btn cancel" @click="delOrganizationFlag = false">取 消</div>
+        <div class="btn" @click="delOrganizationFlag = false">确 认</div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -132,7 +132,7 @@
       return {
         showContextMenu: false,
         addPositionFlag: false,
-        delOrganizationFlag:false,
+        delOrganizationFlag: false,
         menuPosition: {
           x: 0,
           y: 0
@@ -297,8 +297,21 @@
         this.menuPosition.y = event.clientY - 60;
         this.showContextMenu = true;
       },
-      otherData() {
-
+      otherData(row) {
+        const {
+          href
+        } = this.$router.resolve({
+          path: `/otherData`,
+          query: {
+            // id: row.id,
+            // paperName: this.paperName,
+            // name: row.name,
+            // examScore: row.examScore,
+            // answersTime: row.answersTime
+          }
+        });
+        window.open(href, "_blank",
+          "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
       }
     }
   };

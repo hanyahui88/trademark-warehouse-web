@@ -251,12 +251,16 @@
       <div class="right-section">
         <span
           style="display: inline-block;font-size: 14px;font-weight: bold;color: #373737;line-height: 20px;margin-bottom: 16px;">操作记录</span>
-        <div style="overflow-y: auto;height: 480px;">
+        <div class="operationRecords">
           <el-timeline>
-            <el-timeline-item v-for="(item, index) in [1,1,1,1,1,,1,11,,1,1,1,1,1,1,1,1,1,1]" :key="index" timestamp="2024-01-01 15:33:46" placement="top">
+            <el-timeline-item v-for="(item, index) in [1,1,1,1,1,,1,11,,1,1,1,1,1,1,1,1,1,1]" :key="index"
+              timestamp="2024-01-01 15:33:46" placement="top">
               <div style="display: flex;">
                 <span class="source">平台</span>
-                <span class="info">修改了商标状态为【下架】，原因：交易成交修改了商标状态为【下架】，原因：交易成交</span>
+                <el-tooltip class="item" effect="light" content="计算机软件(已录制)；人脸识别设备；电子计算机软件(已录制)；人脸识别设备；电子"
+                  placement="top-start">
+                  <span class="info">修改了商标状态为【下架】，原因：交易成交修改了商标状态为【下架】，原因：交易成交</span>
+                </el-tooltip>
               </div>
             </el-timeline-item>
           </el-timeline>
@@ -581,6 +585,28 @@
         border-radius: 4px;
         box-sizing: border-box;
         padding: 20px;
+
+        .operationRecords {
+          overflow-y: auto;
+          height: 480px;
+          box-sizing: border-box;
+          padding-right: 10px;
+        }
+
+        /*滑动条*/
+        .operationRecords::-webkit-scrollbar {
+          width: 4px;
+          height: 4px;
+        }
+
+        .operationRecords::-webkit-scrollbar-track {
+          background-color: #fefefe;
+        }
+
+        .operationRecords::-webkit-scrollbar-thumb {
+          background-color: #EBECED;
+          border-radius: 4px;
+        }
 
         .source {
           font-size: 12px;

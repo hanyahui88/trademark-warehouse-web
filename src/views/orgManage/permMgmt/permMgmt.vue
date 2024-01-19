@@ -87,7 +87,9 @@
         </el-table>
       </div>
     </div>
-    <el-dialog title="添加岗位" :visible.sync="addPositionFlag" width="30%">
+    <!-- dialog -->
+    <!-- 添加岗位 -->
+    <el-dialog title="添加岗位" :visible.sync="addPositionFlag" width="420px">
       <div>
         <el-form ref="form" :model="form" label-width="100px">
           <el-form-item label="岗位名称：">
@@ -105,6 +107,21 @@
         <el-button type="primary" @click="addPositionFlag = false">确认添加</el-button>
       </span>
     </el-dialog>
+      <!-- 删除组织 -->
+      <el-dialog :visible.sync="delOrganizationFlag" width="380px" :before-close="closeDialog" center :show-close="false"
+        class="confirmDialog">
+        <div class="content-wrapper">
+          <img src="@/assets/images/common/warning.png" alt="" />
+          <div>
+            <div class="title">操作提醒</div>
+            <div class="text">此操作将删除当前所选岗位，确认删除？</div>
+          </div>
+        </div>
+        <div class="btn-wrapper">
+          <div class="btn cancel" @click="delOrganizationFlag = false">取 消</div>
+          <div class="btn" @click="delOrganizationFlag = false">确 认</div>
+        </div>
+      </el-dialog>
   </div>
 </template>
 
@@ -115,6 +132,7 @@
       return {
         showContextMenu: false,
         addPositionFlag: false,
+        delOrganizationFlag:false,
         menuPosition: {
           x: 0,
           y: 0
@@ -248,7 +266,15 @@
     },
     methods: {
       doSomething(action) {
-        alert(`你点击了${action}`);
+        if (action == 1) {
+          this.addPositionFlag = true
+          this.organizationTitle = '添加组织'
+        } else if (action == 2) {
+          this.addPositionFlag = true
+          this.organizationTitle = '编辑组织'
+        } else if (action == 3) {
+          this.delOrganizationFlag = true
+        }
         this.showContextMenu = false;
       },
       handleSelect(index, indexPath) {
@@ -279,6 +305,8 @@
 </script>
 
 <style scoped lang="scss">
+  @import '@/assets/scss/elementSelf.scss';
+
   .container {
     height: calc(100vh - 110px);
     display: flex;

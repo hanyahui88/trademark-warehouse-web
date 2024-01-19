@@ -115,24 +115,6 @@
           </el-table>
         </div>
       </div>
-      <el-dialog title="添加岗位" :visible.sync="addPositionFlag" width="30%">
-        <div>
-          <el-form ref="form" :model="form" label-width="100px">
-            <el-form-item label="岗位名称：">
-              <el-input v-model="form.name"></el-input>
-            </el-form-item>
-            <el-form-item label="所属组织：">
-              <el-select v-model="form.org" placeholder="请选择活动区域">
-                <el-option label="区域一" value="shanghai"></el-option>
-                <el-option label="区域二" value="beijing"></el-option>
-              </el-select>
-            </el-form-item>
-          </el-form>
-        </div>
-        <span slot="footer" class="dialog-footer">
-          <el-button type="primary" @click="addPositionFlag = false">确认添加</el-button>
-        </span>
-      </el-dialog>
     </div>
   </div>
 </template>
@@ -187,10 +169,6 @@
         defaultProps: {
           children: 'children',
           label: 'label'
-        },
-        form: {
-          name: '',
-          org: '',
         },
         tableData: [{
             menuPermission: {
@@ -297,6 +275,8 @@
 </script>
 
 <style scoped lang="scss">
+  @import '@/assets/scss/elementSelf.scss';
+
   #staffMgmt {
     .container {
       height: calc(100vh - 110px);
@@ -356,6 +336,10 @@
           align-items: center;
           cursor: pointer;
         }
+      }
+      ::v-deep .el-input,
+      ::v-deep .el-input__inner{
+        width: 100%;
       }
     }
 

@@ -148,18 +148,34 @@
       </span>
     </el-dialog>
     <!-- 删除员工 -->
-    <el-dialog title="删除员工" :visible.sync="delEmployeeFlag" width="30%">
-      <div>此操作将删除当前所选员工，确认删除？</div>
-      <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="delEmployeeFlag = false">确认</el-button>
-      </span>
+    <el-dialog :visible.sync="delEmployeeFlag" width="380px" :before-close="closeDialog" center :show-close="false"
+      class="confirmDialog">
+      <div class="content-wrapper">
+        <img src="@/assets/images/common/warning.png" alt="" />
+        <div>
+          <div class="title">操作提醒</div>
+          <div class="text">此操作将删除当前所选员工，确认删除？</div>
+        </div>
+      </div>
+      <div class="btn-wrapper">
+        <div class="btn cancel" @click="delEmployeeFlag = false">取 消</div>
+        <div class="btn" @click="delEmployeeFlag = false">确 认</div>
+      </div>
     </el-dialog>
     <!-- 删除组织 -->
-    <el-dialog title="删除组织" :visible.sync="delOrganizationFlag" width="30%">
-      <div>组织删除后，该组织下员工将归属到【中圆知产】下，确认删除？</div>
-      <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="delOrganizationFlag = false">确认</el-button>
-      </span>
+    <el-dialog :visible.sync="delOrganizationFlag" width="380px" :before-close="closeDialog" center :show-close="false"
+      class="confirmDialog">
+      <div class="content-wrapper">
+        <img src="@/assets/images/common/warning.png" alt="" />
+        <div>
+          <div class="title">操作提醒</div>
+          <div class="text">组织删除后，该组织下员工将归属到【中圆知产】下，确认删除？</div>
+        </div>
+      </div>
+      <div class="btn-wrapper">
+        <div class="btn cancel" @click="delOrganizationFlag = false">取 消</div>
+        <div class="btn" @click="delOrganizationFlag = false">确 认</div>
+      </div>
     </el-dialog>
   </div>
 </template>
@@ -334,7 +350,7 @@
 </script>
 
 <style scoped lang="scss">
-  @import url(@/assets/scss/elementSelf.scss);
+  @import '@/assets/scss/elementSelf.scss';
 
   .container {
     display: flex;

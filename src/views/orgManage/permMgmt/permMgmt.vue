@@ -108,8 +108,7 @@
       </span>
     </el-dialog>
     <!-- 删除组织 -->
-    <el-dialog :visible.sync="delOrganizationFlag" width="380px" :before-close="closeDialog" center :show-close="false"
-      class="confirmDialog">
+    <el-dialog :visible.sync="delOrganizationFlag" width="380px" center :show-close="false" class="confirmDialog">
       <div class="content-wrapper">
         <img src="@/assets/images/common/warning.png" alt="" />
         <div>
@@ -126,6 +125,12 @@
 </template>
 
 <script>
+  import {
+    getRoleList,
+    addRole,
+    deleteRole,
+    updateRole,
+  } from '@/apis/orgManage/orgManage';
   export default {
     name: 'MenuCheckboxLayout',
     data() {
@@ -263,8 +268,15 @@
       window.addEventListener('click', () => {
         this.showContextMenu = false;
       });
+      this.getRoleList()
     },
     methods: {
+      async getRoleList() {
+        let res = await getRoleList({
+          applicantIde: this.id
+        });
+        console.log(res);
+      },
       doSomething(action) {
         if (action == 1) {
           this.addPositionFlag = true

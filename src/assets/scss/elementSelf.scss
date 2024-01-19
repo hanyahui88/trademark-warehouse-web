@@ -1,0 +1,127 @@
+.el-button {
+  width: 80px;
+  height: 32px;
+  padding: 0;
+  font-size: 12px;
+}
+
+.el-input {
+  width: 240px;
+  height: 32px;
+}
+
+.el-input__inner {
+  width: 240px;
+  height: 32px;
+}
+
+.el-input__suffix {
+  line-height: 33px;
+}
+
+.el-tree--highlight-current .el-tree-node.is-current>.el-tree-node__content {
+  color: #FF7200;
+}
+
+.el-input__icon,
+.el-form-item__content,
+.el-form-item__label {
+  line-height: 32px;
+}
+
+.el-dialog__header {
+  box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
+  border-radius: 2px 2px 0px 0px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #222222;
+  line-height: 20px;
+  padding: 16px 20px 12px;
+}
+
+
+.confirmDialog {
+  ::v-deep .el-dialog__header {
+    padding: 0;
+    height: 0;
+  }
+
+  ::v-deep .el-dialog__body {
+    padding: 40px 20px 20px !important;
+  }
+
+  .content-wrapper {
+    display: flex;
+    height: calc(100% - 32px);
+
+    img {
+      width: 20px;
+      height: 20px;
+      margin-right: 12px;
+    }
+
+    .title {
+      font-size: 14px;
+      font-family: SourceHanSansSC-Medium, SourceHanSansSC;
+      font-weight: 600;
+      color: #222222;
+      margin-bottom: 8px;
+    }
+
+    .text {
+      font-size: 12px;
+      font-family: SourceHanSansSC-Regular, SourceHanSansSC;
+      font-weight: 400;
+      color: #666666;
+      line-height: 18px;
+    }
+
+    .warning {
+      color: #ff7200;
+      font-weight: bold;
+    }
+  }
+
+  .btn-wrapper {
+    margin-top: 21px;
+    display: flex;
+    justify-content: flex-end;
+
+    .btn {
+      width: 80px;
+      height: 32px;
+      line-height: 30px;
+      text-align: center;
+      background: #ff7200;
+      border-radius: 2px;
+      color: #ffffff;
+      font-size: 14px;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(255, 114, 0, 0.8);
+      }
+
+      &:last-child {
+        margin-left: 24px;
+      }
+
+    }
+
+    .cancel {
+      background: #ffffff;
+      border: 1px solid #cccccc;
+      color: #666666;
+
+      &:hover {
+        border: 1px solid #ffdcc0;
+        background: #fff7f1;
+        color: #ff7200;
+      }
+    }
+  }
+}
+::v-deep .is-current .el-tree-node__content {
+    background-color: #fff4eb;
+    color: #FF7200;
+}

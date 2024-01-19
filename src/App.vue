@@ -4,11 +4,12 @@
     ref="main"
     :class="{'app-white': whiteBgRouter.includes($route.path)}"
   >
-    <home-header></home-header>
-    <div class="render-payload">
+    <home-header v-if="!isDialog"></home-header>
+    <div class="render-payload" v-if="!isDialog">
       <div class="breadCrumbName">{{ breadCrumbName }}</div>
       <router-view></router-view>
     </div>
+    <router-view v-if="isDialog"></router-view>
   </div>
 </template>
 <script>
@@ -22,7 +23,8 @@ export default {
   data() {
     return {
       breadCrumbName: '商标仓库', // 面包屑名字
-      whiteBgRouter: ['/brandInfo','/nineGridShare'], // 背景为白色的
+      whiteBgRouter: ['/brandInfo', '/nineGridShare'], // 背景为白色的
+      isDialog: false
     }
   },
   computed: {
@@ -34,6 +36,11 @@ export default {
     $route(newVal){
       let main = this.$refs.main;
       console.log(newVal);
+      if (newVal.name === 'otherData') {
+        this.isDialog = true;
+      } else {
+        this.isDialog = false;
+      }
       main.scrollTo(0,0);
       this.breadCrumbName = newVal.meta.breadCrumbName || '商标仓库';
     }

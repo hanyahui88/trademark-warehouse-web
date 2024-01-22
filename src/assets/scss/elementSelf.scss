@@ -82,46 +82,48 @@
     }
   }
 
-  .btn-wrapper {
-    margin-top: 21px;
-    display: flex;
-    justify-content: flex-end;
+}
 
-    .btn {
-      width: 80px;
-      height: 32px;
-      line-height: 30px;
-      text-align: center;
-      background: #ff7200;
-      border-radius: 2px;
-      color: #ffffff;
-      font-size: 14px;
-      cursor: pointer;
+.btn-wrapper {
+  margin-top: 21px;
+  display: flex;
+  justify-content: flex-end;
 
-      &:hover {
-        background: rgba(255, 114, 0, 0.8);
-      }
+  .btn {
+    width: 80px;
+    height: 32px;
+    line-height: 30px;
+    text-align: center;
+    background: #ff7200;
+    border-radius: 2px;
+    color: #ffffff;
+    font-size: 14px;
+    cursor: pointer;
 
-      &:last-child {
-        margin-left: 24px;
-      }
-
+    &:hover {
+      background: rgba(255, 114, 0, 0.8);
     }
 
-    .cancel {
-      background: #ffffff;
-      border: 1px solid #cccccc;
-      color: #666666;
+    &:last-child {
+      margin-left: 24px;
+    }
 
-      &:hover {
-        border: 1px solid #ffdcc0;
-        background: #fff7f1;
-        color: #ff7200;
-      }
+  }
+
+  .cancel {
+    background: #ffffff;
+    border: 1px solid #cccccc;
+    color: #666666;
+
+    &:hover {
+      border: 1px solid #ffdcc0;
+      background: #fff7f1;
+      color: #ff7200;
     }
   }
 }
+
 ::v-deep .is-current .el-tree-node__content {
-    background-color: #fff4eb;
-    color: #FF7200;
+  background-color: #fff4eb;
+  color: #FF7200;
 }

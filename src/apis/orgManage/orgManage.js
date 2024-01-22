@@ -20,3 +20,26 @@ export const deleteRole = (params) => {
 export const updateRole = (params) => {
   return request.post(prefix + '/role/updateRole', params);
 };
+
+// 权限管理-查询岗位的菜单及数据权限
+export const getRoleMenuAndData = (params) => {
+  return request.post(prefix + '/menu/getRoleMenuAndData', params);
+};
+// 权限管理-保存岗位的菜单权限及数据权限
+export const updateRoleMenuAndData = (params) => {
+  return request.post(prefix + '/menu/updateRoleMenuAndData', params);
+};
+// 权限管理-查询用户的菜单及数据权限
+export const getUserMenuAndData = (params) => {
+  return request.post(prefix + '/menu/getUserMenuAndData', params);
+};
+// 权限管理-保存用户的菜单权限及数据权限
+export const updateUserMenuAndData = (params) => {
+  return request.post(prefix + '/menu/updateUserMenuAndData', params);
+};
+
+
+// 权限管理-查询菜单树
+export const getMenuTree = (params) => {
+  return request.post(prefix + '/menu/getMenuTree', params);
+};

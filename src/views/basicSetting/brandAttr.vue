@@ -1,5 +1,5 @@
 <template>
-  <div class="brandAttr">
+  <div v-loading="belongLabelLoading" class="brandAttr">
     <el-button class="tableAdd" type="primary" @click="edit">
       <img src="@/assets/images/common/addA.png" alt="" />
       添加
@@ -89,6 +89,7 @@
     components: {},
     data() {
       return {
+        belongLabelLoading: false,
         addTypeFlag: false,
         editBrandAttrFlag: false,
         showOrHideFlag: false,
@@ -115,18 +116,20 @@
       this.agencyId = this.$route.query.id || 15308
       this.getBaseAttrList()
     },
-
     methods: {
       async getBaseAttrList() {
+        this.belongLabelLoading = true;
         await getBaseAttrList({
           pageNo: 1,
           pageSize: 1000,
         }).then(res => {
           this.tableData = res.data.records
           console.log(res);
+          this.belongLabelLoading = false;
         })
       },
       async saveBaseAttr() {
+        this.belongLabelLoading = true;
         let params = {
           name: this.editBrandAttrForm.name,
           status: this.editBrandAttrForm.status,
@@ -138,9 +141,11 @@
           console.log(res);
           this.editBrandAttrFlag = false
           this.getBaseAttrList()
+          this.belongLabelLoading = false;
         })
       },
       async showOrHideBaseAttr() {
+        this.belongLabelLoading = true;
         await showOrHideBaseAttr({
           idStr: this.baseAttr.idStr,
           status: this.baseAttr.status,
@@ -148,6 +153,7 @@
           this.$message.success("修改成功");
           this.showOrHideFlag = false
           this.getBaseAttrList()
+          this.belongLabelLoading = false;
         })
       },
       async editBrandAttrClose() {
@@ -161,7 +167,7 @@
       tableAdd() {
         this.addTypeFlag = true
       },
-      edit (item) {
+      edit(item) {
         console.log(item);
         this.editBrandAttrFlag = true
         if (item.name) {

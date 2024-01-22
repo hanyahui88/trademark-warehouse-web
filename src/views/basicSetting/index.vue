@@ -34,7 +34,7 @@
     },
     data() {
       return {
-        active: '1'
+        active: '2'
       };
     },
     computed: {},

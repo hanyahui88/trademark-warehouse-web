@@ -43,3 +43,7 @@ export const updateUserMenuAndData = (params) => {
 export const getMenuTree = (params) => {
   return request.post(prefix + '/menu/getMenuTree', params);
 };
+// 权限管理-查询岗位菜单及数据权限-选择可查看的部门
+export const getDepartmentDataTree = (params) => {
+  return request.post(prefix + '/department/getDepartmentDataTree', params);
+};

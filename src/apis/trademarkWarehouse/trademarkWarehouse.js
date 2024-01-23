@@ -12,3 +12,28 @@ export const getBaseAttrList = (params) => {
 export const getBaseLabelList = (params) => {
   return request.post(prefix + '/baseLabel/getBaseLabelList', params);
 };
+// 子库管理列表
+export const getBaseStoreList = (params) => {
+  return request.post(prefix + '/baseWarehouse/getBaseWarehouseList', params);
+};
+// 得到列表字典对应数量
+export const getWarehouseFieldCount = (params) => {
+  return request.post(prefix + '/warehouse/getWarehouseFieldCount', params);
+};
+
+// 批量备注
+export const addRemark = (params) => {
+  return request.post(prefix + '/warehouse/addRemark', params);
+};
+// 批量上下架
+export const brandUpOrDown = (params) => {
+  return request.post(prefix + '/warehouse/brandUpOrDown', params);
+};
+// 批量添加属性
+export const addAttr = (params) => {
+  return request.post(prefix + '/warehouse/addAttr', params);
+};
+// 批量添加分配仓库
+export const addStore = (params) => {
+  return request.post(prefix + '/warehouse/addStore', params);
+};

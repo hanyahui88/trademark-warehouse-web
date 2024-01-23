@@ -27,7 +27,65 @@ export const getBaseLabelList = (params) => {
 export const saveBaseLabel = (params) => {
   return request.post(prefix + '/baseLabel/saveBaseLabel', params);
 };
+
+// 子库管理
+// 子库管理列表
+export const getBaseWarehouseList = (params) => {
+  return request.post(prefix + '/baseWarehouse/getBaseWarehouseList', params);
+};
+// 子库管理 添加/编辑
+export const saveBaseWarehouse = (params) => {
+  return request.post(prefix + '/baseWarehouse/saveBaseWarehouse', params);
+};
+// 根据id单个逻辑删除
+export const BWdeleteById = (params) => {
+  return request.post(prefix + '/baseWarehouse/deleteById', params);
+};
+
 // 根据id单个逻辑删除
 export const deleteById = (params) => {
   return request.post(prefix + '/baseLabel/deleteById', params);
+};
+
+//查找部门列表
+export const getDepartmentList = (params) => {
+  return request.post(prefix + '/department/getDepartmentList', params);
+};
+
+//根据主键查找
+export const findUserById = (params) => {
+  return request.post(prefix + '/user/findUserById', params);
+};
+//根据条件分页获取
+export const userPage = (params) => {
+  return request.post(prefix + '/user/page', params);
+};
+//保存
+export const userSave = (params) => {
+  return request.post(prefix + '/user/save', params);
+};
+//根据id批量逻辑删除
+export const batchDeleteUser = (params) => {
+  return request.post(prefix + '/user/batchDeleteUser', params);
+};
+//批量移动员工
+export const batchMoveUser = (params) => {
+  return request.post(prefix + '/user/batchMoveUser', params);
+};
+
+//组织员工管理-查找部门树
+export const getDepartmentTree = (params) => {
+  return request.post(prefix + '/department/getDepartmentTree', params);
+};
+//组织员工管理-保存部门
+export const saveDepartment = (params) => {
+  return request.post(prefix + '/department/saveDepartment', params);
+};
+//组织员工管理-修改部门
+export const updateDepartmentById = (params) => {
+  return request.post(prefix + '/department/updateDepartmentById', params);
+};
+//组织员工管理-根据id删除部门
+export const deleteDepartmentById = (params) => {
+  return request.post(prefix + '/department/deleteDepartmentById', params);
 };

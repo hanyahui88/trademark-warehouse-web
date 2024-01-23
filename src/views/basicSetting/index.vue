@@ -9,7 +9,7 @@
           <span slot="title">所属标签</span>
         </el-menu-item>
         <el-menu-item index="3">
-          <span slot="title">字库属性</span>
+          <span slot="title">子库属性</span>
         </el-menu-item>
       </el-menu>
     </div>
@@ -34,7 +34,7 @@
     },
     data() {
       return {
-        active: '2'
+        active: '3'
       };
     },
     computed: {},

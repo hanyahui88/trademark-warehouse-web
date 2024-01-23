@@ -2,8 +2,9 @@
   <div class="container">
     <!-- 左侧树形组件 -->
     <div class="sidebar">
-      <el-input placeholder="输入组织关键字" v-model="filterText"></el-input>
-      <el-tree :data="treeData" :props="defaultProps" :filter-node-method="filterNode" node-key="id" ref="tree"
+      <el-input style="display: inline-block;margin-bottom: 20px;" placeholder="输入组织关键字" v-model="filterText">
+      </el-input>
+      <el-tree :data="treeData" :props="{ label: 'name' }" :filter-node-method="filterNode" node-key="id" ref="tree"
         highlight-current default-expand-all>
         <span class="custom-tree-node" slot-scope="{ node, data }">
           <span class="nodeLabel">{{ node.label }}</span>
@@ -14,7 +15,7 @@
     <!-- 自定义的右键菜单 -->
     <div v-if="showContextMenu" class="custom-context-menu" :style="menuStyle">
       <ul>
-        <li @click="doSomething('1')">添加组织</li>
+        <li v-if="!isRootNode" @click="doSomething('1')">添加组织</li>
         <li @click="doSomething('2')">编辑组织</li>
         <li @click="doSomething('3')">删除组织</li>
       </ul>
@@ -113,13 +114,13 @@
             ]">
             <el-input v-model="organizationForm.name" maxlength="15" show-word-limit></el-input>
           </el-form-item>
-          <el-form-item label="所属组别：">
-            <span>总经办</span>
+          <el-form-item v-if="!isRootNode" label="所属组别：">
+            <span>{{ findNodeByName(treeData,checkTree.parentIdStr) }}</span>
           </el-form-item>
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="organizationFlag = false">确认添加</el-button>
+        <el-button type="primary" @click="saveUpdateDepartment()">确认添加</el-button>
       </span>
     </el-dialog>
     <!-- 移动员工 -->
@@ -148,8 +149,7 @@
       </span>
     </el-dialog>
     <!-- 删除员工 -->
-    <el-dialog :visible.sync="delEmployeeFlag" width="380px" :before-close="closeDialog" center :show-close="false"
-      class="confirmDialog">
+    <el-dialog :visible.sync="delEmployeeFlag" width="380px" center :show-close="false" class="confirmDialog">
       <div class="content-wrapper">
         <img src="@/assets/images/common/warning.png" alt="" />
         <div>
@@ -163,8 +163,7 @@
       </div>
     </el-dialog>
     <!-- 删除组织 -->
-    <el-dialog :visible.sync="delOrganizationFlag" width="380px" :before-close="closeDialog" center :show-close="false"
-      class="confirmDialog">
+    <el-dialog :visible.sync="delOrganizationFlag" width="380px" center :show-close="false" class="confirmDialog">
       <div class="content-wrapper">
         <img src="@/assets/images/common/warning.png" alt="" />
         <div>
@@ -174,13 +173,25 @@
       </div>
       <div class="btn-wrapper">
         <div class="btn cancel" @click="delOrganizationFlag = false">取 消</div>
-        <div class="btn" @click="delOrganizationFlag = false">确 认</div>
+        <div class="btn" @click="deleteDepartmentById()">确 认</div>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
+  import {
+    findUserById,
+    userPage,
+    userSave,
+    batchDeleteUser,
+    batchMoveUser,
+    getDepartmentList,
+    getDepartmentTree, //组织员工管理-查找部门树
+    saveDepartment,
+    updateDepartmentById,
+    deleteDepartmentById,
+  } from '@/apis/basicSetting/basicSetting';
   export default {
     name: 'MyComponent',
     data() {
@@ -195,6 +206,8 @@
         delOrganizationFlag: false,
         showContextMenu: false,
         organizationTitle: '',
+        checkTree: {},
+        doAction: 0,
         menuPosition: {
           x: 0,
           y: 0
@@ -215,55 +228,8 @@
           department: '',
           position: '',
         },
-        treeData: [{
-          id: 1,
-          label: '一级 1',
-          children: [{
-            id: 4,
-            label: '二级 1-1',
-            children: [{
-              id: 9,
-              label: '三级 1-1-1(哈哈哈哈)'
-            }, {
-              id: 10,
-              label: '三级 1-1-2(哈哈哈哈)'
-            }]
-          }]
-        }, {
-          id: 2,
-          label: '一级 2',
-          children: [{
-            id: 5,
-            label: '二级 2-1'
-          }, {
-            id: 6,
-            label: '二级 2-2'
-          }]
-        }, {
-          id: 3,
-          label: '一级 3',
-          children: [{
-            id: 7,
-            label: '二级 3-1'
-          }, {
-            id: 8,
-            label: '二级 3-2',
-            children: [{
-              id: 11,
-              label: '三级 3-2-1'
-            }, {
-              id: 12,
-              label: '三级 3-2-2'
-            }, {
-              id: 13,
-              label: '三级 3-2-3'
-            }]
-          }]
-        }],
-        defaultProps: {
-          children: 'children',
-          label: 'label'
-        },
+        isRootNode: false,
+        treeData: [],
         tableData: [{
           date: '2016-05-02',
           name: '王小虎',
@@ -294,6 +260,7 @@
       window.addEventListener('click', () => {
         this.showContextMenu = false;
       });
+      this.getDepartmentTree()
     },
     computed: {
       menuStyle() {
@@ -304,9 +271,50 @@
       }
     },
     methods: {
+      async getDepartmentTree() { //组织员工管理-查找部门树
+        await getDepartmentTree({
+          queryType: 1
+        }).then(res => {
+          this.treeData = res.data;
+        })
+      },
+      async saveUpdateDepartment() {
+        if (this.doAction == '1') {
+          await saveDepartment({
+            name: this.organizationForm.name,
+            parentId: this.checkTree.idStr,
+          }).then(res => {
+            if (res) {}
+          })
+        } else if (this.doAction == '2') {
+          await updateDepartmentById({
+            name: this.organizationForm.name,
+            idStr: this.checkTree.idStr,
+          }).then(res => {
+            if (res) {}
+          })
+        }
+        this.getDepartmentTree()
+        this.organizationFlag = false
+        this.organizationForm = {
+          name: '',
+        }
+        this.checkTree = {}
+      },
+      async deleteDepartmentById() {
+        await deleteDepartmentById({
+          idStr: this.checkTree.idStr
+        }).then(res => {
+          if (res) {
+            this.getDepartmentTree()
+            this.delOrganizationFlag = false
+            this.$message.success("删除成功");
+          }
+        })
+      },
       filterNode(value, data) {
         if (!value) return true;
-        return data.label.split('(')[0].indexOf(value) !== -1;
+        return data.name.split('(')[0].indexOf(value) !== -1;
       },
       handleSelectionChange(val) {
         this.selectedRows = val;
@@ -320,7 +328,26 @@
         }
         this.addEmployeeFlag = true
       },
+      findNodeByName(treeData, idStr) {
+        for (let i = 0; i < treeData.length; i++) {
+          if (treeData[i].idStr === idStr) {
+            return treeData[i].name;
+          }
+          if (treeData[i].children) {
+            let result = this.findNodeByName(treeData[i].children, idStr);
+            if (result) {
+              return result;
+            }
+          }
+        }
+        return null;
+      },
       more(data) {
+        this.checkTree = data
+        this.isRootNode = false
+        if (data.name === "中圆知产") {
+          this.isRootNode = true
+        }
         this.menuPosition.x = event.clientX;
         this.menuPosition.y = event.clientY - 60;
         this.showContextMenu = true;
@@ -334,16 +361,19 @@
         }
       },
       doSomething(action) {
+        this.doAction = action
         if (action == 1) {
+          this.organizationForm.name = ''
           this.organizationFlag = true
           this.organizationTitle = '添加组织'
         } else if (action == 2) {
           this.organizationFlag = true
           this.organizationTitle = '编辑组织'
+          this.organizationForm.name = this.checkTree.name
+
         } else if (action == 3) {
           this.delOrganizationFlag = true
         }
-        this.showContextMenu = false;
       },
     }
   };
@@ -483,6 +513,11 @@
       .tool {
         .el-input {
           margin-right: 24px;
+          width: 240px;
+
+          ::v-deep .el-input__inner {
+            height: 32px;
+          }
         }
       }
     }

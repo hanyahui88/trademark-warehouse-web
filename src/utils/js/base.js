@@ -13,8 +13,10 @@ base = {
             userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
             userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
             userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || '',
-            agencyId: localStorage.getItem('storageWhAgencyId') || '',
-            agencyName: localStorage.getItem('storageWhAgencyName') || '',
+            agencyId: 1,
+            agencyName: 1,
+            // agencyId: localStorage.getItem('storageWhAgencyId') || '',
+            // agencyName: localStorage.getItem('storageWhAgencyName') || '',
         }
     },
 

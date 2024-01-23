@@ -144,8 +144,8 @@ router.beforeEach(async (to, from, next) => {
   let storageWhAgencyId = '';
   let storageWhAgencyName = '';
   if(to.path == '/trademarkWarehouse'){
-    storageWhAgencyId = to.query.storageWhAgencyName || localStorage.getItem('storageWhAgencyId');
-    storageWhAgencyName = to.query.storageWhAgencyName || localStorage.getItem('storageWhAgencyName');
+    storageWhAgencyId = to.query.agencyId || localStorage.getItem('storageWhAgencyId');
+    storageWhAgencyName = to.query.agencyName || localStorage.getItem('storageWhAgencyName');
     localStorage.setItem('storageWhAgencyId',storageWhAgencyId);
     localStorage.setItem('storageWhAgencyName',storageWhAgencyName);
   }

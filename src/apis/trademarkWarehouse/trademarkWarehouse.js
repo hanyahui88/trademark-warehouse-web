@@ -37,3 +37,12 @@ export const addAttr = (params) => {
 export const addStore = (params) => {
   return request.post(prefix + '/warehouse/addStore', params);
 };
+
+// 根据条件获取数据.
+export const getConditionList = (params) => {
+  return request.post(prefix + '/condition/getConditionList', params);
+};
+// 保存筛选条件
+export const saveCondition = (params) => {
+  return request.post(prefix + '/condition/saveCondition', params);
+};

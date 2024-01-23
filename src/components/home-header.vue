@@ -138,3 +138,9 @@ export default {
     }
   }
 </style>
+
+<style>
+  .el-menu--collapse .el-menu .el-submenu, .el-menu--popup{
+    min-width: 120px!important;
+  }
+</style>

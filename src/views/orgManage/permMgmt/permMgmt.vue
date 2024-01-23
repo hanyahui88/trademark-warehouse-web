@@ -7,20 +7,11 @@
         添加岗位
       </div>
       <div>
-        <el-menu default-active="1" class="el-menu-vertical-demo" @select="handleSelect">
-          <el-menu-item index="1">
-            <span class="nodeLabel">菜单项一菜单项一菜单项一菜单项一菜单项一</span>
-            <span class="more" @click.stop="more(data)"></span>
+        <el-menu default-active="0" class="el-menu-vertical-demo" @select="handleSelect">
+          <el-menu-item :index="String(index)" v-for="(item, index) in menuList" :key="index">
+            <span class="nodeLabel">{{ item.name }}</span>
+            <span class="more" @click.stop="more(item)"></span>
           </el-menu-item>
-          <el-menu-item index="2">
-            <span class="nodeLabel">菜单项二</span>
-            <span class="more" @click.stop="more(data)"></span>
-          </el-menu-item>
-          <el-menu-item index="3">
-            <span class="nodeLabel">菜单项三</span>
-            <span class="more" @click.stop="more(data)"></span>
-          </el-menu-item>
-          <!-- 更多菜单项 -->
         </el-menu>
       </div>
     </div>
@@ -41,9 +32,8 @@
           <el-table-column prop="menuPermission" label="菜单权限" width="120">
             <template slot-scope="scope">
               <div class="flex-container">
-                <el-checkbox v-model="scope.row.menuPermission.checked"
-                  :disabled="scope.$index === 0 || scope.$index === 2 || scope.$index === 3 || scope.$index === 4">
-                  {{ scope.row.menuPermission.text }}
+                <el-checkbox v-model="tree" :label="scope.row.code">
+                  {{ scope.row.name }}
                 </el-checkbox>
               </div>
             </template>
@@ -51,20 +41,14 @@
           <el-table-column prop="operationPermission" label="操作权限">
             <template slot-scope="scope">
               <div class="flex-container lineB">
-                <el-checkbox-group v-model="scope.row.operationPermission">
-                  <el-checkbox label="操作1"></el-checkbox>
-                  <el-checkbox label="操作2"></el-checkbox>
-                  <el-checkbox label="操作3"></el-checkbox>
-                  <el-checkbox label="操作1"></el-checkbox>
-                  <el-checkbox label="操作2"></el-checkbox>
-                  <el-checkbox label="操作3"></el-checkbox>
-                  <el-checkbox label="操作1"></el-checkbox>
-                  <el-checkbox label="操作2"></el-checkbox>
-                  <el-checkbox label="操作3"></el-checkbox>
-                  <el-checkbox label="操作1"></el-checkbox>
-                  <el-checkbox label="操作2"></el-checkbox>
-                  <el-checkbox label="操作3"></el-checkbox>
-                </el-checkbox-group>
+                <el-checkbox v-model="tree" v-for="(item) in scope.row.children" :label="item.code" :key="item.code">
+                  {{ item.name }}
+                </el-checkbox>
+                <span v-for="(itemA, indexA) in scope.row.children" :key="indexA">
+                  <el-checkbox v-model="tree" v-for="(item) in itemA.children" :label="item.code" :key="item.code">
+                    {{ item.name }}
+                  </el-checkbox>
+                </span>
               </div>
             </template>
           </el-table-column>
@@ -77,10 +61,10 @@
             </template>
             <template slot-scope="scope">
               <div class="flex-container lineC">
-                <el-checkbox v-model="scope.row.dataPermission.checked" :disabled="true">
-                  {{ scope.row.menuPermission.text }}
+                <el-checkbox v-model="tree" :disabled="true">
+                  我的数据
                 </el-checkbox>
-                <span class="otherData" @click="otherData">他人数据</span>
+                <span class="otherData" @click="otherData(scope.row)">他人数据</span>
               </div>
             </template>
           </el-table-column>
@@ -130,11 +114,15 @@
     addRole,
     deleteRole,
     updateRole,
+    getRoleMenuAndData,
+    getMenuTree,
+
   } from '@/apis/orgManage/orgManage';
   export default {
     name: 'MenuCheckboxLayout',
     data() {
       return {
+        roleIdStr: '',
         showContextMenu: false,
         addPositionFlag: false,
         delOrganizationFlag: false,
@@ -142,42 +130,8 @@
           x: 0,
           y: 0
         },
+        menuList: [],
         selectedMenu: '',
-        data: [{
-          label: '一级 1',
-          children: [{
-            label: '二级 1-1',
-            children: [{
-              label: '三级 1-1-1'
-            }]
-          }]
-        }, {
-          label: '一级 2',
-          children: [{
-            label: '二级 2-1',
-            children: [{
-              label: '三级 2-1-1'
-            }]
-          }, {
-            label: '二级 2-2',
-            children: [{
-              label: '三级 2-2-1'
-            }]
-          }]
-        }, {
-          label: '一级 3',
-          children: [{
-            label: '二级 3-1',
-            children: [{
-              label: '三级 3-1-1'
-            }]
-          }, {
-            label: '二级 3-2',
-            children: [{
-              label: '三级 3-2-1'
-            }]
-          }]
-        }],
         defaultProps: {
           children: 'children',
           label: 'label'
@@ -186,73 +140,8 @@
           name: '',
           org: '',
         },
-        tableData: [{
-            menuPermission: {
-              checked: false,
-              text: '菜单1'
-            },
-            operationPermission: [],
-            dataPermission: {
-              checked: true,
-              text: '数据1'
-            },
-          },
-          {
-            menuPermission: {
-              checked: false,
-              text: '菜单2'
-            },
-            operationPermission: [],
-            dataPermission: {
-              checked: true,
-              text: '数据2'
-            },
-          },
-          {
-            menuPermission: {
-              checked: false,
-              text: '菜单3'
-            },
-            operationPermission: [],
-            dataPermission: {
-              checked: true,
-              text: '数据3'
-            },
-          },
-          {
-            menuPermission: {
-              checked: false,
-              text: '菜单4'
-            },
-            operationPermission: [],
-            dataPermission: {
-              checked: true,
-              text: '数据4'
-            },
-          },
-          {
-            menuPermission: {
-              checked: false,
-              text: '菜单5'
-            },
-            operationPermission: [],
-            dataPermission: {
-              checked: true,
-              text: '数据5'
-            },
-          },
-          {
-            menuPermission: {
-              checked: false,
-              text: '菜单6'
-            },
-            operationPermission: [],
-            dataPermission: {
-              checked: true,
-              text: '数据6'
-            },
-          },
-        ],
+        tableData: [],
+        tree: [],
       };
     },
     computed: {
@@ -269,13 +158,28 @@
         this.showContextMenu = false;
       });
       this.getRoleList()
+      this.getMenuTree()
+
     },
     methods: {
       async getRoleList() {
         let res = await getRoleList({
           applicantIde: this.id
         });
-        console.log(res);
+        if (res) {
+          this.menuList = res.data
+          this.roleIdStr = res.data[0].idStr
+          this.getRoleMenuAndData(res.data[0].idStr)
+        }
+      },
+      async getMenuTree() {
+        let res = await getMenuTree({
+          applicantIde: this.id
+        });
+        if (res) {
+          console.log(res.data);
+          this.tableData = res.data
+        }
       },
       doSomething(action) {
         if (action == 1) {
@@ -290,8 +194,19 @@
         this.showContextMenu = false;
       },
       handleSelect(index, indexPath) {
-        this.selectedMenu = `菜单项${index}被选中`;
-        // 根据选中的菜单项更新右侧内容
+        this.roleIdStr = this.menuList[index].idStr
+        this.getRoleMenuAndData()
+      },
+      async getRoleMenuAndData() {
+        let res = await getRoleMenuAndData({
+          roleIdStr: this.roleIdStr,
+        });
+        if (res) {
+          this.tree = []
+          res.data.menuList.forEach(element => {
+            this.tree.push(element.code)
+          });
+        }
       },
 
 
@@ -310,16 +225,15 @@
         this.showContextMenu = true;
       },
       otherData(row) {
+        console.log(row);
         const {
           href
         } = this.$router.resolve({
           path: `/otherData`,
           query: {
-            // id: row.id,
-            // paperName: this.paperName,
-            // name: row.name,
-            // examScore: row.examScore,
-            // answersTime: row.answersTime
+            idStr: row.idStr,
+            agencyId: this.roleIdStr,
+            queryType: 1,
           }
         });
         window.open(href, "_blank",
@@ -333,7 +247,7 @@
   @import '@/assets/scss/elementSelf.scss';
 
   .container {
-    height: calc(100vh - 110px);
+    height: calc(100vh - 160px);
     display: flex;
   }
 
@@ -489,6 +403,8 @@
   }
 
   ::v-deep .lineB {
+    display: inline-block;
+
     .is-checked .el-checkbox__inner {
       background: rgba(255, 114, 0, 0.15);
       border-color: rgba(255, 114, 0, 0.15);
@@ -496,6 +412,14 @@
       &::after {
         border-color: #FF7200;
       }
+    }
+
+    .el-checkbox {
+      margin-right: 60px;
+    }
+
+    .el-checkbox:last-of-type {
+      margin-right: 60px;
     }
   }
 </style>

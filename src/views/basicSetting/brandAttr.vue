@@ -1,58 +1,95 @@
 <template>
-  <div class="brandAttr">
-    <el-button class="tableAdd">添加</el-button>
+  <div v-loading="belongLabelLoading" class="brandAttr">
+    <el-button class="tableAdd" type="primary" @click="edit">
+      <img src="@/assets/images/common/addA.png" alt="" />
+      添加
+    </el-button>
     <el-table class="tableInfo" :data="tableData">
-      <el-table-column prop="date" label="编码" width="180"></el-table-column>
+      <el-table-column prop="idStr" label="编码" width="180"></el-table-column>
       <el-table-column prop="name" label="名称"></el-table-column>
-      <el-table-column prop="address" label="创建时间"></el-table-column>
-      <el-table-column prop="address">
+      <el-table-column prop="createTime" label="创建时间"></el-table-column>
+      <el-table-column prop="status">
         <template slot="header">
           展示状态
-          <el-tooltip class="item" effect="dark" content="展示状态决定分类是否在下拉列表中展示，已隐藏的分类不在下拉列表中展示，但隐藏分类并不影响历史数据中该分类数据的展示。"
-            placement="bottom">
+          <el-tooltip class="item" effect="light" content="" placement="bottom">
             <i class="el-icon-warning-outline"></i>
+            <div slot="content">
+              <div class="brandProcess" style="color: #666666;line-height: 18px;">
+                <p>展示状态决定分类是否在下拉列表中展示，已</p>
+                <p>隐藏的分类不在下拉列表中展示，但隐藏分类并</p>
+                <p>不影响历史数据中该分类数据的展示。</p>
+              </div>
+            </div>
           </el-tooltip>
         </template>
-      </el-table-column>
-      <el-table-column prop="address" label="操作">
         <template slot-scope="scope">
-          <el-button type="text" size="small" @click="edit(scope)">编辑</el-button>
-          <el-button type="text" size="small" @click="hide(scope)">隐藏</el-button>
-          <el-button type="text" size="small" @click="show(scope)">展示</el-button>
+          <div v-if="scope.row.status == '0'" class="showStatus show" @click="hide(scope.row)">
+            <img src="@/assets/images/common/open.png" alt="" />
+            展示中
+          </div>
+          <div v-if="scope.row.status == '1'" class="showStatus hide" @click="show(scope.row)">
+            <img src="@/assets/images/common/close.png" alt="" />
+            已隐藏
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column prop="address" label="操作" width="80">
+        <template slot-scope="scope">
+          <el-button style="padding-right: 60px;" type="text" size="small" @click="edit(scope.row)">编辑</el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <!-- dialog -->
     <!-- 编辑商标属性 -->
-    <el-dialog title="编辑商标属性" :visible.sync="editBrandAttrFlag" width="30%">
+    <el-dialog :title="editBrandAttrForm.name.length ?'编辑商标属性': '添加商标属性'" :visible.sync="editBrandAttrFlag" width="30%"
+      :before-close="editBrandAttrClose">
       <div>
         <el-form ref="form" :model="editBrandAttrForm" label-width="100px">
           <el-form-item label="名称：">
             <el-input v-model="editBrandAttrForm.name"></el-input>
           </el-form-item>
+          <el-form-item v-if="!editBrandAttrForm.name.length" label="展示状态：">
+            <el-select v-model="editBrandAttrForm.status" placeholder="请选择">
+              <el-option label="展示" value="0"></el-option>
+              <el-option label="隐藏" value="1"></el-option>
+            </el-select>
+          </el-form-item>
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="editBrandAttrFlag = false">确认添加</el-button>
+        <el-button type="primary" @click="saveBaseAttr">确认添加</el-button>
       </span>
     </el-dialog>
     <!-- 展示/隐藏 -->
-    <el-dialog :title="showOrHideForm.title" :visible.sync="showOrHideFlag" width="30%">
-      <div>{{ showOrHideForm.info }}</div>
-      <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="showOrHideFlag = false">确认添加</el-button>
-      </span>
+    <el-dialog :visible.sync="showOrHideFlag" width="380px" center :show-close="false" class="confirmDialog">
+      <div class="content-wrapper">
+        <img src="@/assets/images/common/warning.png" alt="" />
+        <div>
+          <div class="title">{{ showOrHideForm.title }}</div>
+          <div class="text">{{ showOrHideForm.info }}</div>
+        </div>
+      </div>
+      <div class="btn-wrapper">
+        <div class="btn cancel" @click="showOrHideFlag = false">取 消</div>
+        <div class="btn" @click="showOrHideBaseAttr()">确 认</div>
+      </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
+  import {
+    getBaseAttrList,
+    saveBaseAttr,
+    showOrHideBaseAttr
+  } from '@/apis/basicSetting/basicSetting';
   export default {
     name: '',
     components: {},
     data() {
       return {
+        belongLabelLoading: false,
         addTypeFlag: false,
         editBrandAttrFlag: false,
         showOrHideFlag: false,
@@ -60,40 +97,86 @@
           title: '',
           info: '',
         },
+        agencyId: '',
         editBrandAttrForm: {
-          name: ''
+          name: '',
+          status: '0'
         },
-        tableData: [{
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        }, {
-          date: '2016-05-04',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1517 弄'
-        }, {
-          date: '2016-05-01',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1519 弄'
-        }, {
-          date: '2016-05-03',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1516 弄'
-        }]
+        tableData: [],
+        baseAttr: {
+          idStr: '',
+          status: '0'
+        },
       };
     },
     computed: {},
     watch: {},
     created() {},
-    mounted() {},
-
+    mounted() {
+      this.agencyId = this.$route.query.id || 15308
+      this.getBaseAttrList()
+    },
     methods: {
+      async getBaseAttrList() {
+        this.belongLabelLoading = true;
+        await getBaseAttrList({
+          pageNo: 1,
+          pageSize: 1000,
+        }).then(res => {
+          this.tableData = res.data.records
+          console.log(res);
+          this.belongLabelLoading = false;
+        })
+      },
+      async saveBaseAttr() {
+        this.belongLabelLoading = true;
+        let params = {
+          name: this.editBrandAttrForm.name,
+          status: this.editBrandAttrForm.status,
+        }
+        if (this.editBrandAttrForm.idStr) {
+          params['idStr'] = this.editBrandAttrForm.idStr
+        }
+        await saveBaseAttr(params).then(res => {
+          console.log(res);
+          this.editBrandAttrFlag = false
+          this.getBaseAttrList()
+          this.belongLabelLoading = false;
+        })
+      },
+      async showOrHideBaseAttr() {
+        this.belongLabelLoading = true;
+        await showOrHideBaseAttr({
+          idStr: this.baseAttr.idStr,
+          status: this.baseAttr.status,
+        }).then(res => {
+          this.$message.success("修改成功");
+          this.showOrHideFlag = false
+          this.getBaseAttrList()
+          this.belongLabelLoading = false;
+        })
+      },
+      async editBrandAttrClose() {
+        this.editBrandAttrFlag = false
+        this.editBrandAttrForm = {
+          name: '',
+          status: '0',
+          idStr: ''
+        }
+      },
       tableAdd() {
         this.addTypeFlag = true
       },
       edit(item) {
         console.log(item);
         this.editBrandAttrFlag = true
+        if (item.name) {
+          this.editBrandAttrForm = {
+            name: item.name,
+            status: item.status,
+            idStr: item.idStr
+          }
+        }
       },
       hide(item) {
         this.showOrHideFlag = true
@@ -102,7 +185,10 @@
           info: `此操作将隐藏当前属性，确认隐藏？
             分类隐藏后将不在下拉列表中展示，并不影响历史数据。`
         }
-        console.log(item);
+        this.baseAttr = {
+          idStr: item.idStr,
+          status: '1'
+        }
       },
       show(item) {
         this.showOrHideFlag = true
@@ -110,29 +196,61 @@
           title: '展示商标属性',
           info: `此操作将展示当前属性，确认展示？`
         }
-        console.log(item);
+        this.baseAttr = {
+          idStr: item.idStr,
+          status: '0'
+        }
       },
     },
   }
 </script>
 
 <style lang='scss' scoped>
+  @import '@/assets/scss/elementSelf.scss';
+
   .brandAttr {
     .tableAdd {
       float: right;
-      padding: 8px 30px;
-      color: #e66700;
-      border-color: #e66700;
-      background-color: #fff1e6;
-      outline: none;
+
+      img {
+        width: 12px;
+        height: 12px;
+        position: relative;
+        top: 1px;
+      }
     }
 
     .tableInfo {
       padding-top: 10px;
       width: 100%;
+
+      .showStatus {
+        cursor: pointer;
+
+        img {
+          width: 30px;
+          height: 16px;
+          position: relative;
+          top: 4px;
+          margin-right: 6px;
+        }
+      }
+
+      .show {
+        color: #22CC88;
+        font-size: 12px;
+        line-height: 16px;
+      }
+
+      .hide {
+        color: #666666;
+        font-size: 12px;
+        line-height: 16px;
+      }
     }
   }
-  .el-select{
+
+  .el-select {
     width: 100%;
   }
 </style>

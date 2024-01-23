@@ -2,66 +2,89 @@
   <div v-loading="belongLabelLoading" class="belongLabel">
     <div class="tableTool">
       <div>
-        标签名称
-        <el-input v-model="input" placeholder="请输入内容"></el-input>
-        <el-button>商标类别</el-button>{{ checkedSmallType }}
+        <el-input v-model="input" @change="search" placeholder="请输入标签名称，多个请用逗号分隔，回车即可搜索" suffix-icon="el-icon-search">
+        </el-input>
+        <el-tooltip :key="intClsListCyKey" class="item" effect="light" content="" placement="bottom">
+          <el-button size="small" type="text" class="brandType" :class="checkedSmallType.length ? 'hasNice' : 'noNice'"
+            @click="handleClick">
+            {{ checkedSmallType.length ? checkedSmallType.join(',') : '商标类别' }}
+            <i :class="checkedSmallType.length ? 'el-icon-close' : 'el-icon-arrow-down'"></i>
+          </el-button>
+          <div slot="content">
+            <div class="form-info">
+              <ul class="nice-classify">
+                <li v-for="(item, index) in intClsListCy" :key="item.id" :class="{ 'active': item.active }"
+                  @click.stop="clickActive(item, index)">
+                  <span>{{ item.fullName }}</span>
+                </li>
+              </ul>
+              <div class="btn-wrapper">
+                <div class="btn cancel" @click="niceClose()">重 置</div>
+                <div class="btn" @click="niceCheck()">确 认</div>
+              </div>
+            </div>
+          </div>
+        </el-tooltip>
       </div>
-      <el-button type="primary" @click="addTag()">添加</el-button>
-    </div>
-    <div class="form-info">
-      <ul class="nice-classify">
-        <li v-for="(item, index) in intClsListCy" :key="item.id" :class="{ 'active': item.active }"
-          @click.stop="clickActive(item, index)">
-          <span>{{ item.fullName }}</span>
-        </li>
-      </ul>
-    </div>
-    <div class="label-pagination">
-      <g-pagination :query-params="labelPagination" @handlePaginationChange="handlePaginationChange"></g-pagination>
+      <el-button class="tableAdd" type="primary" @click="addTag()">
+        <img src="@/assets/images/common/addA.png" alt="" />
+        添加
+      </el-button>
     </div>
     <el-table class="tableInfo" :data="tableData">
-      <el-table-column prop="date" label="编码" width="180"></el-table-column>
+      <el-table-column prop="createBy" label="编码" width="180"></el-table-column>
       <el-table-column prop="name" label="标签名称"></el-table-column>
-      <el-table-column prop="address" label="商标类别"></el-table-column>
-      <el-table-column prop="address" label="创建时间"></el-table-column>
-      <el-table-column prop="address" label="操作">
+      <el-table-column prop="brandCategoryName" label="商标类别"></el-table-column>
+      <el-table-column prop="createTime" label="创建时间"></el-table-column>
+      <el-table-column prop="address" label="操作" width="120">
         <template slot-scope="scope">
-          <el-button type="text" size="small" @click="addTag(scope)">编辑</el-button>
-          <el-button type="text" size="small" @click="deleteLabel(scope)">删除</el-button>
+          <el-button type="text" size="small" @click="addTag(scope.row)">编辑</el-button>
+          <img style="width: 16px;height: 16px;cursor: pointer;position: relative;top: 5px;"
+            @click="deleteLabel(scope.row)" src="@/assets/images/common/icon-delete.png" alt="" />
         </template>
       </el-table-column>
     </el-table>
 
+    <div class="label-pagination">
+      <g-pagination :query-params="labelPagination" @handlePaginationChange="handlePaginationChange"></g-pagination>
+    </div>
     <!-- dialog -->
     <!-- 添加员工 -->
     <el-dialog title="添加标签" :visible.sync="addTagFlag" width="30%">
       <div>
         <el-form ref="form" :model="addTagForm" label-width="100px">
           <el-form-item label="标签名称：">
-            <el-input placeholder="请输入15字以内" v-model="addTagForm.name"></el-input>
+            <el-input placeholder="请输入15字以内" maxlength="15" v-model="addTagForm.name"></el-input>
           </el-form-item>
           <el-form-item label="商标类别：">
-            <el-select v-model="value" multiple filterable remote reserve-keyword placeholder="请选择或输入选择对应商标类别"
-              :remote-method="remoteMethod" :loading="loading">
-              <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value">
+            <el-select class="dialogBrandType" v-model="addTagForm.type" filterable remote reserve-keyword
+              placeholder="请选择或输入选择对应商标类别" :loading="loading">
+              <el-option v-for="(item,index) in intClsListCy" :key="index" :label="item.fullName" :value="item.id">
               </el-option>
             </el-select>
           </el-form-item>
-          <el-tooltip class="item" effect="dark" content="可通过输入快速查找商标类别" placement="bottom">
+          <el-tooltip class="dialogTooltip" effect="light" content="可通过输入快速查找商标类别" placement="bottom">
             <i class="el-icon-warning-outline"></i>
           </el-tooltip>
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="addTagFlag = false">确认添加</el-button>
+        <el-button type="primary" @click="saveBaseLabel">确认添加</el-button>
       </span>
     </el-dialog>
-    <!-- 添加员工 -->
-    <el-dialog title="删除标签" :visible.sync="removeTagFlag" width="30%">
-      <div>此操作将删除当前所选的标签，确认删除？</div>
-      <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="removeTagFlag = false">确认添加</el-button>
-      </span>
+    <!-- 删除员工 -->
+    <el-dialog :visible.sync="removeTagFlag" width="380px" center :show-close="false" class="confirmDialog">
+      <div class="content-wrapper">
+        <img src="@/assets/images/common/warning.png" alt="" />
+        <div>
+          <div class="title">删除标签</div>
+          <div class="text">此操作将删除当前所选的标签，确认删除？</div>
+        </div>
+      </div>
+      <div class="btn-wrapper">
+        <div class="btn cancel" @click="removeTagFlag = false">取 消</div>
+        <div class="btn" @click="deleteById()">确 认</div>
+      </div>
     </el-dialog>
   </div>
 </template>
@@ -72,6 +95,11 @@
     intClsList,
     groupsData
   } from '../constant'
+  import {
+    getBaseLabelList,
+    saveBaseLabel,
+    deleteById
+  } from '@/apis/basicSetting/basicSetting';
   export default {
     name: '',
     components: {
@@ -85,7 +113,9 @@
           name: '',
           type: ''
         },
+        delId: '',
         value: null,
+        showCloseIcon: false,
         loading: false,
         typeOptions: [],
         intClsListCy: [],
@@ -97,24 +127,10 @@
           total: 0
         },
         input: '',
+        searchName: '',
         currentPage4: 4,
-        tableData: [{
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        }, {
-          date: '2016-05-04',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1517 弄'
-        }, {
-          date: '2016-05-01',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1519 弄'
-        }, {
-          date: '2016-05-03',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1516 弄'
-        }]
+        tableData: [],
+        intClsListCyKey: 0
       };
     },
     computed: {},
@@ -122,34 +138,101 @@
     created() {},
     mounted() {
       this.intClsListCy = intClsList;
-      // this.belongLabelLoading = true;
-      // setTimeout(() => {
-      //   this.belongLabelLoading = false;
-      // }, 3000);
+      this.getBaseLabelList()
     },
 
     methods: {
+      async getBaseLabelList() {
+        this.belongLabelLoading = true;
+        let params = {
+          pageNo: this.labelPagination.pageNo,
+          pageSize: this.labelPagination.pageSize,
+        }
+        if (this.searchName.length > 0) {
+          params['name'] = this.searchName
+        }
+        if (this.checkedSmallType.length > 0) {
+          params['brandCategoryNum'] = this.checkedSmallType.join(',')
+        }
+        await getBaseLabelList(params).then(res => {
+          console.log(res);
+          this.tableData = res.data.records
+          this.labelPagination.total = res.data.current
+          this.belongLabelLoading = false;
+          this.searchName = ''
+        })
+      },
+      async saveBaseLabel() {
+        this.belongLabelLoading = true;
+        let name = ''
+        this.intClsListCy.forEach(element => {
+          if (this.addTagForm.type == element.id) {
+            name = element.value
+          }
+        });
+        let params = {
+          name: this.addTagForm.name,
+          brandCategoryName: name,
+          brandCategoryNum: this.addTagForm.type,
+        }
+        if (this.addTagForm.idStr) {
+          params['idStr'] = this.addTagForm.idStr
+        }
+        await saveBaseLabel(params).then(res => {
+          this.getBaseLabelList()
+          this.addTagFlag = false;
+          this.belongLabelLoading = false;
+        })
+      },
+      async deleteById() {
+        this.belongLabelLoading = true;
+        await deleteById({
+          idStr: this.delId
+        }).then(res => {
+          if (res) {
+            this.getBaseLabelList()
+            this.removeTagFlag = false
+            this.$message.success("删除成功");
+            this.belongLabelLoading = false;
+          }
+        })
+      },
+      search() {
+        this.searchName = this.input
+        this.getBaseLabelList()
+
+      },
       addTag(item) {
         this.addTagFlag = true
-        console.log(item);
+        this.addTagForm = {
+          name: item.name,
+          type: Number(item.brandCategoryNum),
+          idStr: item.idStr
+        }
       },
       deleteLabel(item) {
+        this.delId = item.idStr
         this.removeTagFlag = true
         console.log(item);
       },
       handlePaginationChange(params) {
-        console.log({
-          ...params
+        this.getBaseLabelList()
+      },
+      handleClick() {
+        this.checkedSmallType = []
+      },
+      niceClose() {
+        this.checkedSmallType = []
+        this.intClsListCy.forEach(element => {
+          element.active = false
         });
+        this.getBaseLabelList()
+        this.intClsListCyKey++
       },
-      remoteMethod(query) {
-        if (query !== '') {
-          this.loading = true;
-        } else {
-          this.typeOptions = [];
-        }
+      niceCheck() {
+        this.getBaseLabelList()
+        this.intClsListCyKey++
       },
-
       // 点大类
       clickActive(item, index) {
         if (item.active) {
@@ -171,6 +254,8 @@
 </script>
 
 <style lang='scss' scoped>
+  @import '@/assets/scss/elementSelf.scss';
+
   .belongLabel {
     .tableTool {
       display: flex;
@@ -178,7 +263,49 @@
       justify-content: space-between;
 
       ::v-deep .el-input {
-        width: 200px;
+        width: 380px;
+        height: 32px;
+        font-size: 12px;
+        margin-right: 16px;
+
+        .el-input__inner {
+          height: 32px;
+        }
+
+        .el-input__suffix-inner {
+          position: relative;
+          top: -2px;
+        }
+      }
+
+      .brandType {
+        width: unset;
+        box-sizing: border-box;
+        padding: 0 10px;
+        height: 32px;
+        background: #FFFFFF;
+        border-radius: 2px;
+        border: 1px solid #DDDDDD;
+      }
+
+      ::v-deep .noNice {
+        color: #666;
+      }
+
+      ::v-deep .hasNice {
+        color: #FF7200;
+        background: rgba(255, 114, 0, 0.1);
+      }
+
+      .tableAdd {
+        float: right;
+
+        img {
+          width: 12px;
+          height: 12px;
+          position: relative;
+          top: 1px;
+        }
       }
     }
 
@@ -207,10 +334,12 @@
     li {
       float: left;
       cursor: pointer;
+      margin: 4px;
 
       span {
         width: 96px;
         height: 32px;
+        box-sizing: border-box;
         line-height: 32px;
         padding-left: 8px;
         border: 1px solid #e4e4e4;
@@ -223,9 +352,9 @@
 
     .active span {
       position: relative;
-      background: #ff7200;
+      background: rgba(255, 114, 0, 0.1);
       border-radius: 1px 0px 0px 0px;
-      color: #fff;
+      color: #FF7200;
     }
 
     .haveData {
@@ -233,5 +362,19 @@
       color: #ff7200;
       background: #FFF0E5;
     }
+  }
+
+  .form-info {
+    width: 950px;
+  }
+
+  .dialogBrandType {
+    width: calc(100% - 30px) !important;
+  }
+
+  .dialogTooltip {
+    position: absolute;
+    bottom: 120px;
+    right: 20px;
   }
 </style>

@@ -9,7 +9,7 @@
           <span slot="title">所属标签</span>
         </el-menu-item>
         <el-menu-item index="3">
-          <span slot="title">字库属性</span>
+          <span slot="title">子库属性</span>
         </el-menu-item>
       </el-menu>
     </div>
@@ -34,7 +34,7 @@
     },
     data() {
       return {
-        active:'1'
+        active: '3'
       };
     },
     computed: {},
@@ -43,25 +43,53 @@
     mounted() {},
 
     methods: {
-    handleSelect (index) {
-      this.active = index;
-    }
-  },
+      handleSelect(index) {
+        this.active = index;
+      }
+    },
   }
 </script>
 
 <style lang='scss' scoped>
+  @import '@/assets/scss/elementSelf.scss';
+
   #basicSetting {
     height: calc(100vh - 110px);
     display: flex;
     flex-direction: row;
     font-size: 12px;
 
-    .tradeMenu {
+    ::v-deep .tradeMenu {
       display: inline-block;
-      width: 20%;
+      width: 260px;
       height: 100%;
       background-color: #fff;
+      flex-shrink: 0;
+      padding-top: 12px;
+
+      .el-menu-item {
+        height: 34px;
+        line-height: 34px;
+        padding-left: 40px !important;
+      }
+
+      .el-menu-item.is-active::before {
+        content: '';
+        /* 内容必须有一个非空值 */
+        display: block;
+        width: 2px;
+        height: 14px;
+        background: #FF7200;
+        position: absolute;
+        top: 50%;
+        left: 30px;
+        transform: translateY(-50%);
+      }
+
+      .el-menu-item:hover,
+      .el-menu-item:focus {
+        background-color: #fff;
+      }
     }
 
     .basicSettingTable {

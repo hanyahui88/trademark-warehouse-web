@@ -3,12 +3,12 @@
     <div class="header">
       <div class="left-part">
         <span class="left-part-title">选择可查看的部门</span>
-        <el-tree :data="treeData" node-key="id" show-checkbox @check-change="handleCheckChange"
+        <el-tree :data="treeData" node-key="id" :props="{label:'name'}" show-checkbox @check-change="handleCheckChange"
           :expand-on-click-node="false"></el-tree>
       </div>
       <div class="right-part">
         <div>
-          <span class="right-part-title">选择可查看的部门</span>
+          <span class="right-part-title">选择可查看的员工</span>
           <span class="SNOP">已选 <span>2</span> 人</span>
         </div>
         <el-table :data="tableData" style="width: 100%" @selection-change="handleSelectionChange">
@@ -28,46 +28,15 @@
 </template>
 
 <script>
+  import {
+    getDepartmentDataTree
+  } from '@/apis/orgManage/orgManage';
   export default {
     name: '',
     components: {},
     data() {
       return {
-        treeData: [{
-          label: '一级 1',
-          children: [{
-            label: '二级 1-1',
-            children: [{
-              label: '三级 1-1-1'
-            }]
-          }]
-        }, {
-          label: '一级 2',
-          children: [{
-            label: '二级 2-1',
-            children: [{
-              label: '三级 2-1-1'
-            }]
-          }, {
-            label: '二级 2-2',
-            children: [{
-              label: '三级 2-2-1'
-            }]
-          }]
-        }, {
-          label: '一级 3',
-          children: [{
-            label: '二级 3-1',
-            children: [{
-              label: '三级 3-1-1'
-            }]
-          }, {
-            label: '二级 3-2',
-            children: [{
-              label: '三级 3-2-1'
-            }]
-          }]
-        }],
+        treeData: [],
         tableData: [{
           date: '2016-05-02',
           name: '王小虎',
@@ -91,16 +60,33 @@
     computed: {},
     watch: {},
     created() {},
-    mounted() {},
-
+    mounted() {
+      this.getDepartmentDataTree()
+    },
     methods: {
+      async getDepartmentDataTree() {
+        let params = {
+          agencyId: 1,
+          queryType: 1
+        }
+        if (params.agencyId == '1') {
+          params['roleIdStr'] = 'Pj'
+        } else if (agencyId == '2') {
+          params['userIdStr'] = 1111111111
+        }
+        let res = await getDepartmentDataTree(params);
+        if (res) {
+          this.treeData = res.data
+          console.log(res.data);
+        }
+      },
       handleSelectionChange(val) {
         this.selectedRows = val;
       },
       handleCheckChange(data, checked, indeterminate) {
         console.log(data, checked, indeterminate);
       },
-      closeWindow () {
+      closeWindow() {
         window.close();
       }
     },

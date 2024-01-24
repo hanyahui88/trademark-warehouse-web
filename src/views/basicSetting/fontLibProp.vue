@@ -7,7 +7,7 @@
     <el-table class="tableInfo" :data="tableData">
       <el-table-column prop="idStr" label="编码" width="180"></el-table-column>
       <el-table-column prop="name" label="名称"></el-table-column>
-      <el-table-column prop="departmentIds" label="负责部门"></el-table-column>
+      <el-table-column prop="departmentNames" label="负责部门"></el-table-column>
       <el-table-column prop="createTime" label="创建时间"></el-table-column>
       <el-table-column prop="address" label="操作" width="120">
         <template slot-scope="scope">
@@ -98,7 +98,7 @@
       async getBaseWarehouseList() {
         await getBaseWarehouseList({
           pageNo: 1,
-          pageSize: 1000,
+          pageSize: 500,
         }).then(res => {
           this.tableData = res.data.records
         })

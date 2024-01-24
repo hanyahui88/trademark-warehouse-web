@@ -9,14 +9,15 @@
       <div class="right-part">
         <div>
           <span class="right-part-title">选择可查看的员工</span>
-          <span class="SNOP">已选 <span>2</span> 人</span>
+          <span class="SNOP">已选 <span>{{ selectedRows.length }}</span> 人</span>
         </div>
         <el-table :data="tableData" style="width: 100%" @selection-change="handleSelectionChange">
-          <el-table-column type="selection" width="55"></el-table-column>
-          <el-table-column prop="date" label="员工姓名"></el-table-column>
-          <el-table-column prop="name" label="所属部门"></el-table-column>
-          <el-table-column prop="name" label="所属岗位"></el-table-column>
-          <el-table-column prop="name" label="登录账号"></el-table-column>
+          <el-table-column type="selection" width="55">
+          </el-table-column>
+          <el-table-column prop="name" label="员工姓名"></el-table-column>
+          <el-table-column prop="departmentName" label="所属部门"></el-table-column>
+          <el-table-column prop="roleName" label="所属岗位"></el-table-column>
+          <el-table-column prop="phone" label="登录账号"></el-table-column>
         </el-table>
       </div>
     </div>
@@ -31,29 +32,16 @@
   import {
     getDepartmentDataTree
   } from '@/apis/orgManage/orgManage';
+  import {
+    getUserPageList,
+  } from '@/apis/basicSetting/basicSetting';
   export default {
     name: '',
     components: {},
     data() {
       return {
         treeData: [],
-        tableData: [{
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        }, {
-          date: '2016-05-04',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1517 弄'
-        }, {
-          date: '2016-05-01',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1519 弄'
-        }, {
-          date: '2016-05-03',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1516 弄'
-        }],
+        tableData: [],
         selectedRows: [],
       };
     },
@@ -77,8 +65,20 @@
         let res = await getDepartmentDataTree(params);
         if (res) {
           this.treeData = res.data
+          this.checkTree = this.treeData[0]
+          this.getUserPageList()
           console.log(res.data);
         }
+      },
+      async getUserPageList() {
+        await getUserPageList({
+          pageSize: 500,
+          pageNo: 1,
+          parentId: this.checkTree.idStr
+        }).then(res => {
+          this.tableData = res.data.records
+          console.log(res);
+        })
       },
       handleSelectionChange(val) {
         this.selectedRows = val;

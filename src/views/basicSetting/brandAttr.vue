@@ -121,7 +121,7 @@
         this.belongLabelLoading = true;
         await getBaseAttrList({
           pageNo: 1,
-          pageSize: 1000,
+          pageSize: 500,
         }).then(res => {
           this.tableData = res.data.records
           console.log(res);

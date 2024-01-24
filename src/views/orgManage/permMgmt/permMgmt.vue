@@ -81,8 +81,8 @@
           </el-form-item>
           <el-form-item label="所属组织：">
             <el-select v-model="form.org" placeholder="请选择活动区域">
-              <el-option label="区域一" value="shanghai"></el-option>
-              <el-option label="区域二" value="beijing"></el-option>
+              <el-option v-for="(item, index) in depList" :key="index" :label="item.name" :value="item.idStr">
+              </el-option>
             </el-select>
           </el-form-item>
         </el-form>
@@ -118,6 +118,9 @@
     getMenuTree,
 
   } from '@/apis/orgManage/orgManage';
+  import {
+    getDepartmentList,
+  } from '@/apis/basicSetting/basicSetting';
   export default {
     name: 'MenuCheckboxLayout',
     data() {
@@ -126,10 +129,12 @@
         showContextMenu: false,
         addPositionFlag: false,
         delOrganizationFlag: false,
+        mustNeedClear: false,
         menuPosition: {
           x: 0,
           y: 0
         },
+        depList: [],
         menuList: [],
         selectedMenu: '',
         defaultProps: {
@@ -159,14 +164,27 @@
       });
       this.getRoleList()
       this.getMenuTree()
-
+    },
+    watch: {
+      tree(newValue, oldValue) {
+        if (newValue.length > 0 && oldValue.length > 0 && !this.mustNeedClear) {
+          this.$emit('treeChangeFn', true)
+        }
+      }
     },
     methods: {
+      async getDepartmentList() {
+        await getDepartmentList({
+          queryType: 1 //查询类型（1.岗位数据权限，2、员工数据权限）
+        }).then(res => {
+          this.depList = res.data
+        })
+      },
       async getRoleList() {
         let res = await getRoleList({
           applicantIde: this.id
         });
-        if (res) {
+        if (res.data.length > 0) {
           this.menuList = res.data
           this.roleIdStr = res.data[0].idStr
           this.getRoleMenuAndData(res.data[0].idStr)
@@ -226,6 +244,7 @@
       },
       otherData(row) {
         console.log(row);
+        this.$emit('treeChangeFn', true)
         const {
           href
         } = this.$router.resolve({
@@ -238,6 +257,10 @@
         });
         window.open(href, "_blank",
           "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
+      },
+      clearTree() {
+        this.mustNeedClear = true
+        this.getRoleMenuAndData()
       }
     }
   };

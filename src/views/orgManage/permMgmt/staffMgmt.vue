@@ -4,43 +4,18 @@
       <!-- 左侧菜单组件 -->
       <div class="menu">
         <div>
-          <el-select v-model="value" multiple filterable remote reserve-keyword placeholder="请输入员工姓名/登录账号"
+          <el-select v-model="searchValue" multiple filterable remote reserve-keyword placeholder="请输入员工姓名/登录账号"
             :remote-method="remoteMethod" :loading="loading">
             <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value">
             </el-option>
           </el-select>
-          <el-menu default-active="1" class="el-menu-vertical-demo" @select="handleSelect">
-            <el-menu-item index="1">
+          <el-menu :default-active="defaultActive" class="el-menu-vertical-demo" @select="handleSelect">
+            <el-menu-item :index="item.userIdStr" v-for="(item, index) in userPageList" :key="index">
               <div class="staffItem">
-                <span class="name">张三</span>
-                <span class="phone">12312312312</span>
+                <span class="name">{{ item.name }}</span>
+                <span class="phone">{{ item.phone }}</span>
               </div>
             </el-menu-item>
-            <el-menu-item index="2">
-              <div class="staffItem">
-                <span class="name">张三</span>
-                <span class="phone">12312312312</span>
-              </div>
-            </el-menu-item>
-            <el-menu-item index="3">
-              <div class="staffItem">
-                <span class="name">张三</span>
-                <span class="phone">12312312312</span>
-              </div>
-            </el-menu-item>
-            <el-menu-item index="4">
-              <div class="staffItem">
-                <span class="name">张三</span>
-                <span class="phone">12312312312</span>
-              </div>
-            </el-menu-item>
-            <el-menu-item index="5">
-              <div class="staffItem">
-                <span class="name">张三</span>
-                <span class="phone">12312312312</span>
-              </div>
-            </el-menu-item>
-            <!-- 更多菜单项 -->
           </el-menu>
         </div>
       </div>
@@ -51,13 +26,13 @@
         <div>
           <p class="basicInfo">
             <span class="title">员工姓名：</span>
-            <span class="info">张飞</span>
+            <span class="info">{{ userCheckObj.name }}</span>
             <span class="title">所属岗位：</span>
-            <span class="info">策划师</span>
+            <span class="info">{{userCheckObj.roleName }}</span>
             <span class="title">所属部门：</span>
-            <span class="info">策划一部</span>
+            <span class="info">{{userCheckObj.departmentName }}</span>
             <span class="title">手机号：</span>
-            <span class="info">15095388888</span>
+            <span class="info">{{userCheckObj.phone }}</span>
           </p>
           <span
             style="display: inline-block;font-size: 14px;font-family: MicrosoftYaHei, MicrosoftYaHei;font-weight: bold;color: #333333;line-height: 18px;margin-bottom: 16px;">权限设置</span>
@@ -65,9 +40,8 @@
             <el-table-column prop="menuPermission" label="菜单权限" width="120">
               <template slot-scope="scope">
                 <div class="flex-container">
-                  <el-checkbox v-model="scope.row.menuPermission.checked"
-                    :disabled="scope.$index === 0 || scope.$index === 2 || scope.$index === 3 || scope.$index === 4">
-                    {{ scope.row.menuPermission.text }}
+                  <el-checkbox v-model="tree" :label="scope.row.code">
+                    {{ scope.row.name }}
                   </el-checkbox>
                 </div>
               </template>
@@ -75,20 +49,14 @@
             <el-table-column prop="operationPermission" label="操作权限">
               <template slot-scope="scope">
                 <div class="flex-container lineB">
-                  <el-checkbox-group v-model="scope.row.operationPermission">
-                    <el-checkbox label="操作1"></el-checkbox>
-                    <el-checkbox label="操作2"></el-checkbox>
-                    <el-checkbox label="操作3"></el-checkbox>
-                    <el-checkbox label="操作1"></el-checkbox>
-                    <el-checkbox label="操作2"></el-checkbox>
-                    <el-checkbox label="操作3"></el-checkbox>
-                    <el-checkbox label="操作1"></el-checkbox>
-                    <el-checkbox label="操作2"></el-checkbox>
-                    <el-checkbox label="操作3"></el-checkbox>
-                    <el-checkbox label="操作1"></el-checkbox>
-                    <el-checkbox label="操作2"></el-checkbox>
-                    <el-checkbox label="操作3"></el-checkbox>
-                  </el-checkbox-group>
+                  <el-checkbox v-model="tree" v-for="(item) in scope.row.children" :label="item.code" :key="item.code">
+                    {{ item.name }}
+                  </el-checkbox>
+                  <span v-for="(itemA, indexA) in scope.row.children" :key="indexA">
+                    <el-checkbox v-model="tree" v-for="(item) in itemA.children" :label="item.code" :key="item.code">
+                      {{ item.name }}
+                    </el-checkbox>
+                  </span>
                 </div>
               </template>
             </el-table-column>
@@ -96,20 +64,16 @@
               <template slot="header">
                 <div class="flex-container">
                   <span>数据权限</span>
-                  <span class="otherData">批量设置</span>
+                  <span class="otherData" @click="otherData">批量设置</span>
                 </div>
               </template>
               <template slot-scope="scope">
                 <div class="flex-container lineC">
-                  <el-checkbox v-model="scope.row.dataPermission.checked" :disabled="true">
-                    {{ scope.row.menuPermission.text }}
+                  <el-checkbox v-model="tree" :disabled="true">
+                    我的数据
                   </el-checkbox>
-                  <span class="otherData" @click="otherData">他人数据</span>
+                  <span class="otherData" @click="otherData(scope.row)">他人数据</span>
                 </div>
-                <span class="tableTip" v-if="scope.row.menuPermission.text === '菜单1'">
-                  <i class="el-icon-warning-outline"></i>
-                  已设置策划一部等2个部门下共10人
-                </span>
               </template>
             </el-table-column>
           </el-table>
@@ -120,17 +84,31 @@
 </template>
 
 <script>
+  import {
+    getUserPageList,
+  } from '@/apis/basicSetting/basicSetting';
+  import {
+    getMenuTree,
+    getUserMenuAndData,
+    updateUserMenuAndData
+  } from '@/apis/orgManage/orgManage';
   export default {
     name: 'staffMgmt',
     data() {
       return {
         showContextMenu: false,
         addPositionFlag: false,
+        mustNeedClear: false,
         menuPosition: {
           x: 0,
           y: 0
         },
-        selectedMenu: '',
+        searchValue: '',
+        defaultActive: '',
+        loading: false,
+        options: [],
+        userCheckObj: {},
+        userPageList: [],
         data: [{
           label: '一级 1',
           children: [{
@@ -170,93 +148,90 @@
           children: 'children',
           label: 'label'
         },
-        tableData: [{
-            menuPermission: {
-              checked: false,
-              text: '菜单1'
-            },
-            operationPermission: [],
-            dataPermission: {
-              checked: true,
-              text: '数据1'
-            },
-          },
-          {
-            menuPermission: {
-              checked: false,
-              text: '菜单2'
-            },
-            operationPermission: [],
-            dataPermission: {
-              checked: true,
-              text: '数据2'
-            },
-          },
-          {
-            menuPermission: {
-              checked: false,
-              text: '菜单3'
-            },
-            operationPermission: [],
-            dataPermission: {
-              checked: true,
-              text: '数据3'
-            },
-          },
-          {
-            menuPermission: {
-              checked: false,
-              text: '菜单4'
-            },
-            operationPermission: [],
-            dataPermission: {
-              checked: true,
-              text: '数据4'
-            },
-          },
-          {
-            menuPermission: {
-              checked: false,
-              text: '菜单5'
-            },
-            operationPermission: [],
-            dataPermission: {
-              checked: true,
-              text: '数据5'
-            },
-          },
-          {
-            menuPermission: {
-              checked: false,
-              text: '菜单6'
-            },
-            operationPermission: [],
-            dataPermission: {
-              checked: true,
-              text: '数据6'
-            },
-          },
-        ],
+        roleIdStr: '',
+        tableData: [],
+        tree: [],
       };
     },
     computed: {},
+    watch: {
+      tree(newValue, oldValue) {
+        if (newValue.length > 0 && oldValue.length > 0 && !this.mustNeedClear) {
+          this.$emit('treeChangeFn', true)
+        }
+      }
+    },
     mounted() {
       // 监听全局点击事件，用于关闭右键菜单
       window.addEventListener('click', () => {
         this.showContextMenu = false;
       });
+      this.getUserPageList()
+      this.getMenuTree()
     },
     methods: {
-      handleSelect(index, indexPath) {
-        this.selectedMenu = `菜单项${index}被选中`;
-        // 根据选中的菜单项更新右侧内容
+      async getUserPageList() {
+        let params = {
+          pageSize: 500,
+          pageNo: 1,
+        }
+        await getUserPageList(params).then(res => {
+          this.userPageList = res.data.records
+          this.defaultActive = this.userPageList[0].userIdStr
+          this.roleIdStr = this.defaultActive
+          this.userCheckObj = this.userPageList[0]
+          this.getUserMenuAndData()
+        })
       },
-      remoteMethod(query) {
+      async getMenuTree() {
+        let res = await getMenuTree({
+          applicantIde: this.id
+        });
+        if (res) {
+          console.log(res.data);
+          this.tableData = res.data
+        }
+      },
+      handleSelect(index, indexPath) {
+        this.userPageList.forEach(element => {
+          if (element.userIdStr === index) {
+            this.userCheckObj = element
+            this.roleIdStr = element.userIdStr
+          }
+        });
+        this.getUserMenuAndData()
+      },
+      async remoteMethod(query) {
+        console.log(query);
         if (query !== '') {
           this.loading = true;
+          this.searchValue = query
+          let params = {
+            pageSize: 500,
+            pageNo: 1,
+            vague: query
+          }
+          await getUserPageList(params).then(res => {
+            this.options = res.data.records
+          })
         } else {
-          this.options = [];
+          this.options = []
         }
+      },
+      async getUserMenuAndData() {
+        let res = await getUserMenuAndData({
+          userIdStr: this.roleIdStr,
+        });
+        if (res) {
+          this.tree = []
+          res.data.menuList.forEach(element => {
+            this.tree.push(element.code)
+          });
+        }
+      },
+      clearTree() {
+        this.mustNeedClear = true
+        this.getUserMenuAndData()
       },
       handleCheckChange(data, checked, indeterminate) {
         console.log(data, checked, indeterminate);
@@ -337,8 +312,9 @@
           cursor: pointer;
         }
       }
+
       ::v-deep .el-input,
-      ::v-deep .el-input__inner{
+      ::v-deep .el-input__inner {
         width: 100%;
       }
     }
@@ -408,13 +384,11 @@
           border-color: #E4E4E4;
         }
       }
-
-      .el-checkbox__label {
-        color: #222;
-      }
     }
 
     ::v-deep .lineB {
+      display: inline-block;
+
       .is-checked .el-checkbox__inner {
         background: rgba(255, 114, 0, 0.15);
         border-color: rgba(255, 114, 0, 0.15);
@@ -422,6 +396,14 @@
         &::after {
           border-color: #FF7200;
         }
+      }
+
+      .el-checkbox {
+        margin-right: 60px;
+      }
+
+      .el-checkbox:last-of-type {
+        margin-right: 60px;
       }
     }
   }

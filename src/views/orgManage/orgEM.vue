@@ -5,7 +5,7 @@
       <el-input style="display: inline-block;margin-bottom: 20px;" placeholder="输入组织关键字" v-model="filterText">
       </el-input>
       <el-tree :data="treeData" :props="{ label: 'name' }" :filter-node-method="filterNode" node-key="id" ref="tree"
-        highlight-current default-expand-all>
+        highlight-current default-expand-all @node-click="handleNodeClick">
         <span class="custom-tree-node" slot-scope="{ node, data }">
           <span class="nodeLabel">{{ node.label }}</span>
           <span class="more" @click.stop="more(data)"></span>
@@ -24,7 +24,7 @@
     <div class="main-content">
       <div class="toolBox">
         <div class="selectPath">
-          已选：中圆知产 >> 商务部 >> 商务一部
+          已选：{{ allParentNames }}
         </div>
         <div class="tool">
           <el-input placeholder="输入员工姓名/账号/邮箱..." v-model="tabelSearchText" clearable suffix-icon="el-icon-search">
@@ -33,7 +33,7 @@
             <el-button type="primary">
               批量操作<i class="el-icon-arrow-down el-icon--right"></i>
             </el-button>
-            <el-dropdown-menu slot="dropdown">
+            <el-dropdown-menu slot="dropdown" style="width: 100px;">
               <el-dropdown-item command="move">移动员工</el-dropdown-item>
               <el-dropdown-item command="delete">删除员工</el-dropdown-item>
             </el-dropdown-menu>
@@ -45,15 +45,14 @@
         :default-sort="{ prop: 'date', order: 'descending' }">
         <el-table-column type="selection" width="55">
         </el-table-column>
-        <el-table-column prop="date" label="员工姓名"></el-table-column>
-        <el-table-column prop="name" label="所属部门"></el-table-column>
-        <el-table-column prop="name" label="所属岗位"></el-table-column>
-        <el-table-column prop="name" label="登录账号"></el-table-column>
-        <el-table-column prop="name" label="手机号"></el-table-column>
-        <el-table-column prop="name" label="邮箱"></el-table-column>
-        <el-table-column prop="name" label="操作邮箱">
+        <el-table-column prop="name" label="员工姓名"></el-table-column>
+        <el-table-column prop="departmentName" label="所属部门"></el-table-column>
+        <el-table-column prop="roleName" label="所属岗位"></el-table-column>
+        <el-table-column prop="phone" label="登录账号"></el-table-column>
+        <el-table-column prop="email" label="邮箱"></el-table-column>
+        <el-table-column label="操作">
           <template slot-scope="scope">
-            <el-button type="text" size="small" @click="addEmployee(scope)">编辑</el-button>
+            <el-button type="text" size="small" @click="addEmployee(scope.row)">编辑</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -77,32 +76,32 @@
           <el-form-item label="登录密码：" prop="loginPassword" :rules="[
               { required: true, message: '登录密码不能为空', trigger: 'blur' },
             ]">
-            <el-input v-model="addEmployeeForm.loginPassword"></el-input>
+            <el-input type="password" v-model="addEmployeeForm.loginPassword"></el-input>
           </el-form-item>
           <el-form-item label="确认密码：" prop="confirmPassword" :rules="[
               { required: true, message: '确认密码不能为空', trigger: 'blur' },
             ]">
-            <el-input v-model="addEmployeeForm.confirmPassword"></el-input>
+            <el-input type="password" v-model="addEmployeeForm.confirmPassword"></el-input>
           </el-form-item>
           <el-form-item label="邮箱：">
             <el-input v-model="addEmployeeForm.email"></el-input>
           </el-form-item>
           <el-form-item label="所属部门：">
             <el-select v-model="addEmployeeForm.department" placeholder="请选择活动区域">
-              <el-option label="区域一" value="shanghai"></el-option>
-              <el-option label="区域二" value="beijing"></el-option>
+              <el-option v-for="(item, index) in departmentList" :key="index" :label="item.name" :value="item.idStr">
+              </el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="所属岗位：">
             <el-select v-model="addEmployeeForm.position" placeholder="请选择活动区域">
-              <el-option label="区域一" value="shanghai"></el-option>
-              <el-option label="区域二" value="beijing"></el-option>
+              <el-option v-for="(item, index) in menuList" :key="index" :label="item.name" :value="item.idStr">
+              </el-option>
             </el-select>
           </el-form-item>
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="addEmployeeFlag = false">确认添加</el-button>
+        <el-button type="primary" @click="saveUser()">确认添加</el-button>
       </span>
     </el-dialog>
     <!-- 添加/编辑组织 -->
@@ -128,24 +127,24 @@
       <div>
         <el-form ref="form" :model="moveEmployeeForm" label-width="100px">
           <el-form-item label="所选员工：">
-            <span>20</span>名
+            <span>{{ selectedRows.length }}</span>名
           </el-form-item>
           <el-form-item label="所属部门：">
             <el-select v-model="moveEmployeeForm.department" placeholder="请选择活动区域">
-              <el-option label="区域一" value="shanghai"></el-option>
-              <el-option label="区域二" value="beijing"></el-option>
+              <el-option v-for="(item, index) in departmentList" :key="index" :label="item.name" :value="item.idStr">
+              </el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="所属岗位：">
             <el-select v-model="moveEmployeeForm.position" placeholder="请选择活动区域">
-              <el-option label="区域一" value="shanghai"></el-option>
-              <el-option label="区域二" value="beijing"></el-option>
+              <el-option v-for="(item, index) in menuList" :key="index" :label="item.name" :value="item.idStr">
+              </el-option>
             </el-select>
           </el-form-item>
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="moveEmployeeForm = false">确认移动</el-button>
+        <el-button type="primary" @click="batchMoveUser()">确认移动</el-button>
       </span>
     </el-dialog>
     <!-- 删除员工 -->
@@ -159,7 +158,7 @@
       </div>
       <div class="btn-wrapper">
         <div class="btn cancel" @click="delEmployeeFlag = false">取 消</div>
-        <div class="btn" @click="delEmployeeFlag = false">确 认</div>
+        <div class="btn" @click="batchDeleteUser()">确 认</div>
       </div>
     </el-dialog>
     <!-- 删除组织 -->
@@ -182,8 +181,8 @@
 <script>
   import {
     findUserById,
-    userPage,
-    userSave,
+    getUserPageList,
+    saveUser,
     batchDeleteUser,
     batchMoveUser,
     getDepartmentList,
@@ -192,10 +191,15 @@
     updateDepartmentById,
     deleteDepartmentById,
   } from '@/apis/basicSetting/basicSetting';
+  import {
+    getRoleList,
+
+  } from '@/apis/orgManage/orgManage';
   export default {
     name: 'MyComponent',
     data() {
       return {
+        allParentNames: '中圆知产',
         filterText: '',
         tabelSearchText: '',
         addEmployeeFlag: false,
@@ -216,13 +220,14 @@
           name: '',
         },
         addEmployeeForm: {
+          idStr: '',
           employeeName: '',
           loginAccount: '',
           loginPassword: '',
           confirmPassword: '',
           email: '',
           department: '',
-          position: '',
+          position: 'none',
         },
         moveEmployeeForm: {
           department: '',
@@ -230,24 +235,10 @@
         },
         isRootNode: false,
         treeData: [],
-        tableData: [{
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        }, {
-          date: '2016-05-04',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1517 弄'
-        }, {
-          date: '2016-05-01',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1519 弄'
-        }, {
-          date: '2016-05-03',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1516 弄'
-        }],
-        selectedRows: []
+        tableData: [],
+        selectedRows: [],
+        departmentList: [],
+        menuList: [],
       };
     },
     watch: {
@@ -261,6 +252,7 @@
         this.showContextMenu = false;
       });
       this.getDepartmentTree()
+      this.getRoleList()
     },
     computed: {
       menuStyle() {
@@ -271,11 +263,27 @@
       }
     },
     methods: {
+      async getRoleList() {
+        let res = await getRoleList({
+          applicantIde: this.id
+        });
+        if (res) {
+          this.menuList = res.data
+          this.menuList.unshift({
+            name: '请选择...',
+            idStr: 'none'
+          })
+        }
+      },
       async getDepartmentTree() { //组织员工管理-查找部门树
         await getDepartmentTree({
           queryType: 1
         }).then(res => {
           this.treeData = res.data;
+          this.checkTree = this.treeData[0]
+          this.departmentList = this.extractIdsAndNames(this.treeData)
+          this.addEmployeeForm.department = this.treeData[0].idStr
+          this.getUserPageList()
         })
       },
       async saveUpdateDepartment() {
@@ -312,6 +320,98 @@
           }
         })
       },
+      async getUserPageList() {
+        await getUserPageList({
+          pageSize: 500,
+          pageNo: 1,
+          parentId: this.checkTree.idStr
+        }).then(res => {
+          this.tableData = res.data.records
+          console.log(res);
+        })
+      },
+      async saveUser() {
+        if (this.addEmployeeForm.loginPassword != this.addEmployeeForm.confirmPassword) {
+          this.$message.warning("两次输入密码不一致");
+          return
+        }
+        let params = {
+          name: this.addEmployeeForm.employeeName,
+          phone: this.addEmployeeForm.loginAccount,
+          password: this.addEmployeeForm.loginPassword,
+          rePassword: this.addEmployeeForm.confirmPassword,
+          email: this.addEmployeeForm.email,
+          departmentId: this.addEmployeeForm.department,
+        }
+        console.log(this.addEmployeeForm.position);
+        if (this.addEmployeeForm.position.length > 0 && this.addEmployeeForm.position != 'none') {
+          params['roleId'] = this.addEmployeeForm.position
+        }
+        if (this.addEmployeeForm.idStr&&this.addEmployeeForm.idStr.length > 0) {
+          params['idStr'] = this.addEmployeeForm.idStr
+        }
+        await saveUser(params).then(res => {
+          console.log(res);
+        })
+        this.getUserPageList()
+        this.addEmployeeFlag = false
+        this.addEmployeeForm = {
+          idStr: '',
+          employeeName: '',
+          loginAccount: '',
+          loginPassword: '',
+          confirmPassword: '',
+          email: '',
+          department: '',
+          position: 'none',
+        }
+        this.addEmployeeForm.department = this.treeData[0].idStr
+      },
+      async batchMoveUser() {
+        let params = {
+          departmentId: this.moveEmployeeForm.department,
+          idStrList: []
+        }
+        if (this.moveEmployeeForm.position.length > 0 && this.moveEmployeeForm.position != 'none') {
+          params['roleId'] = this.moveEmployeeForm.position
+        }
+        this.selectedRows.forEach(element => {
+          params.idStrList.push(element.userIdStr)
+        });
+        await batchMoveUser(params).then(res => {
+          this.getUserPageList()
+        })
+        this.moveEmployeeFlag = false
+        this.moveEmployeeForm = {
+          department: '',
+          position: '',
+        }
+      },
+      async batchDeleteUser() {
+        let params = {
+          idStrList: []
+        }
+        this.selectedRows.forEach(element => {
+          params.idStrList.push(element.userIdStr)
+        });
+        await batchDeleteUser(params).then(res => {
+          console.log(res);
+        })
+        this.delEmployeeFlag = false
+      },
+      extractIdsAndNames(data) {
+        const result = [];
+        data.forEach(node => {
+          result.push({
+            idStr: node.idStr,
+            name: node.name
+          });
+          if (node.children) {
+            result.push(...this.extractIdsAndNames(node.children)); // 递归提取子节点的数据
+          }
+        });
+        return result;
+      },
       filterNode(value, data) {
         if (!value) return true;
         return data.name.split('(')[0].indexOf(value) !== -1;
@@ -321,6 +421,23 @@
       },
       addEmployee(item) {
         console.log(item);
+        this.addEmployeeForm = {
+          employeeName: '',
+          loginAccount: '',
+          loginPassword: '',
+          confirmPassword: '',
+          email: '',
+          department: '',
+          position: 'none',
+        }
+        if (item) {
+          this.addEmployeeForm.idStr = item.userIdStr
+          this.addEmployeeForm.employeeName = item.name
+          this.addEmployeeForm.loginAccount = item.phone
+          this.addEmployeeForm.email = item.email
+          this.addEmployeeForm.department = item.departmentId
+          this.addEmployeeForm.position = item.roleId || 'none'
+        }
         if (item) {
           this.addEmployeeTitle = '编辑员工'
         } else {
@@ -328,6 +445,35 @@
         }
         this.addEmployeeFlag = true
       },
+      handleNodeClick(data) {
+        this.findParentNames(data.idStr, this.treeData)
+      },
+      // 遍历找所有父级
+      findParentNames(idStr, treeData, names = []) {
+        function findNode(id, data) {
+          for (let i = 0; i < data.length; i++) {
+            if (data[i].idStr === id) {
+              return data[i];
+            }
+            if (data[i].children.length > 0) {
+              const foundNode = findNode(id, data[i].children);
+              if (foundNode) {
+                return foundNode;
+              }
+            }
+          }
+          return null;
+        }
+        const node = findNode(idStr, treeData);
+        if (node) {
+          names.unshift(node.name);
+          if (node.parentIdStr !== "") {
+            this.findParentNames(node.parentIdStr, treeData, names);
+          }
+        }
+        this.allParentNames = names.join(" > ");
+      },
+      // 遍历找name
       findNodeByName(treeData, idStr) {
         for (let i = 0; i < treeData.length; i++) {
           if (treeData[i].idStr === idStr) {
@@ -354,10 +500,14 @@
       },
       handleCommand(command) {
         console.log(command);
-        if (command === 'delete') {
-          this.delEmployeeFlag = true
-        } else if (command === 'move') {
-          this.moveEmployeeFlag = true
+        if (this.selectedRows.length) {
+          if (command === 'delete') {
+            this.delEmployeeFlag = true
+          } else if (command === 'move') {
+            this.moveEmployeeFlag = true
+          }
+        } else {
+          this.$message.warning("请选择员工");
         }
       },
       doSomething(action) {
@@ -433,6 +583,7 @@
     ::v-deep .el-input,
     ::v-deep .el-input__inner {
       width: 100%;
+      height: 32px;
     }
 
     ::v-deep .el-input {
@@ -517,6 +668,11 @@
 
           ::v-deep .el-input__inner {
             height: 32px;
+          }
+
+          ::v-deep .el-icon-search {
+            position: relative;
+            bottom: 4px;
           }
         }
       }

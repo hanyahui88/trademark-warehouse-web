@@ -85,6 +85,8 @@ import {
     methods: {
       initData(){
         intClsList.forEach(item => {
+          item.active = false;
+          item.have = 0;
           const id = item.id < 10 ? '0'+item.id.toString() : item.id.toString();
           if (groupsData.hasOwnProperty(id)) {
             item.children = Object.entries(groupsData[id]).map(([key, value]) => {

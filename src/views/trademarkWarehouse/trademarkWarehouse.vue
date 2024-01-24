@@ -1,172 +1,175 @@
 <template>
   <div v-loading="homeLoading" class="trademarkWarehouse">
-    <div class="condition-wrapper">
-      <div class="flex">
-        <div class="condition-info">
-          <div class="conditionTitle">筛选条件：</div>
-          <div class="conditionList">
-            <div class="checked-group">
-              <span
-                v-for="item in checkedConditionArr"
-                :key="item.id"
-                class="checked-group-box"
-              >{{ item.dictLabel }}<span
-                style="margin: 0 4px; cursor: pointer;position: relative;top: -1px;"
-                @click="closeCheckCondition(item.type, item)"
-              >x</span></span>
-              <span
-                v-if="checkedConditionArr.length"
-                class="checked-group-del"
-                @click="deletedAllSearchCondition"
-              >全部清除</span>
-            </div>
-          </div>
-        </div>
-        <div class="condition-history">
-          <span class="saveConditionBtn" @click="showSaveConditionDia()">
-            <img src="@/assets/images/trademarkWarehouse/icon-save.png" alt="" /> <span>保存筛选</span>
-          </span>
-          <el-select v-model="selectedHistoryCondition" size="small" @change="changeSelCondition" filterable placeholder="我保存的筛选" :filter-method="historyConditionFilterMethod">
-            <el-option
-              v-for="(item, index) in historyConditionOptions"
-              :key="index"
-              :label="item.conditionName"
-              :value="item.id"
-              :title="item.conditionName"
-              class="historyConditionOpt"
-              style="width: 200px;"
-            >
-            </el-option>
-          </el-select>
-        </div>
-      </div>
-      <div class="flex conditionContent">
-        <div class="mainCondition">
-          <el-input size="small" placeholder="请输入关键内容，多个请用逗号分隔，回车即可搜索" v-model="vague" class="vagueIpt mixIpt" @keyup.enter.native="handleSelIpt()">
-            <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
-              <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
-            </el-select>
-            <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt="" @click="handleSelIpt()" />
-          </el-input>
-
-          <div class="prependSelect">
-            <span class="label">效果图</span>
-            <el-select v-model="checkedConditionObj.isEffectPicture" @change="changeCondition('isEffectPicture')" placeholder="请选择" size="small" class="selectWra">
-              <el-option v-for="item in isEffectPictureOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
-            </el-select>
-          </div>
-          <div class="prependSelect">
-            <span class="label">同名商标</span>
-            <el-select v-model="checkedConditionObj.sameTmNameType" @change="changeCondition('sameTmNameType')" placeholder="请选择" size="small" class="selectWra">
-              <el-option v-for="item in sameTmNameTypeOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
-            </el-select>
-          </div>
-          <div class="prependSelect">
-            <span class="label">注册年限</span>
-            <el-select v-model="checkedConditionObj.regYear" @change="changeCondition('regYear')" placeholder="请选择" size="small" class="selectWra">
-              <el-option v-for="item in regYearOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
-            </el-select>
-          </div>
-          <div class="prependSelect">
-            <span class="label">品牌释义</span>
-            <el-select v-model="checkedConditionObj.isBrandDefinition" @change="changeCondition('isBrandDefinition')" placeholder="请选择" size="small" class="selectWra">
-              <el-option v-for="item in isBrandDefinitionOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
-            </el-select>
-          </div>
-          <div class="prependSelect">
-            <span class="label">主体类型</span>
-            <el-select v-model="checkedConditionObj.applicantType" @change="changeCondition('applicantType')" placeholder="请选择" size="small" class="selectWra">
-              <el-option v-for="item in applicantTypeOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
-            </el-select>
-          </div>
-
-          <el-popover
-            placement="bottom"
-            width="200"
-            trigger="manual"
-            content=""
-            v-model="riskPopoverVisible">
-            <div class="popoverWrapper">
-              <div class="popoverItem">
-                <div class="ppLabel">商标申请量</div>
-                <div class="ppItem">
-                  <el-input size="mini" v-model="popoverNumObj.brandApplicantMin" onkeyup="value=value.replace(/\D/g,'')" placeholder="最小值" class="smIpt"></el-input>
-                  <span>至</span>
-                  <el-input size="mini" v-model="popoverNumObj.brandApplicantMax" placeholder="最大值" class="smIpt"></el-input>
-                </div>
-              </div>
-              <div class="popoverItem">
-                <div class="ppLabel">商标注册量</div>
-                <div class="ppItem">
-                  <el-input size="mini" v-model="popoverNumObj.brandRegMin" onkeyup="value=value.replace(/\D/g,'')" placeholder="最小值" class="smIpt"></el-input>
-                  <span>至</span>
-                  <el-input size="mini" v-model="popoverNumObj.brandRegMax" onkeyup="value=value.replace(/\D/g,'')" placeholder="最大值" class="smIpt"></el-input>
-                </div>
-              </div>
-              <div class="popoverItem">
-                <div class="ppLabel">商标转让量</div>
-                <div class="ppItem">
-                  <el-input size="mini" v-model="popoverNumObj.brandTransferMin" onkeyup="value=value.replace(/\D/g,'')" placeholder="最小值" class="smIpt"></el-input>
-                  <span>至</span>
-                  <el-input size="mini" v-model="popoverNumObj.brandTransferMax" onkeyup="value=value.replace(/\D/g,'')" placeholder="最大值" class="smIpt"></el-input>
-                </div>
-              </div>
-              <div class="popoverItem">
-                <div class="ppLabel">商标补正量</div>
-                <div class="ppItem">
-                  <el-input size="mini" v-model="popoverNumObj.brandIncreaseMin" onkeyup="value=value.replace(/\D/g,'')" placeholder="最小值" class="smIpt"></el-input>
-                  <span>至</span>
-                  <el-input size="mini" v-model="popoverNumObj.brandIncreaseMax" onkeyup="value=value.replace(/\D/g,'')" placeholder="最大值" class="smIpt"></el-input>
-                </div>
-              </div>
-              <div class="footer">
-                <span class="resetBtn" @click="resetRisk()">重置</span>
-                <span class="confirmBtn" @click="confirmRisk()">确认</span>
+    <div class="searchCondition" ref="searchContent">
+      <div class="condition-wrapper" ref="conWrapper">
+        <div class="flex">
+          <div class="condition-info">
+            <div class="conditionTitle">筛选条件：</div>
+            <div class="conditionList">
+              <div class="checked-group">
+                <span
+                  v-for="item in checkedConditionArr"
+                  :key="item.id"
+                  class="checked-group-box"
+                >{{ item.dictLabel }}<span
+                  style="margin: 0 4px; cursor: pointer;position: relative;top: -1px;"
+                  @click="closeCheckCondition(item.type, item)"
+                >x</span></span>
+                <span
+                  v-if="checkedConditionArr.length"
+                  class="checked-group-del"
+                  @click="deletedAllSearchCondition"
+                >全部清除</span>
               </div>
             </div>
-            <span slot="reference" class="popoverText" :class="{actPopText: riskPopoverVisible}" @click="riskPopoverVisible = true ">主体风险 <img src="@/assets/images/common/more-arrow-down.png" alt="" /></span>
-          </el-popover>
-
-          <el-popover
-            placement="bottom"
-            width="200"
-            trigger="manual"
-            content=""
-            v-model="datePopoverVisible">
-            <div class="popoverWrapper">
-              <div class="popoverItem">
-                <div class="ppLabel">日期类型</div>
-                <el-select v-model="dateType" placeholder="日期类型" size="mini" class="dateTypeSel">
-                  <el-option v-for="item in dateTypeOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
-                </el-select>
-              </div>
-
-              <div class="popoverItem">
-                <div class="ppLabel">日期选择</div>
-                <el-date-picker
-                  v-model="dateRange"
-                  class="datePicker"
-                  type="daterange"
-                  :picker-options="pickerOptions"
-                  size="mini"
-                  range-separator="至"
-                  start-placeholder="开始日期"
-                  end-placeholder="结束日期"
-                  value-format="yyyy-MM-dd"
-                >
-                </el-date-picker>
-              </div>
-              <div class="footer">
-                <span class="resetBtn" @click="resetDate()">重置</span>
-                <span class="confirmBtn" @click="confirmDate()">确认</span>
-              </div>
-            </div>
-            <span slot="reference" class="popoverText" :class="{actPopText: datePopoverVisible}" @click="datePopoverVisible = true ">日期筛选 <img src="@/assets/images/common/more-arrow-down.png" alt="" /></span>
-          </el-popover>
+          </div>
+          <div class="condition-history">
+            <span class="saveConditionBtn" @click="showSaveConditionDia()">
+              <img src="@/assets/images/trademarkWarehouse/icon-save.png" alt="" /> <span>保存筛选</span>
+            </span>
+            <el-select v-model="selectedHistoryCondition" size="small" @change="changeSelCondition" filterable placeholder="我保存的筛选" :filter-method="historyConditionFilterMethod">
+              <el-option
+                v-for="(item, index) in historyConditionOptions"
+                :key="index"
+                :label="item.conditionName"
+                :value="item.id"
+                :title="item.conditionName"
+                class="historyConditionOpt"
+                style="width: 200px;"
+              >
+              </el-option>
+            </el-select>
+          </div>
         </div>
-        
+        <div class="flex conditionContent">
+          <div class="mainCondition">
+            <el-input size="small" placeholder="请输入关键内容，多个请用逗号分隔，回车即可搜索" v-model="vague" class="vagueIpt mixIpt" @keyup.enter.native="handleSelIpt()">
+              <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
+                <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
+              </el-select>
+              <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt="" @click="handleSelIpt()" />
+            </el-input>
+
+            <div class="prependSelect">
+              <span class="label">效果图</span>
+              <el-select v-model="checkedConditionObj.isEffectPicture" @change="changeCondition('isEffectPicture')" placeholder="请选择" size="small" class="selectWra">
+                <el-option v-for="item in isEffectPictureOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
+              </el-select>
+            </div>
+            <div class="prependSelect">
+              <span class="label">同名商标</span>
+              <el-select v-model="checkedConditionObj.sameTmNameType" @change="changeCondition('sameTmNameType')" placeholder="请选择" size="small" class="selectWra">
+                <el-option v-for="item in sameTmNameTypeOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
+              </el-select>
+            </div>
+            <div class="prependSelect">
+              <span class="label">注册年限</span>
+              <el-select v-model="checkedConditionObj.regYear" @change="changeCondition('regYear')" placeholder="请选择" size="small" class="selectWra">
+                <el-option v-for="item in regYearOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
+              </el-select>
+            </div>
+            <div class="prependSelect">
+              <span class="label">品牌释义</span>
+              <el-select v-model="checkedConditionObj.isBrandDefinition" @change="changeCondition('isBrandDefinition')" placeholder="请选择" size="small" class="selectWra">
+                <el-option v-for="item in isBrandDefinitionOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
+              </el-select>
+            </div>
+            <div class="prependSelect">
+              <span class="label">主体类型</span>
+              <el-select v-model="checkedConditionObj.applicantType" @change="changeCondition('applicantType')" placeholder="请选择" size="small" class="selectWra">
+                <el-option v-for="item in applicantTypeOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
+              </el-select>
+            </div>
+
+            <el-popover
+              placement="bottom"
+              width="200"
+              trigger="manual"
+              content=""
+              v-model="riskPopoverVisible">
+              <div class="popoverWrapper">
+                <div class="popoverItem">
+                  <div class="ppLabel">商标申请量</div>
+                  <div class="ppItem">
+                    <el-input size="mini" v-model="popoverNumObj.brandApplicantMin" onkeyup="value=value.replace(/\D/g,'')" placeholder="最小值" class="smIpt"></el-input>
+                    <span>至</span>
+                    <el-input size="mini" v-model="popoverNumObj.brandApplicantMax" placeholder="最大值" class="smIpt"></el-input>
+                  </div>
+                </div>
+                <div class="popoverItem">
+                  <div class="ppLabel">商标注册量</div>
+                  <div class="ppItem">
+                    <el-input size="mini" v-model="popoverNumObj.brandRegMin" onkeyup="value=value.replace(/\D/g,'')" placeholder="最小值" class="smIpt"></el-input>
+                    <span>至</span>
+                    <el-input size="mini" v-model="popoverNumObj.brandRegMax" onkeyup="value=value.replace(/\D/g,'')" placeholder="最大值" class="smIpt"></el-input>
+                  </div>
+                </div>
+                <div class="popoverItem">
+                  <div class="ppLabel">商标转让量</div>
+                  <div class="ppItem">
+                    <el-input size="mini" v-model="popoverNumObj.brandTransferMin" onkeyup="value=value.replace(/\D/g,'')" placeholder="最小值" class="smIpt"></el-input>
+                    <span>至</span>
+                    <el-input size="mini" v-model="popoverNumObj.brandTransferMax" onkeyup="value=value.replace(/\D/g,'')" placeholder="最大值" class="smIpt"></el-input>
+                  </div>
+                </div>
+                <div class="popoverItem">
+                  <div class="ppLabel">商标补正量</div>
+                  <div class="ppItem">
+                    <el-input size="mini" v-model="popoverNumObj.brandIncreaseMin" onkeyup="value=value.replace(/\D/g,'')" placeholder="最小值" class="smIpt"></el-input>
+                    <span>至</span>
+                    <el-input size="mini" v-model="popoverNumObj.brandIncreaseMax" onkeyup="value=value.replace(/\D/g,'')" placeholder="最大值" class="smIpt"></el-input>
+                  </div>
+                </div>
+                <div class="footer">
+                  <span class="resetBtn" @click="resetRisk()">重置</span>
+                  <span class="confirmBtn" @click="confirmRisk()">确认</span>
+                </div>
+              </div>
+              <span slot="reference" class="popoverText" :class="{actPopText: riskPopoverVisible}" @click="riskPopoverVisible = true ">主体风险 <img src="@/assets/images/common/more-arrow-down.png" alt="" /></span>
+            </el-popover>
+
+            <el-popover
+              placement="bottom"
+              width="200"
+              trigger="manual"
+              content=""
+              v-model="datePopoverVisible">
+              <div class="popoverWrapper">
+                <div class="popoverItem">
+                  <div class="ppLabel">日期类型</div>
+                  <el-select v-model="dateType" placeholder="日期类型" size="mini" class="dateTypeSel">
+                    <el-option v-for="item in dateTypeOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
+                  </el-select>
+                </div>
+
+                <div class="popoverItem">
+                  <div class="ppLabel">日期选择</div>
+                  <el-date-picker
+                    v-model="dateRange"
+                    class="datePicker"
+                    type="daterange"
+                    :picker-options="pickerOptions"
+                    size="mini"
+                    range-separator="至"
+                    start-placeholder="开始日期"
+                    end-placeholder="结束日期"
+                    value-format="yyyy-MM-dd"
+                  >
+                  </el-date-picker>
+                </div>
+                <div class="footer">
+                  <span class="resetBtn" @click="resetDate()">重置</span>
+                  <span class="confirmBtn" @click="confirmDate()">确认</span>
+                </div>
+              </div>
+              <span slot="reference" class="popoverText" :class="{actPopText: datePopoverVisible}" @click="datePopoverVisible = true ">日期筛选 <img src="@/assets/images/common/more-arrow-down.png" alt="" /></span>
+            </el-popover>
+          </div>
+          
+        </div>
       </div>
     </div>
+    
     <div class="main-content">
       <div class="toolBars">
         <div class="toolBarsLeft"></div>
@@ -204,10 +207,11 @@
           </el-popover>
         </div>
       </div>
-      <div class="table-content">
+      <div class="table-content" ref="tableContent">
         <el-table 
           :data="tableData1" ref="tableDataRef1" width="100%" height="inherit" stripe highlight-current-row 
           @selection-change="handleSelectionChange1" @sort-change="handleSortChange">
+          <el-table-column type="selection" fixed width="50" align="center"></el-table-column>
           <el-table-column 
             v-for="column in colData1.filter(i=>i.show)" :label="column.label" :key="column.label" :prop="column.prop"
             :sortable="column.sortable" :align="column.align" :width="column.width">
@@ -421,6 +425,31 @@
               </div>
               <div v-else style="display: inline-block;">{{ column.label }}</div>
             </template>
+
+            <template slot-scope="scope">
+              <div v-if="column.prop == 'brandDrawImage' || column.prop == 'brandEffectImage'">
+                <span v-if="scope.row[column.prop]" class="imgItem" @mouseenter="showImg(scope.row[column.prop])">
+                  <a :href="imgPrefix + scope.row[column.prop]" target="_blank">
+                    <img :src="scope.row[column.prop].indexOf('.pdf') >-1 ? pdf : imgPrefix + scope.row[column.prop]" alt="" />
+                  </a>
+                </span>
+                <span v-else>--</span>
+              </div>
+              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark'">
+                {{ scope.row[column.prop] || '--' }}
+              </div>
+              <div v-else class="ellipsis" :title="scope.row[column.prop]">{{ scope.row[column.prop] || '--' }}</div>
+            </template>
+          </el-table-column>
+
+          <el-table-column label="操作" width="100" fixed="right" align="center">
+            <template slot-scope="scope">
+              <el-button
+                size="small"
+                type="text"
+                @click="goBrandInfo(scope.row)"
+              >详情</el-button>
+            </template>
           </el-table-column>
         </el-table>
       </div>
@@ -453,6 +482,20 @@
       </div>
     </el-dialog>
 
+    <el-dialog
+      :visible.sync="imgShow"
+      width="250px"
+      top="25vh"
+      :show-close="false"
+      :append-to-body="false"
+      :close-on-click-modal="true"
+      class="imgShowDialog"
+    >
+      <div class="imgCon">
+        <img :src="imgUrl" alt="" />
+      </div>
+    </el-dialog>
+
     <batch-remark-dia :show-visible="showBatchRemarkDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-remark-dia>
     <batch-up-down-dia :show-visible="showBatchUDDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-up-down-dia>
     <batch-label-dia :show-visible="showBatchAddLabelDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-label-dia>
@@ -467,7 +510,7 @@ import BatchRemarkDia from "./components/batchRemarkDia.vue";
 import BatchUpDownDia from './components/batchUpDownDia';
 import BatchAttrDia from './components/batchAttrDia';
 import BatchLabelDia from './components/batchLabelDia';
-
+import pdf from "@/assets/images/common/icon-pdf.png";
 import { mapState } from 'vuex';
 
 import { sysDict } from '@/apis/common/common';
@@ -491,7 +534,7 @@ let CHECKED_CON_MAP = new Map();
           pageNo: 1,
           total: 0
         },
-        selectedHistoryCondition: '', //
+        selectedHistoryCondition: '',
         historyConditionOptions: [],
         dcHistoryConditionOptions: [],
 
@@ -631,32 +674,32 @@ let CHECKED_CON_MAP = new Map();
 
         colFilterVisible: false,
         colData1: [
-          {label: '商标类别',prop: 'intClsName',width: "180",isFixed:true,sortable: false, align:'center',show: true,showDiyFilter: false},
-          {label: '注册证号',prop: 'regNo',width: "180",isFixed:false,sortable: false, align:'center',show: true,showDiyFilter: false},
-          {label: '商标形式',prop: 'structName', curSelect: null, width: "140",isFixed:false,sortable: false, align:'center',show: true, showDiyFilter: false},
-          {label: '商标名称',prop: 'tmName',width: "180",isFixed:false,sortable: false, align:'center',show: true,showDiyFilter: false},
-          {label: '商标图样',prop: 'brandDrawImage',width: "180",isFixed:false,sortable: false, align:'center',show: true},
-          {label: '法律状态',prop: 'statusName', curSelect: null, width: "150",isFixed:false,sortable: false, align:'center',show: true, showDiyFilter: false},
-          {label: '销售状态',prop: 'sellStatus', curSelect: null, width: "130",isFixed:false,sortable: false, align:'center',show: false, showDiyFilter: false},
-          {label: '销售价格',prop: 'sellPrice',width: "180",isFixed:false,sortable: 'custom', align:'center',show: true, showDiyFilter: false},
-          {label: '挂售状态',prop: 'saleStatusName', curSelect: null, width: "120",isFixed:false,sortable: false, align:'center',show: false, showDiyFilter: false},
-          {label: '申请日期',prop: 'appDate',width: "180",isFixed:false,sortable: false, align:'center',show: false},
-          {label: '初审日期',prop: 'announcementDate',width: "180",isFixed:false,sortable: false, align:'center',show: false},
-          {label: '注册日期',prop: 'regDate',width: "180",isFixed:false,sortable: false, align:'center',show: false},
-          {label: '上架日期',prop: 'upDate',width: "180",isFixed:false,sortable: false, align:'center',show: false},
-          {label: '下架日期',prop: 'downDate',width: "180",isFixed:false,sortable: false, align:'center',show: false},
-          {label: '成交日期',prop: 'tradeDate',width: "180",isFixed:false,sortable: false, align:'center',show: false},
-          {label: '咨询次数',prop: 'consultNum',width: "180",isFixed:false,sortable: 'custom', align:'center',show: false},
-          {label: '品牌释义',prop: 'brandDefinition',width: "180",isFixed:false,sortable: false, align:'center',show: true, showDiyFilter: false},
-          {label: '适用范围',prop: 'scope',width: "180",isFixed:false,sortable: false, align:'center',show: true, showDiyFilter: false},
-          {label: '所属群组',prop: 'goodCode',width: "180",isFixed:false,sortable: false, align:'center',show: false},
-          {label: '所属标签',prop: 'labelNames',width: "180",isFixed:false,sortable: false, align:'center',show: false, showDiyFilter: false},
-          {label: '商标属性',prop: 'attrName', curSelect: null, width: "130",isFixed:false,sortable: false, align:'center',show: false, showDiyFilter: false},
-          {label: '所属仓库',prop: 'storeName', curSelect: null, width: "160",isFixed:false,sortable: false, align:'center',show: false, showDiyFilter: false},
-          {label: '申请人名',prop: 'applicantName',width: "180",isFixed:false,sortable: false, align:'center',show: false},
-          {label: '来源方式',prop: 'source',width: "180",isFixed:false,sortable: false, align:'center',show: false},
-          {label: '应用效果图',prop: 'brandEffectImage',width: "180",isFixed:false,sortable: false, align:'center',show: false},
-          {label: '备注',prop: 'remark',width: "180",isFixed:false,sortable: false, align:'center',show: false, showDiyFilter: false},
+          {label: '商标类别',prop: 'intClsName',width: "140",isFixed:true,sortable: false, align:'left',show: true,showDiyFilter: false},
+          {label: '注册证号',prop: 'regNo',width: "140",isFixed:false,sortable: false, align:'left',show: true,showDiyFilter: false},
+          {label: '商标形式',prop: 'structName', curSelect: null, width: "140",isFixed:false,sortable: false, align:'left',show: true, showDiyFilter: false},
+          {label: '商标名称',prop: 'tmName',width: "150",isFixed:false,sortable: false, align:'left',show: true,showDiyFilter: false},
+          {label: '商标图样',prop: 'brandDrawImage',width: "100",isFixed:false,sortable: false, align:'left',show: true},
+          {label: '法律状态',prop: 'statusName', curSelect: null, width: "150",isFixed:false,sortable: false, align:'left',show: true, showDiyFilter: false},
+          {label: '销售状态',prop: 'sellStatus', curSelect: null, width: "130",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '销售价格',prop: 'sellPrice',width: "120",isFixed:false,sortable: 'custom', align:'left',show: true, showDiyFilter: false},
+          {label: '挂售状态',prop: 'saleStatusName', curSelect: null, width: "120",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '申请日期',prop: 'appDate',width: "130",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '初审日期',prop: 'announcementDate',width: "130",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '注册日期',prop: 'regDate',width: "130",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '上架日期',prop: 'upDate',width: "130",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '下架日期',prop: 'downDate',width: "130",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '成交日期',prop: 'tradeDate',width: "130",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '咨询次数',prop: 'consultNum',width: "100",isFixed:false,sortable: 'custom', align:'left',show: false},
+          {label: '品牌释义',prop: 'brandDefinition',width: "180",isFixed:false,sortable: false, align:'left',show: true, showDiyFilter: false},
+          {label: '适用范围',prop: 'scope',width: "180",isFixed:false,sortable: false, align:'left',show: true, showDiyFilter: false},
+          {label: '所属群组',prop: 'goodCode',width: "180",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '所属标签',prop: 'labelNames',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '商标属性',prop: 'attrName', curSelect: null, width: "130",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '所属仓库',prop: 'storeName', curSelect: null, width: "160",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '申请人名',prop: 'applicantName',width: "150",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '来源方式',prop: 'source',width: "120",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '应用效果图',prop: 'brandEffectImage',width: "130",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '备注',prop: 'remark',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
         ],
         tableData1: [],
         multipleSelection1: [],
@@ -672,6 +715,11 @@ let CHECKED_CON_MAP = new Map();
 
         showSaveConditionDiaVisible: false,
         conditionName: '',
+
+        imgUrl: '',
+        imgShow: false,
+        timer: null,
+        imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
       };
     },
     computed: {
@@ -682,6 +730,30 @@ let CHECKED_CON_MAP = new Map();
     }),
     },
     watch: {
+      checkedConditionArr: {
+        handler(newVal){
+          this.$nextTick(()=>{
+            if(newVal && newVal.length > 0){
+              let searchDomH = this.$refs.conWrapper.offsetHeight;
+              console.log(searchDomH);
+              if(searchDomH > 140){
+                this.setTableHeight();
+                this.setSearchContentHeight(220);
+              } else {
+                this.setTableHeight('init');
+                this.setSearchContentHeight(150);
+              }
+            } else{
+              this.setTableHeight('init');
+              this.setSearchContentHeight(150);
+            }
+            this.$forceUpdate();
+          })
+          
+        },
+        deep: true,
+        immediate: true,
+      },
       selLnArr: {
         handler(newVal, oldVal) {
           this.selTmpList = [];
@@ -702,8 +774,6 @@ let CHECKED_CON_MAP = new Map();
     created() {
     },
     mounted() {
-      console.log(this.roleDepartmentId);
-      console.log(this.warehouseLoginInfoOffice);
       this.pickerOptions = base.pickerOptions;
 
       this.getConditionListFn();
@@ -712,9 +782,26 @@ let CHECKED_CON_MAP = new Map();
       this.getBaseLabelListFn();
       this.getWarehouseFieldCountFn();
       this.getList();
+      this.$nextTick(()=>{
+        this.setTableHeight('init');
+        this.setSearchContentHeight(150);
+      })
     },
 
     methods: {
+      setTableHeight(type) {
+        let tableDom = this.$refs.tableContent;
+        if (tableDom) {
+          tableDom.style.height = type == 'init' ? 'calc(100vh - 350px)' : 'calc(100vh - 430px)';
+        }
+      },
+      setSearchContentHeight(height) {
+        let searchDom = this.$refs.searchContent;
+        if (searchDom) {
+          searchDom.style.height = height ? `${height}px` : 'auto';
+        }
+      },
+      
       handleSelectionChange1(val){
         this.multipleSelection1 = val;
         this.idStrList = [];
@@ -737,12 +824,6 @@ let CHECKED_CON_MAP = new Map();
       getList(){
         var that = this;
         that.homeLoading = true;
-        // TODO 处理数据
-        // intClsName
-        // item.intClsName = that.getLabelByValue(item.intCls, this.cgList);
-        // structName
-        // statusName
-        // saleStatusName
 
         let params = {
           ...that.checkedConditionObj,
@@ -767,32 +848,28 @@ let CHECKED_CON_MAP = new Map();
         }, 1000);
       },
       getWarehouseFieldCountFn(){
-        let arr = [
-          {field: 'lawStatus', fieldCount: [{dictValue: '1',dictLabel: '初审公告',count: 6},{dictValue: '2',dictLabel: '已注册',count: 1},{dictValue: '3',dictLabel: '驳回复审',count: 102},{dictValue: '4',dictLabel: '撤三答辩中',count: 8},{dictValue: '5',dictLabel: '异议程序中',count: 66}]},
-          {field: 'sellStatus', fieldCount: [{dictValue: '1',dictLabel: '待售',count: 6},{dictValue: '2',dictLabel: '在售',count: 1},{dictValue: '3',dictLabel: '预留',count: 102},{dictValue: '4',dictLabel: '咨询',count: 8},{dictValue: '5',dictLabel: '已售',count: 66}]},
-          {field: 'storeStatus', fieldCount: [{dictValue: '1',dictLabel: '不公开',count: 6},{dictValue: '2',dictLabel: '平头哥',count: 1},{dictValue: '3',dictLabel: '特殊仓',count: 102},{dictValue: '4',dictLabel: '高风险',count: 8},{dictValue: '5',dictLabel: '标无二',count: 66}]},
-        ]
-        arr.forEach(item=>{
-          if(item.field == 'lawStatus'){
-            item.fieldCount.unshift({dictValue: null, dictLabel: '法律状态'})
-            this.statusNameOpts = item.fieldCount;
-          } else if(item.field == 'sellStatus'){
-            item.fieldCount.unshift({dictValue: null, dictLabel: '销售状态'})
-            this.sellStatusOpts = item.fieldCount;
-          } else if(item.field == 'storeStatus'){
-            item.fieldCount.unshift({dictValue: null, dictLabel: '所属仓库'})
-            this.storeNameOpts = item.fieldCount;
-          } 
-        })
-        return
+        var that = this;
         let params = {
           ...this.checkedConditionObj,
+          departmentId: this.roleDepartmentId || 'Pj',
           pageNo: 1,
           pageSize: 999
         }
         getWarehouseFieldCount(params).then(res=>{
           if(res.code=='00000'){
-
+            let arr = res.data;
+            arr.forEach(item=>{
+              if(item.key == 'lawStatus'){
+                item.fieldCount.unshift({dictValue: null, dictLabel: '法律状态'})
+                this.statusNameOpts = item.fieldCount;
+              } else if(item.key == 'sellStatus'){
+                item.fieldCount.unshift({dictValue: null, dictLabel: '销售状态'})
+                this.sellStatusOpts = item.fieldCount;
+              } else if(item.key == 'storeStatus'){
+                item.fieldCount.unshift({dictValue: null, dictLabel: '所属仓库'})
+                this.storeNameOpts = item.fieldCount;
+              } 
+            })
           } else {
             this.$message.error(res.msg);
           }
@@ -805,57 +882,40 @@ let CHECKED_CON_MAP = new Map();
       getBaseAttrListFn(){
         var that = this;
         that.attrNameOpts = [];
-        let arr = [
-          {idStr: '1', name: '整标', status: 1},
-          {idStr: '2', name: '超值', status: 1},
-          {idStr: '3', name: '参标', status: 1},
-          {idStr: '4', name: '权大师独家', status: 1},
-          {idStr: '5', name: '猪八戒独家', status: 1},
-          {idStr: '6', name: '参标', status: 0},
-          {idStr: '7', name: '参标', status: 0},
-        ]
-        arr.forEach(item =>{
-          if(item.status){
-            that.attrNameOpts.push({
-              dictLabel: item.name,
-              dictValue: item.idStr
+        getBaseAttrList({pageNo: 1, pageSize: 999}).then(res=>{
+          if(res.code=='00000'){
+            let arr = res.data.records;
+            arr.forEach(item =>{
+              if(item.status){
+                that.attrNameOpts.push({
+                  dictLabel: item.name,
+                  dictValue: item.idStr
+                })
+              }
             })
+            that.attrNameOpts.unshift({ dictValue: null, dictLabel: '商标属性' })
+          } else {
+            this.$message.error(res.msg);
           }
         })
-        that.attrNameOpts.unshift({ dictValue: null, dictLabel: '商标属性' })
-        // TODO 
-        // getBaseAttrList().then(res=>{
-
-        // })
       },
       getBaseLabelListFn(){
         var that = this;
         that.labelNameOpts = [];
-        let arr = [
-          {idStr: '1', name: '家电厨卫'},
-          {idStr: '2', name: '水产食品'},
-          {idStr: '3', name: '客家菜'},
-          {idStr: '4', name: '农家菜'},
-          {idStr: '5', name: '茶餐厅'},
-          {idStr: '6', name: '川菜'},
-          {idStr: '7', name: '粤菜'},
-          {idStr: '8', name: '卤菜'},
-          {idStr: '9', name: '烤肉'},
-          {idStr: '10', name: '烤鱼'},
-          {idStr: '11', name: '倒三角'},
-          {idStr: '12', name: '大数据'},
-        ]
-        arr.forEach(item =>{
-          that.labelNameOpts.push({
-            dictLabel: item.name,
-            dictValue: item.idStr
-          })
+        getBaseLabelList({pageNo: 1, pageSize: 999}).then(res=>{
+          if(res.code=='00000'){
+            let arr = res.data.records;
+            arr.forEach(item =>{
+              that.labelNameOpts.push({
+                dictLabel: item.name,
+                dictValue: item.idStr
+              })
+            })
+            this.dcLabelNameOpts = JSON.parse(JSON.stringify(this.labelNameOpts))
+          } else {
+            this.$message.error(res.msg);
+          }
         })
-        this.dcLabelNameOpts = JSON.parse(JSON.stringify(this.labelNameOpts))
-        // TODO 
-        // getBaseLabelList({pageNo: 1, pageSize: 999}).then(res=>{
-
-        // })
       },
       
       querySearchCondition(){
@@ -887,17 +947,6 @@ let CHECKED_CON_MAP = new Map();
         }, (err) => {
           console.log('筛选条件查询失败');
         });
-      },
-      getLabelByValue(value, list) {
-        if(value){
-          list.forEach(item=>{
-            if(item.dictValue == value){
-              return item.dictLabel
-            }
-          })
-        } else {
-          return '';
-        }
       },
       
       historyConditionFilterMethod(query) {
@@ -1713,7 +1762,7 @@ let CHECKED_CON_MAP = new Map();
         }
         if(status == 1){
           this.homeLoading = true;
-          brandUpOrDown({status: 1}).then(res=>{
+          brandUpOrDown({status: 1, idStrList: this.idStrList}).then(res=>{
             this.homeLoading = false;
             if(res.code=='00000'){
               this.$message.success('操作成功');
@@ -1973,15 +2022,29 @@ let CHECKED_CON_MAP = new Map();
         console.log(key);
         this.getConditionListFn(key);
       },
+
+      showImg(img){
+        clearTimeout(this.timer)
+        this.imgUrl = img.indexOf('.pdf') >-1 ? pdf : this.imgPrefix + img;
+        this.imgShow = true;
+        this.timer = setTimeout(() => {
+          this.imgShow = false;
+        }, 2000);
+      },
+
+      goBrandInfo(curBrand) {
+        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.idStr}`;
+        window.open(brandInfoPage, '', 'width=1300, height=830');
+      },
     },
   }
 </script>
 
 <style lang='scss' scoped>
   .trademarkWarehouse {
-    padding: 1px 20px;
-    background: #fff;
-    box-sizing: border-box;
+    // padding: 1px 20px;
+    // background: #fff;
+    // box-sizing: border-box;
     min-height: calc(100vh - 120px);
     .defaultBtn{
       color: #333;
@@ -2027,10 +2090,16 @@ let CHECKED_CON_MAP = new Map();
     .flex{
       display: flex;
     }
+    .searchCondition{
+      padding: 1px 20px;
+      background: #fff;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+    }
     .condition-wrapper{
       background: #fafafa;
       width: 100%;
-      padding: 15px 10px;
+      padding: 5px 10px;
       box-sizing: border-box;
       margin: 10px 0;
       .condition-info{
@@ -2038,6 +2107,19 @@ let CHECKED_CON_MAP = new Map();
         width: calc(100% - 310px);
         font-size: 13px;
         display: flex;
+        max-height: 108px;
+        overflow: auto;
+        &::-webkit-scrollbar {
+          width: 5px;
+          height: 5px;
+        }
+        &::-webkit-scrollbar-thumb {
+          background-color: #ff7200;
+          border-radius: 5px;
+        }
+        &::-webkit-scrollbar-track {
+          background-color: #fefefe;
+        }
         .conditionTitle{
           width: 70px;
           margin-right: 5px;
@@ -2078,6 +2160,7 @@ let CHECKED_CON_MAP = new Map();
       .condition-history{
         width: 300px;
         display: flex;
+        margin-left: 10px;
         .saveConditionBtn{
           display: flex;
           align-items: center;
@@ -2193,6 +2276,9 @@ let CHECKED_CON_MAP = new Map();
       }
     }
     .main-content{
+      padding: 15px 20px;
+      background: #fff;
+      box-sizing: border-box;
       .ml40{
         margin-left: 40px;
       }
@@ -2277,6 +2363,35 @@ let CHECKED_CON_MAP = new Map();
             top: 2px;
           }
         }
+
+        .imgItem{
+          display: flex;
+          width: 100px;
+          height: 100px;
+          align-items: center;
+          cursor: pointer;
+          img{
+            width: 100%;
+            height: 100%;
+            max-height: 100px;
+            max-width: 100px;
+          }
+        }
+        .ellipsis{
+          display: inline-block;
+          width: 100%;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .mulEllipsis{
+          word-break: break-all;
+          text-overflow: ellipsis;
+          display: -webkit-box;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 3;
+          overflow: hidden;
+        }
       }
     }
     .homePaginationWra{
@@ -2322,6 +2437,25 @@ let CHECKED_CON_MAP = new Map();
         width: 80px;
       }
     }
+  }
+
+  .imgShowDialog {
+    &::v-deep .el-dialog__body, &::v-deep .el-dialog__header {
+      padding: 0;
+    }
+    .imgCon{
+      width: 250px;
+      height: 250px;
+      padding: 10px;
+      box-sizing: border-box;
+      img{
+        width: 100%;
+        height: 100%;
+        max-width: 250px;
+        max-height: 250px;
+      }
+    }
+    
   }
 </style>
 <style lang="scss">

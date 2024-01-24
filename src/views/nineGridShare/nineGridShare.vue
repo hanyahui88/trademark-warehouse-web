@@ -2012,14 +2012,8 @@
     methods: {
       // 去商标详情页面
       goBrandInfo(curBrand) {
-        // let brandInfoPage = `${location.protocol}//${location.host}/brandInfo?brandId=${curBrand && curBrand.id}`;
-        // window.open(brandInfoPage, '', 'width=1300, height=800');
-        this.$router.push({
-          name: "trademarkDetails",
-          query: {
-            brandId: curBrand && curBrand.id
-          }
-        });
+        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.id}`;
+        window.open(brandInfoPage, '', 'width=1300, height=830');
       },
       delCur(index, type, allIdx) {
         if (type == 'single') {

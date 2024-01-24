@@ -101,8 +101,8 @@ export default {
         display: flex;
         align-items: center;
         .platformText{
-          cursor: pointer;
-          text-align: center;
+          min-width: 100px;
+          text-align: left;
           font-weight: bold;
           font-size: $font-size-large-x;
           color: #222;

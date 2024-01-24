@@ -34,6 +34,10 @@ export const addRemark = (params) => {
 export const brandUpOrDown = (params) => {
   return request.post(prefix + '/warehouse/brandUpOrDown', params);
 };
+// 批量添加标签
+export const addLabel = (params) => {
+  return request.post(prefix + '/warehouse/addLabel', params);
+};
 // 批量添加属性
 export const addAttr = (params) => {
   return request.post(prefix + '/warehouse/addAttr', params);

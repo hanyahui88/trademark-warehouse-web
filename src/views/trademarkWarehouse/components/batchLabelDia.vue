@@ -53,7 +53,7 @@
 </template>
 <script>
 
-import { getBaseLabelList } from '@/apis/trademarkWarehouse/trademarkWarehouse';
+import { getBaseLabelList, addLabel } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 export default {
   props: {
     showVisible: {
@@ -123,18 +123,16 @@ export default {
           })
         })
         this.dcLabelNameOpts = that.labelNameOpts;
-        return
-        // getBaseLabelList({pageNo: 1, pageSize: 999}).then(res=>{
-        //   let arr = res.data.records;
-        //   arr.forEach(item =>{
-        //     that.labelNameOpts.push({
-        //       dictLabel: item.name,
-        //       dictValue: item.idStr,
-        //       active: false
-        //     })
-        //   })
-        //   this.dcLabelNameOpts = that.labelNameOpts;
-        // })
+        getBaseLabelList({pageNo: 1, pageSize: 999}).then(res=>{
+          let arr = res.data.records;
+          arr.forEach(item =>{
+            that.labelNameOpts.push({
+              dictLabel: item.name,
+              dictValue: item.idStr
+            })
+          })
+          this.dcLabelNameOpts = that.labelNameOpts;
+        })
       }
     }
   },
@@ -163,7 +161,7 @@ export default {
       }
       let labelIds = this.selLnArr.map(item => item.dictValue);
       this.loading = true;
-      brandUpOrDown({idStrList: this.idStrList, labelIds: labelIds}).then(res=>{
+      addLabel({idStrList: this.idStrList, labelIds: labelIds}).then(res=>{
         this.loading = false;
         if(res.code=='00000'){
           this.$message.success('操作成功');

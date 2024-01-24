@@ -27,8 +27,14 @@
           已选：{{ allParentNames }}
         </div>
         <div class="tool">
-          <el-input placeholder="输入员工姓名/账号/邮箱..." v-model="tabelSearchText" clearable suffix-icon="el-icon-search">
+          <el-input placeholder="输入员工姓名/账号/邮箱..." @change="goSearch" v-model="tabelSearchText" @focus.stop="inputHover"
+            clearable suffix-icon="el-icon-search">
           </el-input>
+          <div v-if="hisSearchRecFlag&& hisSearchitem.length" class="hisSearchRec">
+            <p class="title">最近搜索</p>
+            <span v-for="(item, index) in hisSearchitem.split(',')" @click="clickHis(item)"
+              :key="index">{{ item }}</span>
+          </div>
           <el-dropdown @command="handleCommand">
             <el-button type="primary">
               批量操作<i class="el-icon-arrow-down el-icon--right"></i>
@@ -41,7 +47,7 @@
           <el-button type="primary" @click="addEmployee()" icon="el-icon-plus">添加员工</el-button>
         </div>
       </div>
-      <el-table :data="tableData" style="width: 100%" @selection-change="handleSelectionChange" stripe
+      <el-table height="100%" :data="tableData" style="width: 100%" @selection-change="handleSelectionChange" stripe
         :default-sort="{ prop: 'date', order: 'descending' }">
         <el-table-column type="selection" width="55">
         </el-table-column>
@@ -193,8 +199,8 @@
   } from '@/apis/basicSetting/basicSetting';
   import {
     getRoleList,
-
   } from '@/apis/orgManage/orgManage';
+  import base from '@/utils/js/base';
   export default {
     name: 'MyComponent',
     data() {
@@ -209,6 +215,8 @@
         organizationFlag: false,
         delOrganizationFlag: false,
         showContextMenu: false,
+        hisSearchRecFlag: false,
+        hisSearchitem: '',
         organizationTitle: '',
         checkTree: {},
         doAction: 0,
@@ -250,6 +258,7 @@
       // 监听全局点击事件，用于关闭右键菜单
       window.addEventListener('click', () => {
         this.showContextMenu = false;
+        this.hisSearchRecFlag = false;
       });
       this.getDepartmentTree()
       this.getRoleList()
@@ -324,10 +333,10 @@
         await getUserPageList({
           pageSize: 500,
           pageNo: 1,
-          parentId: this.checkTree.idStr
+          parentId: this.checkTree.idStr,
+          vague: this.tabelSearchText
         }).then(res => {
           this.tableData = res.data.records
-          console.log(res);
         })
       },
       async saveUser() {
@@ -343,12 +352,14 @@
           email: this.addEmployeeForm.email,
           departmentId: this.addEmployeeForm.department,
         }
-        console.log(this.addEmployeeForm.position);
         if (this.addEmployeeForm.position.length > 0 && this.addEmployeeForm.position != 'none') {
           params['roleId'] = this.addEmployeeForm.position
         }
-        if (this.addEmployeeForm.idStr&&this.addEmployeeForm.idStr.length > 0) {
+        if (this.addEmployeeForm.idStr && this.addEmployeeForm.idStr.length > 0) {
           params['idStr'] = this.addEmployeeForm.idStr
+        }
+        if (localStorage.getItem('storageWhSaToken')) {
+          params['satoken'] = localStorage.getItem('storageWhSaToken')
         }
         await saveUser(params).then(res => {
           console.log(res);
@@ -375,6 +386,9 @@
         if (this.moveEmployeeForm.position.length > 0 && this.moveEmployeeForm.position != 'none') {
           params['roleId'] = this.moveEmployeeForm.position
         }
+        if (localStorage.getItem('storageWhSaToken')) {
+          params['satoken'] = localStorage.getItem('storageWhSaToken')
+        }
         this.selectedRows.forEach(element => {
           params.idStrList.push(element.userIdStr)
         });
@@ -383,13 +397,16 @@
         })
         this.moveEmployeeFlag = false
         this.moveEmployeeForm = {
-          department: '',
-          position: '',
+          department: this.treeData[0].idStr,
+          position: 'none',
         }
       },
       async batchDeleteUser() {
         let params = {
           idStrList: []
+        }
+        if (localStorage.getItem('storageWhSaToken')) {
+          params['satoken'] = localStorage.getItem('storageWhSaToken')
         }
         this.selectedRows.forEach(element => {
           params.idStrList.push(element.userIdStr)
@@ -398,6 +415,35 @@
           console.log(res);
         })
         this.delEmployeeFlag = false
+      },
+      inputHover() {
+        if (localStorage.getItem('hisSearchitem')) {
+          this.hisSearchitem = localStorage.getItem('hisSearchitem')
+        }
+        setTimeout(() => {
+          this.hisSearchRecFlag = true
+        }, 200);
+      },
+      clickHis(item) {
+        this.tabelSearchText = item
+        this.goSearch()
+      },
+      goSearch() {
+        this.getUserPageList()
+        if (localStorage.getItem('hisSearchitem')) {
+          this.hisSearchitem = localStorage.getItem('hisSearchitem')
+        }
+        this.hisSearchitem += this.hisSearchitem.length ? ',' + this.tabelSearchText : this.tabelSearchText
+        localStorage.setItem('hisSearchitem', this.uniqueAndLimitSearchItems(this.hisSearchitem))
+      },
+
+      uniqueAndLimitSearchItems(searchItems) {
+        let items = searchItems.split(',');
+        let uniqueItems = [...new Set(items)];
+        uniqueItems = uniqueItems.filter(item => item && item.trim() !== '');
+        uniqueItems = uniqueItems.sort((a, b) => b.localeCompare(a));
+        uniqueItems = uniqueItems.slice(0, 5);
+        return uniqueItems.join(',');
       },
       extractIdsAndNames(data) {
         const result = [];
@@ -427,7 +473,7 @@
           loginPassword: '',
           confirmPassword: '',
           email: '',
-          department: '',
+          department: this.treeData[0].idStr,
           position: 'none',
         }
         if (item) {
@@ -499,12 +545,15 @@
         this.showContextMenu = true;
       },
       handleCommand(command) {
-        console.log(command);
         if (this.selectedRows.length) {
           if (command === 'delete') {
             this.delEmployeeFlag = true
           } else if (command === 'move') {
             this.moveEmployeeFlag = true
+            this.moveEmployeeForm = {
+              department: this.treeData[0].idStr,
+              position: 'none',
+            }
           }
         } else {
           this.$message.warning("请选择员工");
@@ -670,9 +719,48 @@
             height: 32px;
           }
 
-          ::v-deep .el-icon-search {
+          ::v-deep .el-icon-search,
+          ::v-deep .el-icon-circle-close {
             position: relative;
             bottom: 4px;
+          }
+        }
+
+        .hisSearchRec {
+          position: absolute;
+          top: 50px;
+          z-index: 2;
+          width: 240px;
+          max-height: 230px;
+          background: #FFFFFF;
+          box-shadow: 0px 2px 6px 2px rgba(12, 27, 50, 0.1);
+          border-radius: 2px;
+
+          p {
+            cursor: pointer;
+            font-size: 12px;
+            color: #999999;
+            padding: 20px 0 5px 10px;
+          }
+
+          span {
+            width: 240px;
+            height: 36px;
+            line-height: 36px;
+            background: #fff;
+            display: inline-block;
+            font-size: 12px;
+            color: #222222;
+            box-sizing: border-box;
+            padding-left: 10px;
+            cursor: pointer;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+          }
+
+          span:hover {
+            background: #F6F6F6;
           }
         }
       }

@@ -4,11 +4,9 @@
       <!-- 左侧菜单组件 -->
       <div class="menu">
         <div>
-          <el-select v-model="searchValue" multiple filterable remote reserve-keyword placeholder="请输入员工姓名/登录账号"
-            :remote-method="remoteMethod" :loading="loading">
-            <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value">
-            </el-option>
-          </el-select>
+          <el-input placeholder="请输入员工姓名/登录账号" @change="remoteMethod" v-model="searchValue" clearable
+            suffix-icon="el-icon-search">
+          </el-input>
           <el-menu :default-active="defaultActive" class="el-menu-vertical-demo" @select="handleSelect">
             <el-menu-item :index="item.userIdStr" v-for="(item, index) in userPageList" :key="index">
               <div class="staffItem">
@@ -200,23 +198,29 @@
           }
         });
         this.getUserMenuAndData()
+        this.getUserPageListAll()
+      },
+
+      async getUserPageListAll() {
+        let params = {
+          pageSize: 500,
+          pageNo: 1,
+        }
+        await getUserPageList(params).then(res => {
+          this.userPageList = res.data.records
+          this.searchValue = ''
+        })
       },
       async remoteMethod(query) {
-        console.log(query);
-        if (query !== '') {
-          this.loading = true;
-          this.searchValue = query
-          let params = {
-            pageSize: 500,
-            pageNo: 1,
-            vague: query
-          }
-          await getUserPageList(params).then(res => {
-            this.options = res.data.records
-          })
-        } else {
-          this.options = []
+        this.searchValue = query
+        let params = {
+          pageSize: 500,
+          pageNo: 1,
+          vague: query
         }
+        await getUserPageList(params).then(res => {
+          this.userPageList = res.data.records
+        })
       },
       async getUserMenuAndData() {
         let res = await getUserMenuAndData({

@@ -27,7 +27,7 @@
           已选：{{ allParentNames }}
         </div>
         <div class="tool">
-          <el-input placeholder="输入员工姓名/账号/邮箱..." @change="goSearch" v-model="tabelSearchText" @focus.stop="inputHover"
+          <el-input placeholder="请输入员工姓名/登录账号" @change="goSearch" v-model="tabelSearchText" @focus.stop="inputHover"
             clearable suffix-icon="el-icon-search">
           </el-input>
           <div v-if="hisSearchRecFlag&& hisSearchitem.length" class="hisSearchRec">

@@ -31,7 +31,7 @@
               v-for="(item, index) in historyConditionOptions"
               :key="index"
               :label="item.conditionName"
-              :value="item.conditionName"
+              :value="item.id"
               :title="item.conditionName"
               class="historyConditionOpt"
               style="width: 200px;"
@@ -468,6 +468,7 @@ import BatchUpDownDia from './components/batchUpDownDia';
 import BatchAttrDia from './components/batchAttrDia';
 import BatchLabelDia from './components/batchLabelDia';
 
+import { mapState } from 'vuex';
 
 import { sysDict } from '@/apis/common/common';
 import { getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition } from '@/apis/trademarkWarehouse/trademarkWarehouse';
@@ -673,7 +674,13 @@ let CHECKED_CON_MAP = new Map();
         conditionName: '',
       };
     },
-    computed: {},
+    computed: {
+      ...mapState('userInfo', {
+      rolePermissionList: state => state.rolePermissionList,
+      roleDepartmentId: state => state.roleDepartmentId,
+      warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice,
+    }),
+    },
     watch: {
       selLnArr: {
         handler(newVal, oldVal) {
@@ -695,6 +702,8 @@ let CHECKED_CON_MAP = new Map();
     created() {
     },
     mounted() {
+      console.log(this.roleDepartmentId);
+      console.log(this.warehouseLoginInfoOffice);
       this.pickerOptions = base.pickerOptions;
 
       this.getConditionListFn();
@@ -1920,25 +1929,34 @@ let CHECKED_CON_MAP = new Map();
             arr4.push(item.dictValue + '');
           }
         })
-        this.checkedConditionObj.brandChineseNumType = arr1;
-        this.checkedConditionObj.brandEnglishNumType = arr2;
-        this.selLnArr = arr3;
-        this.checkedConditionObj.relateLabelIds = this.selLnArr.join(',');
+        
+        that.$nextTick(()=>{
+          that.checkedConditionObj.brandChineseNumType = arr1;
+          that.checkedConditionObj.brandEnglishNumType = arr2;
+          that.selLnArr = arr3;
+          that.checkedConditionObj.relateLabelIds = that.selLnArr.join(',');
 
-        let intCls = [],terms = [];
-        this.checkedSmallType = arr4;
-        this.checkedSmallType.forEach(item=>{
-          if(item.length > 3){
-            terms.push(item);
-          } else {
-            intCls.push(Number(item));
-          }
+          let intCls = [],terms = [];
+          that.checkedSmallType = arr4;
+          that.checkedSmallType.forEach(item=>{
+            if(item.length > 3){
+              terms.push(item);
+            } else {
+              intCls.push(Number(item));
+            }
+          })
+          that.checkedConditionObj.intCls = intCls;
+          that.checkedConditionObj.terms = terms;
+          
+          that.homePagination.pageNo = 1;
+          that.getList();
+          that.getWarehouseFieldCountFn();
         })
-        this.checkedConditionObj.intCls = intCls;
-        this.checkedConditionObj.terms = terms;
       },
       changeSelCondition(){
-        this.getConditionListFn(this.selectedHistoryCondition);
+        let key = this.historyConditionOptions.filter(item=>item.id==this.selectedHistoryCondition)[0].conditionName
+        console.log(key);
+        this.getConditionListFn(key);
       },
     },
   }

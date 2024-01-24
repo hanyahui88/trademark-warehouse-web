@@ -2,12 +2,11 @@
 const userInfo = {
     namespaced: true,
     state: {
-        curPagePath: 'trademarkWarehouse', // 当前页面路由
+        curPagePath: 'brand_wh_wh', // 当前页面路由
         roleMenuList: [], // 菜单列表
         rolePermissionList: [], // 功能列表
-        warehouseLoginInfoOffice: '',
-        agentInfo: {},
-        currentRoute: null, // 当前路由
+        roleDepartmentId: '', // 部门id
+        warehouseLoginInfoOffice: {},
     },
     getters: {},
     mutations: {
@@ -20,18 +19,15 @@ const userInfo = {
       setRolePermissionList(state, payload) {
         state.rolePermissionList = payload;
       },
+      setRoleDepartmentId(state, payload) {
+        state.roleDepartmentId = payload;
+      },
+      
       
       setLoginInfoOffice(state, payload) {
         state.warehouseLoginInfoOffice = payload;
       },
       
-      setAgentInfo(state, payload) {
-        state.agentInfo = payload
-      },
-      
-      setCurrentRoute (state, route) {
-        state.currentRoute = route
-      },
     },
     actions: {}
 };

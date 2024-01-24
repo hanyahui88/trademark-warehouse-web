@@ -6,23 +6,23 @@
         <div class="nav-content">
           <el-menu :default-active="curPagePath" class="el-menu-demo" mode="horizontal" active-text-color="#ff7200" @select="handleSelect">
             <template v-for="item in roleMenuList">
-              <el-submenu v-if="item.children&&item.children.length>0" :key="item.fcode" :index="item.fcode">
+              <el-submenu v-if="item.children&&item.children.length>0" :key="item.code" :index="item.code">
                 <template slot="title">
                   <i :class="item.icon"></i>
-                  <span>{{ item.fname }}</span>
+                  <span>{{ item.name }}</span>
                 </template>
                 <el-menu-item
                   v-for="childItem in item.children"
-                  :key="childItem.fcode"
-                  :index="childItem.fcode"
-                  :data-href="childItem.fhref"
+                  :key="childItem.code"
+                  :index="childItem.code"
+                  :data-href="childItem.href"
                 >
-                  <span>{{ childItem.fname }}</span>
+                  <span>{{ childItem.name }}</span>
                 </el-menu-item>
               </el-submenu>
-              <el-menu-item v-else :key="item.fcode" :index="item.fcode" :data-href="item.fhref">
+              <el-menu-item v-else :key="item.code" :index="item.code" :data-href="item.href">
                 <i :class="item.icon"></i>
-                <span>{{ item.fname }}</span>
+                <span>{{ item.name }}</span>
               </el-menu-item>
             </template>
           </el-menu>
@@ -45,7 +45,6 @@ export default {
   data() {
     return {
       imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com',
-      
     }
   },
   computed: {
@@ -61,8 +60,7 @@ export default {
     }
   },
   mounted(){
-    console.log(this.curPagePath);
-    console.log(this.roleMenuList);
+    
   },
   methods: {
     // 工作台点击

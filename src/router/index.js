@@ -6,7 +6,7 @@ import orgManage from './routes/orgManage'
 
 import base from '@/utils/js/base';
 import store from '@/store';
-import { getRoleMenu,queryConstantOptimizeInfo } from '@/apis/common/common';
+import { getTopMenuTree, getRoleMenu,queryConstantOptimizeInfo, getUserRoleData } from '@/apis/common/common';
 import { getLoginInfo } from '@/apis/common/common';
 
 Vue.use(VueRouter)
@@ -72,39 +72,40 @@ async function getLoginInfoByToken(token) {
     localStorage.setItem('warehouseLoginInfoOffice_'+document.domain, encodeURIComponent(JSON.stringify(warehouseLoginInfoOffice)));
     store.commit('userInfo/setLoginInfoOffice', warehouseLoginInfoOffice);
 
-    // TODO 获取角色菜单
-    let menuList = [
-      {fid: '1', fcode: 'brand_plan', fname: '商标策划',fhref: '/nineGridShare',fparentId: 0,},
-      {fid: '2', fcode: 'brand_design', fname: '商标设计',fhref: '/',fparentId: 0,},
-      {fid: '3', fcode: 'brand_wh', fname: '商标仓库',fhref: '',fparentId: 0,
-        children: [
-          {fid: '7', fcode: 'trademarkWarehouse', fname: '商标总库',fhref: '/trademarkWarehouse',fparentId: 2},
-          {fid: '8', fcode: 'basicSetting', fname: '基础配置',fhref: '/basicSetting',fparentId: 2}
-        ]
-      },
-      {fid: '4', fcode: 'brand_sell', fname: '商标销售',fhref: '/',fparentId: 0,},
-      {fid: '5', fcode: 'finance_manage', fname: '财务管理',fhref: '/',fparentId: 0,},
-      {
-        fid: '6', fcode: 'org_manage', fname: '组织管理',fhref: '',fparentId: 0,
-        children: [
-          {fid: '9', fcode: 'staffManagement', fname: '组织员工管理',fhref: '/staffManagement',fparentId: 2},
-          {fid: '10', fcode: 'positionManagement', fname: '岗位权限管理',fhref: '/positionManagement',fparentId: 2}
-        ]
-      },
-    ];
-    store.commit('userInfo/setCurPagePath', 'trademarkWarehouse');
-    store.commit('userInfo/setRoleMenuList', menuList);
-    // getRoleMenu({userIdStr: data.userId}).then(req=>{
-    //   if(req.code=='00000'){
-    //     store.commit('userInfo/setRoleMenuList', req.data.menuList);
-    //   } else {
-    //     if(req.subCode == 10001 && req.subMessage.indexOf('token')>-1){
-    //       window.parent.postMessage("logout", "*");
-    //     }
-    //     initLoginInfo();
-    //     return;
-    //   }
-    // })
+    getTopMenuTree().then(req=>{
+      if(req.code=='00000'){
+        if(req.data && req.data.length>0){
+          store.commit('userInfo/setCurPagePath', 'brand_wh_wh');
+          store.commit('userInfo/setRoleMenuList', req.data);
+        } else {
+          store.commit('userInfo/setCurPagePath', '');
+          store.commit('userInfo/setRoleMenuList', []);
+        }
+        
+      } else {
+        if(req.subCode == 10001 && req.subMessage.indexOf('token')>-1){
+          window.parent.postMessage("logout", "*");
+        }
+        initLoginInfo();
+        return;
+      }
+    })
+    getUserRoleData().then(rer=>{
+      if(rer.code=='00000'){
+        store.commit('userInfo/setRolePermissionList', rer.data.dataPermissionList);
+        let arr = [];
+        rer.data.departmentDtoList && rer.data.departmentDtoList.forEach(item=>{
+          arr.push(item.idStr);
+        })
+        store.commit('userInfo/setRoleDepartmentId', arr.join(','));
+      } else {
+        if(rer.subCode == 10001 && rer.subMessage.indexOf('token')>-1){
+          window.parent.postMessage("logout", "*");
+        }
+        initLoginInfo();
+        return;
+      }
+    })
     // 判断是否灰度账号
     queryConstantOptimizeInfo({appKey: 'quandashi4106565062',signMethod: 'md5',inputType: 1,
     v: '1.0',executor: "140fcf1dfb9b6368d33e1d16d14fcad3",inputType: 1,timestamp: new Date().getTime(),sign: new Date().getTime(),
@@ -135,7 +136,6 @@ router.beforeEach(async (to, from, next) => {
   } else {
     setTitle();
   }
-  store.commit('userInfo/setCurrentRoute', JSON.stringify(to));
 
   if((to.path == '/trademarkWarehouse') && JSON.stringify(to.query)!='{}' && (to.query.qdsToken && to.query.qdsToken !='' && to.query.qdsToken != null && to.query.qdsToken != 'null')){
     await getLoginInfoByToken(to.query.qdsToken);

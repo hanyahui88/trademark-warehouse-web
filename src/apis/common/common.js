@@ -8,6 +8,14 @@ let bsPreFix = '/bsapi';
 export const getRoleMenu = (params) => {
   return request.post('/api/source/role/getRoleMenuNew',params)
 };
+// 查询顶部菜单接口
+export const getTopMenuTree = (params) => {
+  return request.post(prefix + '/menu/getTopMenuTree',params)
+};
+// 查询用户角色菜单及数据权限及部门
+export const getUserRoleData = (params) => {
+  return request.post(prefix + '/menu/getUserRoleData',params)
+};
 
 // 获取灰度账号
 export const queryConstantOptimizeInfo = (params) => {

@@ -82,7 +82,7 @@ export default class BaseRequest {
     // 响应拦截器
     this.http.interceptors.response.use(
       response => {
-        let isFromClient = window.parent && window.parent[1] && window.parent[1].name=='myIframe' || window.navigator.userAgent.indexOf('Electron') > -1 ? true: false;
+        let isFromClient = window.location.href.indexOf('fromPath=qdsClient') > -1 || window.navigator.userAgent.indexOf('Electron') > -1 ? true: false;
         if (response.data.subCode == 10004 || response.data.code == 10004 || (response.data.subCode == 10001 && response.data.subMessage.indexOf('token')>-1)) {
           let date = new Date();let year = date.getFullYear();let mon = date.getMonth() + 1;let da = date.getDate(); let h = date.getHours(); let m = date.getMinutes(); let s = date.getSeconds();
           let time = `${year}-${mon}-${da} ${h}:${m}:${s}`;
@@ -110,29 +110,12 @@ export default class BaseRequest {
             userName: "",
             userPhone: "",
           };
-          let storeUserId = store.state.userInfo.warehouseLoginInfoOffice.userId;
-          
           
           store.commit("userInfo/setLoginInfoOffice", info);
           
           base.clearCookie("warehouseLoginInfoOffice_" + document.domain);
 
-          let currentRoute = store.state.userInfo && store.state.userInfo.currentRoute ? JSON.parse(store.state.userInfo.currentRoute): null;
-          if (isFromClient) {
-            window.parent.postMessage("logout", "*");
-          } else {
-            if (window.location.href.indexOf("trademarkWarehouse") > -1) {
-              window.location.href = "/trademarkWarehouse";
-            } else {
-              let passRoutes = ['/trademarkWarehouse','/login','/websiteMaintenance']; // 定义不过校验的路由
-              if(!passRoutes.includes(currentRoute.path)){
-                sessionStorage.setItem('qdsHistoryUserId', storeUserId);
-                sessionStorage.setItem('qdsHistoryRoutePath',currentRoute.path);
-                sessionStorage.setItem('qdsHistoryRouteQuery', JSON.stringify(currentRoute.query)!='{}' ? JSON.stringify(currentRoute.query) : '{}');
-              }
-              window.location.href = "/login";
-            }
-          }
+          window.parent.postMessage("logout", "*");
           return Promise.resolve(response.data);
         } else {
           let geeTestInterface = [

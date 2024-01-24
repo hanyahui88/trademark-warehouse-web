@@ -6,7 +6,6 @@
   >
     <home-header v-if="!isDialog"></home-header>
     <div class="render-payload" v-if="!isDialog">
-      <div class="breadCrumbName">{{ breadCrumbName }}</div>
       <router-view></router-view>
     </div>
     <router-view v-if="isDialog"></router-view>
@@ -22,7 +21,6 @@ export default {
   },
   data() {
     return {
-      breadCrumbName: '商标仓库', // 面包屑名字
       whiteBgRouter: ['/brandInfo', '/nineGridShare'], // 背景为白色的
       isDialog: false
     }
@@ -42,7 +40,6 @@ export default {
         this.isDialog = false;
       }
       main.scrollTo(0,0);
-      this.breadCrumbName = newVal.meta.breadCrumbName || '商标仓库';
     }
   },
   methods: {
@@ -79,20 +76,12 @@ export default {
   font-family: MicrosoftYaHei;
 }
 .render-payload {
-  padding-top: 2px;
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  min-width: 1440px;
+  min-width: 1200px;
 }
 #app.app-white {
   background-color: #fff;
-}
-.breadCrumbName{
-  padding: 0 20px;
-  line-height: 36px;
-  height: 36px;
-  background: #fff;
-  margin-bottom: 10px;
 }
 </style>

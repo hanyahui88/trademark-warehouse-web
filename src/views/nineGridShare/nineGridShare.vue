@@ -342,7 +342,7 @@
     },
     data() {
       return {
-        brokerInfo: {}, // TODO 无数据来源
+        brokerInfo: {},
         // selectBrandArr: [], // 选中的品牌
         selectBrandArr: `[{
   "agent": "北京梦知网科技有限公司",
@@ -2000,6 +2000,11 @@
       }
     },
     mounted() {
+      console.log(this.userInfo);
+      this.brokerInfo = {
+        name: this.userInfo.userName,
+        phone: this.userInfo.userPhone,
+      }
       this.handleData();
       this.createBrokerQrcode();
 
@@ -2067,14 +2072,13 @@
             this.categoryOptions = res.data;
           }
         });
-        // TODO 经纪人信息
-        // this.brokerInfo.userAvatarBase64 = await this.renderOss2Base(this.prefix + this.brokerInfo.userAvatar)
-        // if (this.brokerInfo && this.brokerInfo.name) {
-        //   this.users = this.brokerInfo.name;
-        // }
-        // if (this.brokerInfo && this.brokerInfo.phone) {
-        //   this.phoneNo = this.brokerInfo.phone;
-        // }
+        this.brokerInfo.userAvatarBase64 = await this.renderOss2Base(this.prefix + this.brokerInfo.userAvatar)
+        if (this.brokerInfo && this.brokerInfo.name) {
+          this.users = this.brokerInfo.name;
+        }
+        if (this.brokerInfo && this.brokerInfo.phone) {
+          this.phoneNo = this.brokerInfo.phone;
+        }
 
         let dataInfo = await Promise.all(originalData.map((item, index) => {
           return new Promise(async function (resolve, reject) {
@@ -2361,7 +2365,7 @@
               if (res.code == "00000") {
                 this.showShareUrl = base64PreFix + res.data.data;
               } else {
-                this.$toast.showToast("生成失败");
+                this.$message.error("生成失败");
               }
             },
             err => {
@@ -2663,7 +2667,7 @@
               "image/png": blobInput
             });
             navigator.clipboard.write([clipboardItemInput]);
-            this.$toast.showToast("复制成功");
+            this.$message.success("复制成功");
           }
         } catch (e) {
           console.warn(e);
@@ -2967,7 +2971,6 @@
         display: flex;
         padding: 16px 30px;
         background: #FAFAFA;
-        margin: 0 20px;
 
         .top-content-info-left,
         .top-content-info-right {
@@ -3078,7 +3081,7 @@
 
     .bottom-content {
       text-align: left;
-      margin: 0px auto 60px;
+      margin: 0 0 60px;
       padding: 0 20px;
       width: 1280px;
       box-sizing: border-box;

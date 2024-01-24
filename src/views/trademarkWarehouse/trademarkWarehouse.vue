@@ -471,7 +471,7 @@ import BatchLabelDia from './components/batchLabelDia';
 import { mapState } from 'vuex';
 
 import { sysDict } from '@/apis/common/common';
-import { getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition } from '@/apis/trademarkWarehouse/trademarkWarehouse';
+import { getWarehousePageList, getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 let CHECKED_CON_MAP = new Map();
   export default {
     name: '',
@@ -735,18 +735,33 @@ let CHECKED_CON_MAP = new Map();
         this.getList()
       },
       getList(){
-        // 入参
-        // fieldSort
-        // sort
-
-        this.homeLoading = true;
+        var that = this;
+        that.homeLoading = true;
         // TODO 处理数据
         // intClsName
-        // item.intClsName = this.getLabelByValue(item.intCls, this.cgList);
+        // item.intClsName = that.getLabelByValue(item.intCls, this.cgList);
         // structName
         // statusName
         // saleStatusName
-        console.log(this.checkedConditionObj);
+
+        let params = {
+          ...that.checkedConditionObj,
+          fieldSort: that.fieldSort,
+          sort: that.sort,
+          departmentId: that.roleDepartmentId || 'Pj',
+          pageNo: that.homePagination.pageNo,
+          pageSize: that.homePagination.pageSize
+        }
+        console.log(that.checkedConditionObj);
+        getWarehousePageList(params).then(res=>{
+          that.homeLoading = false;
+          if(res.code=='00000'){
+            that.tableData1 = res.data.records;
+            that.homePagination.total = res.data.total;
+          } else {
+            that.$message.error(res.msg);
+          }
+        })
         setTimeout(() => {
           this.homeLoading = false;
         }, 1000);

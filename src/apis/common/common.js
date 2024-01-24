@@ -4,10 +4,6 @@ let qdsuaa = '/qdsuaa'
 let prefix = '/api/warehouse/';
 let bsPreFix = '/bsapi';
 
-// 查询用户的角色权限
-export const getRoleMenu = (params) => {
-  return request.post('/api/source/role/getRoleMenuNew',params)
-};
 // 查询顶部菜单接口
 export const getTopMenuTree = (params) => {
   return request.post(prefix + '/menu/getTopMenuTree',params)

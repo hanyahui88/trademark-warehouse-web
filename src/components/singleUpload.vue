@@ -146,12 +146,12 @@ export default {
       const isJPG = typeArr.indexOf(file.raw.type) !== -1;
       const isLt2M = file.size / 1024 / 1024 < 1;
       if (!isJPG) {
-        this.$toast.showToast('只能是jpg或者png格式!');
+        this.$message.warning('只能是jpg或者png格式!');
         this.$refs.upload.clearFiles();
         return;
       }
       if (!isLt2M) {
-        this.$toast.showToast('上传图片大小不能超过 1MB!');
+        this.$message.warning('上传图片大小不能超过 1MB!');
         this.$refs.upload.clearFiles();
         return;
       }
@@ -159,16 +159,16 @@ export default {
       if (code == 9091 && subCode == 10002) {
         if (data.urls[0].length > 0) {
           this.showHoverPayload = false;
-          this.$toast.showToast("上传成功");
+          this.$message.success("上传成功");
           this.uploadFileList = [{
             name: data.urls[0],
             url: data.urls[0]
           }];
         } else {
-          this.$toast.showToast("上传失败");
+          this.$message.error("上传失败");
         }
       } else {
-        this.$toast.showToast(subMessage);
+        this.$message.error(subMessage);
       }
     },
     // 重新上传

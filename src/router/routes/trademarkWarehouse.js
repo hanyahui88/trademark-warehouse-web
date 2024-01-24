@@ -16,8 +16,8 @@ const trademarkWarehouse = [
       name: 'trademarkDetails',
       component: () => import(/* webpackChunkName: "trademarkWarehouse" */ '@/views/trademarkWarehouse/trademarkDetails'),
       meta: {
-        name: '交易商标基础配置',
-        breadCrumbName: '全网闲置转让商标查询'
+        name: '商标详情',
+        breadCrumbName: '商标详情'
       }
   },
   {
@@ -25,8 +25,8 @@ const trademarkWarehouse = [
       name: 'basicSetting',
       component: () => import(/* webpackChunkName: "basicSetting" */ '@/views/basicSetting/index'),
       meta: {
-        name: '交易商标基础配置',
-        breadCrumbName: '全网闲置转让商标查询'
+        name: '基础配置',
+        breadCrumbName: '基础配置'
       }
   },
 ];

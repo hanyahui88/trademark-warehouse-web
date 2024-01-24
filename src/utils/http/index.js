@@ -103,6 +103,7 @@ export default class BaseRequest {
           localStorage.removeItem("tokenName");
           localStorage.removeItem("storageWhAgencyId");
           localStorage.removeItem("storageWhAgencyName");
+          localStorage.removeItem("storageWhSaToken");
           localStorage.removeItem("warehouseLoginInfoOffice_" + document.domain);
           let info = {
             userId: "",

@@ -4,6 +4,11 @@ let qdsuaa = '/qdsuaa'
 let prefix = '/api/warehouse';
 let bsPreFix = '/bsapi';
 
+// 查询商标仓库列表
+export const getWarehousePageList = (params) => {
+  return request.post(prefix + '/warehouse/getWarehousePageList', params);
+};
+
 // 商标属性列表
 export const getBaseAttrList = (params) => {
   return request.post(prefix + '/baseAttr/getBaseAttrList', params);

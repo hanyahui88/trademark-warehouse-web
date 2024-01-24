@@ -2,7 +2,7 @@
   <div class="header">
     <div class="header-nav">
       <div class="nav-left">
-        <div class="platformText" @click="handleOperatorPlatform">交易商标供应管理</div>
+        <div class="platformText">{{ breadCrumbName }}</div>
         <div class="nav-content">
           <el-menu :default-active="curPagePath" class="el-menu-demo" mode="horizontal" active-text-color="#ff7200" @select="handleSelect">
             <template v-for="item in roleMenuList">
@@ -30,7 +30,7 @@
         </div>
       </div>
       <div class="nav-right">
-        <div class="nav-right-user">{{ userInfo.userName }}</div>
+        <!-- <div class="nav-right-user">{{ userInfo.userName }}</div> -->
       </div>
     </div>
   </div>
@@ -45,6 +45,7 @@ export default {
   data() {
     return {
       imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com',
+      breadCrumbName: '',
     }
   },
   computed: {
@@ -57,6 +58,9 @@ export default {
   watch: {
     curPagePath(newVal){
       console.log(newVal);
+    },
+    $route(newVal){
+      this.breadCrumbName = newVal.meta.breadCrumbName || '商标仓库';
     }
   },
   mounted(){
@@ -87,7 +91,7 @@ export default {
     padding: 0 20px;
     box-sizing: border-box;
     background-color: #fff;
-    border-bottom: solid 1px rgba(113, 114, 119, 0.2);
+    margin-bottom: 2px;
     box-shadow: 0px 0px 6px 0px rgba(11, 17, 60, 0.1);
     .header-nav {
       display: flex;

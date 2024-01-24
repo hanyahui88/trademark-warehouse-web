@@ -6,7 +6,7 @@ import orgManage from './routes/orgManage'
 
 import base from '@/utils/js/base';
 import store from '@/store';
-import { getTopMenuTree, getRoleMenu,queryConstantOptimizeInfo, getUserRoleData } from '@/apis/common/common';
+import { getTopMenuTree, queryConstantOptimizeInfo, getUserRoleData } from '@/apis/common/common';
 import { getLoginInfo } from '@/apis/common/common';
 
 Vue.use(VueRouter)
@@ -50,6 +50,7 @@ function initLoginInfo() {
   localStorage.removeItem('tokenName');
   localStorage.removeItem('storageWhAgencyId');
   localStorage.removeItem('storageWhAgencyName');
+  localStorage.removeItem('storageWhSaToken');
   localStorage.removeItem('warehouseLoginInfoOffice_'+document.domain);
 
   store.commit('userInfo/setRoleMenuList', []);
@@ -143,11 +144,14 @@ router.beforeEach(async (to, from, next) => {
 
   let storageWhAgencyId = '';
   let storageWhAgencyName = '';
+  let storageWhSaToken = '';
   if(to.path == '/trademarkWarehouse'){
     storageWhAgencyId = to.query.agencyId || localStorage.getItem('storageWhAgencyId');
     storageWhAgencyName = to.query.agencyName || localStorage.getItem('storageWhAgencyName');
+    storageWhSaToken = to.query.satoken || localStorage.getItem('storageWhSaToken');
     localStorage.setItem('storageWhAgencyId',storageWhAgencyId);
     localStorage.setItem('storageWhAgencyName',storageWhAgencyName);
+    localStorage.setItem('storageWhSaToken',storageWhSaToken);
   }
 
   const tokenStr = base.localStorageGet('tokenValue')!==null;
@@ -168,19 +172,6 @@ router.beforeEach(async (to, from, next) => {
     window.parent.postMessage("logout", "*");
     next();
   } else if (parseLoginInfo && parseLoginInfo.userId) {
-    // 获取角色权限
-    getRoleMenu({userIdStr: parseLoginInfo.userId}).then(req1=>{
-      if(req1.code=='00000'){
-        store.commit('userInfo/setRolePermissionList', req1.data.menuList); // 角色功能
-      } else {
-        if(req1.subCode == 10001 && req1.subMessage.indexOf('token')>-1){
-          window.parent.postMessage("logout", "*");
-        }
-        initLoginInfo();
-        next();
-        return;
-      }
-    })
     next();
   }
 });

@@ -271,6 +271,9 @@
 </template>
 
 <script>
+  import {
+    getWarehouseById,
+  } from '@/apis/trademarkWarehouse/trademarkWarehouse';
   import _validate from "@/utils/js/validate.js";
   export default {
     data() {
@@ -316,7 +319,17 @@
         }]
       };
     },
+    mounted() {
+      this.getWarehouseById();
+    },
     methods: {
+      async getWarehouseById() {
+        await getWarehouseById({
+          idStr: this.$route.query.brandId
+        }).then(res => {
+          console.log(res);
+        })
+      },
       // 上传成功回调PDF
       handleAvatarSuccessPDF(res, file, name, obj) {
         console.log(res);

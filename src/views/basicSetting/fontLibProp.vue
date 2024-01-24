@@ -19,13 +19,17 @@
     </el-table>
     <!-- dialog -->
     <!-- 编辑仓库 -->
-    <el-dialog title="编辑仓库" :visible.sync="editRepositoryFlag" width="30%">
+    <el-dialog :title="editFlag ? '编辑仓库' : '添加仓库'" :visible.sync="editRepositoryFlag" width="30%">
       <div>
         <el-form ref="form" :model="editRepositoryForm" label-width="100px">
-          <el-form-item label="仓库名称：">
+          <el-form-item label="仓库名称：" prop="name" :rules="[
+            { required: true, message: '仓库名称不能为空', trigger: 'blur' },
+          ]">
             <el-input v-model="editRepositoryForm.name"></el-input>
           </el-form-item>
-          <el-form-item label="所属部门：">
+          <el-form-item label="所属部门：" prop="department" :rules="[
+            { required: true, message: '所属部门不能为空', trigger: 'blur' },
+          ]">
             <el-select v-model="editRepositoryForm.department" multiple placeholder="请选择活动区域">
               <el-option v-for="(item, index) in depList" :key="index" :label="item.name" :value="item.idStr">
               </el-option>
@@ -34,7 +38,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveBaseWarehouse()">确认添加</el-button>
+        <el-button type="primary" @click="saveBaseWarehouse('form')">确 认</el-button>
       </span>
     </el-dialog>
     <!-- 删除仓库 -->
@@ -69,6 +73,7 @@
         addTypeFlag: false,
         editRepositoryFlag: false,
         deleteRepositoryFlag: false,
+        editFlag: false,
         editRepositoryForm: {
           name: '',
           department: [],
@@ -103,24 +108,30 @@
           this.tableData = res.data.records
         })
       },
-      async saveBaseWarehouse() {
-        let params = {
-          name: this.editRepositoryForm.name,
-          departmentIds: this.editRepositoryForm.department.join(',')
-        }
-        if (this.editRepositoryForm.idStr.length > 0) {
-          params['idStr'] = this.editRepositoryForm.idStr
-        }
-        await saveBaseWarehouse(params).then(res => {
-          console.log(res);
-          this.getBaseWarehouseList()
-          this.editRepositoryFlag = false
-          this.editRepositoryForm = {
-            name: '',
-            department: [],
-            idStr: '',
+      async saveBaseWarehouse(formName) {
+        this.$refs[formName].validate(async (valid) => {
+          if (valid) {
+            let params = {
+              name: this.editRepositoryForm.name,
+              departmentIds: this.editRepositoryForm.department.join(',')
+            }
+            if (this.editRepositoryForm.idStr.length > 0) {
+              params['idStr'] = this.editRepositoryForm.idStr
+            }
+            await saveBaseWarehouse(params).then(res => {
+              console.log(res);
+              this.getBaseWarehouseList()
+              this.editRepositoryFlag = false
+              this.editRepositoryForm = {
+                name: '',
+                department: [],
+                idStr: '',
+              }
+            })
+          } else {
+            return false;
           }
-        })
+        });
       },
       async deleteById() {
         await BWdeleteById({
@@ -138,10 +149,19 @@
       },
       addRepository(item) {
         this.editRepositoryFlag = true
+        this.editFlag = false
         this.editRepositoryForm = {
-          idStr: item.idStr,
-          name: item.name,
-          department: item.departmentIds.split(',')
+          name: '',
+          department: [],
+          idStr: '',
+        }
+        if (item) {
+          this.editFlag = true
+          this.editRepositoryForm = {
+            idStr: item.idStr,
+            name: item.name,
+            department: item.departmentIds.split(',')
+          }
         }
       },
       deleteLabel(item) {

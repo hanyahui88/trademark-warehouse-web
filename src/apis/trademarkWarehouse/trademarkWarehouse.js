@@ -51,3 +51,8 @@ export const getConditionList = (params) => {
 export const saveCondition = (params) => {
   return request.post(prefix + '/condition/saveCondition', params);
 };
+
+// 查询商标仓库详情
+export const getWarehouseById = (params) => {
+  return request.post(prefix + '/warehouse/getWarehouseById', params);
+};

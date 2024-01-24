@@ -73,10 +73,12 @@
     </div>
     <!-- dialog -->
     <!-- 添加岗位 -->
-    <el-dialog title="添加岗位" :visible.sync="addPositionFlag" width="420px">
+    <el-dialog title="添加岗位" :visible.sync="addPositionFlag" width="420px" :before-close="handleClose">
       <div>
         <el-form ref="form" :model="form" label-width="100px">
-          <el-form-item label="岗位名称：">
+          <el-form-item label="岗位名称：" prop="name" :rules="[
+            { required: true, message: '岗位名称不能为空', trigger: 'blur' },
+          ]">
             <el-input v-model="form.name"></el-input>
           </el-form-item>
           <el-form-item label="所属组织：">
@@ -88,7 +90,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="addPositionFlag = false">确认添加</el-button>
+        <el-button type="primary" @click="addRole('form')">确 认</el-button>
       </span>
     </el-dialog>
     <!-- 删除组织 -->
@@ -102,13 +104,16 @@
       </div>
       <div class="btn-wrapper">
         <div class="btn cancel" @click="delOrganizationFlag = false">取 消</div>
-        <div class="btn" @click="delOrganizationFlag = false">确 认</div>
+        <div class="btn" @click="deleteRole()">确 认</div>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
+  import {
+    mapState
+  } from 'vuex';
   import {
     getRoleList,
     addRole,
@@ -130,6 +135,7 @@
         addPositionFlag: false,
         delOrganizationFlag: false,
         mustNeedClear: false,
+        checkData: {},
         menuPosition: {
           x: 0,
           y: 0
@@ -155,7 +161,10 @@
           top: this.menuPosition.y + 'px',
           left: this.menuPosition.x + 'px'
         };
-      }
+      },
+      ...mapState('userInfo', {
+        roleDepartmentId: state => state.roleDepartmentId,
+      }),
     },
     mounted() {
       // 监听全局点击事件，用于关闭右键菜单
@@ -226,8 +235,39 @@
           });
         }
       },
+      async addRole(formName) {
+        this.$refs[formName].validate(async (valid) => {
+          if (valid) {
+            let params = {
+              departmentId: this.roleDepartmentId,
+              name: this.form.name
 
-
+            }
+            if (this.checkData && this.checkData.idStr) {
+              params['idStr'] = this.checkData.idStr
+              await updateRole(params).then(res => {
+                this.getRoleList()
+                this.addPositionFlag = false
+              })
+            } else {
+              await addRole(params).then(res => {
+                this.getRoleList()
+                this.addPositionFlag = false
+              })
+            }
+          } else {
+            return false;
+          }
+        });
+      },
+      async deleteRole() {
+        await deleteRole({
+          idStr: this.checkData.idStr
+        }).then(res => {
+          this.getRoleList()
+          this.delOrganizationFlag = false
+        })
+      },
       handleCheckChange(data, checked, indeterminate) {
         console.log(data, checked, indeterminate);
       },
@@ -241,6 +281,16 @@
         this.menuPosition.x = event.clientX;
         this.menuPosition.y = event.clientY - 60;
         this.showContextMenu = true;
+        this.checkData = data
+        this.form.name = data.name
+        this.form.org = data.departmentId
+      },
+      handleClose() {
+        this.form = {
+          name: '',
+          org: '',
+        }
+        this.addPositionFlag = false
       },
       otherData(row) {
         console.log(row);

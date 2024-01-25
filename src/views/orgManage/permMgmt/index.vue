@@ -78,6 +78,7 @@
     box-shadow: 0px -2px 6px 0px rgba(12, 27, 50, 0.1);
     box-sizing: border-box;
     padding: 12px 40px;
+    z-index: 2;
 
     .save {
       width: 160px;

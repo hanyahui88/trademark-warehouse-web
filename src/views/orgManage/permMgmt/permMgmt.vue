@@ -63,7 +63,7 @@
             </template>
             <template slot-scope="scope">
               <div class="flex-container lineC">
-                <el-checkbox v-model="tree" :disabled="true">
+                <el-checkbox v-model="checked" :disabled="true">
                   我的数据
                 </el-checkbox>
                 <span class="otherData" @click="otherData(scope.row)">他人数据</span>
@@ -132,6 +132,7 @@
     name: 'MenuCheckboxLayout',
     data() {
       return {
+        checked: true,
         roleIdStr: '',
         showContextMenu: false,
         addPositionFlag: false,
@@ -230,9 +231,9 @@
             this.tree.push(element.idStr)
           });
           res.data.dataPermissionList.forEach(element => {
-            this.othersTree.push(element.idStr)
+            this.othersTree = element.userIdList
           });
-          this.saveData['menuIdList'] = res.data.menuList
+          this.saveData['menuIdList'] = this.tree
         }
       },
       async addRole(formName) {
@@ -298,16 +299,18 @@
       },
       otherData(row) {
         this.otherDataId = row.idStr
-        if (this.saveData['dataList'] && this.saveData['dataList'].length > 0) {
-          this.saveData.dataList.push({
-            code: row.idStr,
-            userList: this.othersTree
-          })
-        } else {
-          this.saveData.dataList = [{
-            code: row.idStr,
-            userList: this.othersTree
-          }]
+        if (this.othersTree.length > 0) {
+          if (this.saveData['dataList'] && this.saveData['dataList'].length > 0) {
+            this.saveData.dataList.push({
+              code: row.idStr,
+              userList: this.othersTree
+            })
+          } else {
+            this.saveData.dataList = [{
+              code: row.idStr,
+              userList: this.othersTree
+            }]
+          }
         }
         this.$emit('treeChangeFn', true)
         const {
@@ -329,13 +332,17 @@
         this.getRoleMenuAndData()
       },
       async saveTree() {
-        let userList = localStorage.getItem('sendUserList')
-        if (userList) {
-          this.saveData.dataList.forEach(element => {
-            if (element.code == this.otherDataId) {
-              element.userList = JSON.parse(userList)
-            }
-          });
+        let userList = ''
+        if (localStorage.getItem('sendUserList')) {
+          let userList = localStorage.getItem('sendUserList')
+          if (userList && userList.length > 0) {
+            this.saveData.dataList.forEach(element => {
+              if (element.code == this.otherDataId) {
+                element.userList = JSON.parse(userList)
+                element.userList.push(this.saveData.userIdStr)
+              }
+            });
+          }
         }
         await updateRoleMenuAndData(this.saveData).then(res => {
           console.log(res);

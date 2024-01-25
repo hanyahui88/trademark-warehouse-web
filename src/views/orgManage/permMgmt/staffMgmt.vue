@@ -38,7 +38,7 @@
             <el-table-column prop="menuPermission" label="菜单权限" width="120">
               <template slot-scope="scope">
                 <div class="flex-container">
-                  <el-checkbox v-model="tree" :label="scope.row.code" @change="tableClick">
+                  <el-checkbox v-model="tree" :label="scope.row.idStr" @change="tableClick">
                     {{ scope.row.name }}
                   </el-checkbox>
                 </div>
@@ -47,12 +47,12 @@
             <el-table-column prop="operationPermission" label="操作权限">
               <template slot-scope="scope">
                 <div class="flex-container lineB">
-                  <el-checkbox v-model="tree" v-for="(item) in scope.row.children" :label="item.code" :key="item.code"
+                  <el-checkbox v-model="tree" v-for="(item) in scope.row.children" :label="item.idStr" :key="item.idStr"
                     @change="tableClick">
                     {{ item.name }}
                   </el-checkbox>
                   <span v-for="(itemA, indexA) in scope.row.children" :key="indexA">
-                    <el-checkbox v-model="tree" v-for="(item) in itemA.children" :label="item.code" :key="item.code"
+                    <el-checkbox v-model="tree" v-for="(item) in itemA.children" :label="item.idStr" :key="item.idStr"
                       @change="tableClick">
                       {{ item.name }}
                     </el-checkbox>
@@ -69,7 +69,7 @@
               </template>
               <template slot-scope="scope">
                 <div class="flex-container lineC">
-                  <el-checkbox v-model="tree" :disabled="true">
+                  <el-checkbox v-model="checked" :disabled="true">
                     我的数据
                   </el-checkbox>
                   <span class="otherData" @click="otherData(scope.row)">他人数据</span>
@@ -96,6 +96,7 @@
     name: 'staffMgmt',
     data() {
       return {
+        checked: true,
         showContextMenu: false,
         addPositionFlag: false,
         mustNeedClear: false,
@@ -139,7 +140,7 @@
         await getUserPageList(params).then(res => {
           this.userPageList = res.data.records
           this.defaultActive = this.userPageList[0].userIdStr
-          this.saveData['userIdStr'] = res.data[0].idStr
+          this.saveData['userIdStr'] = res.data.records[0].userIdStr
           this.roleIdStr = this.defaultActive
           this.userCheckObj = this.userPageList[0]
           this.getUserMenuAndData()
@@ -194,12 +195,12 @@
         if (res) {
           this.tree = []
           res.data.menuList.forEach(element => {
-            this.tree.push(element.code)
+            this.tree.push(element.idStr)
           });
           res.data.dataPermissionList.forEach(element => {
-            this.othersTree.push(element.code)
+            this.othersTree = element.userIdList
           });
-          this.saveData['menuIdList'] = res.data.menuList
+          this.saveData['menuIdList'] = this.tree
         }
       },
       tableClick() {
@@ -221,16 +222,18 @@
       },
       otherData(row) {
         this.otherDataId = row.idStr
-        if (this.saveData['dataList'] && this.saveData['dataList'].length > 0) {
-          this.saveData.dataList.push({
-            code: row.idStr,
-            userList: this.othersTree
-          })
-        } else {
-          this.saveData.dataList = [{
-            code: row.idStr,
-            userList: this.othersTree
-          }]
+        if (this.othersTree.length > 0) {
+          if (this.saveData['dataList'] && this.saveData['dataList'].length > 0) {
+            this.saveData.dataList.push({
+              code: row.idStr,
+              userList: this.othersTree
+            })
+          } else {
+            this.saveData.dataList = [{
+              code: row.idStr,
+              userList: this.othersTree
+            }]
+          }
         }
         this.$emit('treeChangeFn', true)
         const {
@@ -248,9 +251,17 @@
           "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
       },
       async saveTree() {
-        let userList = localStorage.getItem('sendUserList')
-        if (userList) {
-          this.saveData.dataList['userList'] = JSON.parse(userList)
+        let userList = ''
+        if (localStorage.getItem('sendUserList')) {
+          let userList = localStorage.getItem('sendUserList')
+          if (userList && userList.length > 0) {
+            this.saveData.dataList.forEach(element => {
+              if (element.code == this.otherDataId) {
+                element.userList = JSON.parse(userList)
+                element.userList.push(this.saveData.userIdStr)
+              }
+            });
+          }
         }
         await updateUserMenuAndData(this.saveData).then(res => {
           this.getUserPageList()

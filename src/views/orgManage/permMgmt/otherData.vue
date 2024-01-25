@@ -11,7 +11,8 @@
           <span class="right-part-title">选择可查看的员工</span>
           <span class="SNOP">已选 <span>{{ selectedRows?selectedRows.length:0 }}</span> 人</span>
         </div>
-        <el-table :data="tableData" height="calc(100% - 100px)" style="width: 100%" ref="multipleTable" @selection-change="handleSelectionChange">
+        <el-table :data="tableData" height="calc(100% - 100px)" style="width: 100%" ref="multipleTable"
+          @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55">
           </el-table-column>
           <el-table-column prop="name" label="员工姓名"></el-table-column>
@@ -73,7 +74,6 @@
           this.treeData = res.data
           this.checkTree = this.treeData[0]
           this.getUserPageList()
-          console.log(res.data);
         }
       },
       async getUserPageList() {
@@ -84,20 +84,27 @@
         }).then(res => {
           this.tableData = res.data.records
           if (this.selectedRows) {
-            this.selectedRows.forEach(row => {
-              this.$refs.multipleTable.toggleRowSelection(row);
-            });
+            this.$refs.multipleTable.clearSelection()
+            this.$nextTick(_ => {
+              this.selectedRows.forEach(row => {
+                this.tableData.forEach(item => {
+                  if (row == item.userIdStr) {
+                    console.log(item);
+                    this.$refs.multipleTable.toggleRowSelection(item, true);
+                  }
+                })
+              });
+            })
           }
-          console.log(res);
         })
       },
-      handleSelectionChange (val) {
+      handleSelectionChange(val) {
         this.selectedRows = val;
       },
       handleCheckChange(data, checked, indeterminate) {
         console.log(data, checked, indeterminate);
       },
-      closeWindow () {
+      closeWindow() {
         let idStrArr = []
         this.selectedRows.forEach(element => {
           idStrArr.push(element.userIdStr)

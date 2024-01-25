@@ -1,11 +1,11 @@
 <template>
-  <div>
+  <div v-loading="belongLabelLoading">
     <el-menu :default-active="activeIndex" class="el-menu-demo" mode="horizontal" @select="handleSelect">
       <el-menu-item index="1">岗位权限</el-menu-item>
       <el-menu-item index="2">员工权限</el-menu-item>
     </el-menu>
-    <perm-mgmt ref="perm" @treeChangeFn="treeChangeFn" v-if="activeIndex =='1'"></perm-mgmt>
-    <staff-mgmt ref="staff" @treeChangeFn="treeChangeFn" v-if="activeIndex =='2'"></staff-mgmt>
+    <perm-mgmt ref="perm" @treeChangeFn="treeChangeFn" @changeLoading="changeLoading" v-if="activeIndex =='1'"></perm-mgmt>
+    <staff-mgmt ref="staff" @treeChangeFn="treeChangeFn" @changeLoading="changeLoading" v-if="activeIndex =='2'"></staff-mgmt>
     <div class="butSave" v-if="isChange">
       <el-button @click="cancel">取消</el-button>
       <el-button type="primary" class="save" @click="save">保存</el-button>
@@ -26,6 +26,7 @@
       return {
         activeIndex: '1',
         isChange: false,
+        belongLabelLoading: false,
       };
     },
     computed: {},
@@ -34,6 +35,9 @@
     mounted() {},
 
     methods: {
+      changeLoading(flag) {
+        this.belongLabelLoading = flag;
+      },
       handleSelect(key, keyPath) {
         this.activeIndex = key;
       },

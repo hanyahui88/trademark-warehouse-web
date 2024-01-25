@@ -1,9 +1,10 @@
 <template>
-  <div id="otherData">
+  <div id="otherData" v-loading="belongLabelLoading">
     <div class="header">
       <div class="left-part">
         <span class="left-part-title">选择可查看的部门</span>
-        <el-tree :data="treeData" node-key="id" :props="{label:'name'}" show-checkbox @check-change="handleCheckChange"
+        <el-tree :data="treeData" node-key="idStr" :props="{label:'name'}" show-checkbox
+          @check-change="handleCheckChange" :default-checked-keys="checkKeys" @node-click="handleNodeClick"
           default-expand-all :expand-on-click-node="false"></el-tree>
       </div>
       <div class="right-part">
@@ -23,7 +24,7 @@
       </div>
     </div>
     <div class="footer" style="height: 56px; position: fixed; bottom: 0; left: 0; right: 0;">
-      <el-button @click="closeWindow">取消</el-button>
+      <el-button @click="window.close()">取消</el-button>
       <el-button type="primary" @click="closeWindow">保存设置</el-button>
     </div>
   </div>
@@ -41,6 +42,7 @@
     components: {},
     data() {
       return {
+        belongLabelLoading: false,
         treeData: [],
         tableData: [],
         selectedRows: [],
@@ -48,39 +50,57 @@
         agencyId: '',
         othersTree: [],
         queryType: 1,
+        checkKeys: [],
       };
     },
     computed: {},
     watch: {},
     created() {},
     mounted() {
-      this.getDepartmentDataTree()
-      this.idStr = this.$route.query.idStr
-      this.selectedRows = this.$route.query.othersTree
       this.queryType = this.$route.query.queryType
+      this.idStr = this.$route.query.idStr
+      this.getDepartmentDataTree()
+      this.selectedRows = this.$route.query.othersTree
     },
     methods: {
       async getDepartmentDataTree() {
+        this.belongLabelLoading = true;
         let params = {
-          queryType: this.queryType
+          queryType: Number(this.queryType)
         }
         if (params.queryType == '1') {
-          params['roleIdStr'] = 'Pj'
-        } else if (queryType == '2') {
-          params['userIdStr'] = 1111111111
+          params['roleIdStr'] = this.agencyId
+        } else if (params.queryType == '2') {
+          params['userIdStr'] = this.agencyId
         }
         let res = await getDepartmentDataTree(params);
         if (res) {
           this.treeData = res.data
+          this.treeData.forEach(element => {
+            this.traverseTree(element)
+          });
           this.checkTree = this.treeData[0]
           this.getUserPageList()
+          this.belongLabelLoading = false;
+        }
+      },
+      traverseTree(node) {
+        console.log("🚀 ~ traverseTree ~ node.selectType:", node.selectType)
+        if (node.selectType == '2') {
+          this.checkKeys.push(node.idStr);
+        }
+        if (node.children && node.children.length > 0) {
+          for (let i = 0; i < node.children.length; i++) {
+            this.traverseTree(node.children[i]);
+          }
         }
       },
       async getUserPageList() {
+        this.belongLabelLoading = true;
         await getUserPageList({
           pageSize: 500,
           pageNo: 1,
-          parentId: this.checkTree.idStr
+          departmentId: this.checkTree.idStr
         }).then(res => {
           this.tableData = res.data.records
           if (this.selectedRows) {
@@ -89,17 +109,26 @@
               this.selectedRows.forEach(row => {
                 this.tableData.forEach(item => {
                   if (row == item.userIdStr) {
-                    console.log(item);
                     this.$refs.multipleTable.toggleRowSelection(item, true);
                   }
                 })
               });
             })
           }
+          this.belongLabelLoading = false;
         })
       },
       handleSelectionChange(val) {
-        this.selectedRows = val;
+        if (val) {
+          this.selectedRows = []
+          val.forEach(element => {
+            this.selectedRows.push(element.userIdStr)
+          });
+        }
+      },
+      handleNodeClick(data) {
+        this.checkTree = data
+        this.getUserPageList()
       },
       handleCheckChange(data, checked, indeterminate) {
         console.log(data, checked, indeterminate);
@@ -107,7 +136,9 @@
       closeWindow() {
         let idStrArr = []
         this.selectedRows.forEach(element => {
-          idStrArr.push(element.userIdStr)
+          if (element) {
+            idStrArr.push(element)
+          }
         });
         localStorage.setItem('sendUserList', JSON.stringify(idStrArr));
         window.close();

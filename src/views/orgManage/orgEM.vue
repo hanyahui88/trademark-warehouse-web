@@ -200,7 +200,6 @@
   import {
     getRoleList,
   } from '@/apis/orgManage/orgManage';
-  import base from '@/utils/js/base';
   export default {
     name: 'MyComponent',
     data() {

@@ -113,6 +113,7 @@
 </template>
 
 <script>
+  import store from "@/store/index";
   import {
     mapState
   } from 'vuex';
@@ -183,25 +184,31 @@
     watch: {},
     methods: {
       async getDepartmentList() {
+        this.$emit('changeLoading', true)
         await getDepartmentList({
           queryType: 1 //查询类型（1.岗位数据权限，2、员工数据权限）
         }).then(res => {
           this.depList = res.data
+          this.$emit('changeLoading', false)
         })
       },
       async getRoleList() {
+        this.$emit('changeLoading', true)
         let res = await getRoleList();
         if (res.data.length > 0) {
           this.menuList = res.data
           this.saveData['roleIdStr'] = res.data[0].idStr
           this.roleIdStr = res.data[0].idStr
           this.getRoleMenuAndData()
+          this.$emit('changeLoading', false)
         }
       },
       async getMenuTree() {
+        this.$emit('changeLoading', true)
         let res = await getMenuTree();
         if (res) {
           this.tableData = res.data
+          this.$emit('changeLoading', false)
         }
       },
       doSomething(action) {
@@ -222,6 +229,7 @@
         this.getRoleMenuAndData()
       },
       async getRoleMenuAndData() {
+        this.$emit('changeLoading', true)
         let res = await getRoleMenuAndData({
           roleIdStr: this.roleIdStr,
         });
@@ -234,6 +242,7 @@
             this.othersTree = element.userIdList
           });
           this.saveData['menuIdList'] = this.tree
+          this.$emit('changeLoading', false)
         }
       },
       async addRole(formName) {
@@ -244,6 +253,7 @@
               name: this.form.name
 
             }
+            this.$emit('changeLoading', true)
             if (this.checkData && this.checkData.idStr) {
               params['idStr'] = this.checkData.idStr
               await updateRole(params).then(res => {
@@ -256,17 +266,20 @@
                 this.addPositionFlag = false
               })
             }
+            this.$emit('changeLoading', false)
           } else {
             return false;
           }
         });
       },
       async deleteRole() {
+        this.$emit('changeLoading', true)
         await deleteRole({
           idStr: this.checkData.idStr
         }).then(res => {
           this.getRoleList()
           this.delOrganizationFlag = false
+          this.$emit('changeLoading', false)
         })
       },
       tableClick() {
@@ -332,6 +345,7 @@
         this.getRoleMenuAndData()
       },
       async saveTree() {
+        this.$emit('changeLoading', true)
         let userList = ''
         if (localStorage.getItem('sendUserList')) {
           let userList = localStorage.getItem('sendUserList')
@@ -339,14 +353,14 @@
             this.saveData.dataList.forEach(element => {
               if (element.code == this.otherDataId) {
                 element.userList = JSON.parse(userList)
-                element.userList.push(this.saveData.userIdStr)
+                element.userList.push(store.state.userInfo.warehouseLoginInfoOffice.userId || '')
               }
             });
           }
         }
         await updateRoleMenuAndData(this.saveData).then(res => {
-          console.log(res);
           this.getRoleMenuAndData()
+          this.$emit('changeLoading', false)
         })
         localStorage.removeItem('sendUserList')
       },

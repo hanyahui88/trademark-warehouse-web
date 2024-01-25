@@ -133,6 +133,7 @@
     },
     methods: {
       async getUserPageList() {
+        this.$emit('changeLoading', true)
         let params = {
           pageSize: 500,
           pageNo: 1,
@@ -144,15 +145,18 @@
           this.roleIdStr = this.defaultActive
           this.userCheckObj = this.userPageList[0]
           this.getUserMenuAndData()
+          this.$emit('changeLoading', false)
         })
       },
       async getMenuTree() {
+        this.$emit('changeLoading', true)
         let res = await getMenuTree({
           applicantIde: this.id
         });
         if (res) {
           console.log(res.data);
           this.tableData = res.data
+          this.$emit('changeLoading', false)
         }
       },
       handleSelect(index, indexPath) {
@@ -168,6 +172,7 @@
       },
 
       async getUserPageListAll() {
+        this.$emit('changeLoading', true)
         let params = {
           pageSize: 500,
           pageNo: 1,
@@ -175,9 +180,11 @@
         await getUserPageList(params).then(res => {
           this.userPageList = res.data.records
           this.searchValue = ''
+          this.$emit('changeLoading', false)
         })
       },
       async remoteMethod(query) {
+        this.$emit('changeLoading', true)
         this.searchValue = query
         let params = {
           pageSize: 500,
@@ -186,9 +193,11 @@
         }
         await getUserPageList(params).then(res => {
           this.userPageList = res.data.records
+          this.$emit('changeLoading', false)
         })
       },
       async getUserMenuAndData() {
+        this.$emit('changeLoading', true)
         let res = await getUserMenuAndData({
           userIdStr: this.roleIdStr,
         });
@@ -201,6 +210,7 @@
             this.othersTree = element.userIdList
           });
           this.saveData['menuIdList'] = this.tree
+          this.$emit('changeLoading', false)
         }
       },
       tableClick() {
@@ -251,6 +261,7 @@
           "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
       },
       async saveTree() {
+        this.$emit('changeLoading', true)
         let userList = ''
         if (localStorage.getItem('sendUserList')) {
           let userList = localStorage.getItem('sendUserList')
@@ -266,6 +277,7 @@
         await updateUserMenuAndData(this.saveData).then(res => {
           this.getUserPageList()
           this.getMenuTree()
+          this.$emit('changeLoading', false)
         })
         localStorage.removeItem('sendUserList')
       },

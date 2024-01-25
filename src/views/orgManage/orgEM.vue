@@ -1,11 +1,11 @@
 <template>
-  <div class="container">
+  <div class="container" v-loading="belongLabelLoading">
     <!-- 左侧树形组件 -->
     <div class="sidebar">
       <el-input style="display: inline-block;margin-bottom: 20px;" placeholder="输入组织关键字" v-model="filterText">
       </el-input>
       <el-tree :data="treeData" :props="{ label: 'name' }" :filter-node-method="filterNode" node-key="id" ref="tree"
-        highlight-current default-expand-all @node-click="handleNodeClick">
+        highlight-current default-expand-all :expand-on-click-node="false" @node-click="handleNodeClick">
         <span class="custom-tree-node" slot-scope="{ node, data }">
           <span class="nodeLabel">{{ node.label }}</span>
           <span class="more" @click.stop="more(data)"></span>
@@ -216,6 +216,7 @@
         delOrganizationFlag: false,
         showContextMenu: false,
         hisSearchRecFlag: false,
+        belongLabelLoading: false,
         hisSearchitem: '',
         organizationTitle: '',
         checkTree: {},
@@ -273,6 +274,7 @@
     },
     methods: {
       async getRoleList() {
+        this.belongLabelLoading = true;
         let res = await getRoleList({
           applicantIde: this.id
         });
@@ -283,8 +285,10 @@
             idStr: 'none'
           })
         }
+        this.belongLabelLoading = false;
       },
       async getDepartmentTree() { //组织员工管理-查找部门树
+        this.belongLabelLoading = true;
         await getDepartmentTree({
           queryType: 1
         }).then(res => {
@@ -293,22 +297,28 @@
           this.departmentList = this.extractIdsAndNames(this.treeData)
           this.addEmployeeForm.department = this.treeData[0].idStr
           this.getUserPageList()
+          this.belongLabelLoading = false;
         })
       },
       async saveUpdateDepartment() {
+        this.belongLabelLoading = true;
         if (this.doAction == '1') {
           await saveDepartment({
             name: this.organizationForm.name,
             parentId: this.checkTree.idStr,
           }).then(res => {
-            if (res) {}
+            if (res) {
+              this.belongLabelLoading = false;
+            }
           })
         } else if (this.doAction == '2') {
           await updateDepartmentById({
             name: this.organizationForm.name,
             idStr: this.checkTree.idStr,
           }).then(res => {
-            if (res) {}
+            if (res) {
+              this.belongLabelLoading = false;
+            }
           })
         }
         this.getDepartmentTree()
@@ -319,6 +329,7 @@
         this.checkTree = {}
       },
       async deleteDepartmentById() {
+        this.belongLabelLoading = true;
         await deleteDepartmentById({
           idStr: this.checkTree.idStr
         }).then(res => {
@@ -327,16 +338,19 @@
             this.delOrganizationFlag = false
             this.$message.success("删除成功");
           }
+          this.belongLabelLoading = false;
         })
       },
       async getUserPageList() {
+        this.belongLabelLoading = true;
         await getUserPageList({
           pageSize: 500,
           pageNo: 1,
-          parentId: this.checkTree.idStr,
+          departmentId: this.checkTree.idStr,
           vague: this.tabelSearchText
         }).then(res => {
           this.tableData = res.data.records
+          this.belongLabelLoading = false;
         })
       },
       async saveUser() {
@@ -392,6 +406,7 @@
         this.selectedRows.forEach(element => {
           params.idStrList.push(element.userIdStr)
         });
+        this.belongLabelLoading = true;
         await batchMoveUser(params).then(res => {
           this.getUserPageList()
         })
@@ -411,6 +426,7 @@
         this.selectedRows.forEach(element => {
           params.idStrList.push(element.userIdStr)
         });
+        this.belongLabelLoading = true;
         await batchDeleteUser(params).then(res => {
           console.log(res);
         })
@@ -493,6 +509,8 @@
       },
       handleNodeClick(data) {
         this.findParentNames(data.idStr, this.treeData)
+        this.checkTree = data
+        this.getUserPageList()
       },
       // 遍历找所有父级
       findParentNames(idStr, treeData, names = []) {

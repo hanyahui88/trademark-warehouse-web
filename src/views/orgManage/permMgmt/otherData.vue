@@ -4,14 +4,14 @@
       <div class="left-part">
         <span class="left-part-title">选择可查看的部门</span>
         <el-tree :data="treeData" node-key="id" :props="{label:'name'}" show-checkbox @check-change="handleCheckChange"
-          :expand-on-click-node="false"></el-tree>
+          default-expand-all :expand-on-click-node="false"></el-tree>
       </div>
       <div class="right-part">
         <div>
           <span class="right-part-title">选择可查看的员工</span>
-          <span class="SNOP">已选 <span>{{ selectedRows.length }}</span> 人</span>
+          <span class="SNOP">已选 <span>{{ selectedRows?selectedRows.length:0 }}</span> 人</span>
         </div>
-        <el-table :data="tableData" style="width: 100%" @selection-change="handleSelectionChange">
+        <el-table :data="tableData" height="calc(100% - 100px)" style="width: 100%" ref="multipleTable" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55">
           </el-table-column>
           <el-table-column prop="name" label="员工姓名"></el-table-column>
@@ -43,6 +43,10 @@
         treeData: [],
         tableData: [],
         selectedRows: [],
+        idStr: '',
+        agencyId: '',
+        othersTree: [],
+        queryType: 1,
       };
     },
     computed: {},
@@ -50,16 +54,18 @@
     created() {},
     mounted() {
       this.getDepartmentDataTree()
+      this.idStr = this.$route.query.idStr
+      this.selectedRows = this.$route.query.othersTree
+      this.queryType = this.$route.query.queryType
     },
     methods: {
       async getDepartmentDataTree() {
         let params = {
-          agencyId: 1,
-          queryType: 1
+          queryType: this.queryType
         }
-        if (params.agencyId == '1') {
+        if (params.queryType == '1') {
           params['roleIdStr'] = 'Pj'
-        } else if (agencyId == '2') {
+        } else if (queryType == '2') {
           params['userIdStr'] = 1111111111
         }
         let res = await getDepartmentDataTree(params);
@@ -77,16 +83,26 @@
           parentId: this.checkTree.idStr
         }).then(res => {
           this.tableData = res.data.records
+          if (this.selectedRows) {
+            this.selectedRows.forEach(row => {
+              this.$refs.multipleTable.toggleRowSelection(row);
+            });
+          }
           console.log(res);
         })
       },
-      handleSelectionChange(val) {
+      handleSelectionChange (val) {
         this.selectedRows = val;
       },
       handleCheckChange(data, checked, indeterminate) {
         console.log(data, checked, indeterminate);
       },
-      closeWindow() {
+      closeWindow () {
+        let idStrArr = []
+        this.selectedRows.forEach(element => {
+          idStrArr.push(element.userIdStr)
+        });
+        localStorage.setItem('sendUserList', JSON.stringify(idStrArr));
         window.close();
       }
     },
@@ -160,6 +176,7 @@
     display: flex;
     flex-direction: row;
     justify-content: flex-end;
+    z-index: 2;
 
     .el-button {
       margin-left: 24px;

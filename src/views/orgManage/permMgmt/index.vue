@@ -46,7 +46,9 @@
         this.$refs.staff && this.$refs.staff.clearTree();
       },
       save() {
-
+        this.$refs.perm && this.$refs.perm.saveTree();
+        this.$refs.staff && this.$refs.staff.saveTree();
+        this.treeChangeFn(false);
       }
     },
   }

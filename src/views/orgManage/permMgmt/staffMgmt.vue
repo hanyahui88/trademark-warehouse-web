@@ -38,7 +38,7 @@
             <el-table-column prop="menuPermission" label="菜单权限" width="120">
               <template slot-scope="scope">
                 <div class="flex-container">
-                  <el-checkbox v-model="tree" :label="scope.row.code">
+                  <el-checkbox v-model="tree" :label="scope.row.code" @change="tableClick">
                     {{ scope.row.name }}
                   </el-checkbox>
                 </div>
@@ -47,11 +47,13 @@
             <el-table-column prop="operationPermission" label="操作权限">
               <template slot-scope="scope">
                 <div class="flex-container lineB">
-                  <el-checkbox v-model="tree" v-for="(item) in scope.row.children" :label="item.code" :key="item.code">
+                  <el-checkbox v-model="tree" v-for="(item) in scope.row.children" :label="item.code" :key="item.code"
+                    @change="tableClick">
                     {{ item.name }}
                   </el-checkbox>
                   <span v-for="(itemA, indexA) in scope.row.children" :key="indexA">
-                    <el-checkbox v-model="tree" v-for="(item) in itemA.children" :label="item.code" :key="item.code">
+                    <el-checkbox v-model="tree" v-for="(item) in itemA.children" :label="item.code" :key="item.code"
+                      @change="tableClick">
                       {{ item.name }}
                     </el-checkbox>
                   </span>
@@ -107,41 +109,6 @@
         options: [],
         userCheckObj: {},
         userPageList: [],
-        data: [{
-          label: '一级 1',
-          children: [{
-            label: '二级 1-1',
-            children: [{
-              label: '三级 1-1-1'
-            }]
-          }]
-        }, {
-          label: '一级 2',
-          children: [{
-            label: '二级 2-1',
-            children: [{
-              label: '三级 2-1-1'
-            }]
-          }, {
-            label: '二级 2-2',
-            children: [{
-              label: '三级 2-2-1'
-            }]
-          }]
-        }, {
-          label: '一级 3',
-          children: [{
-            label: '二级 3-1',
-            children: [{
-              label: '三级 3-1-1'
-            }]
-          }, {
-            label: '二级 3-2',
-            children: [{
-              label: '三级 3-2-1'
-            }]
-          }]
-        }],
         defaultProps: {
           children: 'children',
           label: 'label'
@@ -149,16 +116,12 @@
         roleIdStr: '',
         tableData: [],
         tree: [],
+        saveData: {},
+        othersTree: [],
       };
     },
     computed: {},
-    watch: {
-      tree(newValue, oldValue) {
-        if (newValue.length > 0 && oldValue.length > 0 && !this.mustNeedClear) {
-          this.$emit('treeChangeFn', true)
-        }
-      }
-    },
+    watch: {},
     mounted() {
       // 监听全局点击事件，用于关闭右键菜单
       window.addEventListener('click', () => {
@@ -176,6 +139,7 @@
         await getUserPageList(params).then(res => {
           this.userPageList = res.data.records
           this.defaultActive = this.userPageList[0].userIdStr
+          this.saveData['userIdStr'] = res.data[0].idStr
           this.roleIdStr = this.defaultActive
           this.userCheckObj = this.userPageList[0]
           this.getUserMenuAndData()
@@ -195,6 +159,7 @@
           if (element.userIdStr === index) {
             this.userCheckObj = element
             this.roleIdStr = element.userIdStr
+            this.saveData['roleIdStr'] = this.roleIdStr
           }
         });
         this.getUserMenuAndData()
@@ -231,7 +196,15 @@
           res.data.menuList.forEach(element => {
             this.tree.push(element.code)
           });
+          res.data.dataPermissionList.forEach(element => {
+            this.othersTree.push(element.code)
+          });
+          this.saveData['menuIdList'] = res.data.menuList
         }
+      },
+      tableClick() {
+        this.$emit('treeChangeFn', true)
+        this.saveData['menuIdList'] = this.tree
       },
       clearTree() {
         this.mustNeedClear = true
@@ -246,9 +219,45 @@
       addPosition() {
         this.addPositionFlag = true;
       },
-      otherData() {
-
-      }
+      otherData(row) {
+        this.otherDataId = row.idStr
+        if (this.saveData['dataList'] && this.saveData['dataList'].length > 0) {
+          this.saveData.dataList.push({
+            code: row.idStr,
+            userList: this.othersTree
+          })
+        } else {
+          this.saveData.dataList = [{
+            code: row.idStr,
+            userList: this.othersTree
+          }]
+        }
+        this.$emit('treeChangeFn', true)
+        const {
+          href
+        } = this.$router.resolve({
+          path: `/otherData`,
+          query: {
+            idStr: row.idStr,
+            agencyId: this.roleIdStr,
+            othersTree: this.othersTree,
+            queryType: 2,
+          }
+        });
+        window.open(href, "_blank",
+          "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
+      },
+      async saveTree() {
+        let userList = localStorage.getItem('sendUserList')
+        if (userList) {
+          this.saveData.dataList['userList'] = JSON.parse(userList)
+        }
+        await updateUserMenuAndData(this.saveData).then(res => {
+          this.getUserPageList()
+          this.getMenuTree()
+        })
+        localStorage.removeItem('sendUserList')
+      },
     }
   };
 </script>

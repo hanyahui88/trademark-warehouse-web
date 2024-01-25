@@ -32,7 +32,7 @@
           <el-table-column prop="menuPermission" label="菜单权限" width="120">
             <template slot-scope="scope">
               <div class="flex-container">
-                <el-checkbox v-model="tree" :label="scope.row.code">
+                <el-checkbox v-model="tree" :label="scope.row.idStr" @change="tableClick">
                   {{ scope.row.name }}
                 </el-checkbox>
               </div>
@@ -41,11 +41,13 @@
           <el-table-column prop="operationPermission" label="操作权限">
             <template slot-scope="scope">
               <div class="flex-container lineB">
-                <el-checkbox v-model="tree" v-for="(item) in scope.row.children" :label="item.code" :key="item.code">
+                <el-checkbox v-model="tree" v-for="(item) in scope.row.children" :label="item.idStr" :key="item.idStr"
+                  @change="tableClick">
                   {{ item.name }}
                 </el-checkbox>
                 <span v-for="(itemA, indexA) in scope.row.children" :key="indexA">
-                  <el-checkbox v-model="tree" v-for="(item) in itemA.children" :label="item.code" :key="item.code">
+                  <el-checkbox v-model="tree" v-for="(item) in itemA.children" :label="item.idStr" :key="item.idStr"
+                    @change="tableClick">
                     {{ item.name }}
                   </el-checkbox>
                 </span>
@@ -121,7 +123,7 @@
     updateRole,
     getRoleMenuAndData,
     getMenuTree,
-
+    updateRoleMenuAndData,
   } from '@/apis/orgManage/orgManage';
   import {
     getDepartmentList,
@@ -153,6 +155,9 @@
         },
         tableData: [],
         tree: [],
+        othersTree: [],
+        saveData: {},
+        otherDataId: '',
       };
     },
     computed: {
@@ -174,13 +179,7 @@
       this.getRoleList()
       this.getMenuTree()
     },
-    watch: {
-      tree(newValue, oldValue) {
-        if (newValue.length > 0 && oldValue.length > 0 && !this.mustNeedClear) {
-          this.$emit('treeChangeFn', true)
-        }
-      }
-    },
+    watch: {},
     methods: {
       async getDepartmentList() {
         await getDepartmentList({
@@ -190,21 +189,17 @@
         })
       },
       async getRoleList() {
-        let res = await getRoleList({
-          applicantIde: this.id
-        });
+        let res = await getRoleList();
         if (res.data.length > 0) {
           this.menuList = res.data
+          this.saveData['roleIdStr'] = res.data[0].idStr
           this.roleIdStr = res.data[0].idStr
-          this.getRoleMenuAndData(res.data[0].idStr)
+          this.getRoleMenuAndData()
         }
       },
       async getMenuTree() {
-        let res = await getMenuTree({
-          applicantIde: this.id
-        });
+        let res = await getMenuTree();
         if (res) {
-          console.log(res.data);
           this.tableData = res.data
         }
       },
@@ -222,6 +217,7 @@
       },
       handleSelect(index, indexPath) {
         this.roleIdStr = this.menuList[index].idStr
+        this.saveData['roleIdStr'] = this.roleIdStr
         this.getRoleMenuAndData()
       },
       async getRoleMenuAndData() {
@@ -231,8 +227,12 @@
         if (res) {
           this.tree = []
           res.data.menuList.forEach(element => {
-            this.tree.push(element.code)
+            this.tree.push(element.idStr)
           });
+          res.data.dataPermissionList.forEach(element => {
+            this.othersTree.push(element.idStr)
+          });
+          this.saveData['menuIdList'] = res.data.menuList
         }
       },
       async addRole(formName) {
@@ -268,6 +268,10 @@
           this.delOrganizationFlag = false
         })
       },
+      tableClick() {
+        this.$emit('treeChangeFn', true)
+        this.saveData['menuIdList'] = this.tree
+      },
       handleCheckChange(data, checked, indeterminate) {
         console.log(data, checked, indeterminate);
       },
@@ -293,7 +297,18 @@
         this.addPositionFlag = false
       },
       otherData(row) {
-        console.log(row);
+        this.otherDataId = row.idStr
+        if (this.saveData['dataList'] && this.saveData['dataList'].length > 0) {
+          this.saveData.dataList.push({
+            code: row.idStr,
+            userList: this.othersTree
+          })
+        } else {
+          this.saveData.dataList = [{
+            code: row.idStr,
+            userList: this.othersTree
+          }]
+        }
         this.$emit('treeChangeFn', true)
         const {
           href
@@ -302,6 +317,7 @@
           query: {
             idStr: row.idStr,
             agencyId: this.roleIdStr,
+            othersTree: this.othersTree,
             queryType: 1,
           }
         });
@@ -311,7 +327,22 @@
       clearTree() {
         this.mustNeedClear = true
         this.getRoleMenuAndData()
-      }
+      },
+      async saveTree() {
+        let userList = localStorage.getItem('sendUserList')
+        if (userList) {
+          this.saveData.dataList.forEach(element => {
+            if (element.code == this.otherDataId) {
+              element.userList = JSON.parse(userList)
+            }
+          });
+        }
+        await updateRoleMenuAndData(this.saveData).then(res => {
+          console.log(res);
+          this.getRoleMenuAndData()
+        })
+        localStorage.removeItem('sendUserList')
+      },
     }
   };
 </script>

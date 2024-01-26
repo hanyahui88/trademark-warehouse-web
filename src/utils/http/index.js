@@ -88,10 +88,8 @@ export default class BaseRequest {
           if (response.data.code == '9091' && response.data.subCode == '10002') {} else {
             // 其他异常情况，弹出错误提示
             if (response.data.subMessage) {
-              console.log("🚀 ~ BaseRequest ~ constructor ~ subMessage:")
               Message.error(response.data.subMessage);
             } else {
-              console.log("🚀 ~ BaseRequest ~ constructor ~ msg:")
               Message.error(response.data.msg);
             }
           }

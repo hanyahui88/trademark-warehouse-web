@@ -165,11 +165,11 @@
               <span slot="reference" class="popoverText" :class="{actPopText: datePopoverVisible}" @click="datePopoverVisible = true ">日期筛选 <img src="@/assets/images/common/more-arrow-down.png" alt="" /></span>
             </el-popover>
           </div>
-          
+
         </div>
       </div>
     </div>
-    
+
     <div class="main-content">
       <div class="toolBars">
         <div class="toolBarsLeft"></div>
@@ -204,17 +204,17 @@
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_label')" size="small" class="normalBtn" @click="showBatchAddLabelDia()">批量添加标签</el-button>
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_attr')" size="small" class="normalBtn" @click="showBatchAttrDia('attr')">批量分配属性</el-button>
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_wh')" size="small" class="normalBtn" @click="showBatchAttrDia('store')">批量分配仓库</el-button>
-          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_export')" size="small" class="normalBtn">批量导出Excel</el-button>
+          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_export')" size="small" class="normalBtn" @click="showBatchExportDia()">批量导出Excel</el-button>
 
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_9gg')" size="small" class="mainBtn">制作九宫格</el-button>
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_up')" size="small" class="mainBtn" @click="showBatchUDDia(1)">批量上架</el-button>
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_down')" size="small" class="mainBtn" @click="showBatchUDDia(0)">批量下架</el-button>
-          
+
         </div>
       </div>
       <div class="table-content" ref="tableContent">
-        <el-table 
-          :data="tableData1" ref="tableDataRef1" width="100%" height="inherit" stripe highlight-current-row 
+        <el-table
+          :data="tableData1" ref="tableDataRef1" width="100%" height="inherit" stripe highlight-current-row
           @selection-change="handleSelectionChange1" @sort-change="handleSortChange">
           <el-table-column type="selection" width="50" align="center"></el-table-column>
 
@@ -303,8 +303,8 @@
                   <div class="diyTmNameCon">
                     <div class="diyTit">中文字数</div>
                     <div class="diyTmNameList">
-                      <span 
-                        v-for="(numItem) in brandChineseNumOpts" :key="numItem.dictValue" class="numItem" 
+                      <span
+                        v-for="(numItem) in brandChineseNumOpts" :key="numItem.dictValue" class="numItem"
                         :class="{ 'bid-band_active': (numItem.active && numItem.active == true)}"
                         @click="toggleActive(numItem)">
                         {{ numItem.dictLabel }}
@@ -312,8 +312,8 @@
                     </div>
                     <div class="diyTit">英文字数</div>
                     <div class="diyTmNameList">
-                      <span 
-                        v-for="(numItem) in brandEngNumOpts" :key="numItem.dictValue" class="numItem" 
+                      <span
+                        v-for="(numItem) in brandEngNumOpts" :key="numItem.dictValue" class="numItem"
                         :class="{ 'bid-band_active': (numItem.active && numItem.active == true)}"
                         @click="toggleActive(numItem)">
                         {{ numItem.dictLabel }}
@@ -656,7 +656,7 @@
                       </span>
                     </div>
                   </div>
-                  
+
                 </div>
                 <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(colData1[19])">
                   {{ colData1[19].label }}
@@ -801,7 +801,7 @@
 
 
 
-          <el-table-column 
+          <el-table-column
             v-for="column in colData1.filter(i=>i.show)" :label="column.label" :key="column.label" :prop="column.prop"
             :sortable="column.sortable" :align="column.align" :min-width="column.width">
             <template #header>
@@ -877,8 +877,8 @@
                     <div class="diyTmNameCon">
                       <div class="diyTit">中文字数</div>
                       <div class="diyTmNameList">
-                        <span 
-                          v-for="(numItem) in brandChineseNumOpts" :key="numItem.dictValue" class="numItem" 
+                        <span
+                          v-for="(numItem) in brandChineseNumOpts" :key="numItem.dictValue" class="numItem"
                           :class="{ 'bid-band_active': (numItem.active && numItem.active == true)}"
                           @click="toggleActive(numItem)">
                           {{ numItem.dictLabel }}
@@ -886,8 +886,8 @@
                       </div>
                       <div class="diyTit">英文字数</div>
                       <div class="diyTmNameList">
-                        <span 
-                          v-for="(numItem) in brandEngNumOpts" :key="numItem.dictValue" class="numItem" 
+                        <span
+                          v-for="(numItem) in brandEngNumOpts" :key="numItem.dictValue" class="numItem"
                           :class="{ 'bid-band_active': (numItem.active && numItem.active == true)}"
                           @click="toggleActive(numItem)">
                           {{ numItem.dictLabel }}
@@ -904,7 +904,7 @@
                     <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
                   </span>
                 </el-popover>
-              </div> 
+              </div>
               <div v-else-if="column.prop == 'sellPrice'" style="display: inline-block;">
                 <el-popover
                   :ref="'diyPopover' + column.prop"
@@ -970,7 +970,7 @@
                         </span>
                       </div>
                     </div>
-                    
+
                   </div>
                   <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
                     {{ column.label }}
@@ -1091,6 +1091,7 @@
     <batch-attr-dia :show-visible="showBatchAttrDiaVisible" :id-str-list="idStrList" :batch-type="batchType" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-attr-dia>
 
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
+    <batch-export-dia :show-visible="showBatchExportDiaVisible" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
   </div>
 </template>
 <script>
@@ -1102,6 +1103,7 @@ import BatchUpDownDia from './components/batchUpDownDia';
 import BatchAttrDia from './components/batchAttrDia';
 import BatchLabelDia from './components/batchLabelDia';
 import BatchUploadDia from './components/batchUploadDia';
+import BatchExportDia from './components/batchExportDia';
 import pdf from "@/assets/images/common/icon-pdf.png";
 import { mapState } from 'vuex';
 
@@ -1118,6 +1120,7 @@ let CHECKED_CON_MAP = new Map();
       BatchAttrDia,
       BatchLabelDia,
       BatchUploadDia,
+      BatchExportDia,
     },
     data() {
       return {
@@ -1315,6 +1318,7 @@ let CHECKED_CON_MAP = new Map();
         imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
 
         showBatchUploadDiaVisible: false,
+        showBatchExportDiaVisible:false,
         fileType: '',
       };
     },
@@ -1345,7 +1349,7 @@ let CHECKED_CON_MAP = new Map();
             }
             this.$forceUpdate();
           })
-          
+
         },
         deep: true,
         immediate: true,
@@ -1397,7 +1401,7 @@ let CHECKED_CON_MAP = new Map();
           searchDom.style.height = height ? `${height}px` : 'auto';
         }
       },
-      
+
       handleSelectionChange1(val){
         this.multipleSelection1 = val;
         this.idStrList = [];
@@ -1464,7 +1468,7 @@ let CHECKED_CON_MAP = new Map();
               } else if(item.key == 'storeStatus'){
                 item.fieldCount.unshift({dictValue: null, dictLabel: '所属仓库'})
                 this.storeNameOpts = item.fieldCount;
-              } 
+              }
             })
           } else {
             this.$message.error(res.msg);
@@ -1513,7 +1517,7 @@ let CHECKED_CON_MAP = new Map();
           }
         })
       },
-      
+
       querySearchCondition(){
         this.regYearOpts = [];
         this.applicantTypeOpts = [];
@@ -1544,7 +1548,7 @@ let CHECKED_CON_MAP = new Map();
           console.log('筛选条件查询失败');
         });
       },
-      
+
       historyConditionFilterMethod(query) {
         if (query) { //query存在
           this.historyConditionOptions = this.dcHistoryConditionOptions.filter((item) => {
@@ -1552,7 +1556,7 @@ let CHECKED_CON_MAP = new Map();
               return true
             }
           })
-        } else { 
+        } else {
           this.historyConditionOptions = this.dcHistoryConditionOptions;
         }
       },
@@ -1736,9 +1740,9 @@ let CHECKED_CON_MAP = new Map();
           this.checkedConditionObj.intCls = intCls;
           this.checkedConditionObj.terms = terms;
         }
-        
-        
-        
+
+
+
         this.$nextTick(()=>{
           this.homePagination.pageNo = 1;
           if(isQueryCount != 1){
@@ -1758,9 +1762,9 @@ let CHECKED_CON_MAP = new Map();
             this.checkedConditionArr.push(item);
           } else {
             if (type == 'containVague') {
-              
+
             } else if (type == 'bidPrice') {
-              
+
             }
             this.checkedConditionArr.push({ dictLabel: item, type: type });
           }
@@ -1770,7 +1774,7 @@ let CHECKED_CON_MAP = new Map();
           if(type != 'agentName'){
             CHECKED_CON_MAP.delete(type);
           }
-          
+
           if (typeof item !== 'string') {
             let curFindIdx = this.checkedConditionArr.findIndex(ele => ele.dictValue == findEditItem.dictValue);
             if (curFindIdx > -1) {
@@ -1778,7 +1782,7 @@ let CHECKED_CON_MAP = new Map();
             }
             CHECKED_CON_MAP.set(type, item);
             if (findEditItem.dictValue == item.dictValue && (item && item.active)) { // 如果是上次已经放到筛选条件数组的直接反选
-              
+
             } else {
               item.type = type;
               this.checkedConditionArr.push(item);
@@ -1795,7 +1799,7 @@ let CHECKED_CON_MAP = new Map();
               if(type != 'agentName'){
                 this.checkedConditionArr.splice(curFindIdx, 1);
               }
-              
+
               if ((type == 'bidPrice' || type == 'applicantNum' || type == 'applicantTransferNum' || type == 'brandTransferCount' || type == 'zrbzTotal') && fromCertain) {
                 if (typeof findEditItem !== 'string') {
                   this.$set(findEditItem, 'active', false);
@@ -1805,19 +1809,19 @@ let CHECKED_CON_MAP = new Map();
             }
             CHECKED_CON_MAP.set(type, item);
             this.checkedConditionArr.push({ dictLabel: item, type: type });
-            
+
           }
         } else { // 45大类
           if (item && item.active) {
             item.type = type;
             this.checkedConditionArr.push(item);
-            
+
           } else {
             let curFindIdx = this.checkedConditionArr.findIndex(ele => ele.dictValue == item.dictValue);
             if (curFindIdx > -1) {
               this.checkedConditionArr.splice(curFindIdx, 1);
             }
-            
+
           }
         }
         this.$nextTick(()=>{
@@ -1930,8 +1934,8 @@ let CHECKED_CON_MAP = new Map();
         this.labelNameOpts.forEach(item=>{
           this.$set(item, 'active', false);
         })
-        
-        
+
+
         this.resetRisk();
         this.$nextTick(()=>{
           this.homePagination.pageNo = 1;
@@ -2034,7 +2038,7 @@ let CHECKED_CON_MAP = new Map();
           }
          }
       },
-      
+
       resetRisk(){
         this.popoverNumObj.brandApplicantMin = null;
         this.popoverNumObj.brandApplicantMax = null;
@@ -2067,13 +2071,13 @@ let CHECKED_CON_MAP = new Map();
         } else {
           this.handleCloseCon('brandIncrease');
         }
-        
+
         this.$nextTick(()=>{
           this.homePagination.pageNo = 1;
           this.getList();
           this.getWarehouseFieldCountFn();
         })
-        
+
         this.riskPopoverVisible = false;
       },
       resetDate(){
@@ -2124,11 +2128,11 @@ let CHECKED_CON_MAP = new Map();
             this.checkedConditionObj.tradeEndDate = this.dateRange[1];
             let obj = {dictLabel: `成交日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,dictValue: `${this.dateType};${this.dateRange}`}
             this.setSearchCondition('dateRange', obj);
-          } 
+          }
         } else {
           this.handleCloseCon('dateRange');
         }
-        
+
         this.datePopoverVisible = false;
       },
 
@@ -2198,7 +2202,7 @@ let CHECKED_CON_MAP = new Map();
             let str = this.upOrDownOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
             let obj = {dictLabel: `挂售状态: ${str}`, dictValue: column.curSelect}
             this.setSearchCondition('saleStatusName', obj);
-            
+
           }
         } else if(column.prop == 'attrName'){
           this.checkedConditionObj.relateAttrId = evt;
@@ -2210,7 +2214,7 @@ let CHECKED_CON_MAP = new Map();
             this.setSearchCondition('attrName', obj);
           }
         }
-        
+
       },
       // 不获取count
       changeHeaderCountSel(evt, column){
@@ -2313,7 +2317,7 @@ let CHECKED_CON_MAP = new Map();
               return true
             }
           })
-        } else { 
+        } else {
           this.labelNameOpts = this.dcLabelNameOpts;
         }
       },
@@ -2348,6 +2352,7 @@ let CHECKED_CON_MAP = new Map();
         this.status = null;
         this.showBatchAddLabelDiaVisible = false;
         this.showBatchAttrDiaVisible = false;
+        this.showBatchExportDiaVisible = false;
       },
       refreshWarehouseList(){
         this.homePagination.pageNo = 1;
@@ -2380,7 +2385,7 @@ let CHECKED_CON_MAP = new Map();
           this.showBatchUDDiaVisible = true;
           this.status = status
         }
-        
+
       },
       showBatchAddLabelDia(){
         if(this.idStrList.length == 0 || this.multipleSelection1.length == 0){
@@ -2397,7 +2402,13 @@ let CHECKED_CON_MAP = new Map();
         this.batchType = type;
         this.showBatchAttrDiaVisible = true;
       },
-
+      showBatchExportDia (type) {
+        if (this.idStrList.length == 0 || this.multipleSelection1.length == 0) {
+          this.$message.warning('请选择要操作的数据');
+          return
+        }
+        this.showBatchExportDiaVisible = true;
+      },
       // 历史筛选条件
       showSaveConditionDia(){
         if(this.checkedConditionArr.length == 0){
@@ -2451,7 +2462,7 @@ let CHECKED_CON_MAP = new Map();
         }
         that.deletedAllSearchCondition();
         CHECKED_CON_MAP = new Map();
-        
+
         Object.assign(that.checkedConditionArr, data);
         let arr1 = [], arr2 = [], arr3 = [],arr4 = [];
         data.forEach(item=>{
@@ -2606,7 +2617,7 @@ let CHECKED_CON_MAP = new Map();
             arr4.push(item.dictValue + '');
           }
         })
-        
+
         that.$nextTick(()=>{
           that.checkedConditionObj.brandChineseNumType = arr1;
           that.checkedConditionObj.brandEnglishNumType = arr2;
@@ -2624,7 +2635,7 @@ let CHECKED_CON_MAP = new Map();
           })
           that.checkedConditionObj.intCls = intCls;
           that.checkedConditionObj.terms = terms;
-          
+
           that.homePagination.pageNo = 1;
           that.getList();
           that.getWarehouseFieldCountFn();
@@ -2834,7 +2845,7 @@ let CHECKED_CON_MAP = new Map();
                 border-right: none !important;
               }
             }
-            &::v-deep .el-input-group__prepend div.el-select .el-input__inner, 
+            &::v-deep .el-input-group__prepend div.el-select .el-input__inner,
             &::v-deep .el-input-group__prepend div.el-select:hover .el-input__inner {
               border: none !important;
             }
@@ -2881,7 +2892,7 @@ let CHECKED_CON_MAP = new Map();
               }
             }
           }
-          
+
           .popoverText{
             margin-right: 10px;
             margin-bottom: 5px;
@@ -2944,9 +2955,9 @@ let CHECKED_CON_MAP = new Map();
               background: url("@/assets/images/trademarkWarehouse/icon-filter-active.png") no-repeat center;
               background-size: 20px;
             }
-          } 
+          }
         }
-        
+
       }
       .table-content{
         font-size: $font-size-small;
@@ -3082,7 +3093,7 @@ let CHECKED_CON_MAP = new Map();
         max-height: 250px;
       }
     }
-    
+
   }
 </style>
 <style lang="scss">
@@ -3321,7 +3332,7 @@ let CHECKED_CON_MAP = new Map();
     .actPrice{
       color: #FF7200;
     }
-    
+
   }
   .footer{
     border-top: 1px solid #E5E5E5;
@@ -3442,7 +3453,7 @@ let CHECKED_CON_MAP = new Map();
       font-family: PingFangSC, PingFang SC;
       font-weight: 400;
       color: #FF7200;
-      
+
       padding: 0 6px;
       box-sizing: border-box;
       display: flex;
@@ -3466,7 +3477,7 @@ let CHECKED_CON_MAP = new Map();
       }
     }
   }
-  
+
 }
 
 

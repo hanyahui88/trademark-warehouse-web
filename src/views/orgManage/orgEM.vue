@@ -70,7 +70,7 @@
 
     <!-- dialog -->
     <!-- 添加员工 -->
-    <el-dialog :title="addEmployeeTitle" :visible.sync="addEmployeeFlag" width="30%">
+    <el-dialog :title="addEmployeeTitle" :visible.sync="addEmployeeFlag" width="30%" :before-close="handleClose">
       <div>
         <el-form ref="form" :model="addEmployeeForm" label-width="100px">
           <el-form-item label="员工姓名：" prop="employeeName" :rules="[
@@ -81,7 +81,7 @@
           <el-form-item label="登录账号：" prop="loginAccount" :rules="[
               { required: true, message: '登录账号不能为空', trigger: 'blur' },
             ]">
-            <el-input v-model="addEmployeeForm.loginAccount"></el-input>
+            <el-input :disabled="editFlag" v-model="addEmployeeForm.loginAccount"></el-input>
           </el-form-item>
           <el-form-item label="登录密码：" prop="loginPassword" :rules="[
               { required: true, message: '登录密码不能为空', trigger: 'blur' },
@@ -255,6 +255,7 @@
         selectedRows: [],
         departmentList: [],
         menuList: [],
+        editFlag: false,
       };
     },
     watch: {
@@ -346,6 +347,10 @@
             return false;
           }
         });
+      },
+      handleClose() {
+        this.addEmployeeFlag = false
+        this.editFlag = false
       },
       async deleteDepartmentById() {
         this.belongLabelLoading = true;
@@ -522,7 +527,6 @@
         this.selectedRows = val;
       },
       addEmployee(item) {
-        console.log(item);
         this.addEmployeeForm = {
           employeeName: '',
           loginAccount: '',
@@ -537,8 +541,11 @@
           this.addEmployeeForm.employeeName = item.name
           this.addEmployeeForm.loginAccount = item.phone
           this.addEmployeeForm.email = item.email
+          this.addEmployeeForm.loginPassword = item.password
+          this.addEmployeeForm.confirmPassword = item.password
           this.addEmployeeForm.department = item.departmentId
           this.addEmployeeForm.position = item.roleId || 'none'
+          this.editFlag = true
         }
         if (item) {
           this.addEmployeeTitle = '编辑员工'

@@ -2,7 +2,9 @@
 import store from "../../store/index";
 import axios from "axios";
 import qs from "qs";
-import { Message } from "element-ui";
+import {
+  Message
+} from "element-ui";
 import initGeetest from "@/assets/js/gt";
 import base from "@/utils/js/base";
 
@@ -16,11 +18,11 @@ const baseUrlMap = new Map([
 ]);
 
 //如果有上面的几个走上面几个，没有的话走默认，可扩展性强一些
-const rootbBaseUrl = baseUrlMap.get(location.hostname)
-  ? baseUrlMap.get(location.hostname)
-  : location.hostname.indexOf("apre") > -1
-  ? "https://apre-wh.quandashi.com/"
-  : "https://wh.quandashi.com/";
+const rootbBaseUrl = baseUrlMap.get(location.hostname) ?
+  baseUrlMap.get(location.hostname) :
+  location.hostname.indexOf("apre") > -1 ?
+  "https://apre-wh.quandashi.com/" :
+  "https://wh.quandashi.com/";
 // 全局设置
 axios.defaults.withCredentials = true;
 // axios.defaults.timeout = 100;
@@ -82,17 +84,32 @@ export default class BaseRequest {
     // 响应拦截器
     this.http.interceptors.response.use(
       response => {
-        if (!response.data.success) {
-          Message.error(response.data.msg)
+        if (response.data.code !== '00000') {
+          if (response.data.code == '9091' && response.data.subCode == '10002') {} else {
+            // 其他异常情况，弹出错误提示
+            if (response.data.subMessage) {
+              console.log("🚀 ~ BaseRequest ~ constructor ~ subMessage:")
+              Message.error(response.data.subMessage);
+            } else {
+              console.log("🚀 ~ BaseRequest ~ constructor ~ msg:")
+              Message.error(response.data.msg);
+            }
+          }
         }
-        let isFromClient = window.location.href.indexOf('fromPath=qdsClient') > -1 || window.navigator.userAgent.indexOf('Electron') > -1 ? true: false;
-        if (response.data.subCode == 10004 || response.data.code == 10004 || (response.data.subCode == 10001 && response.data.subMessage.indexOf('token')>-1)) {
-          let date = new Date();let year = date.getFullYear();let mon = date.getMonth() + 1;let da = date.getDate(); let h = date.getHours(); let m = date.getMinutes(); let s = date.getSeconds();
+        let isFromClient = window.location.href.indexOf('fromPath=qdsClient') > -1 || window.navigator.userAgent.indexOf('Electron') > -1 ? true : false;
+        if (response.data.subCode == 10004 || response.data.code == 10004 || (response.data.subCode == 10001 && response.data.subMessage.indexOf('token') > -1)) {
+          let date = new Date();
+          let year = date.getFullYear();
+          let mon = date.getMonth() + 1;
+          let da = date.getDate();
+          let h = date.getHours();
+          let m = date.getMinutes();
+          let s = date.getSeconds();
           let time = `${year}-${mon}-${da} ${h}:${m}:${s}`;
-          let uid = base.getCookie('warehouseLoginInfoOffice_'+document.domain) && JSON.parse(decodeURIComponent(base.getCookie('warehouseLoginInfoOffice_'+document.domain))).userId || localStorage.getItem('warehouseLoginInfoOffice_'+document.domain) && JSON.parse(decodeURIComponent(localStorage.getItem('warehouseLoginInfoOffice_'+document.domain))).userId;
+          let uid = base.getCookie('warehouseLoginInfoOffice_' + document.domain) && JSON.parse(decodeURIComponent(base.getCookie('warehouseLoginInfoOffice_' + document.domain))).userId || localStorage.getItem('warehouseLoginInfoOffice_' + document.domain) && JSON.parse(decodeURIComponent(localStorage.getItem('warehouseLoginInfoOffice_' + document.domain))).userId;
           console.log(uid);
-          let historyExpiredQdsToken = localStorage.getItem('warehouse_history_expired_token_'+document.domain) && JSON.parse(localStorage.getItem('warehouse_history_expired_token_'+document.domain)) || [];
-          if(historyExpiredQdsToken && historyExpiredQdsToken.length >= 20){
+          let historyExpiredQdsToken = localStorage.getItem('warehouse_history_expired_token_' + document.domain) && JSON.parse(localStorage.getItem('warehouse_history_expired_token_' + document.domain)) || [];
+          if (historyExpiredQdsToken && historyExpiredQdsToken.length >= 20) {
             historyExpiredQdsToken.pop();
           }
           let expiredObj = {
@@ -101,7 +118,7 @@ export default class BaseRequest {
             timeStamp: time
           };
           historyExpiredQdsToken.unshift(expiredObj);
-          localStorage.setItem('warehouse_history_expired_token_'+document.domain, JSON.stringify(historyExpiredQdsToken));
+          localStorage.setItem('warehouse_history_expired_token_' + document.domain, JSON.stringify(historyExpiredQdsToken));
           localStorage.removeItem("tokenValue");
           localStorage.removeItem("tokenName");
           localStorage.removeItem("storageWhAgencyId");
@@ -142,8 +159,7 @@ export default class BaseRequest {
               // 调用 initGeetest 进行初始化
               // 参数1：配置参数
               // 参数2：回调，回调的第一个参数验证码对象，之后可以使用它调用相应的接口
-              initGeetest(
-                {
+              initGeetest({
                   // 以下 4 个配置参数为必须，不能缺少
                   gt: geeRes && geeRes.data && geeRes.data.gt,
                   challenge: geeRes && geeRes.data && geeRes.data.challenge,
@@ -178,12 +194,10 @@ export default class BaseRequest {
                           validate: result.geetest_validate,
                           seccode: result.geetest_seccode,
                           partnerId: "geetest_pc_search",
-                          uri:
-                            response.config &&
+                          uri: response.config &&
                             response.config.url.replace(/\/api/, ""),
                           uniqueCode: geeRes.data.uniqueCode,
-                          userId:
-                            response.config &&
+                          userId: response.config &&
                             response.config.headers &&
                             response.config.headers["userId"]
                         })
@@ -259,7 +273,9 @@ export default class BaseRequest {
     let queryParam = Object.assign({}, baseParam, params)
     return this.http.post(url, queryParam, config);
   }
-  postPdf(url, params = {}, config = {responseType: 'blob'}) {
+  postPdf(url, params = {}, config = {
+    responseType: 'blob'
+  }) {
     let baseParam = base.getBaseParam();
     let queryParam = Object.assign({}, baseParam, params)
     return this.http.post(url, queryParam, config);

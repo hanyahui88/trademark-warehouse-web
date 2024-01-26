@@ -159,8 +159,6 @@ export default {
           this.$message.success('操作成功');
           this.handleCloseDialog();
           this.$emit('updateSuccess');
-        } else {
-          this.$message.error(res.msg);
         }
       })
     },

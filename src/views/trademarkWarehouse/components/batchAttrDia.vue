@@ -117,9 +117,7 @@ export default {
             this.$message.success('操作成功');
             this.handleCloseDialog();
             this.$emit('updateSuccess');
-          } else {
-            this.$message.error(res.msg);
-          }
+          } 
         })
       } else {
         addStore({idStrList: this.idStrList, storeId: this.selectId}).then(res=>{
@@ -128,9 +126,7 @@ export default {
             this.$message.success('操作成功');
             this.handleCloseDialog();
             this.$emit('updateSuccess');
-          } else {
-            this.$message.error(res.msg);
-          }
+          } 
         })
       }
 

@@ -27,7 +27,7 @@
             <span class="saveConditionBtn" @click="showSaveConditionDia()">
               <img src="@/assets/images/trademarkWarehouse/icon-save.png" alt="" /> <span>保存筛选</span>
             </span>
-            <el-select v-model="selectedHistoryCondition" size="small" @change="changeSelCondition" filterable placeholder="我保存的筛选" :filter-method="historyConditionFilterMethod">
+            <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" @change="changeSelCondition" filterable placeholder="我保存的筛选" :filter-method="historyConditionFilterMethod">
               <el-option
                 v-for="(item, index) in historyConditionOptions"
                 :key="index"
@@ -35,7 +35,7 @@
                 :value="item.id"
                 :title="item.conditionName"
                 class="historyConditionOpt"
-                style="width: 200px;"
+                style="width: 150px;"
               >
               </el-option>
             </el-select>
@@ -1439,8 +1439,6 @@ let CHECKED_CON_MAP = new Map();
           if(res.code=='00000'){
             that.tableData1 = res.data.records;
             that.homePagination.total = res.data.total;
-          } else {
-            that.$message.error(res.msg);
           }
         })
         setTimeout(() => {
@@ -1470,8 +1468,6 @@ let CHECKED_CON_MAP = new Map();
                 this.storeNameOpts = item.fieldCount;
               }
             })
-          } else {
-            this.$message.error(res.msg);
           }
         })
       },
@@ -1494,8 +1490,6 @@ let CHECKED_CON_MAP = new Map();
               }
             })
             that.attrNameOpts.unshift({ dictValue: null, dictLabel: '商标属性' })
-          } else {
-            this.$message.error(res.msg);
           }
         })
       },
@@ -1512,8 +1506,6 @@ let CHECKED_CON_MAP = new Map();
               })
             })
             this.dcLabelNameOpts = JSON.parse(JSON.stringify(this.labelNameOpts))
-          } else {
-            this.$message.error(res.msg);
           }
         })
       },
@@ -2377,8 +2369,6 @@ let CHECKED_CON_MAP = new Map();
             if(res.code=='00000'){
               this.$message.success('操作成功');
               this.refreshWarehouseList();
-            } else {
-              this.$message.error(res.msg);
             }
           })
         } else {
@@ -2434,8 +2424,6 @@ let CHECKED_CON_MAP = new Map();
             this.showSaveConditionDiaVisible = false;
             this.conditionName = '';
             this.getConditionListFn();
-          } else{
-            this.$message.error(res.msg);
           }
         })
       },
@@ -2451,7 +2439,6 @@ let CHECKED_CON_MAP = new Map();
             }
           } else{
             this.historyConditionOptions = [];
-            this.$message.error(res.msg);
           }
         })
       },
@@ -2742,7 +2729,7 @@ let CHECKED_CON_MAP = new Map();
       margin: 10px 0;
       .condition-info{
         flex: 1;
-        width: calc(100% - 310px);
+        width: calc(100% - 260px);
         font-size: 13px;
         display: flex;
         max-height: 108px;
@@ -2796,7 +2783,7 @@ let CHECKED_CON_MAP = new Map();
         }
       }
       .condition-history{
-        width: 300px;
+        width: 235px;
         display: flex;
         margin-left: 10px;
         .saveConditionBtn{
@@ -2816,6 +2803,9 @@ let CHECKED_CON_MAP = new Map();
             height: 14px;
             margin-right: 5px;
           }
+        }
+        .hisSel{
+          width: 150px;
         }
       }
 

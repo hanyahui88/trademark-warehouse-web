@@ -2358,8 +2358,6 @@
               let base64PreFix = "data:image/jpeg;base64,";
               if (res.code == "00000") {
                 this.showShareUrl = base64PreFix + res.data.data;
-              } else {
-                this.$message.error("生成失败");
               }
             },
             err => {

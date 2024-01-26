@@ -174,17 +174,6 @@
       <div class="toolBars">
         <div class="toolBarsLeft"></div>
         <div class="toolBarsRight">
-          <el-button size="small" class="defaultBtn">批量导入图片</el-button>
-          <el-button size="small" class="plainBtn">批量导入商标</el-button>
-          <el-button size="small" class="normalBtn">批量导出Excel</el-button>
-          <el-button size="small" class="mainBtn">制作九宫格</el-button>
-          <el-button size="small" class="toolBtn ml40" @click="showBatchRemarkDia()">批量备注</el-button>
-          <el-button size="small" class="toolBtn" @click="showBatchUDDia(1)">批量上架</el-button>
-          <el-button size="small" class="toolBtn" @click="showBatchUDDia(0)">批量下架</el-button>
-          <el-button size="small" class="toolBtn" @click="showBatchAddLabelDia()">批量添加标签</el-button>
-          <el-button size="small" class="toolBtn" @click="showBatchAttrDia('attr')">批量分配属性</el-button>
-          <el-button size="small" class="toolBtn" @click="showBatchAttrDia('store')">批量分配仓库</el-button>
-
           <el-popover
             placement="bottom-end"
             width="200"
@@ -205,16 +194,616 @@
             </div>
             <span slot="reference" title="筛选列" class="filterIconWra"> <span class="filterIcon"></span> </span>
           </el-popover>
+
+
+          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_remark')" size="small" class="defaultBtn" @click="showBatchRemarkDia()">批量备注</el-button>
+
+          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_import_picture')" size="small" class="plainBtn" @click="showUpload('image')">批量导入图片</el-button>
+          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_import_brand')" size="small" class="plainBtn" @click="showUpload('brand')">批量导入商标</el-button>
+
+          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_label')" size="small" class="normalBtn" @click="showBatchAddLabelDia()">批量添加标签</el-button>
+          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_attr')" size="small" class="normalBtn" @click="showBatchAttrDia('attr')">批量分配属性</el-button>
+          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_wh')" size="small" class="normalBtn" @click="showBatchAttrDia('store')">批量分配仓库</el-button>
+          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_export')" size="small" class="normalBtn">批量导出Excel</el-button>
+
+          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_9gg')" size="small" class="mainBtn">制作九宫格</el-button>
+          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_up')" size="small" class="mainBtn" @click="showBatchUDDia(1)">批量上架</el-button>
+          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_down')" size="small" class="mainBtn" @click="showBatchUDDia(0)">批量下架</el-button>
+          
         </div>
       </div>
       <div class="table-content" ref="tableContent">
         <el-table 
           :data="tableData1" ref="tableDataRef1" width="100%" height="inherit" stripe highlight-current-row 
           @selection-change="handleSelectionChange1" @sort-change="handleSortChange">
-          <el-table-column type="selection" fixed width="50" align="center"></el-table-column>
+          <el-table-column type="selection" width="50" align="center"></el-table-column>
+
+          <!-- <el-table-column
+            v-if="colData1[0] && colData1[0].show"
+            :prop="colData1[0].prop"
+            :label="colData1[0].label"
+            :sortable="colData1[0].sortable"
+            :align="colData1[0].align"
+            :width="colData1[0].width"
+          >
+            <template #header>
+              <nice-all-type-dialog :checked-type="checkedSmallType" @changeTypes="changeTypes"></nice-all-type-dialog>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[1] && colData1[1].show"
+            :prop="colData1[1].prop"
+            :label="colData1[1].label"
+            :sortable="colData1[1].sortable"
+            :align="colData1[1].align"
+            :width="colData1[1].width"
+          >
+            <template #header>
+              <el-popover
+                :ref="'diyPopover' + colData1[1].prop"
+                placement="bottom"
+                width="200"
+                trigger="manual"
+                v-model="colData1[1].showDiyFilter">
+                <div class="diyFilterIptPopoverWrapper">
+                  <div class="diyFilterIptCon">
+                    <el-input v-model="diyRegNoIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
+                  </div>
+                  <div class="footer">
+                    <span class="resetBtn" @click="hideDiyFilterPop(colData1[1])">取消</span>
+                    <span class="confirmBtn" @click="confirmDiyFilterPop(colData1[1])">确认</span>
+                  </div>
+                </div>
+                <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(colData1[1])">
+                  {{ colData1[1].label }}
+                  <img class="searIcon" :src="colData1[1].showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                </span>
+              </el-popover>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[2] && colData1[2].show"
+            :prop="colData1[2].prop"
+            :label="colData1[2].label"
+            :sortable="colData1[2].sortable"
+            :align="colData1[2].align"
+            :width="colData1[2].width"
+          >
+            <template #header>
+              <el-select v-model="colData1[2].curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,colData1[2])">
+                <el-option
+                  v-for="item in brandStructOpts"
+                  :key="item.dictValue"
+                  :label="item.dictLabel"
+                  :value="item.dictValue"
+                >
+                </el-option>
+              </el-select>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[3] && colData1[3].show"
+            :prop="colData1[3].prop"
+            :label="colData1[3].label"
+            :sortable="colData1[3].sortable"
+            :align="colData1[3].align"
+            :width="colData1[3].width"
+          >
+            <template #header>
+              <el-popover
+                :ref="'diyPopover' + colData1[3].prop"
+                placement="bottom"
+                width="200"
+                trigger="manual"
+                v-model="colData1[3].showDiyFilter">
+                <div class="diyTmNamePopoverWrapper">
+                  <div class="diyTmNameCon">
+                    <div class="diyTit">中文字数</div>
+                    <div class="diyTmNameList">
+                      <span 
+                        v-for="(numItem) in brandChineseNumOpts" :key="numItem.dictValue" class="numItem" 
+                        :class="{ 'bid-band_active': (numItem.active && numItem.active == true)}"
+                        @click="toggleActive(numItem)">
+                        {{ numItem.dictLabel }}
+                      </span>
+                    </div>
+                    <div class="diyTit">英文字数</div>
+                    <div class="diyTmNameList">
+                      <span 
+                        v-for="(numItem) in brandEngNumOpts" :key="numItem.dictValue" class="numItem" 
+                        :class="{ 'bid-band_active': (numItem.active && numItem.active == true)}"
+                        @click="toggleActive(numItem)">
+                        {{ numItem.dictLabel }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="footer">
+                    <span class="resetBtn" @click="hideDiyFilterPop(colData1[3])">取消</span>
+                    <span class="confirmBtn" @click="confirmDiyTmNamePop(colData1[3])">确认</span>
+                  </div>
+                </div>
+                <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(colData1[3])">
+                  {{ colData1[3].label }}
+                  <img class="searIcon" :src="colData1[3].showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                </span>
+              </el-popover>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[4] && colData1[4].show"
+            :prop="colData1[4].prop"
+            :label="colData1[4].label"
+            :sortable="colData1[4].sortable"
+            :align="colData1[4].align"
+            :width="colData1[4].width"
+          >
+            <template slot-scope="scope">
+              <span v-if="scope.row[colData1[4].prop]" class="imgItem" @mouseenter="showImg(scope.row[colData1[4].prop])">
+                <a :href="imgPrefix + scope.row[colData1[4].prop]" target="_blank">
+                  <img :src="scope.row[colData1[4].prop].indexOf('.pdf') >-1 ? pdf : imgPrefix + scope.row[colData1[4].prop]" alt="" />
+                </a>
+              </span>
+              <span v-else>--</span>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[5] && colData1[5].show"
+            :prop="colData1[5].prop"
+            :label="colData1[5].label"
+            :sortable="colData1[5].sortable"
+            :align="colData1[5].align"
+            :width="colData1[5].width"
+          >
+            <template #header>
+              <el-select v-model="colData1[5].curSelect" size="small" class="headerSelWra" @change="changeHeaderCountSel($event,colData1[5])">
+                <el-option
+                  v-for="item in statusNameOpts"
+                  :key="item.dictValue"
+                  :label="item.dictLabel== '法律状态' ? item.dictLabel : item.dictLabel+'('+item.count+')'"
+                  :value="item.dictValue"
+                >
+                </el-option>
+              </el-select>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[6] && colData1[6].show"
+            :prop="colData1[6].prop"
+            :label="colData1[6].label"
+            :sortable="colData1[6].sortable"
+            :align="colData1[6].align"
+            :width="colData1[6].width"
+          >
+            <template #header>
+              <el-select v-model="colData1[6].curSelect" size="small" class="headerSelWra" @change="changeHeaderCountSel($event,colData1[6])">
+                <el-option
+                  v-for="item in sellStatusOpts"
+                  :key="item.dictValue"
+                  :label="item.dictLabel== '销售状态' ? item.dictLabel : item.dictLabel+'('+item.count+')'"
+                  :value="item.dictValue"
+                >
+                </el-option>
+              </el-select>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[7] && colData1[7].show"
+            :prop="colData1[7].prop"
+            :label="colData1[7].label"
+            :sortable="colData1[7].sortable"
+            :align="colData1[7].align"
+            :width="colData1[7].width"
+          >
+            <template #header>
+              <el-popover
+                :ref="'diyPopover' + colData1[7].prop"
+                placement="bottom"
+                width="200"
+                trigger="manual"
+                v-model="colData1[7].showDiyFilter">
+                <div class="diySellPricePopoverWrapper">
+                  <div class="diySellPriceCon">
+                    <div class="iptPrice">
+                      <el-input class="iptWr" size="small" v-model="minPrice" placeholder="最小值" onkeyup="value=value.replace(/\D/g,'')" @input="resetSelPrice()"></el-input>
+                      <span class="sep">至</span>
+                      <el-input class="iptWr" size="small" v-model="maxPrice" placeholder="最大值" onkeyup="value=value.replace(/\D/g,'')" @input="resetSelPrice()"></el-input>
+                    </div>
+                    <div v-for="(priceVa) in sellPriceOpts" :key="priceVa.dictValue" class="priceDictLabel" :class="{actPrice: curSelPriceVal == priceVa.dictValue}" @click="changeSelPrice(priceVa.dictValue)">{{priceVa.dictLabel}}</div>
+                  </div>
+                  <div class="footer">
+                    <span class="resetBtn" @click="hideDiyFilterPop(colData1[7])">取消</span>
+                    <span class="confirmBtn" @click="confirmDiySellPricePop(colData1[7])">确认</span>
+                  </div>
+                </div>
+                <span slot="reference" class="colHeadPriceText" @click.stop="showDiyFilterPop(colData1[7])">
+                  {{ colData1[7].label }}
+                  <img class="searIcon" :src="colData1[7].showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                </span>
+              </el-popover>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[8] && colData1[8].show"
+            :prop="colData1[8].prop"
+            :label="colData1[8].label"
+            :sortable="colData1[8].sortable"
+            :align="colData1[8].align"
+            :width="colData1[8].width"
+          >
+            <template #header>
+              <el-select v-model="colData1[8].curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,colData1[8])">
+                <el-option
+                  v-for="item in upOrDownOpts"
+                  :key="item.dictValue"
+                  :label="item.dictLabel"
+                  :value="item.dictValue"
+                >
+                </el-option>
+              </el-select>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[9] && colData1[9].show"
+            :prop="colData1[9].prop"
+            :label="colData1[9].label"
+            :sortable="colData1[9].sortable"
+            :align="colData1[9].align"
+            :width="colData1[9].width"
+          >
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[10] && colData1[10].show"
+            :prop="colData1[10].prop"
+            :label="colData1[10].label"
+            :sortable="colData1[10].sortable"
+            :align="colData1[10].align"
+            :width="colData1[10].width"
+          >
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[11] && colData1[11].show"
+            :prop="colData1[11].prop"
+            :label="colData1[11].label"
+            :sortable="colData1[11].sortable"
+            :align="colData1[11].align"
+            :width="colData1[11].width"
+          >
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[12] && colData1[12].show"
+            :prop="colData1[12].prop"
+            :label="colData1[12].label"
+            :sortable="colData1[12].sortable"
+            :align="colData1[12].align"
+            :width="colData1[12].width"
+          >
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[13] && colData1[13].show"
+            :prop="colData1[13].prop"
+            :label="colData1[13].label"
+            :sortable="colData1[13].sortable"
+            :align="colData1[13].align"
+            :width="colData1[13].width"
+          >
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[14] && colData1[14].show"
+            :prop="colData1[14].prop"
+            :label="colData1[14].label"
+            :sortable="colData1[14].sortable"
+            :align="colData1[14].align"
+            :width="colData1[14].width"
+          >
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[15] && colData1[15].show"
+            :prop="colData1[15].prop"
+            :label="colData1[15].label"
+            :sortable="colData1[15].sortable"
+            :align="colData1[15].align"
+            :width="colData1[15].width"
+          >
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[16] && colData1[16].show"
+            :prop="colData1[16].prop"
+            :label="colData1[16].label"
+            :sortable="colData1[16].sortable"
+            :align="colData1[16].align"
+            :width="colData1[16].width"
+          >
+            <template #header>
+              <el-popover
+                :ref="'diyPopover' + colData1[16].prop"
+                placement="bottom"
+                width="200"
+                trigger="manual"
+                v-model="colData1[16].showDiyFilter">
+                <div class="diyFilterIptPopoverWrapper">
+                  <div class="diyFilterIptCon">
+                    <el-input v-model="diyBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
+                  </div>
+                  <div class="footer">
+                    <span class="resetBtn" @click="hideDiyFilterPop(colData1[16])">取消</span>
+                    <span class="confirmBtn" @click="confirmDiyFilterPop(colData1[16])">确认</span>
+                  </div>
+                </div>
+                <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(colData1[16])">
+                  {{ colData1[16].label }}
+                  <img class="searIcon" :src="colData1[16].showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                </span>
+              </el-popover>
+            </template>
+            <template slot-scope="scope">
+              <div class="mulEllipsis" :title="scope.row[colData1[16].prop]">
+              {{ scope.row[colData1[16].prop] || '--' }}
+              </div>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[17] && colData1[17].show"
+            :prop="colData1[17].prop"
+            :label="colData1[17].label"
+            :sortable="colData1[17].sortable"
+            :align="colData1[17].align"
+            :width="colData1[17].width"
+          >
+            <template #header>
+              <el-popover
+                :ref="'diyPopover' + colData1[17].prop"
+                placement="bottom"
+                width="200"
+                trigger="manual"
+                v-model="colData1[17].showDiyFilter">
+                <div class="diyFilterIptPopoverWrapper">
+                  <div class="diyFilterIptCon">
+                    <el-input v-model="diyScopeIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
+                  </div>
+                  <div class="footer">
+                    <span class="resetBtn" @click="hideDiyFilterPop(colData1[17])">取消</span>
+                    <span class="confirmBtn" @click="confirmDiyFilterPop(colData1[17])">确认</span>
+                  </div>
+                </div>
+                <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(colData1[17])">
+                  {{ colData1[17].label }}
+                  <img class="searIcon" :src="colData1[17].showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                </span>
+              </el-popover>
+            </template>
+            <template slot-scope="scope">
+              <div class="mulEllipsis" :title="scope.row[colData1[17].prop]">
+              {{ scope.row[colData1[17].prop] || '--' }}
+              </div>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[18] && colData1[18].show"
+            :prop="colData1[18].prop"
+            :label="colData1[18].label"
+            :sortable="colData1[18].sortable"
+            :align="colData1[18].align"
+            :width="colData1[18].width"
+          >
+            <template slot-scope="scope">
+              <div class="mulEllipsis" :title="scope.row[colData1[18].prop]">
+              {{ scope.row[colData1[18].prop] || '--' }}
+              </div>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[19] && colData1[19].show"
+            :prop="colData1[19].prop"
+            :label="colData1[19].label"
+            :sortable="colData1[19].sortable"
+            :align="colData1[19].align"
+            :width="colData1[19].width"
+          >
+            <template #header>
+              <el-popover
+                :ref="'diyPopover' + colData1[19].prop"
+                placement="bottom"
+                width="200"
+                trigger="manual"
+                v-model="colData1[19].showDiyFilter">
+                <div class="diyLnPopoverWrapper">
+                  <div class="lnWra">
+                    <el-select v-model="selLnArr" size="small" class="lnIptWr" multiple collapse-tags filterable popper-class="myOption"
+                      :popper-append-to-body="true" placeholder="标签关键字" :filter-method="lnFilterMethod">
+                      <el-option
+                        v-for="item in labelNameOpts"
+                        :key="item.dictLabel"
+                        :label="item.dictLabel"
+                        :value="item.dictValue"
+                        :title="item.dictLabel"
+                        class="historyConditionOpt"
+                        style="width: 200px;"
+                      >
+                      </el-option>
+                    </el-select>
+                  </div>
+                  <div class="footer">
+                    <span class="txt">已选</span>
+                    <span>
+                      <span class="resetBtn" @click="hideDiyFilterPop(colData1[19])">取消</span>
+                      <span class="confirmBtn" @click="confirmDiyLnPop(colData1[19])">确认</span>
+                    </span>
+                  </div>
+                  <div class="selectLnWra">
+                    <div class="selectLnCon">
+                      <span v-for="(sel,index) in selTmpList" :key="sel.dictValue" class="selLnItem">
+                        <span class="itm" :title="sel.dictLabel">{{sel.dictLabel}}</span>
+                        <img src="@/assets/images/trademarkWarehouse/icon-del.png" @click="delLnItem(sel,index)" alt="" />
+                      </span>
+                    </div>
+                  </div>
+                  
+                </div>
+                <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(colData1[19])">
+                  {{ colData1[19].label }}
+                  <img class="searIcon" :src="colData1[19].showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                </span>
+              </el-popover>
+            </template>
+            <template slot-scope="scope">
+              <div class="mulEllipsis" :title="scope.row[colData1[19].prop]">
+              {{ scope.row[colData1[19].prop] || '--' }}
+              </div>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[20] && colData1[20].show"
+            :prop="colData1[20].prop"
+            :label="colData1[20].label"
+            :sortable="colData1[20].sortable"
+            :align="colData1[20].align"
+            :width="colData1[20].width"
+          >
+            <template #header>
+              <el-select v-model="colData1[20].curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,colData1[20])">
+                <el-option
+                  v-for="item in attrNameOpts"
+                  :key="item.dictValue"
+                  :label="item.dictLabel"
+                  :value="item.dictValue"
+                >
+                </el-option>
+              </el-select>
+            </template>
+            <template slot-scope="scope">
+              <div class="mulEllipsis" :title="scope.row[colData1[20].prop]">
+              {{ scope.row[colData1[20].prop] || '--' }}
+              </div>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[21] && colData1[21].show"
+            :prop="colData1[21].prop"
+            :label="colData1[21].label"
+            :sortable="colData1[21].sortable"
+            :align="colData1[21].align"
+            :width="colData1[21].width"
+          >
+            <template #header>
+              <el-select v-model="colData1[21].curSelect" size="small" class="headerSelWra" @change="changeHeaderCountSel($event,colData1[21])">
+                <el-option
+                  v-for="item in storeNameOpts"
+                  :key="item.dictValue"
+                  :label="item.dictLabel== '所属仓库' ? item.dictLabel : item.dictLabel+'('+item.count+')'"
+                  :value="item.dictValue"
+                >
+                </el-option>
+              </el-select>
+            </template>
+            <template slot-scope="scope">
+              <div class="mulEllipsis" :title="scope.row[colData1[21].prop]">
+              {{ scope.row[colData1[21].prop] || '--' }}
+              </div>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[22] && colData1[22].show"
+            :prop="colData1[22].prop"
+            :label="colData1[22].label"
+            :sortable="colData1[22].sortable"
+            :align="colData1[22].align"
+            :width="colData1[22].width"
+          >
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[23] && colData1[23].show"
+            :prop="colData1[23].prop"
+            :label="colData1[23].label"
+            :sortable="colData1[23].sortable"
+            :align="colData1[23].align"
+            :width="colData1[23].width"
+          >
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[24] && colData1[24].show"
+            :prop="colData1[24].prop"
+            :label="colData1[24].label"
+            :sortable="colData1[24].sortable"
+            :align="colData1[24].align"
+            :width="colData1[24].width"
+          >
+            <template slot-scope="scope">
+              <span v-if="scope.row[colData1[24].prop]" class="imgItem" @mouseenter="showImg(scope.row[colData1[24].prop])">
+                <a :href="imgPrefix + scope.row[colData1[24].prop]" target="_blank">
+                  <img :src="scope.row[colData1[24].prop].indexOf('.pdf') >-1 ? pdf : imgPrefix + scope.row[colData1[24].prop]" alt="" />
+                </a>
+              </span>
+              <span v-else>--</span>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            v-if="colData1[25] && colData1[25].show"
+            :prop="colData1[25].prop"
+            :label="colData1[25].label"
+            :sortable="colData1[25].sortable"
+            :align="colData1[25].align"
+            :width="colData1[25].width"
+          >
+            <template #header>
+              <el-popover
+                :ref="'diyPopover' + colData1[25].prop"
+                placement="bottom"
+                width="200"
+                trigger="manual"
+                v-model="colData1[25].showDiyFilter">
+                <div class="diyFilterIptPopoverWrapper">
+                  <div class="diyFilterIptCon">
+                    <el-input v-model="diyRemarkIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
+                  </div>
+                  <div class="footer">
+                    <span class="resetBtn" @click="hideDiyFilterPop(colData1[25])">取消</span>
+                    <span class="confirmBtn" @click="confirmDiyFilterPop(colData1[25])">确认</span>
+                  </div>
+                </div>
+                <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(colData1[25])">
+                  {{ colData1[25].label }}
+                  <img class="searIcon" :src="colData1[25].showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                </span>
+              </el-popover>
+            </template>
+            <template slot-scope="scope">
+              <div class="mulEllipsis" :title="scope.row[colData1[25].prop]">
+              {{ scope.row[colData1[25].prop] || '--' }}
+              </div>
+            </template>
+          </el-table-column> -->
+
+
+
+
           <el-table-column 
             v-for="column in colData1.filter(i=>i.show)" :label="column.label" :key="column.label" :prop="column.prop"
-            :sortable="column.sortable" :align="column.align" :width="column.width">
+            :sortable="column.sortable" :align="column.align" :min-width="column.width">
             <template #header>
               <div v-if="column.prop == 'intClsName'">
                 <nice-all-type-dialog :checked-type="checkedSmallType" @changeTypes="changeTypes"></nice-all-type-dialog>
@@ -442,7 +1031,7 @@
             </template>
           </el-table-column>
 
-          <el-table-column label="操作" width="100" fixed="right" align="center">
+          <el-table-column label="操作" width="100" align="center">
             <template slot-scope="scope">
               <el-button
                 size="small"
@@ -500,6 +1089,8 @@
     <batch-up-down-dia :show-visible="showBatchUDDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-up-down-dia>
     <batch-label-dia :show-visible="showBatchAddLabelDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-label-dia>
     <batch-attr-dia :show-visible="showBatchAttrDiaVisible" :id-str-list="idStrList" :batch-type="batchType" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-attr-dia>
+
+    <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
   </div>
 </template>
 <script>
@@ -510,6 +1101,7 @@ import BatchRemarkDia from "./components/batchRemarkDia.vue";
 import BatchUpDownDia from './components/batchUpDownDia';
 import BatchAttrDia from './components/batchAttrDia';
 import BatchLabelDia from './components/batchLabelDia';
+import BatchUploadDia from './components/batchUploadDia';
 import pdf from "@/assets/images/common/icon-pdf.png";
 import { mapState } from 'vuex';
 
@@ -525,6 +1117,7 @@ let CHECKED_CON_MAP = new Map();
       BatchUpDownDia,
       BatchAttrDia,
       BatchLabelDia,
+      BatchUploadDia,
     },
     data() {
       return {
@@ -720,14 +1313,17 @@ let CHECKED_CON_MAP = new Map();
         imgShow: false,
         timer: null,
         imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
+
+        showBatchUploadDiaVisible: false,
+        fileType: '',
       };
     },
     computed: {
       ...mapState('userInfo', {
-      rolePermissionList: state => state.rolePermissionList,
-      roleDepartmentId: state => state.roleDepartmentId,
-      warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice,
-    }),
+        rolePermissionList: state => state.rolePermissionList,
+        roleDepartmentId: state => state.roleDepartmentId,
+        warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice,
+      }),
     },
     watch: {
       checkedConditionArr: {
@@ -829,7 +1425,7 @@ let CHECKED_CON_MAP = new Map();
           ...that.checkedConditionObj,
           fieldSort: that.fieldSort,
           sort: that.sort,
-          departmentId: that.roleDepartmentId || 'Pj',
+          departmentId: that.roleDepartmentId,
           pageNo: that.homePagination.pageNo,
           pageSize: that.homePagination.pageSize
         }
@@ -851,7 +1447,7 @@ let CHECKED_CON_MAP = new Map();
         var that = this;
         let params = {
           ...this.checkedConditionObj,
-          departmentId: this.roleDepartmentId || 'Pj',
+          departmentId: this.roleDepartmentId,
           pageNo: 1,
           pageSize: 999
         }
@@ -1084,7 +1680,7 @@ let CHECKED_CON_MAP = new Map();
         }
 
         if(type=='statusName'){
-          this.checkedConditionObj.struct = null;
+          this.checkedConditionObj.statusName = null;
           this.colData1.forEach(col=>{
             if(col.prop == type){
               this.$set(col,'curSelect',null);
@@ -1092,7 +1688,7 @@ let CHECKED_CON_MAP = new Map();
           })
         }
         if(type=='sellStatus'){
-          this.checkedConditionObj.upOrDown = null;
+          this.checkedConditionObj.sellerName = null;
           this.colData1.forEach(col=>{
             if(col.prop == type){
               this.$set(col,'curSelect',null);
@@ -1452,25 +2048,31 @@ let CHECKED_CON_MAP = new Map();
       confirmRisk(){
         Object.assign(this.checkedConditionObj, this.popoverNumObj);
         if(this.checkedConditionObj.brandApplicantMin != null || this.checkedConditionObj.brandApplicantMax != null){
-          this.setSearchCondition('brandApplicant', `商标申请量: ${this.checkedConditionObj.brandApplicantMin || ''} - ${this.checkedConditionObj.brandApplicantMax || ''}`);
+          this.setSearchCondition('brandApplicant', `商标申请量: ${this.checkedConditionObj.brandApplicantMin || ''} - ${this.checkedConditionObj.brandApplicantMax || ''}`, false, 0, 1);
         } else {
           this.handleCloseCon('brandApplicant');
         }
         if(this.checkedConditionObj.brandRegMin != null || this.checkedConditionObj.brandRegMax != null){
-          this.setSearchCondition('brandReg', `商标注册量: ${this.checkedConditionObj.brandRegMin || ''} - ${this.checkedConditionObj.brandRegMax || ''}`);
+          this.setSearchCondition('brandReg', `商标注册量: ${this.checkedConditionObj.brandRegMin || ''} - ${this.checkedConditionObj.brandRegMax || ''}`, false, 0, 1);
         } else {
           this.handleCloseCon('brandReg');
         }
         if(this.checkedConditionObj.brandTransferMin != null || this.checkedConditionObj.brandTransferMax != null){
-          this.setSearchCondition('brandTransfer', `商标转让量: ${this.checkedConditionObj.brandTransferMin || ''} - ${this.checkedConditionObj.brandTransferMax || ''}`);
+          this.setSearchCondition('brandTransfer', `商标转让量: ${this.checkedConditionObj.brandTransferMin || ''} - ${this.checkedConditionObj.brandTransferMax || ''}`, false, 0, 1);
         } else {
           this.handleCloseCon('brandTransfer');
         }
         if(this.checkedConditionObj.brandIncreaseMin != null || this.checkedConditionObj.brandIncreaseMax != null){
-          this.setSearchCondition('brandIncrease', `商标补正量: ${this.checkedConditionObj.brandIncreaseMin || ''} - ${this.checkedConditionObj.brandIncreaseMax || ''}`);
+          this.setSearchCondition('brandIncrease', `商标补正量: ${this.checkedConditionObj.brandIncreaseMin || ''} - ${this.checkedConditionObj.brandIncreaseMax || ''}`, false, 0, 1);
         } else {
           this.handleCloseCon('brandIncrease');
         }
+        
+        this.$nextTick(()=>{
+          this.homePagination.pageNo = 1;
+          this.getList();
+          this.getWarehouseFieldCountFn();
+        })
         
         this.riskPopoverVisible = false;
       },
@@ -1531,6 +2133,9 @@ let CHECKED_CON_MAP = new Map();
       },
 
       showDiyFilterPop(column){
+        this.colData1.forEach(item=>{
+          this.$set(item, 'showDiyFilter', false)
+        })
         this.$set(column, 'showDiyFilter', true)
       },
       hideDiyFilterPop(column){
@@ -1610,7 +2215,7 @@ let CHECKED_CON_MAP = new Map();
       // 不获取count
       changeHeaderCountSel(evt, column){
         if(column.prop == 'statusName'){
-          this.checkedConditionObj.struct = evt;
+          this.checkedConditionObj.statusName = evt;
           if(evt == null){
             this.handleCloseCon('statusName', 1);
           } else {
@@ -1619,7 +2224,7 @@ let CHECKED_CON_MAP = new Map();
             this.setSearchCondition('statusName', obj, false, 1);
           }
         } else if(column.prop == 'sellStatus'){
-          this.checkedConditionObj.upOrDown = evt;
+          this.checkedConditionObj.sellStatus = evt;
           if(evt == null){
             this.handleCloseCon('sellStatus', 1);
           } else {
@@ -1937,31 +2542,33 @@ let CHECKED_CON_MAP = new Map();
               }
             })
           } else if(item.type=='attrName'){
-            this.checkedConditionObj.relateAttrId = item.dictValue;
+            let ss = this.attrNameOpts.find(it => it.dictValue === item.dictValue) ? item.dictValue : null;
+            this.checkedConditionObj.relateAttrId = ss;
             this.colData1.forEach(col=>{
               if(col.prop == item.type){
-                this.$set(col,'curSelect',item.dictValue);
+                this.$set(col,'curSelect',ss);
               }
             })
           } else if(item.type=='statusName'){
-            this.checkedConditionObj.struct = item.dictValue;
+            this.checkedConditionObj.statusName = item.dictValue;
             this.colData1.forEach(col=>{
               if(col.prop == item.type){
                 this.$set(col,'curSelect',item.dictValue);
               }
             })
           } else if(item.type=='sellStatus'){
-            this.checkedConditionObj.upOrDown = item.dictValue;
+            this.checkedConditionObj.sellStatus = item.dictValue;
             this.colData1.forEach(col=>{
               if(col.prop == item.type){
                 this.$set(col,'curSelect',item.dictValue);
               }
             })
           } else if(item.type=='storeName'){
-            this.checkedConditionObj.relateAttrId = item.dictValue;
+            let ss = this.storeNameOpts.find(it => it.dictValue === item.dictValue) ? item.dictValue : null;
+            this.checkedConditionObj.relateAttrId = ss;
             this.colData1.forEach(col=>{
               if(col.prop == item.type){
-                this.$set(col,'curSelect',item.dictValue);
+                this.$set(col,'curSelect',ss);
               }
             })
           } else if(item.type=='brandChineseNum'){
@@ -1988,7 +2595,13 @@ let CHECKED_CON_MAP = new Map();
               this.curSelPriceVal = item.dictValue;
             }
           } else if(item.type=='labelNames'){
-            arr3.push(item.dictValue);
+            // this.labelNameOpts.forEach(it=>{
+            //   if(it.dictValue == item.dictValue){
+            //     arr3.push(item.dictValue);
+            //   }
+            // })
+            let ss = this.labelNameOpts.find(it => it.dictValue === item.dictValue) ? item.dictValue : null;
+            ss && arr3.push(ss);
           } else if(item.type=='45types'){
             arr4.push(item.dictValue + '');
           }
@@ -2035,6 +2648,20 @@ let CHECKED_CON_MAP = new Map();
       goBrandInfo(curBrand) {
         let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.idStr}`;
         window.open(brandInfoPage, '', 'width=1300, height=830');
+      },
+
+      showUpload(type){
+        this.fileType = type;
+        this.showBatchUploadDiaVisible = true;
+      },
+      closeUploadDialog(payload){
+        this.showBatchUploadDiaVisible = false;
+        this.fileType = '';
+        if(payload=='refresh'){
+          this.homePagination.pageNo = 1;
+          this.getList();
+          this.getWarehouseFieldCountFn();
+        }
       },
     },
   }
@@ -2290,7 +2917,7 @@ let CHECKED_CON_MAP = new Map();
           align-items: center;
         }
         .filterIconWra{
-          margin-left: 10px;
+          margin-right: 10px;
           display: inline-block;
           width: 32px;
           height: 32px;

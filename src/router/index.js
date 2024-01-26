@@ -93,7 +93,7 @@ async function getLoginInfoByToken(token) {
     })
     getUserRoleData().then(rer=>{
       if(rer.code=='00000'){
-        store.commit('userInfo/setRolePermissionList', rer.data.dataPermissionList);
+        store.commit('userInfo/setRolePermissionList', rer.data.menuList);
         let arr = [];
         rer.data.departmentDtoList && rer.data.departmentDtoList.forEach(item=>{
           arr.push(item.idStr);

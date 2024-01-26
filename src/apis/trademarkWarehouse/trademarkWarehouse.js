@@ -55,3 +55,13 @@ export const getConditionList = (params) => {
 export const saveCondition = (params) => {
   return request.post(prefix + '/condition/saveCondition', params);
 };
+
+// 批量导入图片
+export const batchImportImage = (params) => {
+  return request.postMul(prefix + '/warehouse/batchImportImage', params);
+};
+// 批量导入商标
+export const batchImport = (params) => {
+  return request.postMul(prefix + '/warehouse/batchImport', params);
+};
+

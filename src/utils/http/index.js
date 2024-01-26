@@ -309,9 +309,11 @@ export default class BaseRequest {
   }
   postMul(url, params, config) {
     let formData = new FormData();
-    Object.keys(params).forEach(key => {
+    let baseParam = base.getBaseParam();
+    let queryParam = Object.assign({}, baseParam, params)
+    Object.keys(queryParam).forEach(key => {
       // 为null时 formData会自动转为字符串'null'，所以中间做这层处理
-      formData.append(key, params[key] === null ? "" : params[key]);
+      formData.append(key, queryParam[key] === null ? "" : queryParam[key]);
     });
     if (url.indexOf("upload/getOssFile") > -1) {
       return this.http({

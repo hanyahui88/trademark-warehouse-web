@@ -1,10 +1,11 @@
 <template>
   <el-dialog
     v-loading="loading"
+    v-dialogDrag
     :visible.sync="showRemark"
     width="340px"
     top="25vh"
-    title="商标备注"
+    title="批量下架"
     :show-close="true"
     :append-to-body="false"
     :close-on-click-modal="false"

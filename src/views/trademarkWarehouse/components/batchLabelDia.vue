@@ -1,10 +1,11 @@
 <template>
   <el-dialog
     v-loading="loading"
+    v-dialogDrag
     :visible.sync="showRemark"
     width="400px"
     top="25vh"
-    title="商标备注"
+    title="添加商标标签"
     :show-close="true"
     :append-to-body="false"
     :close-on-click-modal="false"
@@ -19,7 +20,7 @@
       <div class="lineItem fs">
         <div class="label required">添加标签：</div>
         <div class="con lnWra">
-          <el-select v-model="selLnArr" size="small" multiple collapse-tags filterable placeholder="标签关键字" :filter-method="lnFilterMethod">
+          <el-select v-model="selLnArr" class="mySel" size="small" multiple collapse-tags filterable placeholder="标签关键字" :filter-method="lnFilterMethod">
             <el-option
               v-for="item in labelNameOpts"
               :key="item.dictLabel"
@@ -33,20 +34,25 @@
           </el-select>
         </div>
       </div>
-      <div class="lineItem fs">
+      <div class="line"></div>
+      <div class="lineItem bw">
         <div class="label">已选：</div>
-        <div class="con">
-          <div class="selectLnCon">
-            <span v-for="(sel,index) in selTmpList" :key="sel.dictValue" class="selLnItem">
-              <span class="itm" :title="sel.dictLabel">{{sel.dictLabel}}</span>
-              <img src="@/assets/images/trademarkWarehouse/icon-del.png" @click="delLnItem(sel,index)" alt="" />
-            </span>
-          </div>
+        <div class="del" @click="delAll()"> <img src="@/assets/images/trademarkWarehouse/icon-shanchu.png" alt="" /> 删除</div>
+      </div>
+      <div class="lineItem fs">
+        <div class="selectLnCon">
+          <span v-for="(sel,index) in selTmpList" :key="sel.dictValue" class="selLnItem">
+            <span class="itm" :title="sel.dictLabel">{{sel.dictLabel}}</span>
+            <img src="@/assets/images/trademarkWarehouse/icon-del.png" @click="delLnItem(sel,index)" alt="" />
+          </span>
         </div>
       </div>
       <div class="footer">
-        <el-button class="btn" size="small" type="plain" @click="handleCloseDialog()">取消</el-button>
-        <el-button class="btn" size="small" type="primary" @click="handleSubmit()">确认</el-button>
+        <div class="tip"><img src="@/assets/images/trademarkWarehouse/icon-tishi.png" alt="" /> 批量添加商标标签单次最多12个</div>
+        <div>
+          <el-button class="btn" size="small" type="plain" @click="handleCloseDialog()">取消</el-button>
+          <el-button class="btn" size="small" type="primary" @click="handleSubmit()">确认</el-button>
+        </div>
       </div>
     </div>
   </el-dialog>
@@ -100,28 +106,6 @@ export default {
       this.showRemark = val;
       if(val){
         that.labelNameOpts = [];
-
-        let arr = [
-          {idStr: '1', name: '家电厨卫'},
-          {idStr: '2', name: '水产食品'},
-          {idStr: '3', name: '客家菜'},
-          {idStr: '4', name: '农家菜'},
-          {idStr: '5', name: '茶餐厅'},
-          {idStr: '6', name: '川菜'},
-          {idStr: '7', name: '粤菜'},
-          {idStr: '8', name: '卤菜'},
-          {idStr: '9', name: '烤肉'},
-          {idStr: '10', name: '烤鱼'},
-          {idStr: '11', name: '倒三角'},
-          {idStr: '12', name: '大数据'},
-        ]
-        arr.forEach(item =>{
-          that.labelNameOpts.push({
-            dictLabel: item.name,
-            dictValue: item.idStr,
-            active: false
-          })
-        })
         this.dcLabelNameOpts = that.labelNameOpts;
         getBaseLabelList({pageNo: 1, pageSize: 999}).then(res=>{
           let arr = res.data.records;
@@ -142,6 +126,10 @@ export default {
       this.selTmpList.splice(index, 1);
       this.selLnArr.splice(this.selLnArr.indexOf(item.dictValue), 1);
     },
+    delAll(){
+      this.selTmpList = [];
+      this.selLnArr = [];
+    },
 
     lnFilterMethod(query){
       if (query) { //query存在
@@ -159,9 +147,13 @@ export default {
         this.$message.warning('请选择要添加的标签');
         return
       }
-      let labelIds = this.selLnArr.map(item => item.dictValue);
+      if(this.selLnArr.length > 12){
+        this.$message.warning('批量添加商标标签单次最多12个');
+        return
+      }
+      console.log(this.selTmpList);
       this.loading = true;
-      addLabel({idStrList: this.idStrList, labelIds: labelIds}).then(res=>{
+      addLabel({idStrList: this.idStrList, labelIds: this.selLnArr}).then(res=>{
         this.loading = false;
         if(res.code=='00000'){
           this.$message.success('操作成功');
@@ -198,6 +190,9 @@ export default {
   .fs{
     align-items: flex-start !important;
   }
+  .bw{
+    justify-content: space-between !important;
+  }
   .lineItem{
     display: flex;
     align-items: center;
@@ -221,16 +216,29 @@ export default {
       font-weight: 400;
       color: #222222;
     }
+    .del{
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      font-family: SourceHanSansSC, SourceHanSansSC;
+      font-weight: 400;
+      color: #FF6655;
+      cursor: pointer;
+      img{
+        width: 12px;
+        margin-right: 3px;
+      }
+    }
+  }
+  .line{
+    width: 100%;
+    height: 1px;
+    background: #E5E5E5;
+    margin: 20px 0 10px;
   }
   .lnWra{
-    .lnIptWr{
+    .mySel{
       width: 270px;
-      .icon-search{
-        width: 14px;
-        height: 14px;
-        position: relative;
-        top: 4px;
-      }
     }
   }
   .selectLnCon{
@@ -256,7 +264,7 @@ export default {
       box-sizing: border-box;
       display: flex;
       align-items: center;
-      &:nth-child(3n){
+      &:nth-child(4n){
         margin-right: 0;
       }
       .itm{
@@ -276,8 +284,20 @@ export default {
     }
   }
   .footer{
-    text-align: right;
+    display: flex;
+    justify-content: space-between;
     margin-top: 15px;
+    .tip{
+      font-size: 12px;
+      font-family: MicrosoftYaHei;
+      color: #999999;
+      display: flex;
+      align-items: center;
+      img{
+        width: 12px;
+        margin-right: 5px;
+      }
+    }
     .btn{
       width: 80px;
     }

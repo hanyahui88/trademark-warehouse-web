@@ -1,6 +1,7 @@
 <template>
   <el-dialog
     v-loading="loading"
+    v-dialogDrag
     :visible.sync="showRemark"
     width="420px"
     top="25vh"

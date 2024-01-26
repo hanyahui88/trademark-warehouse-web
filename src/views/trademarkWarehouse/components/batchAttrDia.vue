@@ -1,6 +1,7 @@
 <template>
   <el-dialog
     v-loading="loading"
+    v-dialogDrag
     :visible.sync="showRemark"
     width="340px"
     top="25vh"
@@ -133,16 +134,6 @@ export default {
         })
       }
 
-      addRemark({idStrList: this.idStrList, remark: this.selectId}).then(res=>{
-        this.loading = false;
-        if(res.code=='00000'){
-          this.$message.success('操作成功');
-          this.handleCloseDialog();
-          this.$emit('updateSuccess');
-        } else {
-          this.$message.error(res.msg);
-        }
-      })
     },
     // 关闭弹窗
     handleCloseDialog() {

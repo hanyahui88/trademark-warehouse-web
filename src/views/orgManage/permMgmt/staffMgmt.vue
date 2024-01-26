@@ -21,7 +21,7 @@
       <div class="content">
         <span
           style="display: inline-block;font-size: 14px;font-family: MicrosoftYaHei, MicrosoftYaHei;font-weight: bold;color: #333333;line-height: 18px;margin-bottom: 16px;">基本信息</span>
-        <div>
+        <div style="height: calc(100% - 110px); width: 100%;">
           <p class="basicInfo">
             <span class="title">员工姓名：</span>
             <span class="info">{{ userCheckObj.name }}</span>
@@ -34,7 +34,7 @@
           </p>
           <span
             style="display: inline-block;font-size: 14px;font-family: MicrosoftYaHei, MicrosoftYaHei;font-weight: bold;color: #333333;line-height: 18px;margin-bottom: 16px;">权限设置</span>
-          <el-table :data="tableData" style="width: 100%" border>
+          <el-table :data="tableData" height="100%" style="width: 100%" border>
             <el-table-column prop="menuPermission" label="菜单权限" width="120">
               <template slot-scope="scope">
                 <div class="flex-container">
@@ -46,17 +46,17 @@
             </el-table-column>
             <el-table-column prop="operationPermission" label="操作权限">
               <template slot-scope="scope">
-                <div class="flex-container lineB">
-                  <el-checkbox v-model="tree" v-for="(item) in scope.row.children" :label="item.idStr" :key="item.idStr"
-                    @change="tableClick">
-                    {{ item.name }}
-                  </el-checkbox>
-                  <span v-for="(itemA, indexA) in scope.row.children" :key="indexA">
-                    <el-checkbox v-model="tree" v-for="(item) in itemA.children" :label="item.idStr" :key="item.idStr"
-                      @change="tableClick">
-                      {{ item.name }}
+                <div style="display: flex;">
+                  <div style="padding: 0 10px;" v-for="(item, index) in scope.row.children" :key="index">
+                    <el-checkbox v-model="tree" :label="item.idStr" @change="tableClick">
+                      <span style=" color: #666666; line-height: 26px;">{{ item.name }}</span>
                     </el-checkbox>
-                  </span>
+                    <div style="padding-left: 25px;" v-for="(itemA, indexA) in item.children" :key="indexA">
+                      <el-checkbox v-model="tree" :label="itemA.idStr" @change="tableClick">
+                        <span style=" color: #666666; line-height: 26px;">{{ itemA.name }}</span>
+                      </el-checkbox>
+                    </div>
+                  </div>
                 </div>
               </template>
             </el-table-column>
@@ -290,7 +290,7 @@
 
   #staffMgmt {
     .container {
-      height: calc(100vh - 110px);
+      height: calc(100vh - 160px);
       display: flex;
     }
 

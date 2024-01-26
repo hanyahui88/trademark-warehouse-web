@@ -5,6 +5,7 @@ import createPersistedState from 'vuex-persistedstate'
 
 import common from './modules/common'
 import userInfo from './modules/userInfo'
+import warehouse from './modules/warehouse'
 
 Vue.use(Vuex)
 
@@ -19,6 +20,7 @@ export default new Vuex.Store({
     modules: {
         common,
         userInfo,
+        warehouse,
     },
     strict: debug,
     plugins: debug ? [createLogger(), createPersistedState(persistedstateOptions)] : [createPersistedState(persistedstateOptions)]

@@ -54,6 +54,7 @@ function initLoginInfo() {
   localStorage.removeItem('warehouseLoginInfoOffice_'+document.domain);
 
   store.commit('userInfo/setRoleMenuList', []);
+  store.commit('userInfo/setCurPagePath', '');
   store.commit('userInfo/setRolePermissionList', []);
   base.clearCookie('warehouseLoginInfoOffice_'+document.domain);
 }
@@ -139,6 +140,7 @@ router.beforeEach(async (to, from, next) => {
       userPhone: "",
     }
     store.commit('userInfo/setRoleMenuList', []);
+    store.commit('userInfo/setCurPagePath', '');
     store.commit('userInfo/setRolePermissionList', []);
     store.commit('userInfo/setLoginInfoOffice', info);
     window.parent.postMessage("logout", "*");
@@ -150,6 +152,7 @@ router.beforeEach(async (to, from, next) => {
           store.commit('userInfo/setRoleMenuList', req.data);
         } else {
           store.commit('userInfo/setRoleMenuList', []);
+          store.commit('userInfo/setCurPagePath', '');
         }
         next();
       } else {

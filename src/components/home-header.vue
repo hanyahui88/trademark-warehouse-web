@@ -16,11 +16,12 @@
                   :key="childItem.code"
                   :index="childItem.code"
                   :data-href="childItem.href"
+                  :data-code="childItem.code"
                 >
                   <span>{{ childItem.name }}</span>
                 </el-menu-item>
               </el-submenu>
-              <el-menu-item v-else :key="item.code" :index="item.code" :data-href="item.href">
+              <el-menu-item v-else :key="item.code" :index="item.code" :data-href="item.href" :data-code="item.code">
                 <i :class="item.icon"></i>
                 <span>{{ item.name }}</span>
               </el-menu-item>
@@ -76,8 +77,9 @@ export default {
       }
     },
     handleSelect(key, keyPath, domEvent) {
-      console.log(key, keyPath, domEvent);
       let path = domEvent.$attrs['data-href'];
+      let curRoute = domEvent.$attrs['data-code'];
+      this.$store.commit('userInfo/setCurPagePath', curRoute);
       this.$router.push(path);
     },
   }

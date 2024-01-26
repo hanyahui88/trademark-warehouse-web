@@ -206,7 +206,7 @@
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_wh')" size="small" class="normalBtn" @click="showBatchAttrDia('store')">批量分配仓库</el-button>
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_export')" size="small" class="normalBtn" @click="showBatchExportDia()">批量导出Excel</el-button>
 
-          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_9gg')" size="small" class="mainBtn">制作九宫格</el-button>
+          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_9gg')" size="small" class="mainBtn" @click="toNineGrid()">制作九宫格</el-button>
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_up')" size="small" class="mainBtn" @click="showBatchUDDia(1)">批量上架</el-button>
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_down')" size="small" class="mainBtn" @click="showBatchUDDia(0)">批量下架</el-button>
 
@@ -1105,6 +1105,7 @@ import BatchLabelDia from './components/batchLabelDia';
 import BatchUploadDia from './components/batchUploadDia';
 import BatchExportDia from './components/batchExportDia';
 import pdf from "@/assets/images/common/icon-pdf.png";
+import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
 
 import { sysDict } from '@/apis/common/common';
@@ -2660,6 +2661,24 @@ let CHECKED_CON_MAP = new Map();
           this.getList();
           this.getWarehouseFieldCountFn();
         }
+      },
+      toNineGrid(){
+        this.multipleSelection1
+        if(this.multipleSelection1.length == 0){
+          this.$message.warning('请选择要操作的数据');
+          return;
+        }
+        if(this.multipleSelection1.length > 100){
+          this.$message.warning('亲~九宫格分享最多支持100件商标哟，请调整后再试试~');
+          return;
+        }
+        let checkedBrandArr = [];
+        this.multipleSelection1.forEach(item=>{
+          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: this.imgPrefix + item.brandDrawImage, tmName: item.tmName, marketPrice: item.sellPrice, intCls: item.intCls, regNo: item.regNo})
+        })
+        this.$store.commit(`warehouse/${type.SET_SELECTED_BRAND_ARR}`, checkedBrandArr);
+        let nineGridPage = `${location.protocol}//${location.host}/nineGridShare`;
+        window.open(nineGridPage, '', 'width=1350, height=830');
       },
     },
   }

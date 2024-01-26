@@ -4,11 +4,10 @@
     ref="main"
     :class="{'app-white': whiteBgRouter.includes($route.path)}"
   >
-    <home-header v-if="!isDialog"></home-header>
-    <div class="render-payload" v-if="!isDialog">
+    <home-header v-if="!noHeaderRouter.includes($route.path)"></home-header>
+    <div class="render-payload">
       <router-view></router-view>
     </div>
-    <router-view v-if="isDialog"></router-view>
   </div>
 </template>
 <script>
@@ -21,8 +20,8 @@ export default {
   },
   data() {
     return {
-      whiteBgRouter: ['/brandInfo', '/nineGridShare'], // 背景为白色的
-      isDialog: false
+      whiteBgRouter: ['/nineGridShare'], // 背景为白色的
+      noHeaderRouter: ['/otherData', '/trademarkDetails', '/nineGridShare'], // 没有头部
     }
   },
   computed: {
@@ -34,11 +33,6 @@ export default {
     $route(newVal){
       let main = this.$refs.main;
       console.log(newVal);
-      if (newVal.name === 'otherData') {
-        this.isDialog = true;
-      } else {
-        this.isDialog = false;
-      }
       main.scrollTo(0,0);
     }
   },

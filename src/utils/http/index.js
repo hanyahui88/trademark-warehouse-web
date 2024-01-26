@@ -82,6 +82,9 @@ export default class BaseRequest {
     // 响应拦截器
     this.http.interceptors.response.use(
       response => {
+        if (!response.data.success) {
+          Message.error(response.data.msg)
+        }
         let isFromClient = window.location.href.indexOf('fromPath=qdsClient') > -1 || window.navigator.userAgent.indexOf('Electron') > -1 ? true: false;
         if (response.data.subCode == 10004 || response.data.code == 10004 || (response.data.subCode == 10001 && response.data.subMessage.indexOf('token')>-1)) {
           let date = new Date();let year = date.getFullYear();let mon = date.getMonth() + 1;let da = date.getDate(); let h = date.getHours(); let m = date.getMinutes(); let s = date.getSeconds();
@@ -111,9 +114,9 @@ export default class BaseRequest {
             userName: "",
             userPhone: "",
           };
-          
+
           store.commit("userInfo/setLoginInfoOffice", info);
-          
+
           base.clearCookie("warehouseLoginInfoOffice_" + document.domain);
 
           window.parent.postMessage("logout", "*");
@@ -195,7 +198,7 @@ export default class BaseRequest {
                               let responseObject = JSON.parse(
                                 response.config.data
                               );
-                              
+
                             }
                             window.location.reload();
                             // let queryMethords = response.config.method;

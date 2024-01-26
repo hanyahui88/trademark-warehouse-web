@@ -1,27 +1,30 @@
 <template>
-  <div id="otherData">
+  <div id="otherData" v-loading="belongLabelLoading">
     <div class="header">
       <div class="left-part">
         <span class="left-part-title">选择可查看的部门</span>
-        <el-tree :data="treeData" node-key="id" :props="{label:'name'}" show-checkbox @check-change="handleCheckChange"
-          :expand-on-click-node="false"></el-tree>
+        <el-tree :data="treeData" node-key="idStr" :props="{label:'name'}" show-checkbox
+          @check-change="handleCheckChange" :default-checked-keys="checkKeys" @node-click="handleNodeClick"
+          default-expand-all :expand-on-click-node="false"></el-tree>
       </div>
       <div class="right-part">
         <div>
           <span class="right-part-title">选择可查看的员工</span>
-          <span class="SNOP">已选 <span>2</span> 人</span>
+          <span class="SNOP">已选 <span>{{ selectedRows?selectedRows.length:0 }}</span> 人</span>
         </div>
-        <el-table :data="tableData" style="width: 100%" @selection-change="handleSelectionChange">
-          <el-table-column type="selection" width="55"></el-table-column>
-          <el-table-column prop="date" label="员工姓名"></el-table-column>
-          <el-table-column prop="name" label="所属部门"></el-table-column>
-          <el-table-column prop="name" label="所属岗位"></el-table-column>
-          <el-table-column prop="name" label="登录账号"></el-table-column>
+        <el-table :data="tableData" height="calc(100% - 100px)" style="width: 100%" ref="multipleTable"
+          @selection-change="handleSelectionChange">
+          <el-table-column type="selection" width="55">
+          </el-table-column>
+          <el-table-column prop="name" label="员工姓名"></el-table-column>
+          <el-table-column prop="departmentName" label="所属部门"></el-table-column>
+          <el-table-column prop="roleName" label="所属岗位"></el-table-column>
+          <el-table-column prop="phone" label="登录账号"></el-table-column>
         </el-table>
       </div>
     </div>
     <div class="footer" style="height: 56px; position: fixed; bottom: 0; left: 0; right: 0;">
-      <el-button @click="closeWindow">取消</el-button>
+      <el-button @click="window.close()">取消</el-button>
       <el-button type="primary" @click="closeWindow">保存设置</el-button>
     </div>
   </div>
@@ -31,62 +34,113 @@
   import {
     getDepartmentDataTree
   } from '@/apis/orgManage/orgManage';
+  import {
+    getUserPageList,
+  } from '@/apis/basicSetting/basicSetting';
   export default {
     name: '',
     components: {},
     data() {
       return {
+        belongLabelLoading: false,
         treeData: [],
-        tableData: [{
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        }, {
-          date: '2016-05-04',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1517 弄'
-        }, {
-          date: '2016-05-01',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1519 弄'
-        }, {
-          date: '2016-05-03',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1516 弄'
-        }],
+        tableData: [],
         selectedRows: [],
+        idStr: '',
+        agencyId: '',
+        othersTree: [],
+        queryType: 1,
+        checkKeys: [],
       };
     },
     computed: {},
     watch: {},
     created() {},
     mounted() {
+      this.queryType = this.$route.query.queryType
+      this.idStr = this.$route.query.idStr
       this.getDepartmentDataTree()
+      this.selectedRows = this.$route.query.othersTree
     },
     methods: {
       async getDepartmentDataTree() {
+        this.belongLabelLoading = true;
         let params = {
-          agencyId: 1,
-          queryType: 1
+          queryType: Number(this.queryType)
         }
-        if (params.agencyId == '1') {
-          params['roleIdStr'] = 'Pj'
-        } else if (agencyId == '2') {
-          params['userIdStr'] = 1111111111
+        if (params.queryType == '1') {
+          params['roleIdStr'] = this.agencyId
+        } else if (params.queryType == '2') {
+          params['userIdStr'] = this.agencyId
         }
         let res = await getDepartmentDataTree(params);
         if (res) {
           this.treeData = res.data
-          console.log(res.data);
+          this.treeData.forEach(element => {
+            this.traverseTree(element)
+          });
+          this.checkTree = this.treeData[0]
+          this.getUserPageList()
+          this.belongLabelLoading = false;
         }
       },
+      traverseTree(node) {
+        console.log("🚀 ~ traverseTree ~ node.selectType:", node.selectType)
+        if (node.selectType == '2') {
+          this.checkKeys.push(node.idStr);
+        }
+        if (node.children && node.children.length > 0) {
+          for (let i = 0; i < node.children.length; i++) {
+            this.traverseTree(node.children[i]);
+          }
+        }
+      },
+      async getUserPageList() {
+        this.belongLabelLoading = true;
+        await getUserPageList({
+          pageSize: 500,
+          pageNo: 1,
+          departmentId: this.checkTree.idStr
+        }).then(res => {
+          this.tableData = res.data.records
+          if (this.selectedRows) {
+            this.$refs.multipleTable.clearSelection()
+            this.$nextTick(_ => {
+              this.selectedRows.forEach(row => {
+                this.tableData.forEach(item => {
+                  if (row == item.userIdStr) {
+                    this.$refs.multipleTable.toggleRowSelection(item, true);
+                  }
+                })
+              });
+            })
+          }
+          this.belongLabelLoading = false;
+        })
+      },
       handleSelectionChange(val) {
-        this.selectedRows = val;
+        if (val) {
+          this.selectedRows = []
+          val.forEach(element => {
+            this.selectedRows.push(element.userIdStr)
+          });
+        }
+      },
+      handleNodeClick(data) {
+        this.checkTree = data
+        this.getUserPageList()
       },
       handleCheckChange(data, checked, indeterminate) {
         console.log(data, checked, indeterminate);
       },
       closeWindow() {
+        let idStrArr = []
+        this.selectedRows.forEach(element => {
+          if (element) {
+            idStrArr.push(element)
+          }
+        });
+        localStorage.setItem('sendUserList', JSON.stringify(idStrArr));
         window.close();
       }
     },
@@ -160,6 +214,7 @@
     display: flex;
     flex-direction: row;
     justify-content: flex-end;
+    z-index: 2;
 
     .el-button {
       margin-left: 24px;

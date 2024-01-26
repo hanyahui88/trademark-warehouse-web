@@ -13,8 +13,8 @@ const trademarkWarehouse = [
       name: 'positionManagement',
       component: () => import( /* webpackChunkName: "orgManage" */ '@/views/orgManage/permMgmt'),
       meta: {
-        name: '岗位/员工权限',
-        breadCrumbName: '岗位/员工权限'
+        name: '权限管理',
+        breadCrumbName: '权限管理'
       }
   },
   {

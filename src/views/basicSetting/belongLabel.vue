@@ -50,13 +50,17 @@
     </div>
     <!-- dialog -->
     <!-- 添加员工 -->
-    <el-dialog title="添加标签" :visible.sync="addTagFlag" width="30%">
+    <el-dialog :title="editFlag?'编辑标签':'添加标签'" :visible.sync="addTagFlag" width="30%">
       <div>
         <el-form ref="form" :model="addTagForm" label-width="100px">
-          <el-form-item label="标签名称：">
+          <el-form-item label="标签名称：" prop="name" :rules="[
+            { required: true, message: '标签名称不能为空', trigger: 'blur' },
+          ]">
             <el-input placeholder="请输入15字以内" maxlength="15" v-model="addTagForm.name"></el-input>
           </el-form-item>
-          <el-form-item label="商标类别：">
+          <el-form-item label="商标类别：" prop="type" :rules="[
+            { required: true, message: '商标类别不能为空', trigger: 'blur' },
+          ]">
             <el-select class="dialogBrandType" v-model="addTagForm.type" filterable remote reserve-keyword
               placeholder="请选择或输入选择对应商标类别" :loading="loading">
               <el-option v-for="(item,index) in intClsListCy" :key="index" :label="item.fullName" :value="item.id">
@@ -69,7 +73,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveBaseLabel">确认添加</el-button>
+        <el-button type="primary" @click="saveBaseLabel('form')">确 认</el-button>
       </span>
     </el-dialog>
     <!-- 删除员工 -->
@@ -113,6 +117,7 @@
           name: '',
           type: ''
         },
+        editFlag: false,
         delId: '',
         value: null,
         showCloseIcon: false,
@@ -162,27 +167,33 @@
           this.searchName = ''
         })
       },
-      async saveBaseLabel() {
-        this.belongLabelLoading = true;
-        let name = ''
-        this.intClsListCy.forEach(element => {
-          if (this.addTagForm.type == element.id) {
-            name = element.value
+      async saveBaseLabel(formName) {
+        this.$refs[formName].validate(async (valid) => {
+          if (valid) {
+            this.belongLabelLoading = true;
+            let name = ''
+            this.intClsListCy.forEach(element => {
+              if (this.addTagForm.type == element.id) {
+                name = element.value
+              }
+            });
+            let params = {
+              name: this.addTagForm.name,
+              brandCategoryName: name,
+              brandCategoryNum: this.addTagForm.type,
+            }
+            if (this.addTagForm.idStr) {
+              params['idStr'] = this.addTagForm.idStr
+            }
+            await saveBaseLabel(params).then(res => {
+              this.getBaseLabelList()
+              this.addTagFlag = false;
+              this.belongLabelLoading = false;
+            })
+          } else {
+            return false;
           }
         });
-        let params = {
-          name: this.addTagForm.name,
-          brandCategoryName: name,
-          brandCategoryNum: this.addTagForm.type,
-        }
-        if (this.addTagForm.idStr) {
-          params['idStr'] = this.addTagForm.idStr
-        }
-        await saveBaseLabel(params).then(res => {
-          this.getBaseLabelList()
-          this.addTagFlag = false;
-          this.belongLabelLoading = false;
-        })
       },
       async deleteById() {
         this.belongLabelLoading = true;
@@ -203,11 +214,19 @@
 
       },
       addTag(item) {
+        this.editFlag = false
         this.addTagFlag = true
         this.addTagForm = {
-          name: item.name,
-          type: Number(item.brandCategoryNum),
-          idStr: item.idStr
+          name: '',
+          type: ''
+        }
+        if (item) {
+          this.editFlag = true
+          this.addTagForm = {
+            name: item.name,
+            type: Number(item.brandCategoryNum),
+            idStr: item.idStr
+          }
         }
       },
       deleteLabel(item) {

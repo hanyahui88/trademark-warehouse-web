@@ -42,14 +42,16 @@
 
     <!-- dialog -->
     <!-- 编辑商标属性 -->
-    <el-dialog :title="editBrandAttrForm.name.length ?'编辑商标属性': '添加商标属性'" :visible.sync="editBrandAttrFlag" width="30%"
+    <el-dialog :title="editFlag ?'编辑商标属性': '添加商标属性'" :visible.sync="editBrandAttrFlag" width="30%"
       :before-close="editBrandAttrClose">
       <div>
         <el-form ref="form" :model="editBrandAttrForm" label-width="100px">
-          <el-form-item label="名称：">
+          <el-form-item label="名称：" prop="name" :rules="[
+            { required: true, message: '商标属性名称不能为空', trigger: 'blur' },
+          ]">
             <el-input v-model="editBrandAttrForm.name"></el-input>
           </el-form-item>
-          <el-form-item v-if="!editBrandAttrForm.name.length" label="展示状态：">
+          <el-form-item v-if="!editFlag" label="展示状态：">
             <el-select v-model="editBrandAttrForm.status" placeholder="请选择">
               <el-option label="展示" value="0"></el-option>
               <el-option label="隐藏" value="1"></el-option>
@@ -58,7 +60,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveBaseAttr">确认添加</el-button>
+        <el-button type="primary" @click="saveBaseAttr('form')">确 认</el-button>
       </span>
     </el-dialog>
     <!-- 展示/隐藏 -->
@@ -98,6 +100,7 @@
           info: '',
         },
         agencyId: '',
+        editFlag: false,
         editBrandAttrForm: {
           name: '',
           status: '0'
@@ -121,28 +124,34 @@
         this.belongLabelLoading = true;
         await getBaseAttrList({
           pageNo: 1,
-          pageSize: 1000,
+          pageSize: 500,
         }).then(res => {
           this.tableData = res.data.records
           console.log(res);
           this.belongLabelLoading = false;
         })
       },
-      async saveBaseAttr() {
-        this.belongLabelLoading = true;
-        let params = {
-          name: this.editBrandAttrForm.name,
-          status: this.editBrandAttrForm.status,
-        }
-        if (this.editBrandAttrForm.idStr) {
-          params['idStr'] = this.editBrandAttrForm.idStr
-        }
-        await saveBaseAttr(params).then(res => {
-          console.log(res);
-          this.editBrandAttrFlag = false
-          this.getBaseAttrList()
-          this.belongLabelLoading = false;
-        })
+      async saveBaseAttr(formName) {
+        this.$refs[formName].validate(async (valid) => {
+          if (valid) {
+            this.belongLabelLoading = true;
+            let params = {
+              name: this.editBrandAttrForm.name,
+              status: this.editBrandAttrForm.status,
+            }
+            if (this.editBrandAttrForm.idStr) {
+              params['idStr'] = this.editBrandAttrForm.idStr
+            }
+            await saveBaseAttr(params).then(res => {
+              console.log(res);
+              this.editBrandAttrFlag = false
+              this.getBaseAttrList()
+              this.belongLabelLoading = false;
+            })
+          } else {
+            return false;
+          }
+        });
       },
       async showOrHideBaseAttr() {
         this.belongLabelLoading = true;
@@ -168,14 +177,16 @@
         this.addTypeFlag = true
       },
       edit(item) {
-        console.log(item);
         this.editBrandAttrFlag = true
         if (item.name) {
+          this.editFlag = true
           this.editBrandAttrForm = {
             name: item.name,
             status: item.status,
             idStr: item.idStr
           }
+        } else {
+          this.editFlag = false
         }
       },
       hide(item) {

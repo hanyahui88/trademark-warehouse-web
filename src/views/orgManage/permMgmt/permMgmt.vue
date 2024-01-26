@@ -32,7 +32,7 @@
           <el-table-column prop="menuPermission" label="菜单权限" width="120">
             <template slot-scope="scope">
               <div class="flex-container">
-                <el-checkbox v-model="tree" :label="scope.row.code">
+                <el-checkbox v-model="tree" :label="scope.row.idStr" @change="tableClick">
                   {{ scope.row.name }}
                 </el-checkbox>
               </div>
@@ -41,11 +41,13 @@
           <el-table-column prop="operationPermission" label="操作权限">
             <template slot-scope="scope">
               <div class="flex-container lineB">
-                <el-checkbox v-model="tree" v-for="(item) in scope.row.children" :label="item.code" :key="item.code">
+                <el-checkbox v-model="tree" v-for="(item) in scope.row.children" :label="item.idStr" :key="item.idStr"
+                  @change="tableClick">
                   {{ item.name }}
                 </el-checkbox>
                 <span v-for="(itemA, indexA) in scope.row.children" :key="indexA">
-                  <el-checkbox v-model="tree" v-for="(item) in itemA.children" :label="item.code" :key="item.code">
+                  <el-checkbox v-model="tree" v-for="(item) in itemA.children" :label="item.idStr" :key="item.idStr"
+                    @change="tableClick">
                     {{ item.name }}
                   </el-checkbox>
                 </span>
@@ -61,7 +63,7 @@
             </template>
             <template slot-scope="scope">
               <div class="flex-container lineC">
-                <el-checkbox v-model="tree" :disabled="true">
+                <el-checkbox v-model="checked" :disabled="true">
                   我的数据
                 </el-checkbox>
                 <span class="otherData" @click="otherData(scope.row)">他人数据</span>
@@ -73,22 +75,24 @@
     </div>
     <!-- dialog -->
     <!-- 添加岗位 -->
-    <el-dialog title="添加岗位" :visible.sync="addPositionFlag" width="420px">
+    <el-dialog title="添加岗位" :visible.sync="addPositionFlag" width="420px" :before-close="handleClose">
       <div>
         <el-form ref="form" :model="form" label-width="100px">
-          <el-form-item label="岗位名称：">
+          <el-form-item label="岗位名称：" prop="name" :rules="[
+            { required: true, message: '岗位名称不能为空', trigger: 'blur' },
+          ]">
             <el-input v-model="form.name"></el-input>
           </el-form-item>
           <el-form-item label="所属组织：">
             <el-select v-model="form.org" placeholder="请选择活动区域">
-              <el-option label="区域一" value="shanghai"></el-option>
-              <el-option label="区域二" value="beijing"></el-option>
+              <el-option v-for="(item, index) in depList" :key="index" :label="item.name" :value="item.idStr">
+              </el-option>
             </el-select>
           </el-form-item>
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="addPositionFlag = false">确认添加</el-button>
+        <el-button type="primary" @click="addRole('form')">确 认</el-button>
       </span>
     </el-dialog>
     <!-- 删除组织 -->
@@ -102,13 +106,17 @@
       </div>
       <div class="btn-wrapper">
         <div class="btn cancel" @click="delOrganizationFlag = false">取 消</div>
-        <div class="btn" @click="delOrganizationFlag = false">确 认</div>
+        <div class="btn" @click="deleteRole()">确 认</div>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
+  import store from "@/store/index";
+  import {
+    mapState
+  } from 'vuex';
   import {
     getRoleList,
     addRole,
@@ -116,20 +124,27 @@
     updateRole,
     getRoleMenuAndData,
     getMenuTree,
-
+    updateRoleMenuAndData,
   } from '@/apis/orgManage/orgManage';
+  import {
+    getDepartmentList,
+  } from '@/apis/basicSetting/basicSetting';
   export default {
     name: 'MenuCheckboxLayout',
     data() {
       return {
+        checked: true,
         roleIdStr: '',
         showContextMenu: false,
         addPositionFlag: false,
         delOrganizationFlag: false,
+        mustNeedClear: false,
+        checkData: {},
         menuPosition: {
           x: 0,
           y: 0
         },
+        depList: [],
         menuList: [],
         selectedMenu: '',
         defaultProps: {
@@ -142,6 +157,9 @@
         },
         tableData: [],
         tree: [],
+        othersTree: [],
+        saveData: {},
+        otherDataId: '',
       };
     },
     computed: {
@@ -150,7 +168,10 @@
           top: this.menuPosition.y + 'px',
           left: this.menuPosition.x + 'px'
         };
-      }
+      },
+      ...mapState('userInfo', {
+        roleDepartmentId: state => state.roleDepartmentId,
+      }),
     },
     mounted() {
       // 监听全局点击事件，用于关闭右键菜单
@@ -159,26 +180,35 @@
       });
       this.getRoleList()
       this.getMenuTree()
-
     },
+    watch: {},
     methods: {
+      async getDepartmentList() {
+        this.$emit('changeLoading', true)
+        await getDepartmentList({
+          queryType: 1 //查询类型（1.岗位数据权限，2、员工数据权限）
+        }).then(res => {
+          this.depList = res.data
+          this.$emit('changeLoading', false)
+        })
+      },
       async getRoleList() {
-        let res = await getRoleList({
-          applicantIde: this.id
-        });
-        if (res) {
+        this.$emit('changeLoading', true)
+        let res = await getRoleList();
+        if (res.data.length > 0) {
           this.menuList = res.data
+          this.saveData['roleIdStr'] = res.data[0].idStr
           this.roleIdStr = res.data[0].idStr
-          this.getRoleMenuAndData(res.data[0].idStr)
+          this.getRoleMenuAndData()
+          this.$emit('changeLoading', false)
         }
       },
       async getMenuTree() {
-        let res = await getMenuTree({
-          applicantIde: this.id
-        });
+        this.$emit('changeLoading', true)
+        let res = await getMenuTree();
         if (res) {
-          console.log(res.data);
           this.tableData = res.data
+          this.$emit('changeLoading', false)
         }
       },
       doSomething(action) {
@@ -195,21 +225,67 @@
       },
       handleSelect(index, indexPath) {
         this.roleIdStr = this.menuList[index].idStr
+        this.saveData['roleIdStr'] = this.roleIdStr
         this.getRoleMenuAndData()
       },
       async getRoleMenuAndData() {
+        this.$emit('changeLoading', true)
         let res = await getRoleMenuAndData({
           roleIdStr: this.roleIdStr,
         });
         if (res) {
           this.tree = []
           res.data.menuList.forEach(element => {
-            this.tree.push(element.code)
+            this.tree.push(element.idStr)
           });
+          res.data.dataPermissionList.forEach(element => {
+            this.othersTree = element.userIdList
+          });
+          this.saveData['menuIdList'] = this.tree
+          this.$emit('changeLoading', false)
         }
       },
+      async addRole(formName) {
+        this.$refs[formName].validate(async (valid) => {
+          if (valid) {
+            let params = {
+              departmentId: this.roleDepartmentId,
+              name: this.form.name
 
-
+            }
+            this.$emit('changeLoading', true)
+            if (this.checkData && this.checkData.idStr) {
+              params['idStr'] = this.checkData.idStr
+              await updateRole(params).then(res => {
+                this.getRoleList()
+                this.addPositionFlag = false
+              })
+            } else {
+              await addRole(params).then(res => {
+                this.getRoleList()
+                this.addPositionFlag = false
+              })
+            }
+            this.$emit('changeLoading', false)
+          } else {
+            return false;
+          }
+        });
+      },
+      async deleteRole() {
+        this.$emit('changeLoading', true)
+        await deleteRole({
+          idStr: this.checkData.idStr
+        }).then(res => {
+          this.getRoleList()
+          this.delOrganizationFlag = false
+          this.$emit('changeLoading', false)
+        })
+      },
+      tableClick() {
+        this.$emit('treeChangeFn', true)
+        this.saveData['menuIdList'] = this.tree
+      },
       handleCheckChange(data, checked, indeterminate) {
         console.log(data, checked, indeterminate);
       },
@@ -223,9 +299,33 @@
         this.menuPosition.x = event.clientX;
         this.menuPosition.y = event.clientY - 60;
         this.showContextMenu = true;
+        this.checkData = data
+        this.form.name = data.name
+        this.form.org = data.departmentId
+      },
+      handleClose() {
+        this.form = {
+          name: '',
+          org: '',
+        }
+        this.addPositionFlag = false
       },
       otherData(row) {
-        console.log(row);
+        this.otherDataId = row.idStr
+        if (this.othersTree.length > 0) {
+          if (this.saveData['dataList'] && this.saveData['dataList'].length > 0) {
+            this.saveData.dataList.push({
+              code: row.idStr,
+              userList: this.othersTree
+            })
+          } else {
+            this.saveData.dataList = [{
+              code: row.idStr,
+              userList: this.othersTree
+            }]
+          }
+        }
+        this.$emit('treeChangeFn', true)
         const {
           href
         } = this.$router.resolve({
@@ -233,12 +333,37 @@
           query: {
             idStr: row.idStr,
             agencyId: this.roleIdStr,
+            othersTree: this.othersTree,
             queryType: 1,
           }
         });
         window.open(href, "_blank",
           "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
-      }
+      },
+      clearTree() {
+        this.mustNeedClear = true
+        this.getRoleMenuAndData()
+      },
+      async saveTree() {
+        this.$emit('changeLoading', true)
+        let userList = ''
+        if (localStorage.getItem('sendUserList')) {
+          let userList = localStorage.getItem('sendUserList')
+          if (userList && userList.length > 0) {
+            this.saveData.dataList.forEach(element => {
+              if (element.code == this.otherDataId) {
+                element.userList = JSON.parse(userList)
+                element.userList.push(store.state.userInfo.warehouseLoginInfoOffice.userId || '')
+              }
+            });
+          }
+        }
+        await updateRoleMenuAndData(this.saveData).then(res => {
+          this.getRoleMenuAndData()
+          this.$emit('changeLoading', false)
+        })
+        localStorage.removeItem('sendUserList')
+      },
     }
   };
 </script>

@@ -57,12 +57,12 @@ export const findUserById = (params) => {
   return request.post(prefix + '/user/findUserById', params);
 };
 //根据条件分页获取
-export const userPage = (params) => {
-  return request.post(prefix + '/user/page', params);
+export const getUserPageList = (params) => {
+  return request.post(prefix + '/user/getUserPageList', params);
 };
 //保存
-export const userSave = (params) => {
-  return request.post(prefix + '/user/save', params);
+export const saveUser = (params) => {
+  return request.post(prefix + '/user/saveUser', params);
 };
 //根据id批量逻辑删除
 export const batchDeleteUser = (params) => {

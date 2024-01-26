@@ -1,27 +1,25 @@
 <template>
-  <div class="container">
-
-
+  <div class="container" v-loading="belongLabelLoading">
     <div class="top-section">
       <div class="flex-container">
         <div class="image-area">
-          <img src="@/assets/images/common/ewm.png" alt="" />
+          <img :src="detailObj.brandDrawImage" alt="" />
         </div>
         <div class="text-area">
           <div class="first-row">
             <div class="text">
-              <span class="brandName">D哒出行</span>
+              <span class="brandName">{{detailObj.tmName }}</span>
               <div class="status">
-                <span>已注册</span>
+                <span>{{detailObj.statusName }}</span>
                 <el-tooltip class="item" effect="light" content="" placement="bottom">
                   <i class="el-icon-warning-outline"></i>
-                  <div slot="content">
+                  <div v-if="detailObj.flowList" slot="content">
                     <div class="brandProcess">
                       <p>商标流程</p>
                       <el-timeline :reverse="reverse">
-                        <el-timeline-item v-for="(activity, index) in activities" :key="index"
-                          :timestamp="activity.timestamp">
-                          {{ activity.content }}
+                        <el-timeline-item v-for="(activity, index) in detailObj.flowList" :key="index"
+                          :timestamp="activity.lastTime">
+                          {{ activity.name }}
                         </el-timeline-item>
                       </el-timeline>
                     </div>
@@ -32,32 +30,44 @@
           </div>
           <div class="top">
             <el-descriptions title="" :column="3">
-              <el-descriptions-item label="商标类别">09类 科学仪器
-                <span class="brandTypeId">43981209></span>
+              <el-descriptions-item label="商标类别">{{detailObj.intClsName }}
+                <span class="brandTypeId">{{detailObj.regNo }}></span>
               </el-descriptions-item>
 
-              <el-descriptions-item label="申请人名">何建国
-                <el-tooltip class="item" effect="light" content="" placement="bottom">
+              <el-descriptions-item label="申请人名">{{detailObj.applicantName }}
+                <el-tooltip
+                  v-if="detailObj.brandApplicantNum && detailObj.brandRegNum && detailObj.brandTransferNum && detailObj.brandIncreaseNum"
+                  class="item" effect="light" content="" placement="bottom">
                   <i class="el-icon-warning-outline"></i>
                   <div slot="content">
-                    已申请 231 件，已注册 192 件，已转让 69件，转让补正 0 件
+                    <span class="TMAssignStus" v-if="detailObj.brandApplicantNum">已申请 {{detailObj.brandApplicantNum }}
+                      件</span>
+                    <span class="TMAssignStus" v-if="detailObj.brandRegNum">已注册 {{detailObj.brandRegNum }} 件</span>
+                    <span class="TMAssignStus" v-if="detailObj.brandTransferNum">已转让 {{detailObj.brandTransferNum }}
+                      件</span>
+                    <span class="TMAssignStus" v-if="detailObj.brandIncreaseNum">转让补正 {{detailObj.brandIncreaseNum }}
+                      件</span>
                   </div>
                 </el-tooltip>
               </el-descriptions-item>
             </el-descriptions>
             <el-descriptions title="" :column="1">
-              <el-descriptions-item label="关键日期">2020-09-10申请 2021-01-20初审 1728公告 2021-04-21注册 1740公告
-                2031-04-20失效2020-09-10申请 2021-01-20初审 1728公告 2021-04-21注册 1740公告 2031-04-20失效
+              <el-descriptions-item label="关键日期">
+                <span class="keyDate">{{detailObj.appDate }}申请</span>
+                <span class="keyDate">{{detailObj.announcementDate }}初审 <span
+                    @click="openFile(detailObj.announcementImgUrl)">{{detailObj.regIssue }}公告</span></span>
+                <span class="keyDate">{{detailObj.regDate }}注册 <span
+                    @click="openFile(detailObj.regImgUrl)">{{ detailObj.announcementIssue }}公告</span></span>
+                <span class="keyDate">{{detailObj.invalidDate }}失效</span>
               </el-descriptions-item>
               <el-descriptions-item label="适用范围">
-                <el-tooltip class="item" effect="light" content="计算机软件(已录制)；人脸识别设备；电子计算机软件(已录制)；人脸识别设备；电子"
-                  placement="top-start">
+                <el-tooltip class="item" effect="light" :content="detailObj.scope" placement="top-start">
                   <span>
-                    计算机软件(已录制)；人脸识别设备；电子计算机软件(已录制)；人脸识别设备；电子
+                    {{detailObj.scope}}
                   </span>
                 </el-tooltip>
               </el-descriptions-item>
-              <el-descriptions-item label="有效群组">0901；0902；0904；0907；0901；0902；0904；0907；</el-descriptions-item>
+              <el-descriptions-item label="有效群组">{{detailObj.goodCode }}</el-descriptions-item>
             </el-descriptions>
           </div>
         </div>
@@ -140,39 +150,54 @@
           <el-tabs v-model="activeTab">
             <el-tab-pane label="设计信息" name="1">
               <el-descriptions border :column="1" size="small">
-                <el-descriptions-item label="商标名称">kooriookami</el-descriptions-item>
-                <el-descriptions-item label="所属标签">18100000000</el-descriptions-item>
-                <el-descriptions-item label="商标形式">苏州市</el-descriptions-item>
-                <el-descriptions-item label="商标属性">江苏省苏州市吴中区吴中大道 1188 号</el-descriptions-item>
-                <el-descriptions-item label="来源方式">江苏省苏州市吴中区吴中大道 1188 号</el-descriptions-item>
-                <el-descriptions-item label="品牌释义">
-                  <span style="max-width: 800px;display: inline-block;">
-                    江苏省苏州市吴中区吴中大道江苏省苏州市吴中区吴中大道江苏省苏州市吴中区吴中大道江苏省苏州市吴中区吴中大道江苏省苏州市吴中区吴中大道江苏省苏州市吴中区吴中大道江苏省苏州市吴中区吴中大道江苏省苏州市吴中区吴中大道江苏省苏州市吴中区吴中大道1
-                    1188 号
-                  </span>
+                <el-descriptions-item label="商标名称"><span class="descriptInfo">{{detailObj.tmName }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="所属标签"><span class="descriptInfo">{{detailObj.labelNames }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="商标形式"><span class="descriptInfo">{{detailObj.structName }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="商标属性"><span class="descriptInfo">{{ detailObj.attrName }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="来源方式"><span class="descriptInfo">{{ detailObj.source }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="品牌释义"><span class="descriptInfo">{{detailObj.brandDefinition }}</span>
                 </el-descriptions-item>
               </el-descriptions>
             </el-tab-pane>
             <el-tab-pane label="销售信息" name="2">
               <el-descriptions border :column="1" size="small">
-                <el-descriptions-item label="销售价格">kooriookami</el-descriptions-item>
-                <el-descriptions-item label="销售状态">18100000000</el-descriptions-item>
-                <el-descriptions-item label="挂售状态">苏州市</el-descriptions-item>
-                <el-descriptions-item label="所属仓库">江苏省苏州市吴中区吴中大道 1188 号</el-descriptions-item>
-                <el-descriptions-item label="销售备注">江苏省苏州市吴中区吴中大道 1188 号</el-descriptions-item>
-                <el-descriptions-item label="咨询次数">江苏省苏州市吴中区吴中大道 1188 号</el-descriptions-item>
-                <el-descriptions-item label="上架日期">江苏省苏州市吴中区吴中大道 1188 号</el-descriptions-item>
-                <el-descriptions-item label="下架日期">江苏省苏州市吴中区吴中大道 1188 号</el-descriptions-item>
-                <el-descriptions-item label="下架原因">江苏省苏州市吴中区吴中大道 1188 号</el-descriptions-item>
+                <el-descriptions-item label="销售价格"><span class="descriptInfo">{{detailObj.sellPrice }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="销售状态"><span class="descriptInfo">{{detailObj.sellStatus }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="挂售状态"><span class="descriptInfo">{{detailObj.saleStatusName }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="所属仓库"><span class="descriptInfo">{{detailObj.storeName }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="销售备注"><span class="descriptInfo">{{detailObj.remark }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="咨询次数"><span class="descriptInfo">{{detailObj.consultNum }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="上架日期"><span class="descriptInfo">{{detailObj.upDate }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="下架日期"><span class="descriptInfo">{{detailObj.downDate }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="下架原因"><span class="descriptInfo">{{detailObj.downReason }}</span>
+                </el-descriptions-item>
               </el-descriptions>
             </el-tab-pane>
             <el-tab-pane label="交易信息" name="3">
               <el-descriptions border :column="1" size="small">
-                <el-descriptions-item label="成交价格">kooriookami</el-descriptions-item>
-                <el-descriptions-item label="成交日期">18100000000</el-descriptions-item>
-                <el-descriptions-item label="交易状态">苏州市</el-descriptions-item>
-                <el-descriptions-item label="交易渠道">江苏省苏州市吴中区吴中大道 1188 号</el-descriptions-item>
-                <el-descriptions-item label="交易人员">江苏省苏州市吴中区吴中大道 1188 号</el-descriptions-item>
+                <el-descriptions-item label="成交价格"><span class="descriptInfo">{{detailObj.tradePrice }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="成交日期"><span class="descriptInfo">{{detailObj.tradeDate }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="交易状态"><span class="descriptInfo">{{detailObj.tradeStatus }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="交易渠道"><span class="descriptInfo">{{detailObj.tradeChannel }}</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="交易人员"><span class="descriptInfo">{{detailObj.tradePerson }}</span>
+                </el-descriptions-item>
               </el-descriptions>
             </el-tab-pane>
           </el-tabs>
@@ -257,8 +282,7 @@
               timestamp="2024-01-01 15:33:46" placement="top">
               <div style="display: flex;">
                 <span class="source">平台</span>
-                <el-tooltip class="item" effect="light" content="计算机软件(已录制)；人脸识别设备；电子计算机软件(已录制)；人脸识别设备；电子"
-                  placement="top-start">
+                <el-tooltip class="item" effect="light" :content="detailObj.scope" placement="top-start">
                   <span class="info">修改了商标状态为【下架】，原因：交易成交修改了商标状态为【下架】，原因：交易成交</span>
                 </el-tooltip>
               </div>
@@ -278,45 +302,14 @@
   export default {
     data() {
       return {
+        detailObj: {},
         reverse: true,
-        activities: [{
-          content: '商标注册申请 | 注册证发文',
-          timestamp: '2021-06-02'
-        }, {
-          content: '商标注册申请 | 注册证发文',
-          timestamp: '2021-06-03'
-        }, {
-          content: '商标注册申请 | 注册证发文',
-          timestamp: '2021-06-06'
-        }, {
-          content: '商标注册申请 | 注册证发文',
-          timestamp: '2021-06-05'
-        }, {
-          content: '商标注册申请 | 注册证发文',
-          timestamp: '2021-06-04'
-        }, ],
+        belongLabelLoading: false,
         activeTab: '1',
         applicantData: {},
         applicantProxy: '',
         uploadUrl: `https://phoenix.quandashi.com/upload/upload`,
         imgBaseUrl: "https://tm-files.oss-cn-beijing.aliyuncs.com/",
-        tableData: [{
-          date: '2016-05-02',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1518 弄'
-        }, {
-          date: '2016-05-04',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1517 弄'
-        }, {
-          date: '2016-05-01',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1519 弄'
-        }, {
-          date: '2016-05-03',
-          name: '王小虎',
-          address: '上海市普陀区金沙江路 1516 弄'
-        }]
       };
     },
     mounted() {
@@ -324,10 +317,12 @@
     },
     methods: {
       async getWarehouseById() {
+        this.belongLabelLoading = true;
         await getWarehouseById({
           idStr: this.$route.query.brandId
         }).then(res => {
-          console.log(res);
+          this.detailObj = res.data;
+          this.belongLabelLoading = false;
         })
       },
       // 上传成功回调PDF
@@ -548,6 +543,11 @@
 
           .el-tabs__nav-wrap::after {
             display: none;
+          }
+
+          .descriptInfo {
+            max-width: 600px;
+            display: inline-block;
           }
         }
 
@@ -796,6 +796,21 @@
         color: #333333;
         line-height: 20px;
       }
+    }
+  }
+
+  .TMAssignStus {
+    margin: 0 5px;
+    color: #333;
+  }
+
+  .keyDate {
+    margin-right: 24px;
+
+    span {
+      color: #0099FF;
+      text-decoration: underline;
+      cursor: pointer;
     }
   }
 </style>

@@ -69,3 +69,12 @@ export const batchImport = (params) => {
   return request.postMul(prefix + '/warehouse/batchImport', params);
 };
 
+// 根据关联仓库id查询附件信息
+export const getAttachmentListByWarehouseId = (params) => {
+  return request.post(prefix + '/attachment/getAttachmentListByWarehouseId', params);
+};
+// 详情保存/编辑
+export const saveAttachment = (params) => {
+  return request.post(prefix + '/attachment/saveAttachment', params);
+};
+

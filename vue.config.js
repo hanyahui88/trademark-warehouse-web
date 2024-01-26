@@ -45,7 +45,7 @@ module.exports = defineConfig({
       '^/bsapi': {
         target: 'https://apre-phoenix.quandashi.com',
         changeOrigin: true,
-        https: false,
+        https: true,
         secure: false,
         pathRewrite: {
           '^/bsapi': ''
@@ -54,7 +54,7 @@ module.exports = defineConfig({
       '^/qdsuaa': {
         target: getProxyUrl(process.env.PROXY_URL),
         changeOrigin: true,
-        https: false,
+        https: true,
         secure: false,
         pathRewrite: {
           '^/qdsuaa': ''
@@ -63,7 +63,7 @@ module.exports = defineConfig({
       '^/api/': {
         // target: 'http://172.19.154.182:30100',
         target: getProxyUrl(process.env.PROXY_URL),
-        https: false,
+        https: true,
         secure: false,
         changeOrigin: true,
         pathRewrite:{

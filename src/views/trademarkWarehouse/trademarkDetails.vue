@@ -75,12 +75,12 @@
           <div class="bod"></div>
           <div class="upload-box">
             <span class="fileTitle">电子版注册证</span>
-            <el-upload v-show="!applicantProxy" ref="applicantProxy" :action="uploadUrl" :on-success="
+            <el-upload v-show="!eCert" ref="eCert" :action="uploadUrl" :on-success="
               (response, file) => {
                 return handleAvatarSuccessPDF(
                   response,
                   file,
-                  'applicantProxy',
+                  'eCert',
                   { type: '', ocr: false }
                 );
               }
@@ -93,28 +93,28 @@
                 </div>
               </div>
             </el-upload>
-            <div class="upload-item upload-hover" v-show="applicantProxy">
+            <div class="upload-item upload-hover" v-show="eCert">
               <img class="file-img" :src="
-                applicantProxy.indexOf('http://') > -1 ||
-                  applicantProxy.indexOf('https://') > -1
-                  ? applicantProxy
-                  : imgBaseUrl + applicantProxy
+                eCert.indexOf('http://') > -1 ||
+                  eCert.indexOf('https://') > -1
+                  ? eCert
+                  : imgBaseUrl + eCert
               " alt="" />
               <div class="upload-hove-loading">
-                <p @click="onPreview('applicantProxy')">查看</p>
-                <p @click="againUpload('applicantProxy')">下载</p>
-                <p @click="onDelete('applicantProxy')">重传</p>
+                <p @click="onPreview('eCert')">查看</p>
+                <p @click="againUpload('eCert')">下载</p>
+                <p @click="onDelete('eCert')">重传</p>
               </div>
             </div>
           </div>
           <div class="upload-box">
             <span class="fileTitle">纸质版注册证</span>
-            <el-upload v-show="!applicantProxy" ref="applicantProxy" :action="uploadUrl" :on-success="
+            <el-upload v-show="!pCert" ref="pCert" :action="uploadUrl" :on-success="
               (response, file) => {
                 return handleAvatarSuccessPDF(
                   response,
                   file,
-                  'applicantProxy',
+                  'pCert',
                   { type: '', ocr: false }
                 );
               }
@@ -127,17 +127,17 @@
                 </div>
               </div>
             </el-upload>
-            <div class="upload-item upload-hover" v-show="applicantProxy">
+            <div class="upload-item upload-hover" v-show="pCert">
               <img class="file-img" :src="
-                applicantProxy.indexOf('http://') > -1 ||
-                  applicantProxy.indexOf('https://') > -1
-                  ? applicantProxy
-                  : imgBaseUrl + applicantProxy
+                pCert.indexOf('http://') > -1 ||
+                  pCert.indexOf('https://') > -1
+                  ? pCert
+                  : imgBaseUrl + pCert
               " alt="" />
               <div class="upload-hove-loading">
-                <p @click="onPreview('applicantProxy')">查看</p>
-                <p @click="againUpload('applicantProxy')">下载</p>
-                <p @click="onDelete('applicantProxy')">重传</p>
+                <p @click="onPreview('pCert')">查看</p>
+                <p @click="againUpload('pCert')">下载</p>
+                <p @click="onDelete('pCert')">重传</p>
               </div>
             </div>
           </div>
@@ -166,7 +166,8 @@
             </el-tab-pane>
             <el-tab-pane label="销售信息" name="2">
               <el-descriptions border :column="1" size="small">
-                <el-descriptions-item label="销售价格"><span class="descriptInfo">{{detailObj.sellPrice }}</span>
+                <el-descriptions-item label="销售价格"><span
+                    class="descriptInfo">{{ fen2yuanFixed(detailObj.sellPrice) }}</span>
                 </el-descriptions-item>
                 <el-descriptions-item label="销售状态"><span class="descriptInfo">{{detailObj.sellStatus }}</span>
                 </el-descriptions-item>
@@ -188,7 +189,8 @@
             </el-tab-pane>
             <el-tab-pane label="交易信息" name="3">
               <el-descriptions border :column="1" size="small">
-                <el-descriptions-item label="成交价格"><span class="descriptInfo">{{detailObj.tradePrice }}</span>
+                <el-descriptions-item label="成交价格"><span
+                    class="descriptInfo">{{ fen2yuanFixed(detailObj.tradePrice) }}</span>
                 </el-descriptions-item>
                 <el-descriptions-item label="成交日期"><span class="descriptInfo">{{detailObj.tradeDate }}</span>
                 </el-descriptions-item>
@@ -205,12 +207,12 @@
         <div class="lower-left-section">
           <div class="upload-box">
             <span class="fileTitle">图样效果图</span>
-            <el-upload v-show="!applicantProxy" ref="applicantProxy" :action="uploadUrl" :on-success="
+            <el-upload v-show="!designSketch" ref="designSketch" :action="uploadUrl" :on-success="
                 (response, file) => {
                   return handleAvatarSuccessPDF(
                     response,
                     file,
-                    'applicantProxy',
+                    'designSketch',
                     { type: '', ocr: false }
                   );
                 }
@@ -223,28 +225,28 @@
                 </div>
               </div>
             </el-upload>
-            <div class="upload-item upload-hover" v-show="applicantProxy">
+            <div class="upload-item upload-hover" v-show="designSketch">
               <img class="file-img" :src="
-                  applicantProxy.indexOf('http://') > -1 ||
-                    applicantProxy.indexOf('https://') > -1
-                    ? applicantProxy
-                    : imgBaseUrl + applicantProxy
+                  designSketch.indexOf('http://') > -1 ||
+                    designSketch.indexOf('https://') > -1
+                    ? designSketch
+                    : imgBaseUrl + designSketch
                 " alt="" />
               <div class="upload-hove-loading">
-                <p @click="onPreview('applicantProxy')">查看</p>
-                <p @click="againUpload('applicantProxy')">下载</p>
-                <p @click="onDelete('applicantProxy')">重传</p>
+                <p @click="onPreview('designSketch')">查看</p>
+                <p @click="againUpload('designSketch')">下载</p>
+                <p @click="onDelete('designSketch')">重传</p>
               </div>
             </div>
           </div>
           <div class="upload-box">
             <span class="fileTitle">应用效果图</span>
-            <el-upload v-show="!applicantProxy" ref="applicantProxy" :action="uploadUrl" :on-success="
+            <el-upload v-show="!appEffect" ref="appEffect" :action="uploadUrl" :on-success="
                 (response, file) => {
                   return handleAvatarSuccessPDF(
                     response,
                     file,
-                    'applicantProxy',
+                    'appEffect',
                     { type: '', ocr: false }
                   );
                 }
@@ -257,17 +259,17 @@
                 </div>
               </div>
             </el-upload>
-            <div class="upload-item upload-hover" v-show="applicantProxy">
+            <div class="upload-item upload-hover" v-show="appEffect">
               <img class="file-img" :src="
-                  applicantProxy.indexOf('http://') > -1 ||
-                    applicantProxy.indexOf('https://') > -1
-                    ? applicantProxy
-                    : imgBaseUrl + applicantProxy
+                  appEffect.indexOf('http://') > -1 ||
+                    appEffect.indexOf('https://') > -1
+                    ? appEffect
+                    : imgBaseUrl + appEffect
                 " alt="" />
               <div class="upload-hove-loading">
-                <p @click="onPreview('applicantProxy')">查看</p>
-                <p @click="againUpload('applicantProxy')">下载</p>
-                <p @click="onDelete('applicantProxy')">重传</p>
+                <p @click="onPreview('appEffect')">查看</p>
+                <p @click="againUpload('appEffect')">下载</p>
+                <p @click="onDelete('appEffect')">重传</p>
               </div>
             </div>
           </div>
@@ -297,23 +299,38 @@
 <script>
   import {
     getWarehouseById,
+    getAttachmentListByWarehouseId,
+    saveAttachment,
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
   import _validate from "@/utils/js/validate.js";
+  import {
+    mapState
+  } from 'vuex';
   export default {
     data() {
       return {
         detailObj: {},
+        fileObj: [],
         reverse: true,
         belongLabelLoading: false,
         activeTab: '1',
         applicantData: {},
-        applicantProxy: '',
         uploadUrl: `https://phoenix.quandashi.com/upload/upload`,
         imgBaseUrl: "https://tm-files.oss-cn-beijing.aliyuncs.com/",
+        eCert: '',
+        pCert: '',
+        designSketch: '',
+        appEffect: '',
       };
+    },
+    computed: {
+      ...mapState("userInfo", {
+
+      }),
     },
     mounted() {
       this.getWarehouseById();
+      this.getAttachmentListByWarehouseId();
     },
     methods: {
       async getWarehouseById() {
@@ -325,18 +342,63 @@
           this.belongLabelLoading = false;
         })
       },
+      async getAttachmentListByWarehouseId() {
+        await getAttachmentListByWarehouseId({
+          warehouseId: this.$route.query.brandId
+        }).then(res => {
+          this.fileObj = res.data;
+          console.log(res);
+        })
+      },
       // 上传成功回调PDF
       handleAvatarSuccessPDF(res, file, name, obj) {
-        console.log(res);
         let self = this;
         if (res.code == 9091 && res.subCode == 10002) {
           if (!_validate.checkListEmpty(res.data.urls)) {
-            self.applicantProxy = res.data.urls[0];
+            let params = {
+              attachmentUrl: res.data.urls[0],
+            }
+            switch (name) {
+              case 'eCert':
+                self.eCert = res.data.urls[0];
+                params['attachmentType'] = 5;
+                params['attachmentName'] = '电子版注册证';
+                this.save(params)
+                break;
+              case 'pCert':
+                self.pCert = res.data.urls[0];
+                params['attachmentType'] = 6;
+                params['attachmentName'] = '纸质版注册证';
+                this.save(params)
+                break;
+              case 'designSketch':
+                self.designSketch = res.data.urls[0];
+                params['attachmentType'] = 2;
+                params['attachmentName'] = '图样效果图';
+                this.save(params)
+                break;
+              case 'appEffect':
+                self.appEffect = res.data.urls[0];
+                params['attachmentType'] = 1;
+                params['attachmentName'] = '应用效果图';
+                this.save(params)
+                break;
+              default:
+                break;
+            }
+            this.applicantData[name] = res.data.urls[0];
           }
         } else {
           self.$message.warning(res.subMessage);
         }
         self.$refs[name].clearFiles();
+      },
+      async save(params) {
+        params['warehouseId'] = this.$route.query.brandId;
+        params['type'] = 1;
+        await saveAttachment(params).then(res => {
+          console.log(res);
+        })
       },
       // 上传限制PDF JPG 2
       beforeAvatarPJUpload(file) {
@@ -380,6 +442,14 @@
       againUpload(name) {
         let self = this;
         self.$refs[name].$children[0].$refs.input.click();
+      },
+      fen2yuanFixed(val) {
+        if (val) {
+          if (val == "" || typeof Number(val) !== "number") return val;
+          return '￥' + Math.ceil(Number(val) / 100);
+        } else {
+          return 0;
+        }
       },
     },
   };

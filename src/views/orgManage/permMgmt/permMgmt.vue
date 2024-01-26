@@ -27,9 +27,9 @@
     <div class="content">
       <span
         style="display: inline-block;font-size: 14px;font-family: MicrosoftYaHei, MicrosoftYaHei;font-weight: bold;color: #333333;line-height: 18px;margin-bottom: 16px;">权限设置</span>
-      <div>
-        <el-table :data="tableData" style="width: 100%" border>
-          <el-table-column prop="menuPermission" label="菜单权限" width="120">
+      <div style="height: calc(100% - 30px); width: 100%;">
+        <el-table :data="tableData" height="100%" style="width: 100%" border>
+          <el-table-column prop="menuPermission" label="菜单权限" fixed width="120">
             <template slot-scope="scope">
               <div class="flex-container">
                 <el-checkbox v-model="tree" :label="scope.row.idStr" @change="tableClick">
@@ -54,7 +54,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column prop="dataPermission" width="240">
+          <el-table-column fixed="right" prop="dataPermission" width="240">
             <template slot="header">
               <div class="flex-container">
                 <span>数据权限</span>
@@ -504,7 +504,6 @@
 
   .flex-container {
     display: flex;
-    align-items: center;
     justify-content: space-between;
 
     .otherData {
@@ -528,7 +527,7 @@
   }
 
   ::v-deep .lineB {
-    display: inline-block;
+    // display: inline-block;
 
     .is-checked .el-checkbox__inner {
       background: rgba(255, 114, 0, 0.15);

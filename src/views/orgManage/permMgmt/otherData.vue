@@ -24,7 +24,7 @@
       </div>
     </div>
     <div class="footer" style="height: 56px; position: fixed; bottom: 0; left: 0; right: 0;">
-      <el-button @click="window.close()">取消</el-button>
+      <el-button @click="windowClose">取消</el-button>
       <el-button type="primary" @click="closeWindow">保存设置</el-button>
     </div>
   </div>
@@ -80,7 +80,9 @@
             this.traverseTree(element)
           });
           this.checkTree = this.treeData[0]
-          this.getUserPageList()
+          if (this.checkTree) {
+            this.getUserPageList()
+          }
           this.belongLabelLoading = false;
         }
       },
@@ -132,6 +134,9 @@
       },
       handleCheckChange(data, checked, indeterminate) {
         console.log(data, checked, indeterminate);
+      },
+      windowClose() {
+        window.close()
       },
       closeWindow() {
         let idStrArr = []

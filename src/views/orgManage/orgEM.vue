@@ -15,9 +15,9 @@
     <!-- 自定义的右键菜单 -->
     <div v-if="showContextMenu" class="custom-context-menu" :style="menuStyle">
       <ul>
-        <li v-if="!isRootNode" @click="doSomething('1')">添加组织</li>
+        <li @click="doSomething('1')">添加组织</li>
         <li @click="doSomething('2')">编辑组织</li>
-        <li @click="doSomething('3')">删除组织</li>
+        <li v-if="!isRootNode" @click="doSomething('3')">删除组织</li>
       </ul>
     </div>
     <!-- 右侧表格组件 -->

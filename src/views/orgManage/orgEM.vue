@@ -7,7 +7,11 @@
       <el-tree :data="treeData" :props="{ label: 'name' }" :filter-node-method="filterNode" node-key="id" ref="tree"
         highlight-current default-expand-all :expand-on-click-node="false" @node-click="handleNodeClick">
         <span class="custom-tree-node" slot-scope="{ node, data }">
-          <span class="nodeLabel">{{ node.label }}</span>
+          <el-tooltip v-if="node.label.length > 6" class="item" effect="light" :content="node.label"
+            placement="top-start">
+            <span class="nodeLabel">{{ node.label }}</span>
+          </el-tooltip>
+          <span v-else class="nodeLabel">{{ node.label }}</span>
           <span class="more" @click.stop="more(data)"></span>
         </span>
       </el-tree>

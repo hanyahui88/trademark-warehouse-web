@@ -40,17 +40,17 @@
           </el-table-column>
           <el-table-column prop="operationPermission" label="操作权限">
             <template slot-scope="scope">
-              <div class="flex-container lineB">
-                <el-checkbox v-model="tree" v-for="(item) in scope.row.children" :label="item.idStr" :key="item.idStr"
-                  @change="tableClick">
-                  {{ item.name }}
-                </el-checkbox>
-                <span v-for="(itemA, indexA) in scope.row.children" :key="indexA">
-                  <el-checkbox v-model="tree" v-for="(item) in itemA.children" :label="item.idStr" :key="item.idStr"
-                    @change="tableClick">
-                    {{ item.name }}
+              <div style="display: flex;">
+                <div style="padding: 0 10px;" v-for="(item, index) in scope.row.children" :key="index">
+                  <el-checkbox v-model="tree" :label="item.idStr" @change="tableClick">
+                    <span style=" color: #666666; line-height: 26px;">{{ item.name }}</span>
                   </el-checkbox>
-                </span>
+                  <div style="padding-left: 25px;" v-for="(itemA, indexA) in item.children" :key="indexA">
+                    <el-checkbox v-model="tree" :label="itemA.idStr" @change="tableClick">
+                      <span style=" color: #666666; line-height: 26px;">{{ itemA.name }}</span>
+                    </el-checkbox>
+                  </div>
+                </div>
               </div>
             </template>
           </el-table-column>

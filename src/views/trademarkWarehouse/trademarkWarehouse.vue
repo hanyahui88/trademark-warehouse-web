@@ -27,7 +27,7 @@
             <span class="saveConditionBtn" @click="showSaveConditionDia()">
               <img src="@/assets/images/trademarkWarehouse/icon-save.png" alt="" /> <span>保存筛选</span>
             </span>
-            <el-select v-model="selectedHistoryCondition" size="small" @change="changeSelCondition" filterable placeholder="我保存的筛选" :filter-method="historyConditionFilterMethod">
+            <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" @change="changeSelCondition" filterable placeholder="我保存的筛选" :filter-method="historyConditionFilterMethod">
               <el-option
                 v-for="(item, index) in historyConditionOptions"
                 :key="index"
@@ -35,7 +35,7 @@
                 :value="item.id"
                 :title="item.conditionName"
                 class="historyConditionOpt"
-                style="width: 200px;"
+                style="width: 150px;"
               >
               </el-option>
             </el-select>
@@ -2718,7 +2718,7 @@ let CHECKED_CON_MAP = new Map();
       margin: 10px 0;
       .condition-info{
         flex: 1;
-        width: calc(100% - 310px);
+        width: calc(100% - 260px);
         font-size: 13px;
         display: flex;
         max-height: 108px;
@@ -2772,7 +2772,7 @@ let CHECKED_CON_MAP = new Map();
         }
       }
       .condition-history{
-        width: 300px;
+        width: 235px;
         display: flex;
         margin-left: 10px;
         .saveConditionBtn{
@@ -2792,6 +2792,9 @@ let CHECKED_CON_MAP = new Map();
             height: 14px;
             margin-right: 5px;
           }
+        }
+        .hisSel{
+          width: 150px;
         }
       }
 

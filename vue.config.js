@@ -9,14 +9,14 @@ function resolve(dir) {
 
 function getProxyUrl(env) {
   let proxyMap = {
-    pre: 'https://apre-qds.quandashi.com',
-    test: 'https://test-qds.quandashi.com',
-    pro: 'https://qds.quandashi.com'
+    pre: 'http://apre-qds.quandashi.com',
+    test: 'http://test-qds.quandashi.com',
+    pro: 'http://qds.quandashi.com'
   }
   if (env) {
     return proxyMap[env];
   }
-  return 'https://apre-qds.quandashi.com';
+  return 'http://apre-qds.quandashi.com';
 }
 
 module.exports = defineConfig({
@@ -43,7 +43,7 @@ module.exports = defineConfig({
   devServer: {
     proxy: {
       '^/bsapi': {
-        target: 'https://apre-phoenix.quandashi.com',
+        target: 'http://apre-phoenix.quandashi.com',
         changeOrigin: true,
         https: true,
         secure: false,

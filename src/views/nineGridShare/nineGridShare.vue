@@ -678,7 +678,8 @@
     methods: {
       // 去商标详情页面
       goBrandInfo(curBrand) {
-        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.id}`;
+        let brandInfoPage =
+          `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.id}`;
         window.open(brandInfoPage, '', 'width=1300, height=830');
       },
       delCur(index, type, allIdx) {
@@ -1324,7 +1325,9 @@
               "image/png": blobInput
             });
             navigator.clipboard.write([clipboardItemInput]);
-            this.$message.success("复制成功");
+            if (res.code === '00000') {
+              this.$message.success("复制成功");
+            }
           }
         } catch (e) {
           console.warn(e);
@@ -1447,7 +1450,9 @@
         textarea.select();
         document.execCommand('copy');
         document.body.removeChild(textarea);
-        this.$message.success("复制成功");
+        if (res.code === '00000') {
+          this.$message.success("复制成功");
+        }
       },
     }
   }

@@ -166,8 +166,8 @@
             </el-tab-pane>
             <el-tab-pane label="销售信息" name="2">
               <el-descriptions border :column="1" size="small">
-                <el-descriptions-item label="销售价格"><span
-                    class="descriptInfo">{{ fen2yuanFixed(detailObj.sellPrice) }}</span>
+                <el-descriptions-item v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_detail_price')"
+                  label="销售价格"><span class="descriptInfo">{{ fen2yuanFixed(detailObj.sellPrice) }}</span>
                 </el-descriptions-item>
                 <el-descriptions-item label="销售状态"><span class="descriptInfo">{{detailObj.sellStatus }}</span>
                 </el-descriptions-item>
@@ -189,8 +189,8 @@
             </el-tab-pane>
             <el-tab-pane label="交易信息" name="3">
               <el-descriptions border :column="1" size="small">
-                <el-descriptions-item label="成交价格"><span
-                    class="descriptInfo">{{ fen2yuanFixed(detailObj.tradePrice) }}</span>
+                <el-descriptions-item v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_detail_price')"
+                  label="成交价格"><span class="descriptInfo">{{ fen2yuanFixed(detailObj.tradePrice) }}</span>
                 </el-descriptions-item>
                 <el-descriptions-item label="成交日期"><span class="descriptInfo">{{detailObj.tradeDate }}</span>
                 </el-descriptions-item>
@@ -325,7 +325,7 @@
     },
     computed: {
       ...mapState("userInfo", {
-
+        rolePermissionList: state => state.rolePermissionList,
       }),
     },
     mounted() {
@@ -347,7 +347,6 @@
           warehouseId: this.$route.query.brandId
         }).then(res => {
           this.fileObj = res.data;
-          console.log(res);
         })
       },
       // 上传成功回调PDF
@@ -397,7 +396,9 @@
         params['warehouseId'] = this.$route.query.brandId;
         params['type'] = 1;
         await saveAttachment(params).then(res => {
-          console.log(res);
+          if (res.code === '00000') {
+            this.$message.success('上传成功');
+          }
         })
       },
       // 上传限制PDF JPG 2

@@ -160,7 +160,6 @@
           params['brandCategoryNum'] = this.checkedSmallType.join(',')
         }
         await getBaseLabelList(params).then(res => {
-          console.log(res);
           this.tableData = res.data.records
           this.labelPagination.total = res.data.current
           this.belongLabelLoading = false;
@@ -189,6 +188,9 @@
               this.getBaseLabelList()
               this.addTagFlag = false;
               this.belongLabelLoading = false;
+              if (res.code === '00000') {
+                this.$message.success('保存成功');
+              }
             })
           } else {
             return false;
@@ -203,7 +205,9 @@
           if (res) {
             this.getBaseLabelList()
             this.removeTagFlag = false
-            this.$message.success("删除成功");
+            if (res.code === '00000') {
+              this.$message.success("删除成功");
+            }
             this.belongLabelLoading = false;
           }
         })

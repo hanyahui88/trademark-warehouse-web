@@ -119,13 +119,15 @@
               params['idStr'] = this.editRepositoryForm.idStr
             }
             await saveBaseWarehouse(params).then(res => {
-              console.log(res);
               this.getBaseWarehouseList()
               this.editRepositoryFlag = false
               this.editRepositoryForm = {
                 name: '',
                 department: [],
                 idStr: '',
+              }
+              if (res.code === '00000') {
+                this.$message.success('保存成功');
               }
             })
           } else {
@@ -138,7 +140,9 @@
           idStr: this.delIds
         }).then(res => {
           if (res) {
-            this.$message.success("删除成功");
+            if (res.code === '00000') {
+              this.$message.success("删除成功");
+            }
             this.getBaseWarehouseList()
             this.deleteRepositoryFlag = false
           }

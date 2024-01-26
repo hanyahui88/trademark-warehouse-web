@@ -70,7 +70,7 @@
 
     <!-- dialog -->
     <!-- 添加员工 -->
-    <el-dialog :title="addEmployeeTitle" :visible.sync="addEmployeeFlag" width="30%">
+    <el-dialog :title="addEmployeeTitle" :visible.sync="addEmployeeFlag" width="30%" :before-close="handleClose">
       <div>
         <el-form ref="form" :model="addEmployeeForm" label-width="100px">
           <el-form-item label="员工姓名：" prop="employeeName" :rules="[
@@ -81,7 +81,7 @@
           <el-form-item label="登录账号：" prop="loginAccount" :rules="[
               { required: true, message: '登录账号不能为空', trigger: 'blur' },
             ]">
-            <el-input v-model="addEmployeeForm.loginAccount"></el-input>
+            <el-input :disabled="editFlag" v-model="addEmployeeForm.loginAccount"></el-input>
           </el-form-item>
           <el-form-item label="登录密码：" prop="loginPassword" :rules="[
               { required: true, message: '登录密码不能为空', trigger: 'blur' },
@@ -96,7 +96,9 @@
           <el-form-item label="邮箱：">
             <el-input v-model="addEmployeeForm.email"></el-input>
           </el-form-item>
-          <el-form-item label="所属部门：">
+          <el-form-item label="所属部门：" :rules="[
+            { required: true, message: '所属部门不能为空', trigger: 'blur' },
+          ]">
             <el-select v-model="addEmployeeForm.department" placeholder="请选择活动区域">
               <el-option v-for="(item, index) in departmentList" :key="index" :label="item.name" :value="item.idStr">
               </el-option>
@@ -111,7 +113,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveUser()">确认添加</el-button>
+        <el-button type="primary" @click="saveUser('form')">确认添加</el-button>
       </span>
     </el-dialog>
     <!-- 添加/编辑组织 -->
@@ -123,13 +125,13 @@
             ]">
             <el-input v-model="organizationForm.name" maxlength="15" show-word-limit></el-input>
           </el-form-item>
-          <el-form-item v-if="!isRootNode" label="所属组别：">
-            <span>{{ findNodeByName(treeData,checkTree.parentIdStr) }}</span>
+          <el-form-item label="所属组别：">
+            <span>{{ findNodeByName(treeData,checkTree.idStr) }}</span>
           </el-form-item>
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveUpdateDepartment()">确认添加</el-button>
+        <el-button type="primary" @click="saveUpdateDepartment('form')">确认添加</el-button>
       </span>
     </el-dialog>
     <!-- 移动员工 -->
@@ -139,7 +141,9 @@
           <el-form-item label="所选员工：">
             <span>{{ selectedRows.length }}</span>名
           </el-form-item>
-          <el-form-item label="所属部门：">
+          <el-form-item label="所属部门：" :rules="[
+            { required: true, message: '商标属性名称不能为空', trigger: 'blur' },
+          ]">
             <el-select v-model="moveEmployeeForm.department" placeholder="请选择活动区域">
               <el-option v-for="(item, index) in departmentList" :key="index" :label="item.name" :value="item.idStr">
               </el-option>
@@ -154,7 +158,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="batchMoveUser()">确认移动</el-button>
+        <el-button type="primary" @click="batchMoveUser('form')">确认移动</el-button>
       </span>
     </el-dialog>
     <!-- 删除员工 -->
@@ -251,6 +255,7 @@
         selectedRows: [],
         departmentList: [],
         menuList: [],
+        editFlag: false,
       };
     },
     watch: {
@@ -303,33 +308,49 @@
           this.belongLabelLoading = false;
         })
       },
-      async saveUpdateDepartment() {
-        this.belongLabelLoading = true;
-        if (this.doAction == '1') {
-          await saveDepartment({
-            name: this.organizationForm.name,
-            parentId: this.checkTree.idStr,
-          }).then(res => {
-            if (res) {
-              this.belongLabelLoading = false;
+      async saveUpdateDepartment(formName) {
+        this.$refs[formName].validate(async (valid) => {
+          if (valid) {
+            this.belongLabelLoading = true;
+            if (this.doAction == '1') {
+              await saveDepartment({
+                name: this.organizationForm.name,
+                parentId: this.checkTree.idStr,
+              }).then(res => {
+                if (res) {
+                  this.belongLabelLoading = false;
+                  if (res.code === '00000') {
+                    this.$message.success('保存成功');
+                  }
+                }
+              })
+            } else if (this.doAction == '2') {
+              await updateDepartmentById({
+                name: this.organizationForm.name,
+                idStr: this.checkTree.idStr,
+              }).then(res => {
+                if (res) {
+                  this.belongLabelLoading = false;
+                  if (res.code === '00000') {
+                    this.$message.success('保存成功');
+                  }
+                }
+              })
             }
-          })
-        } else if (this.doAction == '2') {
-          await updateDepartmentById({
-            name: this.organizationForm.name,
-            idStr: this.checkTree.idStr,
-          }).then(res => {
-            if (res) {
-              this.belongLabelLoading = false;
+            this.getDepartmentTree()
+            this.organizationFlag = false
+            this.organizationForm = {
+              name: '',
             }
-          })
-        }
-        this.getDepartmentTree()
-        this.organizationFlag = false
-        this.organizationForm = {
-          name: '',
-        }
-        this.checkTree = {}
+            this.checkTree = {}
+          } else {
+            return false;
+          }
+        });
+      },
+      handleClose() {
+        this.addEmployeeFlag = false
+        this.editFlag = false
       },
       async deleteDepartmentById() {
         this.belongLabelLoading = true;
@@ -339,7 +360,9 @@
           if (res) {
             this.getDepartmentTree()
             this.delOrganizationFlag = false
-            this.$message.success("删除成功");
+            if (res.code === '00000') {
+              this.$message.success("删除成功");
+            }
           }
           this.belongLabelLoading = false;
         })
@@ -356,68 +379,85 @@
           this.belongLabelLoading = false;
         })
       },
-      async saveUser() {
-        if (this.addEmployeeForm.loginPassword != this.addEmployeeForm.confirmPassword) {
-          this.$message.warning("两次输入密码不一致");
-          return
-        }
-        let params = {
-          name: this.addEmployeeForm.employeeName,
-          phone: this.addEmployeeForm.loginAccount,
-          password: this.addEmployeeForm.loginPassword,
-          rePassword: this.addEmployeeForm.confirmPassword,
-          email: this.addEmployeeForm.email,
-          departmentId: this.addEmployeeForm.department,
-        }
-        if (this.addEmployeeForm.position.length > 0 && this.addEmployeeForm.position != 'none') {
-          params['roleId'] = this.addEmployeeForm.position
-        }
-        if (this.addEmployeeForm.idStr && this.addEmployeeForm.idStr.length > 0) {
-          params['idStr'] = this.addEmployeeForm.idStr
-        }
-        if (localStorage.getItem('storageWhSaToken')) {
-          params['satoken'] = localStorage.getItem('storageWhSaToken')
-        }
-        await saveUser(params).then(res => {
-          console.log(res);
-        })
-        this.getUserPageList()
-        this.addEmployeeFlag = false
-        this.addEmployeeForm = {
-          idStr: '',
-          employeeName: '',
-          loginAccount: '',
-          loginPassword: '',
-          confirmPassword: '',
-          email: '',
-          department: '',
-          position: 'none',
-        }
-        this.addEmployeeForm.department = this.treeData[0].idStr
-      },
-      async batchMoveUser() {
-        let params = {
-          departmentId: this.moveEmployeeForm.department,
-          idStrList: []
-        }
-        if (this.moveEmployeeForm.position.length > 0 && this.moveEmployeeForm.position != 'none') {
-          params['roleId'] = this.moveEmployeeForm.position
-        }
-        if (localStorage.getItem('storageWhSaToken')) {
-          params['satoken'] = localStorage.getItem('storageWhSaToken')
-        }
-        this.selectedRows.forEach(element => {
-          params.idStrList.push(element.userIdStr)
+      async saveUser(formName) {
+        this.$refs[formName].validate(async (valid) => {
+          if (valid) {
+            if (this.addEmployeeForm.loginPassword != this.addEmployeeForm.confirmPassword) {
+              this.$message.warning("两次输入密码不一致");
+              return
+            }
+            let params = {
+              name: this.addEmployeeForm.employeeName,
+              phone: this.addEmployeeForm.loginAccount,
+              password: this.addEmployeeForm.loginPassword,
+              rePassword: this.addEmployeeForm.confirmPassword,
+              email: this.addEmployeeForm.email,
+              departmentId: this.addEmployeeForm.department,
+            }
+            if (this.addEmployeeForm.position.length > 0 && this.addEmployeeForm.position != 'none') {
+              params['roleId'] = this.addEmployeeForm.position
+            }
+            if (this.addEmployeeForm.idStr && this.addEmployeeForm.idStr.length > 0) {
+              params['idStr'] = this.addEmployeeForm.idStr
+            }
+            if (localStorage.getItem('storageWhSaToken')) {
+              params['satoken'] = localStorage.getItem('storageWhSaToken')
+            }
+            await saveUser(params).then(res => {
+              if (res.code === '00000') {
+                this.$message.success('保存成功');
+              }
+            })
+            this.getUserPageList()
+            this.addEmployeeFlag = false
+            this.addEmployeeForm = {
+              idStr: '',
+              employeeName: '',
+              loginAccount: '',
+              loginPassword: '',
+              confirmPassword: '',
+              email: '',
+              department: '',
+              position: 'none',
+            }
+            this.addEmployeeForm.department = this.treeData[0].idStr
+          } else {
+            return false;
+          }
         });
-        this.belongLabelLoading = true;
-        await batchMoveUser(params).then(res => {
-          this.getUserPageList()
-        })
-        this.moveEmployeeFlag = false
-        this.moveEmployeeForm = {
-          department: this.treeData[0].idStr,
-          position: 'none',
-        }
+      },
+      async batchMoveUser(formName) {
+        this.$refs[formName].validate(async (valid) => {
+          if (valid) {
+            let params = {
+              departmentId: this.moveEmployeeForm.department,
+              idStrList: []
+            }
+            if (this.moveEmployeeForm.position.length > 0 && this.moveEmployeeForm.position != 'none') {
+              params['roleId'] = this.moveEmployeeForm.position
+            }
+            if (localStorage.getItem('storageWhSaToken')) {
+              params['satoken'] = localStorage.getItem('storageWhSaToken')
+            }
+            this.selectedRows.forEach(element => {
+              params.idStrList.push(element.userIdStr)
+            });
+            this.belongLabelLoading = true;
+            await batchMoveUser(params).then(res => {
+              if (res.code === '00000') {
+                this.$message.success('保存成功');
+              }
+              this.getUserPageList()
+            })
+            this.moveEmployeeFlag = false
+            this.moveEmployeeForm = {
+              department: this.treeData[0].idStr,
+              position: 'none',
+            }
+          } else {
+            return false;
+          }
+        });
       },
       async batchDeleteUser() {
         let params = {
@@ -431,7 +471,9 @@
         });
         this.belongLabelLoading = true;
         await batchDeleteUser(params).then(res => {
-          console.log(res);
+          if (res.code === '00000') {
+            this.$message.success("删除成功");
+          }
         })
         this.delEmployeeFlag = false
       },
@@ -485,7 +527,6 @@
         this.selectedRows = val;
       },
       addEmployee(item) {
-        console.log(item);
         this.addEmployeeForm = {
           employeeName: '',
           loginAccount: '',
@@ -500,8 +541,11 @@
           this.addEmployeeForm.employeeName = item.name
           this.addEmployeeForm.loginAccount = item.phone
           this.addEmployeeForm.email = item.email
+          this.addEmployeeForm.loginPassword = item.password
+          this.addEmployeeForm.confirmPassword = item.password
           this.addEmployeeForm.department = item.departmentId
           this.addEmployeeForm.position = item.roleId || 'none'
+          this.editFlag = true
         }
         if (item) {
           this.addEmployeeTitle = '编辑员工'

@@ -31,7 +31,8 @@
 </template>
 
 <script>
-  import {
+import store from "@/store/index";
+import {
     getDepartmentDataTree
   } from '@/apis/orgManage/orgManage';
   import {
@@ -102,7 +103,12 @@
         await getUserPageList({
           pageSize: 500,
           pageNo: 1,
-          departmentId: this.checkTree.idStr
+          departmentId: this.checkTree.idStr,
+          userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
+          userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
+          userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || '',
+          agencyId: localStorage.getItem('storageWhAgencyId') || '',
+          agencyName: localStorage.getItem('storageWhAgencyName') || '',
         }).then(res => {
           this.tableData = res.data.records
           if (this.selectedRows) {
@@ -140,14 +146,15 @@
       },
       closeWindow() {
         let idStrArr = []
-        console.log(this.selectedRows);
-        this.selectedRows.forEach(element => {
-          if (element) {
-            idStrArr.push(element)
-          }
-        });
-        localStorage.setItem('sendUserList', JSON.stringify(idStrArr));
-        // window.close();
+        if (this.selectedRows && this.selectedRows.length > 0) {
+          this.selectedRows.forEach(element => {
+            if (element) {
+              idStrArr.push(element)
+            }
+          });
+          localStorage.setItem('sendUserList', JSON.stringify(idStrArr));
+        }
+        window.close();
       }
     },
   }

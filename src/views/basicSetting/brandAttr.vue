@@ -5,7 +5,7 @@
       添加
     </el-button>
     <el-table class="tableInfo" :data="tableData">
-      <el-table-column prop="idStr" label="编码" width="180"></el-table-column>
+      <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
       <el-table-column prop="name" label="名称"></el-table-column>
       <el-table-column prop="createTime" label="创建时间"></el-table-column>
       <el-table-column prop="status">
@@ -49,7 +49,7 @@
           <el-form-item label="名称：" prop="name" :rules="[
             { required: true, message: '商标属性名称不能为空', trigger: 'blur' },
           ]">
-            <el-input v-model="editBrandAttrForm.name"></el-input>
+            <el-input v-model="editBrandAttrForm.name" placeholder="请输入15字以内" maxlength="15" show-word-limit></el-input>
           </el-form-item>
           <el-form-item v-if="!editFlag" label="展示状态：">
             <el-select v-model="editBrandAttrForm.status" placeholder="请选择">
@@ -126,6 +126,10 @@
           pageNo: 1,
           pageSize: 500,
         }).then(res => {
+          let num = 1
+          res.data.records.forEach(element => {
+            element['idNum'] = num++
+          });
           this.tableData = res.data.records
           console.log(res);
           this.belongLabelLoading = false;

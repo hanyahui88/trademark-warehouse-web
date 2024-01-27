@@ -5,7 +5,7 @@
       添加
     </el-button>
     <el-table class="tableInfo" :data="tableData">
-      <el-table-column prop="idStr" label="编码" width="180"></el-table-column>
+      <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
       <el-table-column prop="name" label="名称"></el-table-column>
       <el-table-column prop="departmentNames" label="负责部门"></el-table-column>
       <el-table-column prop="createTime" label="创建时间"></el-table-column>
@@ -25,7 +25,8 @@
           <el-form-item label="仓库名称：" prop="name" :rules="[
             { required: true, message: '仓库名称不能为空', trigger: 'blur' },
           ]">
-            <el-input v-model="editRepositoryForm.name"></el-input>
+            <el-input v-model="editRepositoryForm.name" placeholder="请输入15字以内" maxlength="15" show-word-limit>
+            </el-input>
           </el-form-item>
           <el-form-item label="所属部门：" prop="department" :rules="[
             { required: true, message: '所属部门不能为空', trigger: 'blur' },
@@ -105,6 +106,10 @@
           pageNo: 1,
           pageSize: 500,
         }).then(res => {
+          let num = 1
+          res.data.records.forEach(element => {
+            element['idNum'] = num++
+          });
           this.tableData = res.data.records
         })
       },

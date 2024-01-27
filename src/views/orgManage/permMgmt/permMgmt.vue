@@ -86,7 +86,7 @@
           <el-form-item label="岗位名称：" prop="name" :rules="[
             { required: true, message: '岗位名称不能为空', trigger: 'blur' },
           ]">
-            <el-input v-model="form.name" maxlength="15" show-word-limit></el-input>
+            <el-input v-model="form.name" placeholder="请输入15字以内" maxlength="15" show-word-limit></el-input>
           </el-form-item>
           <el-form-item label="所属组织：">
             <el-select v-model="form.org" placeholder="请选择活动区域">
@@ -262,12 +262,16 @@
         });
         if (res) {
           this.tree = []
-          res.data.menuList.forEach(element => {
-            this.tree.push(element.idStr)
-          });
-          res.data.dataPermissionList.forEach(element => {
-            this.othersTree = element.userIdList
-          });
+          if (res.data.menuList.length > 0) {
+            res.data.menuList.forEach(element => {
+              this.tree.push(element.idStr)
+            });
+          }
+          if (res.data.dataPermissionList.length > 0) {
+            res.data.dataPermissionList.forEach(element => {
+              this.othersTree = element.userIdList
+            });
+          }
           this.saveData['menuIdList'] = this.tree
           this.$emit('changeLoading', false)
         }
@@ -356,11 +360,18 @@
               userList: this.othersTree
             })
           } else {
+            this.saveData['dataList'] = []
             this.saveData.dataList = [{
               code: row.idStr,
               userList: this.othersTree
             }]
           }
+        } else {
+          this.saveData['dataList'] = []
+          this.saveData.dataList = [{
+            code: row.idStr,
+            userList: this.othersTree
+          }]
         }
         this.$emit('treeChangeFn', true)
         const {
@@ -387,7 +398,6 @@
         if (localStorage.getItem('sendUserList')) {
           let userList = localStorage.getItem('sendUserList')
           if (userList && userList.length > 0) {
-            console.log(this.saveData.dataList);
             this.saveData.dataList.forEach(element => {
               if (element.code == this.otherDataId) {
                 element.userList = JSON.parse(userList)

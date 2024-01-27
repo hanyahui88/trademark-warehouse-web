@@ -124,7 +124,7 @@
           <el-form-item label="组织名称：" prop="name" :rules="[
               { required: true, message: '组织名称不能为空', trigger: 'blur' },
             ]">
-            <el-input v-model="organizationForm.name" maxlength="15" show-word-limit></el-input>
+            <el-input v-model="organizationForm.name" placeholder="请输入15字以内" maxlength="15" show-word-limit></el-input>
           </el-form-item>
           <el-form-item label="所属组别：">
             <span>{{ findNodeByName(treeData,checkTree.idStr) }}</span>

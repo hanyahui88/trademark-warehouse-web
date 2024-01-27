@@ -32,7 +32,7 @@
       </el-button>
     </div>
     <el-table class="tableInfo" :data="tableData">
-      <el-table-column prop="createBy" label="编码" width="180"></el-table-column>
+      <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
       <el-table-column prop="name" label="标签名称"></el-table-column>
       <el-table-column prop="brandCategoryName" label="商标类别"></el-table-column>
       <el-table-column prop="createTime" label="创建时间"></el-table-column>
@@ -56,7 +56,7 @@
           <el-form-item label="标签名称：" prop="name" :rules="[
             { required: true, message: '标签名称不能为空', trigger: 'blur' },
           ]">
-            <el-input placeholder="请输入15字以内" maxlength="15" v-model="addTagForm.name"></el-input>
+            <el-input placeholder="请输入15字以内" maxlength="15" show-word-limit v-model="addTagForm.name"></el-input>
           </el-form-item>
           <el-form-item label="商标类别：" prop="type" :rules="[
             { required: true, message: '商标类别不能为空', trigger: 'blur' },
@@ -160,6 +160,10 @@
           params['brandCategoryNum'] = this.checkedSmallType.join(',')
         }
         await getBaseLabelList(params).then(res => {
+          let num = 1
+          res.data.records.forEach(element => {
+            element['idNum'] = num++
+          });
           this.tableData = res.data.records
           this.labelPagination.total = res.data.current
           this.belongLabelLoading = false;

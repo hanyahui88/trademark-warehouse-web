@@ -278,6 +278,9 @@
           this.getUserPageList()
           this.getMenuTree()
           this.$emit('changeLoading', false)
+          if (res.code === '00000') {
+            this.$message.success('保存成功');
+          }
         })
         localStorage.removeItem('sendUserList')
       },

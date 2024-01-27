@@ -143,7 +143,9 @@
               params['idStr'] = this.editBrandAttrForm.idStr
             }
             await saveBaseAttr(params).then(res => {
-              console.log(res);
+              if (res.code === '00000') {
+                this.$message.success('保存成功');
+              }
               this.editBrandAttrFlag = false
               this.getBaseAttrList()
               this.belongLabelLoading = false;
@@ -159,7 +161,9 @@
           idStr: this.baseAttr.idStr,
           status: this.baseAttr.status,
         }).then(res => {
-          this.$message.success("修改成功");
+          if (res.code === '00000') {
+            this.$message.success("修改成功");
+          }
           this.showOrHideFlag = false
           this.getBaseAttrList()
           this.belongLabelLoading = false;

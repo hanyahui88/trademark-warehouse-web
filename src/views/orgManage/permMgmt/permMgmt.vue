@@ -85,7 +85,7 @@
           </el-form-item>
           <el-form-item label="所属组织：">
             <el-select v-model="form.org" placeholder="请选择活动区域">
-              <el-option v-for="(item, index) in depList" :key="index" :label="item.name" :value="item.idStr">
+              <el-option v-for="(item, index) in departmentList" :key="index" :label="item.name" :value="item.idStr">
               </el-option>
             </el-select>
           </el-form-item>
@@ -127,7 +127,7 @@
     updateRoleMenuAndData,
   } from '@/apis/orgManage/orgManage';
   import {
-    getDepartmentList,
+    getDepartmentTree
   } from '@/apis/basicSetting/basicSetting';
   export default {
     name: 'MenuCheckboxLayout',
@@ -160,6 +160,7 @@
         othersTree: [],
         saveData: {},
         otherDataId: '',
+        departmentList: [],
       };
     },
     computed: {
@@ -180,17 +181,31 @@
       });
       this.getRoleList()
       this.getMenuTree()
+      this.getDepartmentTree()
     },
     watch: {},
     methods: {
-      async getDepartmentList() {
-        this.$emit('changeLoading', true)
-        await getDepartmentList({
-          queryType: 1 //查询类型（1.岗位数据权限，2、员工数据权限）
+      async getDepartmentTree() { //组织员工管理-查找部门树
+        this.belongLabelLoading = true;
+        await getDepartmentTree({
+          queryType: 1
         }).then(res => {
-          this.depList = res.data
-          this.$emit('changeLoading', false)
+          this.departmentList = this.extractIdsAndNames(res.data)
+          this.form.org = res.data[0].idStr
         })
+      },
+      extractIdsAndNames(data) {
+        const result = [];
+        data.forEach(node => {
+          result.push({
+            idStr: node.idStr,
+            name: node.name
+          });
+          if (node.children) {
+            result.push(...this.extractIdsAndNames(node.children)); // 递归提取子节点的数据
+          }
+        });
+        return result;
       },
       async getRoleList() {
         this.$emit('changeLoading', true)
@@ -259,11 +274,17 @@
               await updateRole(params).then(res => {
                 this.getRoleList()
                 this.addPositionFlag = false
+                if (res.code === '00000') {
+                  this.$message.success('保存成功');
+                }
               })
             } else {
               await addRole(params).then(res => {
                 this.getRoleList()
                 this.addPositionFlag = false
+                if (res.code === '00000') {
+                  this.$message.success('保存成功');
+                }
               })
             }
             this.$emit('changeLoading', false)
@@ -280,6 +301,9 @@
           this.getRoleList()
           this.delOrganizationFlag = false
           this.$emit('changeLoading', false)
+          if (res.code === '00000') {
+            this.$message.success("删除成功");
+          }
         })
       },
       tableClick() {
@@ -361,6 +385,9 @@
         await updateRoleMenuAndData(this.saveData).then(res => {
           this.getRoleMenuAndData()
           this.$emit('changeLoading', false)
+          if (res.code === '00000') {
+            this.$message.success('保存成功');
+          }
         })
         localStorage.removeItem('sendUserList')
       },

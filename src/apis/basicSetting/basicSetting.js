@@ -58,7 +58,7 @@ export const findUserById = (params) => {
 };
 //根据条件分页获取
 export const getUserPageList = (params) => {
-  return request.post(prefix + '/user/getUserPageList', params);
+  return request.postNoStore(prefix + '/user/getUserPageList', params);
 };
 //保存
 export const saveUser = (params) => {

@@ -31,9 +31,9 @@
 </template>
 
 <script>
-import store from "@/store/index";
-import {
-    getDepartmentDataTree
+  import store from "@/store/index";
+  import {
+    getDepartmentDataTreeNoStore
   } from '@/apis/orgManage/orgManage';
   import {
     getUserPageList,
@@ -52,12 +52,24 @@ import {
         othersTree: [],
         queryType: 1,
         checkKeys: [],
+        checkId: '',
+        userIde: '',
+        userName: '',
+        userPhone: '',
+        agencyName: '',
       };
     },
     computed: {},
     watch: {},
     created() {},
     mounted() {
+      this.userIde = this.$route.query.userIde
+      this.userName = this.$route.query.userName
+      this.userPhone = this.$route.query.userPhone
+
+      this.checkId = this.$route.query.checkId
+      this.agencyId = this.$route.query.agencyId
+      this.agencyName = this.$route.query.agencyName
       this.queryType = this.$route.query.queryType
       this.idStr = this.$route.query.idStr
       this.getDepartmentDataTree()
@@ -67,14 +79,19 @@ import {
       async getDepartmentDataTree() {
         this.belongLabelLoading = true;
         let params = {
-          queryType: Number(this.queryType)
+          queryType: Number(this.queryType),
+          userIde: this.userIde,
+          userName: this.userName,
+          userPhone: this.userPhone,
+          agencyId: this.agencyId,
+          agencyName: this.agencyName,
         }
         if (params.queryType == '1') {
-          params['roleIdStr'] = this.agencyId
+          params['roleIdStr'] = this.checkId
         } else if (params.queryType == '2') {
-          params['userIdStr'] = this.agencyId
+          params['userIdStr'] = this.checkId
         }
-        let res = await getDepartmentDataTree(params);
+        let res = await getDepartmentDataTreeNoStore(params);
         if (res) {
           this.treeData = res.data
           this.treeData.forEach(element => {

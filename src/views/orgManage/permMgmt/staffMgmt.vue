@@ -171,7 +171,7 @@
           if (element.userIdStr === index) {
             this.userCheckObj = element
             this.roleIdStr = element.userIdStr
-            this.saveData['roleIdStr'] = this.roleIdStr
+            this.saveData.userIdStr = element.userIdStr
           }
         });
         this.getUserMenuAndData()
@@ -242,13 +242,18 @@
         this.addPositionFlag = true;
       },
       otherData(row) {
-        this.otherDataId = row.idStr
+        this.otherDataId = row.code
         if (this.othersTree.length > 0) {
           if (this.saveData['dataList'] && this.saveData['dataList'].length > 0) {
-            this.saveData.dataList.push({
-              code: row.code,
-              userList: this.othersTree
-            })
+            let index = this.saveData.dataList.findIndex(item => item.code === row.code);
+            if (index !== -1) {
+              this.saveData.dataList[index].userList = this.othersTree;
+            } else {
+              this.saveData.dataList.push({
+                code: row.code,
+                userList: this.othersTree
+              });
+            }
           } else {
             this.saveData['dataList'] = []
             this.saveData.dataList = [{
@@ -289,18 +294,17 @@
         if (localStorage.getItem('sendUserList')) {
           let userList = localStorage.getItem('sendUserList')
           if (userList && userList.length > 0) {
-            console.log(this.saveData);
-            this.saveData.dataList.forEach(element => {
-              if (element.code == this.otherDataId) {
-                element.userList = JSON.parse(userList)
-                element.userList.push(this.saveData.userIdStr)
-              }
-            });
+            if (this.saveData.dataList) {
+              this.saveData.dataList.forEach(element => {
+                if (element.code == this.otherDataId) {
+                  element.userList = JSON.parse(userList)
+                  element.userList.push(this.saveData.userIdStr)
+                }
+              });
+            }
           }
         }
         await updateUserMenuAndData(this.saveData).then(res => {
-          this.getUserPageList()
-          this.getMenuTree()
           this.$emit('changeLoading', false)
           if (res.code === '00000') {
             this.$message.success('保存成功');

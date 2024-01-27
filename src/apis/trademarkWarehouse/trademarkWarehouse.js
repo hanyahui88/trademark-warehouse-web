@@ -81,4 +81,8 @@ export const getAttachmentListByWarehouseId = (params) => {
 export const saveAttachment = (params) => {
   return request.post(prefix + '/attachment/saveAttachment', params);
 };
+// 根据条件获取数据
+export const getOperateLoglist = (params) => {
+  return request.post(prefix + '/operateLog/getOperateLogList', params);
+};
 

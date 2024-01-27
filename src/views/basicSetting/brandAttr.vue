@@ -103,7 +103,7 @@
         editFlag: false,
         editBrandAttrForm: {
           name: '',
-          status: '0'
+          status: '1'
         },
         tableData: [],
         baseAttr: {
@@ -177,7 +177,7 @@
         this.editBrandAttrFlag = false
         this.editBrandAttrForm = {
           name: '',
-          status: '0',
+          status: '1',
           idStr: ''
         }
       },

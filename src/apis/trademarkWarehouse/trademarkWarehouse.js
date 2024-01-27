@@ -68,6 +68,10 @@ export const batchImportImage = (params) => {
 export const batchImport = (params) => {
   return request.postMul(prefix + '/warehouse/batchImport', params);
 };
+// 商标仓库导出excel表格
+export const exportWarehouse = (params) => {
+  return request.post(prefix + '/warehouse/exportWarehouse', params);
+};
 
 // 根据关联仓库id查询附件信息
 export const getAttachmentListByWarehouseId = (params) => {

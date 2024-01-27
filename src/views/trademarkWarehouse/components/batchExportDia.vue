@@ -1,20 +1,48 @@
 <template>
-  <el-dialog v-loading="loading" v-dialogDrag :visible.sync="showRemark" width="340px" top="25vh"
+  <el-dialog v-loading="loading" v-dialogDrag :visible.sync="showRemark" width="660px" top="10vh"
     title="批量导出配置" :show-close="true" :append-to-body="false"
     :close-on-click-modal="false" class="dialogWrapper" @close="handleCloseDialog">
     <div class="dialogContent">
-      <div class="lineItem">
-        <div class="label">分配总量：</div>
-        <div class="con">{{ idStrList.length }}</div>
-      </div>
-      <div class="lineItem fs">
-        <div class="label required">{{ batchType == 'attr' ? '商标属性' : '分配仓库' }}：</div>
-        <div class="con">
-          <el-select v-model="selectId" placeholder="请选择下架原因" size="small" class="selectWra">
-            <el-option v-for="item in opts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue">
-            </el-option>
-          </el-select>
+      <div class="content">
+        <div class="content-item content-left">
+          <div class="con-tit">
+            <el-checkbox :indeterminate="isIndeterminate" v-model="checkAll" class="ca" @change="handleCheckAllChange">所有字段</el-checkbox>
+          </div>
+          <div class="content-list">
+            <el-checkbox-group v-model="checkedArr" class="checkboxWrapper" @change="handleCheckedChange">
+              <el-checkbox v-for="fieldItem in allFieldList" :label="fieldItem.field" class="checkItem" :key="fieldItem.field">{{fieldItem.fieldName}}</el-checkbox>
+            </el-checkbox-group>
+          </div>
         </div>
+        <div class="content-item content-right">
+          <div class="con-tit">
+            <span>已选字段</span>
+            <span class="del" @click="delAll"><img src="@/assets/images/trademarkWarehouse/icon-shanchu.png" alt="" /> 清空</span>
+          </div>
+          <div class="content-list">
+            <div class="list-wra">
+              <draggable v-model="checkedList" @end="endEvent" v-bind="dragOptions">
+                  <div class="lineItem" v-for="(ci,index) in checkedList" :key="index" @click="delSingle(ci.field, index)">
+                    <span class="moveTit"><img src="@/assets/images/trademarkWarehouse/icon-move.png" alt="" /> {{ ci.fieldName }}</span>
+                    <img class="sDel" src="@/assets/images/trademarkWarehouse/icon-del-g.png" alt="" />
+                  </div>
+              </draggable>
+              <!-- <div class="lineItem" v-for="(ci,index) in checkedList" :key="index" @click="delSingle(ci.field, index)">
+                <span class="moveTit"><img src="@/assets/images/trademarkWarehouse/icon-move.png" alt="" /> {{ ci.fieldName }}</span>
+                <img class="sDel" src="@/assets/images/trademarkWarehouse/icon-del-g.png" alt="" />
+              </div> -->
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sortWra">
+        <div class="label">排序规则</div>
+        <el-cascader
+          v-model="sortArr"
+          :options="sortList"
+          size="small"
+          @change="handleChange">
+        </el-cascader>
       </div>
       <div class="footer">
         <el-button class="btn" size="small" type="plain" @click="handleCloseDialog()">取消</el-button>
@@ -24,21 +52,15 @@
   </el-dialog>
 </template>
 <script>
+import draggable from 'vuedraggable';
   import {
-    getBaseAttrList,
-    getBaseStoreList,
-    addAttr,
-    addStore
+    exportWarehouse
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
   export default {
     props: {
       showVisible: {
         type: Boolean,
         default: false
-      },
-      batchType: {
-        type: String,
-        default: ''
       },
       idStrList: {
         type: Array,
@@ -47,110 +69,121 @@
         }
       },
     },
+    components: {
+      draggable
+    },
     data() {
       return {
         loading: false,
         showRemark: false,
-        opts: [],
-        selectId: ''
+        allFieldList: [
+          {fieldName: '商标类别',field: 'intClsName',},
+          {fieldName: '注册证号',field: 'regNo',},
+          {fieldName: '商标形式',field: 'structName',},
+          {fieldName: '商标名称',field: 'tmName',},
+          {fieldName: '商标图样',field: 'brandDrawImage',},
+          {fieldName: '法律状态',field: 'statusName',},
+          {fieldName: '销售状态',field: 'sellStatus',},
+          {fieldName: '销售价格',field: 'sellPrice',},
+          {fieldName: '挂售状态',field: 'saleStatusName',},
+          {fieldName: '申请日期',field: 'appDate',},
+          {fieldName: '初审日期',field: 'announcementDate',},
+          {fieldName: '注册日期',field: 'regDate',},
+          {fieldName: '上架日期',field: 'upDate',},
+          {fieldName: '下架日期',field: 'downDate',},
+          {fieldName: '成交日期',field: 'tradeDate',},
+          {fieldName: '咨询次数',field: 'consultNum',},
+          {fieldName: '品牌释义',field: 'brandDefinition',},
+          {fieldName: '适用范围',field: 'scope',},
+          {fieldName: '所属群组',field: 'goodCode',},
+          {fieldName: '所属标签',field: 'labelNames',},
+          {fieldName: '商标属性',field: 'attrName',},
+          {fieldName: '所属仓库',field: 'storeName',},
+          {fieldName: '申请人名',field: 'applicantName',},
+          {fieldName: '来源方式',field: 'source',},
+          {fieldName: '应用效果图',field: 'brandEffectImage',},
+          {fieldName: '备注',field: 'remark',},
+        ],
+        checkedArr: [],
+        checkedList: [],
+        checkAll: false,
+        isIndeterminate: false,
+
+        dragOptions: {
+          animation: 500,
+          filter: '.disabled'
+        },
+        sortList: [
+          {value: 'appDate', label: '申请日期', children: [{value: 1,label: '由近到远'},{value: 0,label: '由远到近'}]},
+          {value: 'announcementDate', label: '初审日期', children: [{value: 1,label: '由近到远'},{value: 0,label: '由远到近'}]},
+          {value: 'regDate', label: '注册日期', children: [{value: 1,label: '由近到远'},{value: 0,label: '由远到近'}]},
+          {value: 'tradePrice', label: '成交价格', children: [{value: 1,label: '由低到高'},{value: 0,label: '由高到低'}]},
+        ],
+        sortArr: ['appDate', 1],
       }
     },
     watch: {
       showVisible(val) {
         this.showRemark = val;
-        if (val) {
-          this.getOpts();
-        }
       }
     },
     methods: {
-      getOpts() {
-        var that = this;
-        that.opts = [];
-        if (this.batchType == 'attr') {
-          getBaseAttrList({
-            pageNo: 1,
-            pageSize: 999
-          }).then(res => {
-            if (res.code == '00000') {
-              res.data.records.forEach(item => {
-                if (item.status) {
-                  that.opts.push({
-                    dictLabel: item.name,
-                    dictValue: item.idStr
-                  })
-                }
-              })
-              that.opts.unshift({
-                dictValue: null,
-                dictLabel: '请选择'
-              })
-            } else {
-              this.opts = []
-            }
-          })
-        } else {
-          getBaseStoreList({
-            pageNo: 1,
-            pageSize: 999
-          }).then(res => {
-            if (res.code == '00000') {
-              res.data.records.forEach(item => {
-                that.opts.push({
-                  dictLabel: item.name,
-                  dictValue: item.idStr
-                })
-              })
-              that.opts.unshift({
-                dictValue: null,
-                dictLabel: '请选择'
-              })
-            } else {
-              this.opts = []
-            }
-          })
-        }
+      handleCheckAllChange(val) {
+        this.checkedArr = val ? this.allFieldList.map(item=>item.field) : [];
+        this.isIndeterminate = false;
+        this.checkedList = val ? JSON.parse(JSON.stringify(this.allFieldList)) : [];
+      },
+      handleCheckedChange(value){
+        let checkedCount = value.length;
+        this.checkAll = checkedCount === this.allFieldList.length;
+        this.isIndeterminate = checkedCount > 0 && checkedCount < this.allFieldList.length;
+        this.checkedList = this.allFieldList.filter(al => this.checkedArr.some(ca => ca === al['field']));
+      },
+      delAll(){
+        this.checkedArr = [];
+        this.isIndeterminate = false;
+        this.checkedList = [];
+        this.checkAll = false;
+      },
+      delSingle(field,index){
+        this.checkedList.splice(index, 1);
+        this.checkedArr.splice(this.checkedArr.indexOf(field), 1);
+        this.isIndeterminate = this.checkedArr.length > 0 && this.checkedArr.length < this.allFieldList.length;
+        this.checkAll = this.checkedArr.length === this.allFieldList.length;
+      },
+      endEvent () {
+        console.log(this.checkedList) // checkedList
+      },
+      handleChange(value) {
+        console.log(value);
       },
       handleSubmit() {
-        if (!this.selectId) {
-          this.batchType == 'attr' ? this.$message.warning('请选择商标属性') : this.$message.warning('请选择所属仓库');
+        var that = this;
+        if (this.checkedList.length == 0) {
+          this.$message.warning('请选择要导出的字段')
           return
         }
         this.loading = true;
-        if (this.batchType == 'attr') {
-          addAttr({
-            idStrList: this.idStrList,
-            attrId: this.selectId
-          }).then(res => {
-            this.loading = false;
-            if (res.code == '00000') {
-              this.$message.success('操作成功');
-              this.handleCloseDialog();
-              this.$emit('updateSuccess');
-            } else {
-              this.$message.error(res.msg);
-            }
-          })
-        } else {
-          addStore({
-            idStrList: this.idStrList,
-            storeId: this.selectId
-          }).then(res => {
-            this.loading = false;
-            if (res.code == '00000') {
-              this.$message.success('操作成功');
-              this.handleCloseDialog();
-              this.$emit('updateSuccess');
-            } else {
-              this.$message.error(res.msg);
-            }
-          })
-        }
-
+        exportWarehouse({idStrList: this.idStrList, fieldList: this.checkedList, fieldSort: this.sortArr[0], sort: this.sortArr[1]}).then(res=>{
+          this.loading = false;
+          if(res.code == '00000'){
+            if(res.data){
+            window.open(`https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`);
+            that.$nextTick(()=>{
+              this.$message.success('导出成功');
+              that.handleCloseDialog();
+            })
+          }
+          }
+        })
       },
       // 关闭弹窗
       handleCloseDialog() {
-        this.selectId = '';
+        this.checkedArr = [];
+        this.checkedList = [];
+        this.checkAll = false;
+        this.isIndeterminate = false;
+        this.sortArr = ['appDate', 1];
         this.$emit('closeDialog');
       },
 
@@ -160,55 +193,149 @@
 <style lang="scss" scoped>
   .dialogWrapper {
     color: #222;
-
     ::v-deep .el-dialog__title {
       font-weight: bold;
       font-size: $font-size-medium-x;
     }
-
     ::v-deep .el-dialog__body {
       padding-top: 10px;
     }
-
-
-    .fs {
-      align-items: flex-start !important;
-    }
-
-    .lineItem {
+    .content{
       display: flex;
-      align-items: center;
-      line-height: 32px;
-      margin-bottom: 10px;
-
-      .label {
-        font-size: 12px;
-        font-family: SourceHanSansSC, SourceHanSansSC;
-        font-weight: 400;
-        color: #666666;
-        width: 90px;
-
-        &.required::after {
-          content: '*';
-          color: #f56c6c;
+      .content-item{
+        flex: 1;
+        .con-tit{
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          height: 40px;
+          background: #F7F7F8;
+          border: 1px solid #E4E4E4;
+          font-size: 13px;
+          font-family: MicrosoftYaHei, MicrosoftYaHei;
+          font-weight: bold;
+          color: #222222;
+          padding: 0 20px;
+          box-sizing: border-box;
+          .ca{
+            font-size: 13px;
+            font-family: MicrosoftYaHei, MicrosoftYaHei;
+            font-weight: bold;
+            color: #222222;
+          }
+          .del{
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            font-family: MicrosoftYaHei;
+            color: #FF6655;
+            cursor: pointer;
+            img{
+              width: 12px;
+              height: 12px;
+              margin-right: 3px;
+            }
+          }
+        }
+        .content-list{
+          height: 402px;
+          background: #FFFFFF;
+          border: 1px solid #E4E4E4;
+          border-top: none;
+          box-sizing: border-box;
+          width: 100%;
+          .checkboxWrapper{
+            width: 100%;
+            height: 400px;
+            overflow: auto;
+            &::-webkit-scrollbar {
+              width: 5px;
+              height: 5px;
+            }
+            &::-webkit-scrollbar-thumb {
+              background-color: #E5E5E5;
+              border-radius: 5px;
+            }
+            &::-webkit-scrollbar-track {
+              background-color: #fefefe;
+            }
+            .checkItem{
+              display: block;
+              padding: 0 20px;
+              box-sizing: border-box;
+              height: 34px;
+              line-height: 34px;
+              background: #fff;
+            }
+          }
+          .list-wra{
+            width: 100%;
+            height: 400px;
+            overflow: auto;
+            &::-webkit-scrollbar {
+              width: 5px;
+              height: 5px;
+            }
+            &::-webkit-scrollbar-thumb {
+              background-color: #E5E5E5;
+              border-radius: 5px;
+            }
+            &::-webkit-scrollbar-track {
+              background-color: #fefefe;
+            }
+            .lineItem{
+              padding: 0 20px;
+              box-sizing: border-box;
+              height: 34px;
+              line-height: 34px;
+              background: #fff;
+              border-radius: 2px;
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              &:hover{
+                background: #F8F9FA;
+              }
+              .moveTit{
+                font-size: 13px;
+                font-family: MicrosoftYaHei;
+                color: #333333;
+                display: flex;
+                align-items: center;
+                cursor: pointer;
+                img{
+                  width: 12px;
+                  height: 12px;
+                  margin-right: 3px;
+                }
+              }
+              .sDel{
+                width: 12px;
+                height: 12px;
+                cursor: pointer;
+              }
+            }
+          }
         }
       }
-
-      .con {
-        flex: 1;
-        font-size: 12px;
-        font-family: SourceHanSansSC, SourceHanSansSC;
-        font-weight: 400;
+    }
+    .sortWra{
+      display: flex;
+      align-items: center;
+      margin-top: 15px;
+      .label{
+        font-size: 13px;
+        font-family: MicrosoftYaHei, MicrosoftYaHei;
+        font-weight: bold;
         color: #222222;
+        width: 100px;
       }
     }
-
     .footer {
       text-align: right;
-      margin-top: 15px;
-
+      margin-top: 50px;
       .btn {
-        width: 80px;
+        width: 120px;
       }
     }
   }

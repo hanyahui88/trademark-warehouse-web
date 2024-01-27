@@ -1091,7 +1091,7 @@
     <batch-attr-dia :show-visible="showBatchAttrDiaVisible" :id-str-list="idStrList" :batch-type="batchType" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-attr-dia>
 
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
-    <batch-export-dia :show-visible="showBatchExportDiaVisible" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
+    <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
   </div>
 </template>
 <script>

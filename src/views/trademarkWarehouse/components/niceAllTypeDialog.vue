@@ -158,7 +158,8 @@ import {
     padding: 1px;
     font-size: 12px;
     color: #666;
-    margin-left: 12px;
+    margin-left: 15px;
+    margin-top: 15px;
     width: 960px;
     li {
       float: left;
@@ -194,7 +195,7 @@ import {
     margin-top: 15px;
     display: flex;
     justify-content: flex-end;
-    padding: 10px;
+    padding: 10px 15px;
     border-top: 1px solid #E5E5E5;
     .resetBtn{
       display: inline-block;

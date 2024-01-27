@@ -270,7 +270,7 @@
           path: `/otherData`,
           query: {
             idStr: row.idStr,
-            agencyId: this.roleIdStr,
+            checkId: this.roleIdStr,
             othersTree: this.othersTree,
             queryType: 2,
             userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',

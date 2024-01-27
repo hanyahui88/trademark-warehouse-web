@@ -271,6 +271,10 @@ export default class BaseRequest {
     let queryParam = Object.assign({}, baseParam, params)
     return this.http.post(url, queryParam, config);
   }
+  postNoStore(url, params = {}, config = {}) {
+    let queryParam = Object.assign({}, {}, params)
+    return this.http.post(url, queryParam, config);
+  }
   postPdf(url, params = {}, config = {
     responseType: 'blob'
   }) {

@@ -79,6 +79,7 @@
       async getDepartmentDataTree() {
         this.belongLabelLoading = true;
         let params = {
+          menuCode: this.idStr,
           queryType: Number(this.queryType),
           userIde: this.userIde,
           userName: this.userName,

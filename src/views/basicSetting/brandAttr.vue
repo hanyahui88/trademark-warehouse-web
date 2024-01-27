@@ -23,11 +23,11 @@
           </el-tooltip>
         </template>
         <template slot-scope="scope">
-          <div v-if="scope.row.status == '0'" class="showStatus show" @click="hide(scope.row)">
+          <div v-if="scope.row.status == '1'" class="showStatus show" @click="hide(scope.row)">
             <img src="@/assets/images/common/open.png" alt="" />
             展示中
           </div>
-          <div v-if="scope.row.status == '1'" class="showStatus hide" @click="show(scope.row)">
+          <div v-if="scope.row.status == '0'" class="showStatus hide" @click="show(scope.row)">
             <img src="@/assets/images/common/close.png" alt="" />
             已隐藏
           </div>
@@ -206,7 +206,7 @@
         }
         this.baseAttr = {
           idStr: item.idStr,
-          status: '1'
+          status: '0'
         }
       },
       show(item) {
@@ -217,7 +217,7 @@
         }
         this.baseAttr = {
           idStr: item.idStr,
-          status: '0'
+          status: '1'
         }
       },
     },

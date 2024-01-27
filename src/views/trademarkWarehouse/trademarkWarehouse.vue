@@ -2398,6 +2398,10 @@ let CHECKED_CON_MAP = new Map();
           this.$message.warning('请选择要操作的数据');
           return
         }
+        if (this.multipleSelection1.length > 300) {
+          this.$message.warning('最多选择300个商标');
+          return;
+        }
         this.showBatchExportDiaVisible = true;
       },
       // 历史筛选条件

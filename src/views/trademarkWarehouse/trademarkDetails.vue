@@ -31,7 +31,7 @@
           <div class="top">
             <el-descriptions title="" :column="3">
               <el-descriptions-item label="商标类别">{{detailObj.intClsName }}
-                <span class="brandTypeId">{{detailObj.regNo }}></span>
+                <span class="brandTypeId" @click="goodsDetail(detailObj.encryptionKey)">{{detailObj.regNo }}></span>
               </el-descriptions-item>
 
               <el-descriptions-item label="申请人名">{{detailObj.applicantName }}
@@ -102,8 +102,8 @@
               " alt="" />
               <div class="upload-hove-loading">
                 <p @click="onPreview('eCert')">查看</p>
-                <p @click="againUpload('eCert')">下载</p>
-                <p @click="onDelete('eCert')">重传</p>
+                <p @click="downLoadFile('eCert')">下载</p>
+                <p @click="againUpload('eCert')">重传</p>
               </div>
             </div>
           </div>
@@ -136,8 +136,8 @@
               " alt="" />
               <div class="upload-hove-loading">
                 <p @click="onPreview('pCert')">查看</p>
-                <p @click="againUpload('pCert')">下载</p>
-                <p @click="onDelete('pCert')">重传</p>
+                <p @click="downLoadFile('pCert')">下载</p>
+                <p @click="againUpload('pCert')">重传</p>
               </div>
             </div>
           </div>
@@ -234,8 +234,8 @@
                 " alt="" />
               <div class="upload-hove-loading">
                 <p @click="onPreview('designSketch')">查看</p>
-                <p @click="againUpload('designSketch')">下载</p>
-                <p @click="onDelete('designSketch')">重传</p>
+                <p @click="downLoadFile('designSketch')">下载</p>
+                <p @click="againUpload('designSketch')">重传</p>
               </div>
             </div>
           </div>
@@ -268,8 +268,8 @@
                 " alt="" />
               <div class="upload-hove-loading">
                 <p @click="onPreview('appEffect')">查看</p>
-                <p @click="againUpload('appEffect')">下载</p>
-                <p @click="onDelete('appEffect')">重传</p>
+                <p @click="downLoadFile('appEffect')">下载</p>
+                <p @click="againUpload('appEffect')">重传</p>
               </div>
             </div>
           </div>
@@ -297,6 +297,7 @@
 </template>
 
 <script>
+  import store from "@/store/index";
   import {
     getWarehouseById,
     getAttachmentListByWarehouseId,
@@ -310,7 +311,6 @@
     data() {
       return {
         detailObj: {},
-        fileObj: [],
         reverse: true,
         belongLabelLoading: false,
         activeTab: '1',
@@ -346,7 +346,21 @@
         await getAttachmentListByWarehouseId({
           warehouseId: this.$route.query.brandId
         }).then(res => {
-          this.fileObj = res.data;
+          res.data.forEach(element => {
+            if (element.attachmentType == '1') {
+              this.appEffect = element.attachmentUrl;
+              this.applicantData['appEffect'] = element.attachmentUrl;
+            } else if (element.attachmentType == '2') {
+              this.designSketch = element.attachmentUrl;
+              this.applicantData['designSketch'] = element.attachmentUrl;
+            } else if (element.attachmentType == '5') {
+              this.eCert = element.attachmentUrl;
+              this.applicantData['eCert'] = element.attachmentUrl;
+            } else if (element.attachmentType == '6') {
+              this.pCert = element.attachmentUrl;
+              this.applicantData['pCert'] = element.attachmentUrl;
+            }
+          });
         })
       },
       // 上传成功回调PDF
@@ -401,6 +415,12 @@
           }
         })
       },
+      goodsDetail(encryptionKey) {
+        let userId = store.state.userInfo.warehouseLoginInfoOffice.userId || ''
+        let url =
+          `https://so.quandashi.com/silent?userIde=${userId}&source=1&callback=https://so.quandashi.com/goodsDetail?detailId=${encryptionKey}`
+        window.open(url, "_blank");
+      },
       // 上传限制PDF JPG 2
       beforeAvatarPJUpload(file) {
         let isPDF = "";
@@ -435,9 +455,41 @@
         }
       },
       // 删除
-      onDelete(name) {
-        let self = this;
-        self.applicantData[name] = "";
+      downLoadFile(type) {
+        let filename = ''
+        let url =
+          this.applicantData[type].indexOf("http://") > -1 ||
+          this.applicantData[type].indexOf("https://") > -1 ?
+          this.applicantData[type] :
+          this.imgBaseUrl + this.applicantData[type];
+        switch (type) {
+          case 'eCert':
+            filename = '电子版注册证';
+            break;
+          case 'pCert':
+            filename = '纸质版注册证';
+            break;
+          case 'designSketch':
+            filename = '图样效果图';
+            break;
+          case 'appEffect':
+            filename = '应用效果图';
+            break;
+          default:
+            break;
+        }
+        fetch(url)
+          .then(response => response.blob()) // 获取Blob对象
+          .then(blob => {
+            const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
+            const link = document.createElement('a'); // 创建a标签
+            link.href = objectUrl;
+            link.download = filename; // 设置下载的文件名
+            document.body.appendChild(link); // 将a标签添加到DOM中
+            link.click(); // 触发点击事件，开始下载
+            document.body.removeChild(link); // 下载完成后移除a标签
+          })
+          .catch(error => console.error(error));
       },
       // 重新上传
       againUpload(name) {
@@ -451,6 +503,9 @@
         } else {
           return 0;
         }
+      },
+      openFile(url) {
+        window.open(url, "_blank");
       },
     },
   };

@@ -134,3 +134,18 @@
   background-color: #fff4eb;
   color: #FF7200;
 }
+
+/*滑动条*/
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #fefefe;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #EBECED;
+  border-radius: 4px;
+}

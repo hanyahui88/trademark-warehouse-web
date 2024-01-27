@@ -140,13 +140,14 @@
       },
       closeWindow() {
         let idStrArr = []
+        console.log(this.selectedRows);
         this.selectedRows.forEach(element => {
           if (element) {
             idStrArr.push(element)
           }
         });
         localStorage.setItem('sendUserList', JSON.stringify(idStrArr));
-        window.close();
+        // window.close();
       }
     },
   }

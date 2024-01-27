@@ -50,7 +50,7 @@
           <el-button type="primary" @click="addEmployee()" icon="el-icon-plus">添加员工</el-button>
         </div>
       </div>
-      <el-table height="calc(100% - 30px)" :data="tableData" style="width: 100%" @selection-change="handleSelectionChange" stripe
+      <el-table height="calc(100% - 30px)" :data="tableData" @selection-change="handleSelectionChange" stripe
         :default-sort="{ prop: 'date', order: 'descending' }">
         <el-table-column type="selection" width="55">
         </el-table-column>

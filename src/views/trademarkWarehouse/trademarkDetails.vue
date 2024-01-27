@@ -280,12 +280,15 @@
           style="display: inline-block;font-size: 14px;font-weight: bold;color: #373737;line-height: 20px;margin-bottom: 16px;">操作记录</span>
         <div class="operationRecords">
           <el-timeline>
-            <el-timeline-item v-for="(item, index) in [1,1,1,1,1,,1,11,,1,1,1,1,1,1,1,1,1,1]" :key="index"
-              timestamp="2024-01-01 15:33:46" placement="top">
+            <el-timeline-item v-for="(item, index) in loglist" :key="index"
+              :timestamp="item.createTime" placement="top">
               <div style="display: flex;">
-                <span class="source">平台</span>
+                <span class="source">
+                  <span v-if="item.roleName.length>0">{{ item.roleName }} - </span>
+                  <span>{{ item.operatorName }}</span>
+                </span>
                 <el-tooltip class="item" effect="light" :content="detailObj.scope" placement="top-start">
-                  <span class="info">修改了商标状态为【下架】，原因：交易成交修改了商标状态为【下架】，原因：交易成交</span>
+                  <span class="info">{{ item.content }}</span>
                 </el-tooltip>
               </div>
             </el-timeline-item>
@@ -302,6 +305,7 @@
     getWarehouseById,
     getAttachmentListByWarehouseId,
     saveAttachment,
+    getOperateLoglist
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
   import _validate from "@/utils/js/validate.js";
   import {
@@ -330,6 +334,7 @@
     },
     mounted() {
       this.getWarehouseById();
+      this.getOperateLoglist();
       this.getAttachmentListByWarehouseId();
     },
     methods: {
@@ -340,6 +345,13 @@
         }).then(res => {
           this.detailObj = res.data;
           this.belongLabelLoading = false;
+        })
+      },
+      async getOperateLoglist() {
+        await getOperateLoglist({
+          warehouseId: this.$route.query.brandId
+        }).then(res => {
+          this.loglist = res.data;
         })
       },
       async getAttachmentListByWarehouseId() {

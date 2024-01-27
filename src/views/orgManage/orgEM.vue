@@ -7,7 +7,8 @@
       <el-tree class="tree" :data="treeData" :props="{ label: 'name' }" :filter-node-method="filterNode" node-key="id"
         ref="tree" highlight-current default-expand-all :expand-on-click-node="false" @node-click="handleNodeClick">
         <span class="custom-tree-node" slot-scope="{ node, data }">
-          <el-tooltip v-if="node.label.length > 6" class="item" effect="light" :content="node.label" placement="top-start">
+          <el-tooltip v-if="node.label.length > 6" class="item" effect="light" :content="node.label"
+            placement="top-start">
             <span class="nodeLabel">{{ node.label }}</span>
           </el-tooltip>
           <span v-else class="nodeLabel">{{ node.label }}</span>
@@ -653,7 +654,7 @@
   }
 
   .sidebar {
-    width: 20%;
+    width: 260px;
     background-color: #fff;
     padding: 10px;
     box-sizing: border-box;
@@ -749,6 +750,7 @@
 
   .main-content {
     flex: 1;
+    width: calc(100% - 260px);
     padding: 10px;
     box-sizing: border-box;
 

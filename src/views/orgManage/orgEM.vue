@@ -4,11 +4,10 @@
     <div class="sidebar">
       <el-input style="display: inline-block;margin-bottom: 20px;" placeholder="输入组织关键字" v-model="filterText">
       </el-input>
-      <el-tree :data="treeData" :props="{ label: 'name' }" :filter-node-method="filterNode" node-key="id" ref="tree"
-        highlight-current default-expand-all :expand-on-click-node="false" @node-click="handleNodeClick">
+      <el-tree class="tree" :data="treeData" :props="{ label: 'name' }" :filter-node-method="filterNode" node-key="id"
+        ref="tree" highlight-current default-expand-all :expand-on-click-node="false" @node-click="handleNodeClick">
         <span class="custom-tree-node" slot-scope="{ node, data }">
-          <el-tooltip v-if="node.label.length > 6" class="item" effect="light" :content="node.label"
-            placement="top-start">
+          <el-tooltip v-if="node.label.length > 6" class="item" effect="light" :content="node.label" placement="top-start">
             <span class="nodeLabel">{{ node.label }}</span>
           </el-tooltip>
           <span v-else class="nodeLabel">{{ node.label }}</span>
@@ -31,7 +30,7 @@
           已选：{{ allParentNames }}
         </div>
         <div class="tool">
-          <el-input placeholder="请输入员工姓名/登录账号" @change="goSearch" v-model="tabelSearchText" @focus.stop="inputHover"
+          <el-input placeholder="请输入员工姓名/账号/邮箱" @change="goSearch" v-model="tabelSearchText" @focus.stop="inputHover"
             clearable suffix-icon="el-icon-search">
           </el-input>
           <div v-if="hisSearchRecFlag&& hisSearchitem.length" class="hisSearchRec">
@@ -51,7 +50,7 @@
           <el-button type="primary" @click="addEmployee()" icon="el-icon-plus">添加员工</el-button>
         </div>
       </div>
-      <el-table height="100%" :data="tableData" style="width: 100%" @selection-change="handleSelectionChange" stripe
+      <el-table height="calc(100% - 30px)" :data="tableData" style="width: 100%" @selection-change="handleSelectionChange" stripe
         :default-sort="{ prop: 'date', order: 'descending' }">
         <el-table-column type="selection" width="55">
         </el-table-column>
@@ -93,7 +92,9 @@
             ]">
             <el-input type="password" v-model="addEmployeeForm.confirmPassword"></el-input>
           </el-form-item>
-          <el-form-item label="邮箱：">
+          <el-form-item label="邮箱：" prop="email" :rules="[
+            { type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] },
+          ]">
             <el-input v-model="addEmployeeForm.email"></el-input>
           </el-form-item>
           <el-form-item label="所属部门：" :rules="[
@@ -648,7 +649,7 @@
 
   .container {
     display: flex;
-    height: calc(100vh - 110px);
+    height: calc(100vh - 80px);
   }
 
   .sidebar {
@@ -656,6 +657,13 @@
     background-color: #fff;
     padding: 10px;
     box-sizing: border-box;
+
+    .tree {
+      display: inline-block;
+      height: calc(100% - 80px);
+      width: 100%;
+      overflow-y: auto;
+    }
 
     .custom-tree-node {
       flex: 1;

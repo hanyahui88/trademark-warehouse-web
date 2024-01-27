@@ -3,18 +3,24 @@
     <div class="container">
       <!-- 左侧菜单组件 -->
       <div class="menu">
-        <div>
+        <div style="height: 100%;">
           <el-input placeholder="请输入员工姓名/登录账号" @change="remoteMethod" v-model="searchValue" clearable
-            suffix-icon="el-icon-search">
+            suffix-icon="el-icon-search" style="margin-bottom: 10px;display: inline-block;">
           </el-input>
-          <el-menu :default-active="defaultActive" class="el-menu-vertical-demo" @select="handleSelect">
-            <el-menu-item :index="item.userIdStr" v-for="(item, index) in userPageList" :key="index">
-              <div class="staffItem">
-                <span class="name">{{ item.name }}</span>
-                <span class="phone">{{ item.phone }}</span>
-              </div>
-            </el-menu-item>
-          </el-menu>
+          <div style="height: 100%;overflow-y: auto;">
+            <el-menu :default-active="defaultActive" class="el-menu-vertical-demo" @select="handleSelect">
+              <el-menu-item :index="item.userIdStr" v-for="(item, index) in userPageList" :key="index">
+                <div class="staffItem">
+                  <el-tooltip v-if="item.name.length > 5" class="item" effect="light" :content="item.name"
+                    placement="top-start">
+                    <span class="name">{{ item.name }}</span>
+                  </el-tooltip>
+                  <span v-if="item.name.length <= 5" class="name">{{ item.name }}</span>
+                  <span class="phone">{{ item.phone }}</span>
+                </div>
+              </el-menu-item>
+            </el-menu>
+          </div>
         </div>
       </div>
       <!-- 右侧二级勾选框组件 -->
@@ -349,12 +355,23 @@
           justify-content: space-around;
           align-items: center;
           cursor: pointer;
+
+          .name {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+          }
         }
       }
 
       ::v-deep .el-input,
       ::v-deep .el-input__inner {
         width: 100%;
+        height: 32px;
+      }
+      ::v-deep .el-input__icon{
+        position: relative;
+        bottom: 4px;
       }
     }
 

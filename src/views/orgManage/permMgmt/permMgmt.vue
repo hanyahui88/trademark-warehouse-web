@@ -6,10 +6,14 @@
         <img src="@/assets/images/common/add.png" alt="" />
         添加岗位
       </div>
-      <div>
+      <div style="height: 100%;overflow-y: auto;">
         <el-menu default-active="0" class="el-menu-vertical-demo" @select="handleSelect">
           <el-menu-item :index="String(index)" v-for="(item, index) in menuList" :key="index">
-            <span class="nodeLabel">{{ item.name }}</span>
+            <el-tooltip v-if="item.name.length > 8" class="item" effect="light" :content="item.name"
+              placement="top-start">
+              <span class="nodeLabel">{{ item.name }}</span>
+            </el-tooltip>
+            <span v-if="item.name.length <= 8" class="nodeLabel">{{ item.name }}</span>
             <span class="more" @click.stop="more(item)"></span>
           </el-menu-item>
         </el-menu>
@@ -18,9 +22,9 @@
     <!-- 自定义的右键菜单 -->
     <div v-if="showContextMenu" class="custom-context-menu" :style="menuStyle">
       <ul>
-        <li @click="doSomething('1')">添加组织</li>
-        <li @click="doSomething('2')">编辑组织</li>
-        <li @click="doSomething('3')">删除组织</li>
+        <li @click="doSomething('1')">添加岗位</li>
+        <li @click="doSomething('2')">编辑岗位</li>
+        <li @click="doSomething('3')">删除岗位</li>
       </ul>
     </div>
     <!-- 右侧二级勾选框组件 -->
@@ -75,13 +79,14 @@
     </div>
     <!-- dialog -->
     <!-- 添加岗位 -->
-    <el-dialog title="添加岗位" :visible.sync="addPositionFlag" width="420px" :before-close="handleClose">
+    <el-dialog :title="dialogAdd?'添加岗位':'编辑岗位'" :visible.sync="addPositionFlag" width="420px"
+      :before-close="handleClose">
       <div>
         <el-form ref="form" :model="form" label-width="100px">
           <el-form-item label="岗位名称：" prop="name" :rules="[
             { required: true, message: '岗位名称不能为空', trigger: 'blur' },
           ]">
-            <el-input v-model="form.name"></el-input>
+            <el-input v-model="form.name" maxlength="15" show-word-limit></el-input>
           </el-form-item>
           <el-form-item label="所属组织：">
             <el-select v-model="form.org" placeholder="请选择活动区域">
@@ -133,6 +138,7 @@
     name: 'MenuCheckboxLayout',
     data() {
       return {
+        dialogAdd: true,
         checked: true,
         roleIdStr: '',
         showContextMenu: false,
@@ -155,6 +161,7 @@
           name: '',
           org: '',
         },
+        zyzcId: '',
         tableData: [],
         tree: [],
         othersTree: [],
@@ -191,6 +198,7 @@
           queryType: 1
         }).then(res => {
           this.departmentList = this.extractIdsAndNames(res.data)
+          this.zyzcId = res.data[0].idStr
           this.form.org = res.data[0].idStr
         })
       },
@@ -229,10 +237,14 @@
       doSomething(action) {
         if (action == 1) {
           this.addPositionFlag = true
-          this.organizationTitle = '添加组织'
+          this.dialogAdd = true
+          this.organizationTitle = '添加岗位'
+          delete this.checkData.idStr
+          this.form.name = ''
         } else if (action == 2) {
+          this.dialogAdd = false
           this.addPositionFlag = true
-          this.organizationTitle = '编辑组织'
+          this.organizationTitle = '编辑岗位'
         } else if (action == 3) {
           this.delOrganizationFlag = true
         }
@@ -318,6 +330,7 @@
       },
       addPosition() {
         this.addPositionFlag = true;
+        this.dialogAdd = true
       },
       more(data) {
         this.menuPosition.x = event.clientX;
@@ -330,7 +343,7 @@
       handleClose() {
         this.form = {
           name: '',
-          org: '',
+          org: this.zyzcId,
         }
         this.addPositionFlag = false
       },
@@ -374,6 +387,7 @@
         if (localStorage.getItem('sendUserList')) {
           let userList = localStorage.getItem('sendUserList')
           if (userList && userList.length > 0) {
+            console.log(this.saveData.dataList);
             this.saveData.dataList.forEach(element => {
               if (element.code == this.otherDataId) {
                 element.userList = JSON.parse(userList)

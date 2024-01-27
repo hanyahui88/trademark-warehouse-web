@@ -209,12 +209,16 @@
         });
         if (res) {
           this.tree = []
-          res.data.menuList.forEach(element => {
-            this.tree.push(element.idStr)
-          });
-          res.data.dataPermissionList.forEach(element => {
-            this.othersTree = element.userIdList
-          });
+          if (res.data.menuList.length > 0) {
+            res.data.menuList.forEach(element => {
+              this.tree.push(element.idStr)
+            });
+          }
+          if (res.data.dataPermissionList.length > 0) {
+            res.data.dataPermissionList.forEach(element => {
+              this.othersTree = element.userIdList
+            });
+          }
           this.saveData['menuIdList'] = this.tree
           this.$emit('changeLoading', false)
         }
@@ -245,11 +249,18 @@
               userList: this.othersTree
             })
           } else {
+            this.saveData['dataList'] = []
             this.saveData.dataList = [{
               code: row.idStr,
               userList: this.othersTree
             }]
           }
+        } else {
+          this.saveData['dataList'] = []
+          this.saveData.dataList = [{
+            code: row.idStr,
+            userList: this.othersTree
+          }]
         }
         this.$emit('treeChangeFn', true)
         const {
@@ -272,6 +283,7 @@
         if (localStorage.getItem('sendUserList')) {
           let userList = localStorage.getItem('sendUserList')
           if (userList && userList.length > 0) {
+            console.log(this.saveData);
             this.saveData.dataList.forEach(element => {
               if (element.code == this.otherDataId) {
                 element.userList = JSON.parse(userList)
@@ -369,7 +381,8 @@
         width: 100%;
         height: 32px;
       }
-      ::v-deep .el-input__icon{
+
+      ::v-deep .el-input__icon {
         position: relative;
         bottom: 4px;
       }

@@ -104,11 +104,11 @@ import {
           pageSize: 500,
           pageNo: 1,
           departmentId: this.checkTree.idStr,
-          userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
-          userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
-          userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || '',
-          agencyId: localStorage.getItem('storageWhAgencyId') || '',
-          agencyName: localStorage.getItem('storageWhAgencyName') || '',
+          userIde: this.userIde,
+          userName: this.userName,
+          userPhone: this.userPhone,
+          agencyId: this.agencyId,
+          agencyName: this.agencyName,
         }).then(res => {
           this.tableData = res.data.records
           if (this.selectedRows) {

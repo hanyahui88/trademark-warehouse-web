@@ -90,6 +90,7 @@
 </template>
 
 <script>
+  import store from "@/store/index";
   import {
     getUserPageList,
   } from '@/apis/basicSetting/basicSetting';
@@ -272,6 +273,11 @@
             agencyId: this.roleIdStr,
             othersTree: this.othersTree,
             queryType: 2,
+            userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
+            userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
+            userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || '',
+            agencyId: localStorage.getItem('storageWhAgencyId') || '',
+            agencyName: localStorage.getItem('storageWhAgencyName') || '',
           }
         });
         window.open(href, "_blank",

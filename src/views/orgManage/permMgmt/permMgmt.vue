@@ -356,20 +356,20 @@
         if (this.othersTree.length > 0) {
           if (this.saveData['dataList'] && this.saveData['dataList'].length > 0) {
             this.saveData.dataList.push({
-              code: row.idStr,
+              code: row.code,
               userList: this.othersTree
             })
           } else {
             this.saveData['dataList'] = []
             this.saveData.dataList = [{
-              code: row.idStr,
+              code: row.code,
               userList: this.othersTree
             }]
           }
         } else {
           this.saveData['dataList'] = []
           this.saveData.dataList = [{
-            code: row.idStr,
+            code: row.code,
             userList: this.othersTree
           }]
         }

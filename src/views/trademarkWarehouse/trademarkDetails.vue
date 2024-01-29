@@ -85,7 +85,7 @@
                 );
               }
             " :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
-              :data="{ type: 5, fileSize: 0 }">
+              :data="{ type: 1, fileSize: 0 }">
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
@@ -119,7 +119,7 @@
                 );
               }
             " :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
-              :data="{ type: 5, fileSize: 0 }">
+              :data="{ type: 1, fileSize: 0 }">
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
@@ -217,7 +217,7 @@
                   );
                 }
               " :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
-              :data="{ type: 5, fileSize: 0 }">
+              :data="{ type: 1, fileSize: 0 }">
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
@@ -251,7 +251,7 @@
                   );
                 }
               " :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
-              :data="{ type: 5, fileSize: 0 }">
+              :data="{ type: 1, fileSize: 0 }">
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
@@ -315,7 +315,7 @@
     data() {
       return {
         detailObj: {},
-        reverse: true,
+        reverse: false,
         belongLabelLoading: false,
         activeTab: '1',
         applicantData: {},
@@ -334,8 +334,11 @@
     },
     mounted() {
       this.getWarehouseById();
-      this.getOperateLoglist();
       this.getAttachmentListByWarehouseId();
+      this.getOperateLoglist();
+      setInterval(() => {
+        this.getOperateLoglist();
+      }, 5000);
     },
     methods: {
       async getWarehouseById() {
@@ -459,15 +462,16 @@
         }
         const isLt2M = file.size / 1024 / 1024 < 2;
         return new Promise((resolve, reject) => {
-          if (!isPDF) {
-            this.$message.error("上传文件只能是 PDF或JPG 格式!");
-            reject();
-          } else if (!isLt2M) {
-            this.$message.error("上传文件大小不能超过 2MB!");
-            reject();
-          } else {
-            resolve();
-          }
+          // if (!isPDF) {
+          //   this.$message.error("上传文件只能是 PDF或JPG 格式!");
+          //   reject();
+          // } else if (!isLt2M) {
+          //   this.$message.error("上传文件大小不能超过 2MB!");
+          //   reject();
+          // } else {
+          //   resolve();
+          // }
+          resolve();
         });
       },
       // 预览

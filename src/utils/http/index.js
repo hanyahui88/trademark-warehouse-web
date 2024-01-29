@@ -68,8 +68,8 @@ export default class BaseRequest {
         let whTokenName = base.localStorageGet("whTokenName");
         let qds_version_id = base.getCookie('qds_version_id');
         config.headers["ip"] = localStorage.getItem("IP_CITY");
-        if (whTokenName != "") {
-          config.headers['whTokenName'] = whTokenValue;
+        if (whTokenValue != "") {
+          config.headers['token'] = whTokenValue;
         }
         if (qds_version_id && qds_version_id != "" && qds_version_id != undefined) {
           config.headers['qds_version_id'] = 'v2';
@@ -112,7 +112,7 @@ export default class BaseRequest {
             historyExpiredQdsToken.pop();
           }
           let expiredObj = {
-            token: localStorage.getItem("whTokenValue") && JSON.parse(localStorage.getItem("whTokenValue")).ldata || response.config.data && (JSON.parse(response.config.data)).whTokenValue || '',
+            token: localStorage.getItem("whTokenValue") && JSON.parse(localStorage.getItem("whTokenValue")).ldata || response.config.data && (JSON.parse(response.config.data))['token'] || '',
             userId: uid,
             timeStamp: time
           };

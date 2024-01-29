@@ -4,7 +4,7 @@
       <img src="@/assets/images/common/addA.png" alt="" />
       添加
     </el-button>
-    <el-table class="tableInfo" :data="tableData">
+    <el-table class="tableInfo" :data="tableData" height="100%">
       <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
       <el-table-column prop="name" label="名称"></el-table-column>
       <el-table-column prop="departmentNames" label="负责部门"></el-table-column>
@@ -28,9 +28,7 @@
             <el-input v-model="editRepositoryForm.name" placeholder="请输入15字以内" maxlength="15" show-word-limit>
             </el-input>
           </el-form-item>
-          <el-form-item label="所属部门：" prop="department" :rules="[
-            { required: true, message: '所属部门不能为空', trigger: 'blur' },
-          ]">
+          <el-form-item label="所属部门：">
             <el-select v-model="editRepositoryForm.department" multiple placeholder="请选择活动区域">
               <el-option v-for="(item, index) in depList" :key="index" :label="item.name" :value="item.idStr">
               </el-option>
@@ -185,6 +183,8 @@
   @import '@/assets/scss/elementSelf.scss';
 
   .fontLibProp {
+    height: calc(100% - 20px);
+
     .tableAdd {
       float: right;
 

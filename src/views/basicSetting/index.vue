@@ -14,8 +14,10 @@
       </el-menu>
     </div>
     <div class="basicSettingTable">
-      <basic-setting v-if="active == '1' && rolePermissionList.some(obj => obj.code == 'brand_wh_base_attr')"></basic-setting>
-      <belong-label v-if="active == '2' && rolePermissionList.some(obj=>obj.code=='brand_wh_base_label')"></belong-label>
+      <basic-setting v-if="active == '1' && rolePermissionList.some(obj => obj.code == 'brand_wh_base_attr')">
+      </basic-setting>
+      <belong-label v-if="active == '2' && rolePermissionList.some(obj=>obj.code=='brand_wh_base_label')">
+      </belong-label>
       <font-libprop v-if="active == '3' && rolePermissionList.some(obj=>obj.code=='brand_wh_base_son')"></font-libprop>
     </div>
   </div>
@@ -73,6 +75,7 @@
       background-color: #fff;
       flex-shrink: 0;
       padding-top: 12px;
+      box-sizing: border-box;
 
       .el-menu-item {
         height: 34px;

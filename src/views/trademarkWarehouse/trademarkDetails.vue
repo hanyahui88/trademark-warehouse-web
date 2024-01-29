@@ -325,7 +325,7 @@
         pCert: '',
         designSketch: '',
         appEffect: '',
-        loglistkey:1
+        loglistkey: 1
       };
     },
     computed: {
@@ -337,9 +337,6 @@
       this.getWarehouseById();
       this.getAttachmentListByWarehouseId();
       this.getOperateLoglist();
-      setInterval(() => {
-        this.getOperateLoglist();
-      }, 5000);
     },
     methods: {
       async getWarehouseById() {
@@ -421,6 +418,9 @@
         } else {
           self.$message.warning(res.subMessage);
         }
+        setTimeout(() => {
+          this.getOperateLoglist();
+        }, 5000);
         self.$refs[name].clearFiles();
       },
       async save(params) {
@@ -438,8 +438,7 @@
         if (
           encryptionKey &&
           (location.hostname == "localhost" ||
-            location.hostname == "test-by.ipjy365.com" ||
-            location.hostname == "apre-by.ipjy365.com")
+            location.hostname == "apre-wh.quandashi.com")
         ) {
           if (ref.indexOf('qianjianjihua') > -1) {
             href = "https://apre-client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey

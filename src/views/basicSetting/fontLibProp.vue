@@ -29,7 +29,7 @@
             </el-input>
           </el-form-item>
           <el-form-item label="所属部门：">
-            <el-select v-model="editRepositoryForm.department" multiple placeholder="请选择活动区域">
+            <el-select class="fontDep" v-model="editRepositoryForm.department" multiple placeholder="请选择活动区域">
               <el-option v-for="(item, index) in depList" :key="index" :label="item.name" :value="item.idStr">
               </el-option>
             </el-select>
@@ -204,5 +204,15 @@
 
   .el-select {
     width: 100%;
+  }
+
+  ::v-deep .fontDep {
+    .el-input {
+      display: inline;
+    }
+
+    .el-input__icon {
+      display: none;
+    }
   }
 </style>

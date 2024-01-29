@@ -65,6 +65,7 @@
   #basicSetting {
     height: calc(100vh - 110px);
     display: flex;
+    background-color: #fff;
     flex-direction: row;
     font-size: 12px;
 
@@ -76,6 +77,7 @@
       flex-shrink: 0;
       padding-top: 12px;
       box-sizing: border-box;
+      border-right: 1px solid #e6e6e6;
 
       .el-menu-item {
         height: 34px;

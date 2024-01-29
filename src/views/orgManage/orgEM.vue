@@ -652,6 +652,7 @@
   .container {
     display: flex;
     height: calc(100vh - 80px);
+    background-color: #ffff;
   }
 
   .sidebar {
@@ -659,6 +660,7 @@
     background-color: #fff;
     padding: 10px;
     box-sizing: border-box;
+    border-right: 1px solid #e6e6e6;
 
     .tree {
       display: inline-block;

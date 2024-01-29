@@ -36,7 +36,7 @@
     getDepartmentDataTreeNoStore
   } from '@/apis/orgManage/orgManage';
   import {
-    getUserPageList,
+    getUserPageListNoStore,
   } from '@/apis/basicSetting/basicSetting';
   export default {
     name: '',
@@ -118,7 +118,7 @@
       },
       async getUserPageList() {
         this.belongLabelLoading = true;
-        await getUserPageList({
+        await getUserPageListNoStore({
           pageSize: 500,
           pageNo: 1,
           departmentId: this.checkTree.idStr,

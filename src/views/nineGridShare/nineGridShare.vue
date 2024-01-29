@@ -680,7 +680,7 @@
       goBrandInfo(curBrand) {
         let brandInfoPage =
           `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.id}`;
-        window.open(brandInfoPage, '', 'width=1300, height=830');
+        window.open(brandInfoPage, '_blank', 'width=1300, height=830,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
       delCur(index, type, allIdx) {
         if (type == 'single') {

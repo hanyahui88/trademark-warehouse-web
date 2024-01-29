@@ -2651,7 +2651,7 @@ let CHECKED_CON_MAP = new Map();
 
       goBrandInfo(curBrand) {
         let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.idStr}`;
-        window.open(brandInfoPage, '', 'width=1300, height=830');
+        window.open(brandInfoPage, '_blank', 'width=1300, height=830,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
 
       showUpload(type){
@@ -2683,7 +2683,7 @@ let CHECKED_CON_MAP = new Map();
         })
         this.$store.commit(`warehouse/${type.SET_SELECTED_BRAND_ARR}`, checkedBrandArr);
         let nineGridPage = `${location.protocol}//${location.host}/nineGridShare`;
-        window.open(nineGridPage, '', 'width=1350, height=830');
+        window.open(nineGridPage, '_blank', 'width=1350, height=830,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
     },
   }

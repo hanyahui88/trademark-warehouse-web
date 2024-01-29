@@ -86,7 +86,6 @@ export default {
   watch: {
     selLnArr: {
       handler(newVal, oldVal) {
-        console.log(newVal);
         this.selTmpList = [];
         if (newVal.length > 0) {
           newVal.forEach(val=>{
@@ -151,7 +150,6 @@ export default {
         this.$message.warning('批量添加商标标签单次最多12个');
         return
       }
-      console.log(this.selTmpList);
       this.loading = true;
       addLabel({idStrList: this.idStrList, labelIds: this.selLnArr}).then(res=>{
         this.loading = false;

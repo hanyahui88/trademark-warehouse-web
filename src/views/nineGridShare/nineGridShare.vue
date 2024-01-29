@@ -336,6 +336,7 @@
   import Html2Canvas from "html2canvas";
   import JSZip from "jszip";
   import FileSaver from "file-saver";
+  import base from '@/utils/js/base';
   export default {
     components: {
       singleUpload
@@ -665,8 +666,6 @@
       }
     },
     mounted() {
-      console.log(this.userInfo);
-      console.log(this.selectBrandArr);
       this.brokerInfo = {
         name: this.userInfo.userName,
         phone: this.userInfo.userPhone,
@@ -679,7 +678,7 @@
       // 去商标详情页面
       goBrandInfo(curBrand) {
         let brandInfoPage =
-          `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.id}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${localStorage.getItem('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
+          `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.id}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
         window.open(brandInfoPage, '_blank', 'width=1300, height=830,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
       delCur(index, type, allIdx) {
@@ -783,7 +782,6 @@
               item.qdsLogoUrlOrigin,
               this.picShareParams.imgBgColor,
               imgData => {
-                console.log(imgData);
               }
             );
           });
@@ -806,7 +804,6 @@
               item.qdsLogoUrlOrigin,
               this.picShareParams.imgBgColor,
               imgData => {
-                console.log(imgData);
               }
             );
           });

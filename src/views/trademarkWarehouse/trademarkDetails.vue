@@ -325,7 +325,7 @@
         pCert: '',
         designSketch: '',
         appEffect: '',
-        loglistkey:1
+        loglistkey: 1
       };
     },
     computed: {
@@ -337,9 +337,6 @@
       this.getWarehouseById();
       this.getAttachmentListByWarehouseId();
       this.getOperateLoglist();
-      setInterval(() => {
-        this.getOperateLoglist();
-      }, 5000);
     },
     methods: {
       async getWarehouseById() {
@@ -421,6 +418,9 @@
         } else {
           self.$message.warning(res.subMessage);
         }
+        setTimeout(() => {
+          this.getOperateLoglist();
+        }, 5000);
         self.$refs[name].clearFiles();
       },
       async save(params) {

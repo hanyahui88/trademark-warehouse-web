@@ -1578,6 +1578,9 @@ let CHECKED_CON_MAP = new Map();
         if (type == 'containVague') {
           this.vague = "";
           this.iptType = '1';
+          this.checkedConditionObj.hasBrandName = null;
+          this.checkedConditionObj.noHasBrandName = null;
+          this.checkedConditionObj.applicantNames = null;
         }
         if(type=='isEffectPicture'){
           this.checkedConditionObj.isEffectPicture = null;

@@ -170,7 +170,7 @@
             element['idNum'] = num++
           });
           this.tableData = res.data.records
-          this.labelPagination.total = res.data.current
+          this.labelPagination.total = res.data.total
           this.belongLabelLoading = false;
           this.searchName = ''
         })

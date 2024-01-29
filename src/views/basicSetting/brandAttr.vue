@@ -53,8 +53,8 @@
           </el-form-item>
           <el-form-item v-if="!editFlag" label="展示状态：">
             <el-select v-model="editBrandAttrForm.status" placeholder="请选择">
-              <el-option label="展示" value="0"></el-option>
-              <el-option label="隐藏" value="1"></el-option>
+              <el-option label="展示" value="1"></el-option>
+              <el-option label="隐藏" value="0"></el-option>
             </el-select>
           </el-form-item>
         </el-form>
@@ -108,7 +108,7 @@
         tableData: [],
         baseAttr: {
           idStr: '',
-          status: '0'
+          status: '1'
         },
       };
     },
@@ -153,6 +153,10 @@
               this.editBrandAttrFlag = false
               this.getBaseAttrList()
               this.belongLabelLoading = false;
+              this.editBrandAttrForm = {
+                name: '',
+                status: '1'
+              }
             })
           } else {
             return false;

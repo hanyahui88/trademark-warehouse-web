@@ -106,7 +106,6 @@
         }
       },
       traverseTree(node) {
-        console.log("🚀 ~ traverseTree ~ node.selectType:", node.selectType)
         if (node.selectType == '2') {
           this.checkKeys.push(node.idStr);
         }

@@ -278,7 +278,7 @@
       <div class="right-section">
         <span
           style="display: inline-block;font-size: 14px;font-weight: bold;color: #373737;line-height: 20px;margin-bottom: 16px;">操作记录</span>
-        <div class="operationRecords">
+        <div v-if="loglistkey" class="operationRecords">
           <el-timeline>
             <el-timeline-item v-for="(item, index) in loglist" :key="index" :timestamp="item.createTime"
               placement="top">
@@ -325,6 +325,7 @@
         pCert: '',
         designSketch: '',
         appEffect: '',
+        loglistkey:1
       };
     },
     computed: {
@@ -354,6 +355,7 @@
         await getOperateLoglist({
           warehouseId: this.$route.query.brandId
         }).then(res => {
+          this.loglistkey++
           this.loglist = res.data;
         })
       },

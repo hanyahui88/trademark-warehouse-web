@@ -1425,12 +1425,13 @@ let CHECKED_CON_MAP = new Map();
       getList(){
         var that = this;
         that.homeLoading = true;
+        console.log(this.$store.state.userInfo.roleDepartmentId);
 
         let params = {
           ...that.checkedConditionObj,
           fieldSort: that.fieldSort,
           sort: that.sort,
-          departmentId: that.roleDepartmentId,
+          departmentId: that.roleDepartmentId || this.$store.state.userInfo.roleDepartmentId,
           pageNo: that.homePagination.pageNo,
           pageSize: that.homePagination.pageSize
         }
@@ -1450,7 +1451,7 @@ let CHECKED_CON_MAP = new Map();
         var that = this;
         let params = {
           ...this.checkedConditionObj,
-          departmentId: this.roleDepartmentId,
+          departmentId: this.roleDepartmentId || this.$store.state.userInfo.roleDepartmentId,
           pageNo: 1,
           pageSize: 999
         }

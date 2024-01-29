@@ -4,6 +4,7 @@ import trademarkWarehouse from './routes/trademarkWarehouse'
 import nineGridShare from '@/router/routes/nineGridShare';
 import orgManage from './routes/orgManage'
 
+import * as type from "@/store/mutation-types";
 import base from '@/utils/js/base';
 import store from '@/store';
 import { getTopMenuTree, queryConstantOptimizeInfo, getUserRoleData } from '@/apis/common/common';
@@ -45,7 +46,7 @@ function initLoginInfo() {
     userPhone: "",
   }
 
-  store.commit('userInfo/setLoginInfoOffice', info);
+  store.commit(`userInfo/${type.setLoginInfoOffice}`, info);
   localStorage.removeItem('tokenValue');
   localStorage.removeItem('tokenName');
   localStorage.removeItem('storageWhAgencyId');
@@ -53,9 +54,9 @@ function initLoginInfo() {
   localStorage.removeItem('storageWhSaToken');
   localStorage.removeItem('warehouseLoginInfoOffice_'+document.domain);
 
-  store.commit('userInfo/setRoleMenuList', []);
-  store.commit('userInfo/setCurPagePath', '');
-  store.commit('userInfo/setRolePermissionList', []);
+  store.commit(`userInfo/${type.setRoleMenuList}`, []);
+  store.commit(`userInfo/${type.setCurPagePath}`, '');
+  store.commit(`userInfo/${type.setRolePermissionList}`, []);
   base.clearCookie('warehouseLoginInfoOffice_'+document.domain);
 }
 
@@ -72,26 +73,40 @@ async function getLoginInfoByToken(token) {
     }
     base.setCookie('warehouseLoginInfoOffice_'+document.domain, encodeURIComponent(JSON.stringify(warehouseLoginInfoOffice)));
     localStorage.setItem('warehouseLoginInfoOffice_'+document.domain, encodeURIComponent(JSON.stringify(warehouseLoginInfoOffice)));
-    store.commit('userInfo/setLoginInfoOffice', warehouseLoginInfoOffice);
+    store.commit(`userInfo/${type.setLoginInfoOffice}`, warehouseLoginInfoOffice);
 
-    getTopMenuTree().then(req=>{
-      if(req.code=='00000'){
-        if(req.data && req.data.length>0){
-          store.commit('userInfo/setCurPagePath', 'brand_wh_wh');
-          store.commit('userInfo/setRoleMenuList', req.data);
-        } else {
-          store.commit('userInfo/setCurPagePath', '');
-          store.commit('userInfo/setRoleMenuList', []);
-        }
-        
+    let req = await getTopMenuTree();
+    if(req.code=='00000'){
+      if(req.data && req.data.length>0){
+        store.commit(`userInfo/${type.setCurPagePath}`, 'brand_wh_wh');
+        store.commit(`userInfo/${type.setRoleMenuList}`, req.data);
       } else {
-        if(req.subCode == 10001 && req.subMessage.indexOf('token')>-1){
-          window.parent.postMessage("logout", "*");
-        }
-        initLoginInfo();
-        return;
+        store.commit(`userInfo/${type.setCurPagePath}`, '');
+        store.commit(`userInfo/${type.setRoleMenuList}`, []);
       }
-    })
+      
+    } else {
+      if(req.subCode == 10001 && req.subMessage.indexOf('token')>-1){
+        window.parent.postMessage("logout", "*");
+      }
+      initLoginInfo();
+      return;
+    }
+    let rer = await getUserRoleData();
+    if(rer.code=='00000'){
+      store.commit(`userInfo/${type.setRolePermissionList}`, rer.data.menuList);
+      let arr = [];
+      rer.data.departmentDtoList && rer.data.departmentDtoList.forEach(item=>{
+        arr.push(item.idStr);
+      })
+      store.commit(`userInfo/${type.setRoleDepartmentId}`, arr.join(','));
+    } else {
+      if(rer.subCode == 10001 && rer.subMessage.indexOf('token')>-1){
+        window.parent.postMessage("logout", "*");
+      }
+      initLoginInfo();
+      return;
+    }
   } else {
     if(subCode == 10001 && subMessage.indexOf('token')>-1){
       window.parent.postMessage("logout", "*");
@@ -139,61 +154,59 @@ router.beforeEach(async (to, from, next) => {
       userName: "",
       userPhone: "",
     }
-    store.commit('userInfo/setRoleMenuList', []);
-    store.commit('userInfo/setCurPagePath', '');
-    store.commit('userInfo/setRolePermissionList', []);
-    store.commit('userInfo/setLoginInfoOffice', info);
+    store.commit(`userInfo/${type.setRoleMenuList}`, []);
+    store.commit(`userInfo/${type.setCurPagePath}`, '');
+    store.commit(`userInfo/${type.setRolePermissionList}`, []);
+    store.commit(`userInfo/${type.setLoginInfoOffice}`, info);
     window.parent.postMessage("logout", "*");
     next();
   } else if (parseLoginInfo && parseLoginInfo.userId) {
-    getTopMenuTree().then(req=>{
-      if(req.code=='00000'){
-        if(req.data && req.data.length>0){
-          store.commit('userInfo/setRoleMenuList', req.data);
-        } else {
-          store.commit('userInfo/setRoleMenuList', []);
-          store.commit('userInfo/setCurPagePath', '');
-        }
-        next();
+    let req = await getTopMenuTree();
+    if(req.code=='00000'){
+      if(req.data && req.data.length>0){
+        store.commit(`userInfo/${type.setRoleMenuList}`, req.data);
       } else {
-        if(req.subCode == 10001 && req.subMessage.indexOf('token')>-1){
-          window.parent.postMessage("logout", "*");
-        }
-        initLoginInfo();
-        next();
-        return;
-      }
-    })
-    getUserRoleData().then(rer=>{
-      if(rer.code=='00000'){
-        store.commit('userInfo/setRolePermissionList', rer.data.menuList);
-        let arr = [];
-        rer.data.departmentDtoList && rer.data.departmentDtoList.forEach(item=>{
-          arr.push(item.idStr);
-        })
-        store.commit('userInfo/setRoleDepartmentId', arr.join(','));
-      } else {
-        if(rer.subCode == 10001 && rer.subMessage.indexOf('token')>-1){
-          window.parent.postMessage("logout", "*");
-        }
-        initLoginInfo();
-        next();
-        return;
-      }
-    })
-    // 判断是否灰度账号
-    queryConstantOptimizeInfo({appKey: 'quandashi4106565062',signMethod: 'md5',inputType: 1,
-    v: '1.0',executor: "140fcf1dfb9b6368d33e1d16d14fcad3",inputType: 1,timestamp: new Date().getTime(),sign: new Date().getTime(),
-    format: 'json',type: 'grayscale_phone'}).then(optRes=>{
-      if(optRes.code==9091 && optRes.subCode==10002){
-        if(optRes.data && optRes.data.content && optRes.data.content.indexOf(parseLoginInfo.userPhone) > -1){
-          base.setCookie('qds_version_id', 'v2');
-        } else {
-          base.clearCookie('qds_version_id');
-        }
+        store.commit(`userInfo/${type.setRoleMenuList}`, []);
+        store.commit(`userInfo/${type.setCurPagePath}`, '');
       }
       next();
-    })
+    } else {
+      if(req.subCode == 10001 && req.subMessage.indexOf('token')>-1){
+        window.parent.postMessage("logout", "*");
+      }
+      initLoginInfo();
+      next();
+      return;
+    }
+
+    let rer = await getUserRoleData();
+    if(rer.code=='00000'){
+      store.commit(`userInfo/${type.setRolePermissionList}`, rer.data.menuList);
+      let arr = [];
+      rer.data.departmentDtoList && rer.data.departmentDtoList.forEach(item=>{
+        arr.push(item.idStr);
+      })
+      store.commit(`userInfo/${type.setRoleDepartmentId}`, arr.join(','));
+    } else {
+      if(rer.subCode == 10001 && rer.subMessage.indexOf('token')>-1){
+        window.parent.postMessage("logout", "*");
+      }
+      initLoginInfo();
+      next();
+      return;
+    }
+
+    // 判断是否灰度账号
+    let optRes = await queryConstantOptimizeInfo({appKey: 'quandashi4106565062',signMethod: 'md5',inputType: 1,
+    v: '1.0',executor: "140fcf1dfb9b6368d33e1d16d14fcad3",inputType: 1,timestamp: new Date().getTime(),sign: new Date().getTime(),
+    format: 'json',type: 'grayscale_phone'});
+    if(optRes.code==9091 && optRes.subCode==10002){
+      if(optRes.data && optRes.data.content && optRes.data.content.indexOf(parseLoginInfo.userPhone) > -1){
+        base.setCookie('qds_version_id', 'v2');
+      } else {
+        base.clearCookie('qds_version_id');
+      }
+    }
     next();
   }
 });

@@ -39,6 +39,7 @@
 
 <script>
 
+import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
 export default {
   components: {
@@ -79,7 +80,7 @@ export default {
     handleSelect(key, keyPath, domEvent) {
       let path = domEvent.$attrs['data-href'];
       let curRoute = domEvent.$attrs['data-code'];
-      this.$store.commit('userInfo/setCurPagePath', curRoute);
+      this.$store.commit(`userInfo/${type.setCurPagePath}`, curRoute);
       this.$router.push(path);
     },
   }

@@ -8,6 +8,12 @@ const userInfo = {
         rolePermissionList: [], // 功能列表
         roleDepartmentId: '', // 部门id
         warehouseLoginInfoOffice: {},
+        commonInfo: {
+          storageWhAgencyId: null,
+          storageWhAgencyName: null,
+          storageWhSaToken: null,
+          whTokenValue: null,
+        },
     },
     getters: {},
     mutations: {
@@ -27,6 +33,10 @@ const userInfo = {
       
       [type.setLoginInfoOffice](state, payload) {
         state.warehouseLoginInfoOffice = payload;
+      },
+
+      [type.setCommonInfo](state, payload) {
+        state.commonInfo = payload;
       },
       
     },

@@ -131,7 +131,6 @@
             element['idNum'] = num++
           });
           this.tableData = res.data.records
-          console.log(res);
           this.belongLabelLoading = false;
         })
       },

@@ -130,8 +130,15 @@ export default class BaseRequest {
             userName: "",
             userPhone: "",
           };
+          let commonObj = {
+            storageWhAgencyId: null,
+            storageWhAgencyName: null,
+            storageWhSaToken: null,
+            whTokenValue: null
+          };
 
           store.commit(`userInfo/${type.setLoginInfoOffice}`, info);
+          store.commit(`userInfo/${type.setCommonInfo}`, commonObj);
 
           base.clearCookie("warehouseLoginInfoOffice_" + document.domain);
 

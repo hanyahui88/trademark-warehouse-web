@@ -45,7 +45,7 @@
           <div class="mainCondition">
             <el-input size="small" placeholder="请输入关键内容，多个请用逗号分隔，回车即可搜索" v-model="vague" class="vagueIpt mixIpt" @keyup.enter.native="handleSelIpt()">
               <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
-                <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
+                <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel" :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
               </el-select>
               <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt="" @click="handleSelIpt()" />
             </el-input>
@@ -1189,6 +1189,11 @@ let CHECKED_CON_MAP = new Map();
           sellMaxPrice: null,
 
           relateLabelIds: null,
+          statusName: null,
+          relateStoreId: null,
+
+          intCls: [],
+          terms: [],
 
         },
         fieldSort: null,
@@ -1223,7 +1228,7 @@ let CHECKED_CON_MAP = new Map();
         isBrandDefinitionOpts: [
           {dictLabel: '全部',dictValue: null},
           {dictLabel: '有释义',dictValue: 1},
-          {dictLabel: '无释义',dictValue: 2}
+          {dictLabel: '无释义',dictValue: 0}
         ],
         applicantTypeOpts: [],
 
@@ -1696,7 +1701,7 @@ let CHECKED_CON_MAP = new Map();
           })
         }
         if(type=='storeName'){
-          this.checkedConditionObj.relateAttrId = null;
+          this.checkedConditionObj.relateStoreId = null;
           this.colData1.forEach(col=>{
             if(col.prop == type){
               this.$set(col,'curSelect',null);
@@ -1836,6 +1841,10 @@ let CHECKED_CON_MAP = new Map();
 
         this.vague = "";
         this.iptType = '1';
+        this.checkedConditionObj.hasBrandName = null;
+        this.checkedConditionObj.noHasBrandName = null;
+        this.checkedConditionObj.applicantNames = null;
+
         this.checkedConditionObj.intCls = [];
         this.checkedConditionObj.terms = [];
         this.checkedSmallType = [];
@@ -1896,14 +1905,7 @@ let CHECKED_CON_MAP = new Map();
         this.colData1.forEach(col=>{
           this.$set(col,'curSelect',null);
         })
-        this.checkedConditionObj.struct = null;
-        this.colData1.forEach(col=>{
-          this.$set(col,'curSelect',null);
-        })
-        this.checkedConditionObj.upOrDown = null;
-        this.colData1.forEach(col=>{
-          this.$set(col,'curSelect',null);
-        })
+        
         this.checkedConditionObj.relateAttrId = null;
         this.colData1.forEach(col=>{
           this.$set(col,'curSelect',null);
@@ -1930,6 +1932,11 @@ let CHECKED_CON_MAP = new Map();
         this.labelNameOpts.forEach(item=>{
           this.$set(item, 'active', false);
         })
+
+        this.checkedConditionObj.relateStoreId = null;
+
+        this.checkedConditionObj.intCls = [];
+        this.checkedConditionObj.terms = [];
 
 
         this.resetRisk();
@@ -2233,7 +2240,7 @@ let CHECKED_CON_MAP = new Map();
             this.setSearchCondition('sellStatus', obj, false, 1);
           }
         } else if(column.prop == 'storeName'){
-          this.checkedConditionObj.relateAttrId = evt;
+          this.checkedConditionObj.relateStoreId = evt;
           if(evt == null){
             this.handleCloseCon('storeName', 1);
           } else {
@@ -2570,11 +2577,10 @@ let CHECKED_CON_MAP = new Map();
               }
             })
           } else if(item.type=='storeName'){
-            let ss = this.storeNameOpts.find(it => it.dictValue === item.dictValue) ? item.dictValue : null;
-            this.checkedConditionObj.relateAttrId = ss;
+            this.checkedConditionObj.relateStoreId = item.dictValue; 
             this.colData1.forEach(col=>{
               if(col.prop == item.type){
-                this.$set(col,'curSelect',ss);
+                this.$set(col,'curSelect',item.dictValue);
               }
             })
           } else if(item.type=='brandChineseNum'){

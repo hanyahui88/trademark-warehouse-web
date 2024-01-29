@@ -245,7 +245,6 @@
       deleteLabel(item) {
         this.delId = item.idStr
         this.removeTagFlag = true
-        console.log(item);
       },
       handlePaginationChange(params) {
         this.getBaseLabelList()

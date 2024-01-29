@@ -36,7 +36,7 @@
     getDepartmentDataTreeNoStore
   } from '@/apis/orgManage/orgManage';
   import {
-    getUserPageList,
+    getUserPageListNoStore,
   } from '@/apis/basicSetting/basicSetting';
   export default {
     name: '',
@@ -106,7 +106,6 @@
         }
       },
       traverseTree(node) {
-        console.log("🚀 ~ traverseTree ~ node.selectType:", node.selectType)
         if (node.selectType == '2') {
           this.checkKeys.push(node.idStr);
         }
@@ -118,7 +117,7 @@
       },
       async getUserPageList() {
         this.belongLabelLoading = true;
-        await getUserPageList({
+        await getUserPageListNoStore({
           pageSize: 500,
           pageNo: 1,
           departmentId: this.checkTree.idStr,

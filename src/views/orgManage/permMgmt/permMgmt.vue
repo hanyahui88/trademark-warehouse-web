@@ -326,12 +326,6 @@
         this.$emit('treeChangeFn', true)
         this.saveData['menuIdList'] = this.tree
       },
-      handleCheckChange(data, checked, indeterminate) {
-        console.log(data, checked, indeterminate);
-      },
-      handleNodeClick(data) {
-        console.log(data);
-      },
       addPosition() {
         this.addPositionFlag = true;
         this.dialogAdd = true

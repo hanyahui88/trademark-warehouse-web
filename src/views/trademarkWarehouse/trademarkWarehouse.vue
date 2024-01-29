@@ -2698,6 +2698,9 @@ let CHECKED_CON_MAP = new Map();
       color: #333;
       border-color: #CCCCCC;
       background-color: #ffffff;
+      width: auto !important;
+      padding: 10px !important;
+      min-width: 80px;
       &:hover{
         color: #FF7200;
         border-color: #FF7200;
@@ -2708,6 +2711,9 @@ let CHECKED_CON_MAP = new Map();
       color: #FF7200;
       border-color: #FF7200;
       background-color: #FFFFFF;
+      width: auto !important;
+      padding: 10px !important;
+      min-width: 80px;
       &:hover{
         color: #FF7200;
         border-color: #FF7200;
@@ -2718,6 +2724,9 @@ let CHECKED_CON_MAP = new Map();
       color: #FF7200;
       border-color: #FF7200;
       background-color: #FFF1E6;
+      width: auto !important;
+      padding: 10px !important;
+      min-width: 80px;
       &:hover{
         color: #FFFFFF;
         border-color: #FF7200;
@@ -2728,6 +2737,9 @@ let CHECKED_CON_MAP = new Map();
       color: #FFFFFF;
       border-color: #FF7200;
       background-color: #FF7200;
+      width: auto !important;
+      padding: 10px !important;
+      min-width: 80px;
       &:hover{
         color: #FFFFFF;
         border-color: #FF7200;

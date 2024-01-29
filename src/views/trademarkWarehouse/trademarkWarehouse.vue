@@ -2652,6 +2652,7 @@ let CHECKED_CON_MAP = new Map();
       },
 
       goBrandInfo(curBrand) {
+        console.log(localStorage);
         let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.idStr}`;
         window.open(brandInfoPage, '_blank', 'width=1300, height=830,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },

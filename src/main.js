@@ -49,8 +49,8 @@ function clearUserLoginInfo() {
   localStorage.removeItem('storageWhAgencyId');
   localStorage.removeItem('storageWhAgencyName');
   localStorage.removeItem('storageWhSaToken');
-  localStorage.removeItem('tokenValue');
-  localStorage.removeItem('tokenName');
+  localStorage.removeItem('whTokenValue');
+  localStorage.removeItem('whTokenName');
   localStorage.removeItem('warehouseLoginInfoOffice_'+document.domain);
   base.clearCookie('warehouseLoginInfoOffice_'+document.domain);
 }

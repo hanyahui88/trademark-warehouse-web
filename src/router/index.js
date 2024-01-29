@@ -47,8 +47,8 @@ function initLoginInfo() {
   }
 
   store.commit(`userInfo/${type.setLoginInfoOffice}`, info);
-  localStorage.removeItem('tokenValue');
-  localStorage.removeItem('tokenName');
+  localStorage.removeItem('whTokenValue');
+  localStorage.removeItem('whTokenName');
   localStorage.removeItem('storageWhAgencyId');
   localStorage.removeItem('storageWhAgencyName');
   localStorage.removeItem('storageWhSaToken');
@@ -63,8 +63,8 @@ function initLoginInfo() {
 async function getLoginInfoByToken(token) {
   let {code,subCode,data,subMessage} = await getLoginInfo({tokenValue: token});
   if(code==9091 && subCode==10002){
-    base.localStorageSet("tokenValue", data.tokenValue);//将token存储起来
-    base.localStorageSet("tokenName", data.tokenName);//将token存储起来
+    base.localStorageSet("whTokenValue", data.tokenValue);//将token存储起来
+    base.localStorageSet("whTokenName", data.tokenName);//将token存储起来
     let warehouseLoginInfoOffice = {
       userId: data.userId,
       userName: data.userName,
@@ -142,7 +142,7 @@ router.beforeEach(async (to, from, next) => {
     localStorage.setItem('storageWhSaToken',storageWhSaToken);
   }
 
-  const tokenStr = base.localStorageGet('tokenValue')!==null;
+  const tokenStr = base.localStorageGet('whTokenValue')!==null;
   let loginInfo = base.getCookie('warehouseLoginInfoOffice_'+document.domain) || localStorage.getItem('warehouseLoginInfoOffice_'+document.domain);
   let deCodeLoginInfo = decodeURIComponent(loginInfo);
   let parseLoginInfo = (deCodeLoginInfo != 'undefined' && deCodeLoginInfo != '') ? JSON.parse(deCodeLoginInfo) : {};
@@ -207,6 +207,10 @@ router.beforeEach(async (to, from, next) => {
         base.clearCookie('qds_version_id');
       }
     }
+    next();
+  } else {
+    initLoginInfo();
+    window.parent.postMessage("logout", "*");
     next();
   }
 });

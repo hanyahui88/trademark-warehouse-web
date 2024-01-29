@@ -1435,7 +1435,6 @@ let CHECKED_CON_MAP = new Map();
           pageNo: that.homePagination.pageNo,
           pageSize: that.homePagination.pageSize
         }
-        console.log(that.checkedConditionObj);
         getWarehousePageList(params).then(res=>{
           that.homeLoading = false;
           if(res.code=='00000'){

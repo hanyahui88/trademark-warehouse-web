@@ -7,6 +7,7 @@ import {
 } from "element-ui";
 import initGeetest from "@/assets/js/gt";
 import base from "@/utils/js/base";
+import * as type from "@/store/mutation-types";
 
 const baseUrlMap = new Map([
   ["localhost", `http://${location.host}/`],
@@ -130,7 +131,7 @@ export default class BaseRequest {
             userPhone: "",
           };
 
-          store.commit("userInfo/setLoginInfoOffice", info);
+          store.commit(`userInfo/${type.setLoginInfoOffice}`, info);
 
           base.clearCookie("warehouseLoginInfoOffice_" + document.domain);
 

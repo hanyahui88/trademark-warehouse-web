@@ -1,3 +1,4 @@
+import * as type from '../mutation-types';
 
 const userInfo = {
     namespaced: true,
@@ -10,21 +11,21 @@ const userInfo = {
     },
     getters: {},
     mutations: {
-      setCurPagePath(state, payload) {
+      [type.setCurPagePath](state, payload) {
         state.curPagePath = payload;
       },
-      setRoleMenuList(state, payload) {
+      [type.setRoleMenuList](state, payload) {
         state.roleMenuList = payload;
       },
-      setRolePermissionList(state, payload) {
+      [type.setRolePermissionList](state, payload) {
         state.rolePermissionList = payload;
       },
-      setRoleDepartmentId(state, payload) {
+      [type.setRoleDepartmentId](state, payload) {
         state.roleDepartmentId = payload;
       },
       
       
-      setLoginInfoOffice(state, payload) {
+      [type.setLoginInfoOffice](state, payload) {
         state.warehouseLoginInfoOffice = payload;
       },
       

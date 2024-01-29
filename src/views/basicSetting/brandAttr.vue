@@ -4,7 +4,7 @@
       <img src="@/assets/images/common/addA.png" alt="" />
       添加
     </el-button>
-    <el-table class="tableInfo" :data="tableData" height="100%">
+    <el-table class="tableInfo" :data="tableData" height="calc(100% - 30px)">
       <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
       <el-table-column prop="name" label="名称"></el-table-column>
       <el-table-column prop="createTime" label="创建时间"></el-table-column>

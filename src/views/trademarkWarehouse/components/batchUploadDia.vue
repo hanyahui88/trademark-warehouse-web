@@ -117,8 +117,8 @@ export default {
       var that = this;
       this.requested = true;
       let ext = file.name.split('.').pop();
-      let pictExt = ['zip', 'rar'];
-      let brandExt = ['xls', 'xlsx', 'zip', 'rar'];
+      let pictExt = ['zip'];
+      let brandExt = ['xls', 'xlsx', 'zip'];
       
       const isLt50M = file.size / 1024 / 1024 < 50
       if (this.fileType == 'image' && !pictExt.includes(ext)) {

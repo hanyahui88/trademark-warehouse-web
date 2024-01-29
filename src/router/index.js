@@ -133,7 +133,7 @@ router.beforeEach(async (to, from, next) => {
     setTitle();
   }
 
-  if((to.path == '/trademarkWarehouse') && JSON.stringify(to.query)!='{}' && (to.query.qdsToken && to.query.qdsToken !='' && to.query.qdsToken != null && to.query.qdsToken != 'null')){
+  if((to.path == '/trademarkWarehouse' || to.path == '/trademarkDetails' || to.path == '/nineGridShare') && JSON.stringify(to.query)!='{}' && (to.query.qdsToken && to.query.qdsToken !='' && to.query.qdsToken != null && to.query.qdsToken != 'null')){
     await getLoginInfoByToken(to.query.qdsToken);
   }
 
@@ -141,7 +141,7 @@ router.beforeEach(async (to, from, next) => {
   let storageWhAgencyName = '';
   let storageWhSaToken = '';
   let whTokenValue = '';
-  if(to.path == '/trademarkWarehouse'){
+  if(to.path == '/trademarkWarehouse' || to.path == '/trademarkDetails' || to.path == '/nineGridShare'){
     whTokenValue = to.query.qdsToken || localStorage.getItem('whTokenValue')
     storageWhAgencyId = to.query.agencyId || localStorage.getItem('storageWhAgencyId');
     storageWhAgencyName = to.query.agencyName || localStorage.getItem('storageWhAgencyName');

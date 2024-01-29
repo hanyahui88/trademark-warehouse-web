@@ -64,12 +64,12 @@ export default class BaseRequest {
       store.state.userInfo.warehouseLoginInfoOffice.userId;
     this.http.interceptors.request.use(
       config => {
-        let tokenValue = base.localStorageGet("tokenValue");
-        let tokenName = base.localStorageGet("tokenName");
+        let whTokenValue = base.localStorageGet("whTokenValue");
+        let whTokenName = base.localStorageGet("whTokenName");
         let qds_version_id = base.getCookie('qds_version_id');
         config.headers["ip"] = localStorage.getItem("IP_CITY");
-        if (tokenName != "") {
-          config.headers[tokenName] = tokenValue;
+        if (whTokenName != "") {
+          config.headers['whTokenName'] = whTokenValue;
         }
         if (qds_version_id && qds_version_id != "" && qds_version_id != undefined) {
           config.headers['qds_version_id'] = 'v2';
@@ -112,14 +112,14 @@ export default class BaseRequest {
             historyExpiredQdsToken.pop();
           }
           let expiredObj = {
-            token: localStorage.getItem("tokenValue") && JSON.parse(localStorage.getItem("tokenValue")).ldata || response.config.data && (JSON.parse(response.config.data)).tokenValue || '',
+            token: localStorage.getItem("whTokenValue") && JSON.parse(localStorage.getItem("whTokenValue")).ldata || response.config.data && (JSON.parse(response.config.data)).whTokenValue || '',
             userId: uid,
             timeStamp: time
           };
           historyExpiredQdsToken.unshift(expiredObj);
           localStorage.setItem('warehouse_history_expired_token_' + document.domain, JSON.stringify(historyExpiredQdsToken));
-          localStorage.removeItem("tokenValue");
-          localStorage.removeItem("tokenName");
+          localStorage.removeItem("whTokenValue");
+          localStorage.removeItem("whTokenName");
           localStorage.removeItem("storageWhAgencyId");
           localStorage.removeItem("storageWhAgencyName");
           localStorage.removeItem("storageWhSaToken");

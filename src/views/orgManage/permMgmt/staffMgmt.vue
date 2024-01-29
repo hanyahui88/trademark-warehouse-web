@@ -100,7 +100,7 @@
     updateUserMenuAndData
   } from '@/apis/orgManage/orgManage';
   export default {
-    name: 'staffMgmt',
+    name: 'StaffMgmt',
     data() {
       return {
         checked: true,

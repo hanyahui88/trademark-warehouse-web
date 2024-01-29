@@ -280,8 +280,8 @@
           style="display: inline-block;font-size: 14px;font-weight: bold;color: #373737;line-height: 20px;margin-bottom: 16px;">操作记录</span>
         <div class="operationRecords">
           <el-timeline>
-            <el-timeline-item v-for="(item, index) in loglist" :key="index"
-              :timestamp="item.createTime" placement="top">
+            <el-timeline-item v-for="(item, index) in loglist" :key="index" :timestamp="item.createTime"
+              placement="top">
               <div style="display: flex;">
                 <span class="source">
                   <span v-if="item.roleName.length>0">{{ item.roleName }} - </span>
@@ -428,10 +428,28 @@
         })
       },
       goodsDetail(encryptionKey) {
-        let userId = store.state.userInfo.warehouseLoginInfoOffice.userId || ''
-        let url =
-          `https://so.quandashi.com/silent?userIde=${userId}&source=1&callback=https://so.quandashi.com/goodsDetail?detailId=${encryptionKey}`
-        window.open(url, "_blank");
+        let ref = window.opener && window.opener.document.referrer || '';
+        let href = ''
+        if (
+          encryptionKey &&
+          (location.hostname == "localhost" ||
+            location.hostname == "test-by.ipjy365.com" ||
+            location.hostname == "apre-by.ipjy365.com")
+        ) {
+          if (ref.indexOf('qianjianjihua') > -1) {
+            href = "https://apre-client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
+          } else {
+            href = "https://apre-client-v2.quandashi.com/search/searchdetail?id=" + encryptionKey
+          }
+        } else {
+          if (ref.indexOf('qianjianjihua') > -1) {
+            href = "https://client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
+          } else {
+            href = "https://client-v2.quandashi.com/search/searchdetail?id=" + encryptionKey
+          }
+        }
+        window.open(href, "_blank",
+          "width=1280,height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
       },
       // 上传限制PDF JPG 2
       beforeAvatarPJUpload(file) {

@@ -35,7 +35,7 @@
           <p>1、下载模板并根据模板要求填写内容</p>
           <p>2、如需上传图片，请使用模板压缩包方式上传，包括Excel和对应需上传的图片；</p>
           <p>3、如无需上传图片，可直接上传Excel文件，为保证导入效率；</p>
-          <p>4、单张图片文件需小于2M，Exce文件需小于3M，单次上传压缩包文件需小于50M,为保障导入效率，建议单张样图200K以下，200张左右，Excel建议在1000条以下。</p>
+          <p>4、单张图片文件需小于2M，Excel文件需小于3M，单次上传压缩包文件需小于50M,为保障导入效率，建议单张样图200K以下，200张左右，Excel建议在1000条以下。</p>
         </div>
       </div>
       <div class="footer">
@@ -120,7 +120,8 @@ export default {
       let pictExt = ['zip'];
       let brandExt = ['xls', 'xlsx', 'zip'];
       
-      const isLt50M = file.size / 1024 / 1024 < 50
+      const isLt50M = file.size / 1024 / 1024 < 50;
+      const isLt3M = file.size / 1024 / 1024 < 3;
       if (this.fileType == 'image' && !pictExt.includes(ext)) {
         that.$message.warning('上传模板只能是 xls、xlsx格式!')
         this.requested = false
@@ -131,8 +132,13 @@ export default {
         this.requested = false
         return false;
       }
-      if (!isLt50M) {
-        that.$message.warning('上传模板大小不能超过 50MB!')
+      if (ext=='zip' && !isLt50M) {
+        that.$message.warning('zip文件模板大小不能超过 50MB!')
+        this.requested = false
+        return false;
+      }
+      if ((ext=='xls' || ext=='xlsx') && !isLt3M) {
+        that.$message.warning('Excel文件模板大小不能超过 3MB!')
         this.requested = false
         return false;
       }

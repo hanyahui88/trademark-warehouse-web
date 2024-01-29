@@ -147,6 +147,7 @@ router.beforeEach(async (to, from, next) => {
   let deCodeLoginInfo = decodeURIComponent(loginInfo);
   let parseLoginInfo = (deCodeLoginInfo != 'undefined' && deCodeLoginInfo != '') ? JSON.parse(deCodeLoginInfo) : {};
 
+  console.log(localStorage);
   if (!tokenStr){
     let info = {
       userId: "",

@@ -45,8 +45,15 @@ function initLoginInfo() {
     userName: "",
     userPhone: "",
   }
+  let commonObj = {
+    storageWhAgencyId: null,
+    storageWhAgencyName: null,
+    storageWhSaToken: null,
+    whTokenValue: null
+  };
 
   store.commit(`userInfo/${type.setLoginInfoOffice}`, info);
+  store.commit(`userInfo/${type.setCommonInfo}`, commonObj);
   localStorage.removeItem('whTokenValue');
   localStorage.removeItem('whTokenName');
   localStorage.removeItem('storageWhAgencyId');
@@ -133,21 +140,30 @@ router.beforeEach(async (to, from, next) => {
   let storageWhAgencyId = '';
   let storageWhAgencyName = '';
   let storageWhSaToken = '';
+  let whTokenValue = '';
   if(to.path == '/trademarkWarehouse'){
+    whTokenValue = to.query.qdsToken || localStorage.getItem('whTokenValue')
     storageWhAgencyId = to.query.agencyId || localStorage.getItem('storageWhAgencyId');
     storageWhAgencyName = to.query.agencyName || localStorage.getItem('storageWhAgencyName');
     storageWhSaToken = to.query.satoken || localStorage.getItem('storageWhSaToken');
     localStorage.setItem('storageWhAgencyId',storageWhAgencyId);
     localStorage.setItem('storageWhAgencyName',storageWhAgencyName);
     localStorage.setItem('storageWhSaToken',storageWhSaToken);
+    let commonObj = {
+      storageWhAgencyId: storageWhAgencyId,
+      storageWhAgencyName: storageWhAgencyName,
+      storageWhSaToken: storageWhSaToken,
+      whTokenValue: whTokenValue
+    };
+    store.commit(`userInfo/${type.setCommonInfo}`, commonObj);
   }
 
-  const tokenStr = base.localStorageGet('whTokenValue')!==null;
+  const tokenStr = base.localStorageGet('whTokenValue')!=null || store.state.userInfo.commonInfo.whTokenValue!= null;
   let loginInfo = base.getCookie('warehouseLoginInfoOffice_'+document.domain) || localStorage.getItem('warehouseLoginInfoOffice_'+document.domain);
   let deCodeLoginInfo = decodeURIComponent(loginInfo);
   let parseLoginInfo = (deCodeLoginInfo != 'undefined' && deCodeLoginInfo != '') ? JSON.parse(deCodeLoginInfo) : {};
 
-  console.log(localStorage);
+  console.log(tokenStr);
   if (!tokenStr){
     let info = {
       userId: "",

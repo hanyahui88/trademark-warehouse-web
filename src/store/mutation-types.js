@@ -10,3 +10,4 @@ export const setRoleMenuList = 'setRoleMenuList';
 export const setRolePermissionList = 'setRolePermissionList';
 export const setRoleDepartmentId = 'setRoleDepartmentId';
 export const setLoginInfoOffice = 'setLoginInfoOffice';
+export const setCommonInfo = 'setCommonInfo';

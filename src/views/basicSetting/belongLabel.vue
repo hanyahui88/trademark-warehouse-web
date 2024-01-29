@@ -66,8 +66,8 @@
           <el-form-item label="商标类别：" prop="type" :rules="[
             { required: true, message: '商标类别不能为空', trigger: 'blur' },
           ]">
-            <el-select class="dialogBrandType" v-model="addTagForm.type" filterable remote reserve-keyword
-              placeholder="请选择或输入选择对应商标类别" :loading="loading">
+            <el-select class="dialogBrandType" popper-class="dropdownTen" v-model="addTagForm.type" filterable remote
+              reserve-keyword placeholder="请选择或输入选择对应商标类别" :loading="loading">
               <el-option v-for="(item,index) in intClsListCy" :key="index" :label="item.fullName" :value="item.id">
               </el-option>
             </el-select>
@@ -290,6 +290,7 @@
 
   .belongLabel {
     height: calc(100% - 80px);
+
     .tableTool {
       display: flex;
       flex-direction: row;
@@ -409,5 +410,10 @@
     position: absolute;
     bottom: 120px;
     right: 20px;
+  }
+</style>
+<style>
+  .dropdownTen .el-select-dropdown__wrap{
+    max-height: 360px !important;
   }
 </style>

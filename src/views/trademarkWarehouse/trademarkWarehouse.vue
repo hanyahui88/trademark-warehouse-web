@@ -2658,8 +2658,7 @@ let CHECKED_CON_MAP = new Map();
       },
 
       goBrandInfo(curBrand) {
-        console.log(localStorage);
-        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.idStr}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${localStorage.getItem('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
+        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.idStr}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
         window.open(brandInfoPage, '_blank', 'width=1300, height=830,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
 
@@ -2691,7 +2690,7 @@ let CHECKED_CON_MAP = new Map();
           checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: this.imgPrefix + item.brandDrawImage, tmName: item.tmName, marketPrice: item.sellPrice, intCls: item.intCls, regNo: item.regNo})
         })
         this.$store.commit(`warehouse/${type.SET_SELECTED_BRAND_ARR}`, checkedBrandArr);
-        let nineGridPage = `${location.protocol}//${location.host}/nineGridShare?satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${localStorage.getItem('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
+        let nineGridPage = `${location.protocol}//${location.host}/nineGridShare?satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
         window.open(nineGridPage, '_blank', 'width=1350, height=830,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
     },

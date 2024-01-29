@@ -4,8 +4,9 @@
     <div class="sidebar">
       <el-input style="display: inline-block;margin-bottom: 20px;" placeholder="输入组织关键字" v-model="filterText">
       </el-input>
-      <el-tree class="tree" :data="treeData" :props="{ label: 'name' }" :filter-node-method="filterNode" node-key="id"
-        ref="tree" highlight-current default-expand-all :expand-on-click-node="false" @node-click="handleNodeClick">
+      <el-tree class="tree" :data="treeData" :props="{ label: 'name' }" :filter-node-method="filterNode"
+        node-key="idStr" ref="tree" highlight-current default-expand-all :expand-on-click-node="false"
+        @node-click="handleNodeClick">
         <span class="custom-tree-node" slot-scope="{ node, data }">
           <el-tooltip v-if="node.label.length > 6" class="item" effect="light" :content="node.label"
             placement="top-start">
@@ -309,6 +310,7 @@
           this.getUserPageList()
           this.belongLabelLoading = false;
         })
+        this.$refs.tree.setCurrentKey(this.treeData[0].idStr)
       },
       async saveUpdateDepartment(formName) {
         this.$refs[formName].validate(async (valid) => {
@@ -366,7 +368,6 @@
               this.$message.success("删除成功");
             }
           }
-          this.getUserPageList()
           this.belongLabelLoading = false;
         })
       },
@@ -478,6 +479,7 @@
             this.$message.success("删除成功");
           }
         })
+        this.getUserPageList()
         this.delEmployeeFlag = false
       },
       inputHover() {

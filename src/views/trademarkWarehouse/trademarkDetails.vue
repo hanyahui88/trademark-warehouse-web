@@ -511,7 +511,7 @@
       fen2yuanFixed(val) {
         if (val) {
           if (val == "" || typeof Number(val) !== "number") return val;
-          return '￥' + Math.ceil(Number(val) / 100);
+          return '￥' + val;
         } else {
           return 0;
         }

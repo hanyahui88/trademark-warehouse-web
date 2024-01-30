@@ -51,3 +51,13 @@ export const oss2Base64 = (params) => {
   return request.post('/api/brace/tools/oss2Base64', params);
 };
 
+
+// 保存redis信息(只保存一条记录)
+export const addRedisData = (params) => {
+  return request.post(prefix + '/common/addRedisData',params)
+};
+// 查询redis记录(保存一条记录)
+export const getRedisData = (params) => {
+  return request.post(prefix + '/common/getRedisData',params)
+};
+

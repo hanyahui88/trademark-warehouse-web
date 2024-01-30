@@ -20,9 +20,12 @@
     <!-- 自定义的右键菜单 -->
     <div v-if="showContextMenu" class="custom-context-menu" :style="menuStyle">
       <ul>
-        <li @click="doSomething('1')">添加组织</li>
-        <li @click="doSomething('2')">编辑组织</li>
-        <li v-if="!isRootNode" @click="doSomething('3')">删除组织</li>
+        <li v-if="rolePermissionList.some(obj=>obj.code=='org_staff_manage_add_org')" @click="doSomething('1')">添加组织
+        </li>
+        <li v-if="rolePermissionList.some(obj=>obj.code=='org_staff_manage_edit_org')" @click="doSomething('2')">编辑组织
+        </li>
+        <li v-if="!isRootNode&& rolePermissionList.some(obj => obj.code == 'org_staff_manage_delete_org')"
+          @click="doSomething('3')">删除组织</li>
       </ul>
     </div>
     <!-- 右侧表格组件 -->
@@ -40,7 +43,8 @@
             <span v-for="(item, index) in hisSearchitem.split(',')" @click="clickHis(item)"
               :key="index">{{ item }}</span>
           </div>
-          <el-dropdown @command="handleCommand">
+          <el-dropdown @command="handleCommand"
+            v-if="rolePermissionList.some(obj => obj.code == 'org_staff_manage_batch')">
             <el-button type="primary">
               批量操作<i class="el-icon-arrow-down el-icon--right"></i>
             </el-button>
@@ -49,7 +53,7 @@
               <el-dropdown-item command="delete">删除员工</el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
-          <el-button type="primary" @click="addEmployee()" icon="el-icon-plus">添加员工</el-button>
+          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'org_staff_manage_add_preson')" @click="addEmployee()" icon="el-icon-plus">添加员工</el-button>
         </div>
       </div>
       <el-table height="calc(100% - 30px)" :data="tableData" @selection-change="handleSelectionChange" stripe
@@ -63,7 +67,7 @@
         <el-table-column prop="email" label="邮箱"></el-table-column>
         <el-table-column label="操作">
           <template slot-scope="scope">
-            <el-button type="text" size="small" @click="addEmployee(scope.row)">编辑</el-button>
+            <el-button type="text" v-if="rolePermissionList.some(obj => obj.code == 'org_staff_manage_edit')" size="small" @click="addEmployee(scope.row)">编辑</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -116,7 +120,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveUser('form')">确认添加</el-button>
+        <el-button type="primary" @click="saveUser('form')">确 认</el-button>
       </span>
     </el-dialog>
     <!-- 添加/编辑组织 -->
@@ -135,7 +139,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveUpdateDepartment('form')">确认添加</el-button>
+        <el-button type="primary" @click="saveUpdateDepartment('form')">确 认</el-button>
       </span>
     </el-dialog>
     <!-- 移动员工 -->
@@ -155,6 +159,16 @@
           </el-form-item>
           <el-form-item label="所属岗位：" prop="position" :rules="[
             { required: true, message: '所属岗位不能为空', trigger: 'blur' },
+            {
+              validator: (rule, value, callback) => {
+                if (value === 'none') {
+                  callback('所属岗位不能为空');
+                } else {
+                  callback();
+                }
+              },
+              trigger: 'blur'
+              },
           ]">
             <el-select v-model="moveEmployeeForm.position" placeholder="请选择所属岗位">
               <el-option v-for="(item, index) in menuList" :key="index" :label="item.name" :value="item.idStr">
@@ -214,6 +228,9 @@
   import {
     getRoleList,
   } from '@/apis/orgManage/orgManage';
+  import {
+    mapState
+  } from 'vuex';
   export default {
     name: 'MyComponent',
     data() {
@@ -284,7 +301,10 @@
           top: this.menuPosition.y + 'px',
           left: this.menuPosition.x + 'px'
         };
-      }
+      },
+      ...mapState("userInfo", {
+        rolePermissionList: state => state.rolePermissionList,
+      }),
     },
     methods: {
       async getRoleList() {

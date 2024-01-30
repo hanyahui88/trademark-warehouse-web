@@ -20,7 +20,7 @@
       <div class="lineItem fs">
         <div class="label required">{{ batchType=='attr' ? '商标属性' : '分配仓库' }}：</div>
         <div class="con">
-          <el-select v-model="selectId" placeholder="请选择下架原因" size="small" class="selectWra">
+          <el-select v-model="selectId" :placeholder="batchType=='attr' ? '请选择商标属性' : '请选择分配仓库'" size="small" class="selectWra">
             <el-option v-for="item in opts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
           </el-select>
         </div>

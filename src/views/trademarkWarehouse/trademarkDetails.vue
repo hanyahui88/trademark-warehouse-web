@@ -3,7 +3,11 @@
     <div class="top-section">
       <div class="flex-container">
         <div class="image-area">
-          <img :src="detailObj.brandDrawImage" alt="" />
+          <img :src="
+            designSketch.indexOf('http://') > -1 ||
+              designSketch.indexOf('https://') > -1
+              ? designSketch
+              : imgBaseUrl + designSketch" alt="" />
         </div>
         <div class="text-area">
           <div class="first-row">

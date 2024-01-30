@@ -42,10 +42,12 @@
                 <el-tooltip class="item" effect="light" content="" placement="bottom">
                   <i class="el-icon-warning-outline"></i>
                   <div slot="content">
-                    <span class="TMAssignStus">已申请{{detailObj.brandApplicantNum?detailObj.brandApplicantNum:'0' }}件</span>
+                    <span
+                      class="TMAssignStus">已申请{{detailObj.brandApplicantNum?detailObj.brandApplicantNum:'0' }}件</span>
                     <span class="TMAssignStus">已注册{{detailObj.brandRegNum?detailObj.brandRegNum:'0' }} 件</span>
                     <span class="TMAssignStus">已转让{{detailObj.brandTransferNum?detailObj.brandTransferNum:'0' }}件</span>
-                    <span class="TMAssignStus">转让补正{{detailObj.brandIncreaseNum?detailObj.brandIncreaseNum:'0' }}件</span>
+                    <span
+                      class="TMAssignStus">转让补正{{detailObj.brandIncreaseNum?detailObj.brandIncreaseNum:'0' }}件</span>
                   </div>
                 </el-tooltip>
               </el-descriptions-item>
@@ -286,9 +288,10 @@
                   <span v-if="item.roleName.length>0">{{ item.roleName }} - </span>
                   <span>{{ item.operatorName }}</span>
                 </span>
-                <el-tooltip class="item" effect="light" :content="detailObj.scope" placement="top-start">
+                <el-tooltip v-if="item.content.length>14" class="item" effect="light" :content="item.content" placement="top-start">
                   <span class="info">{{ item.content }}</span>
                 </el-tooltip>
+                <span class="info" v-if="item.content.length<=14">{{ item.content }}</span>
               </div>
             </el-timeline-item>
           </el-timeline>
@@ -574,11 +577,14 @@
           height: 140px;
           border-radius: 4px;
           border: 1px solid #E4E4E4;
+          display: inline-flex;
+          justify-content: center;
+          align-items: center;
 
           img {
             width: 140px;
             height: 140px;
-            object-fit: cover; // 保证图片覆盖整个区域
+            object-fit: contain;
           }
         }
 
@@ -725,11 +731,15 @@
             }
 
             .upload-hover {
+              display: inline-flex;
+              justify-content: center;
+              align-items: center;
+
               .file-img {
                 width: 94px;
                 height: 94px;
                 background: #FFFFFF;
-                object-fit: cover;
+                object-fit: contain;
               }
 
               .upload-hove-loading {
@@ -843,11 +853,14 @@
         align-items: center;
         justify-content: center;
         position: relative;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
 
         .file-img {
           width: 80px;
           height: 113px;
-          object-fit: cover;
+          object-fit: contain;
         }
 
         .upload-hove-loading {

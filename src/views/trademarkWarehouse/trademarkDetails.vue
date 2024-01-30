@@ -621,10 +621,6 @@
                 color: #FF7200;
               }
             }
-
-            .button {
-              // 按钮样式
-            }
           }
 
           .top {
@@ -654,9 +650,6 @@
             margin-left: 8px;
           }
 
-          .text-row {
-            // 其他文本行的样式
-          }
         }
 
         .regCert {

@@ -20,7 +20,7 @@
           </li>
         </ul>
         <div class="footer">
-          <span class="resetBtn" @click="hideDiyFilterPop()">取消</span>
+          <span class="resetBtn" @click="resetChecked()">重置</span>
           <span class="confirmBtn" @click="confirmDiySellPricePop()">确认</span>
         </div>
       </div>
@@ -141,6 +141,13 @@ import {
       },
       hideDiyFilterPop(){
         this.showNiceAllTypeVisible = false;
+      },
+      resetChecked(){
+        this.checkedSmallType = [];
+        this.intClsListCy.forEach(cls=>{
+          this.$set(cls,'active',false);
+          this.$set(cls,'have',0);
+        })
       },
       confirmDiySellPricePop(){
         console.log(this.checkedSmallType);

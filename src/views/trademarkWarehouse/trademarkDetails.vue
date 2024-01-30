@@ -3,7 +3,11 @@
     <div class="top-section">
       <div class="flex-container">
         <div class="image-area">
-          <img :src="detailObj.brandDrawImage" alt="" />
+          <img :src="
+            designSketch.indexOf('http://') > -1 ||
+              designSketch.indexOf('https://') > -1
+              ? designSketch
+              : imgBaseUrl + designSketch" alt="" />
         </div>
         <div class="text-area">
           <div class="first-row">
@@ -35,18 +39,13 @@
               </el-descriptions-item>
 
               <el-descriptions-item label="申请人名">{{detailObj.applicantName }}
-                <el-tooltip
-                  v-if="detailObj.brandApplicantNum && detailObj.brandRegNum && detailObj.brandTransferNum && detailObj.brandIncreaseNum"
-                  class="item" effect="light" content="" placement="bottom">
+                <el-tooltip class="item" effect="light" content="" placement="bottom">
                   <i class="el-icon-warning-outline"></i>
                   <div slot="content">
-                    <span class="TMAssignStus" v-if="detailObj.brandApplicantNum">已申请 {{detailObj.brandApplicantNum }}
-                      件</span>
-                    <span class="TMAssignStus" v-if="detailObj.brandRegNum">已注册 {{detailObj.brandRegNum }} 件</span>
-                    <span class="TMAssignStus" v-if="detailObj.brandTransferNum">已转让 {{detailObj.brandTransferNum }}
-                      件</span>
-                    <span class="TMAssignStus" v-if="detailObj.brandIncreaseNum">转让补正 {{detailObj.brandIncreaseNum }}
-                      件</span>
+                    <span class="TMAssignStus">已申请{{detailObj.brandApplicantNum?detailObj.brandApplicantNum:'0' }}件</span>
+                    <span class="TMAssignStus">已注册{{detailObj.brandRegNum?detailObj.brandRegNum:'0' }} 件</span>
+                    <span class="TMAssignStus">已转让{{detailObj.brandTransferNum?detailObj.brandTransferNum:'0' }}件</span>
+                    <span class="TMAssignStus">转让补正{{detailObj.brandIncreaseNum?detailObj.brandIncreaseNum:'0' }}件</span>
                   </div>
                 </el-tooltip>
               </el-descriptions-item>

@@ -2,7 +2,7 @@
   <div class="container">
     <!-- 左侧菜单组件 -->
     <div class="menu">
-      <div class="addPosition" @click="addPosition">
+      <div class="addPosition" v-if="rolePermissionList.some(obj => obj.code == 'station_role_manage_add')" @click="addPosition">
         <img src="@/assets/images/common/add.png" alt="" />
         添加岗位
       </div>
@@ -22,9 +22,11 @@
     <!-- 自定义的右键菜单 -->
     <div v-if="showContextMenu" class="custom-context-menu" :style="menuStyle">
       <ul>
-        <li @click="doSomething('1')">添加岗位</li>
-        <li @click="doSomething('2')">编辑岗位</li>
-        <li @click="doSomething('3')">删除岗位</li>
+        <li v-if="rolePermissionList.some(obj=>obj.code=='station_role_manage_add')" @click="doSomething('1')">添加岗位</li>
+        <li v-if="rolePermissionList.some(obj=>obj.code=='station_role_manage_edit')" @click="doSomething('2')">编辑岗位
+        </li>
+        <li v-if="rolePermissionList.some(obj=>obj.code=='station_role_manage_delete')" @click="doSomething('3')">删除岗位
+        </li>
       </ul>
     </div>
     <!-- 右侧二级勾选框组件 -->
@@ -179,6 +181,7 @@
       },
       ...mapState('userInfo', {
         roleDepartmentId: state => state.roleDepartmentId,
+        rolePermissionList: state => state.rolePermissionList,
       }),
     },
     mounted() {

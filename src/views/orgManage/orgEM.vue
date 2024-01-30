@@ -145,16 +145,18 @@
           <el-form-item label="所选员工：">
             <span>{{ selectedRows.length }}</span>名
           </el-form-item>
-          <el-form-item label="所属部门：" :rules="[
-            { required: true, message: '商标属性名称不能为空', trigger: 'blur' },
+          <el-form-item label="所属部门：" prop="department" :rules="[
+            { required: true, message: '所属部门不能为空', trigger: 'blur' },
           ]">
-            <el-select v-model="moveEmployeeForm.department" placeholder="请选择活动区域">
+            <el-select v-model="moveEmployeeForm.department" placeholder="请选择所属部门">
               <el-option v-for="(item, index) in departmentList" :key="index" :label="item.name" :value="item.idStr">
               </el-option>
             </el-select>
           </el-form-item>
-          <el-form-item label="所属岗位：">
-            <el-select v-model="moveEmployeeForm.position" placeholder="请选择活动区域">
+          <el-form-item label="所属岗位：" prop="position" :rules="[
+            { required: true, message: '所属岗位不能为空', trigger: 'blur' },
+          ]">
+            <el-select v-model="moveEmployeeForm.position" placeholder="请选择所属岗位">
               <el-option v-for="(item, index) in menuList" :key="index" :label="item.name" :value="item.idStr">
               </el-option>
             </el-select>
@@ -496,6 +498,7 @@
         this.goSearch()
       },
       goSearch() {
+        this.hisSearchRecFlag = false
         this.getUserPageList()
         if (localStorage.getItem('hisSearchitem')) {
           this.hisSearchitem = localStorage.getItem('hisSearchitem')
@@ -507,8 +510,9 @@
       uniqueAndLimitSearchItems(searchItems) {
         let items = searchItems.split(',');
         let uniqueItems = [...new Set(items)];
+        uniqueItems = uniqueItems.filter(element => element !== this.tabelSearchText);
+        uniqueItems.unshift(this.tabelSearchText)
         uniqueItems = uniqueItems.filter(item => item && item.trim() !== '');
-        uniqueItems = uniqueItems.sort((a, b) => b.localeCompare(a));
         uniqueItems = uniqueItems.slice(0, 5);
         return uniqueItems.join(',');
       },

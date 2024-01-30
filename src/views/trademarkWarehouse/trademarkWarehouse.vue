@@ -895,7 +895,7 @@
                       </div>
                     </div>
                     <div class="footer">
-                      <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
+                      <span class="resetBtn" @click="resetDiyTmName(column)">重置</span>
                       <span class="confirmBtn" @click="confirmDiyTmNamePop(column)">确认</span>
                     </div>
                   </div>
@@ -922,7 +922,7 @@
                       <div v-for="(priceVa) in sellPriceOpts" :key="priceVa.dictValue" class="priceDictLabel" :class="{actPrice: curSelPriceVal == priceVa.dictValue}" @click="changeSelPrice(priceVa.dictValue)">{{priceVa.dictLabel}}</div>
                     </div>
                     <div class="footer">
-                      <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
+                      <span class="resetBtn" @click="resetDiySellPrice(column)">重置</span>
                       <span class="confirmBtn" @click="confirmDiySellPricePop(column)">确认</span>
                     </div>
                   </div>
@@ -958,7 +958,7 @@
                     <div class="footer">
                       <span class="txt">已选</span>
                       <span>
-                        <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
+                        <span class="resetBtn" @click="resetDiyLn(column)">重置</span>
                         <span class="confirmBtn" @click="confirmDiyLnPop(column)">确认</span>
                       </span>
                     </div>
@@ -1108,7 +1108,7 @@ import pdf from "@/assets/images/common/icon-pdf.png";
 import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
 
-import { sysDict } from '@/apis/common/common';
+import { sysDict, addRedisData } from '@/apis/common/common';
 import { getWarehousePageList, getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 let CHECKED_CON_MAP = new Map();
   export default {
@@ -2258,6 +2258,14 @@ let CHECKED_CON_MAP = new Map();
       toggleActive(item){
         this.$set(item, 'active', !item.active);
       },
+      resetDiyTmName(column){
+        this.brandChineseNumOpts.forEach(item=>{
+          this.$set(item, 'active', false);
+        })
+        this.brandEngNumOpts.forEach(item=>{
+          this.$set(item, 'active', false);
+        })
+      },
       confirmDiyTmNamePop(column){
         let arr1 = [],arr2 = [];
         if(this.checkedConditionArr.length > 0){
@@ -2292,6 +2300,11 @@ let CHECKED_CON_MAP = new Map();
       resetSelPrice(){
         this.curSelPriceVal = null;
       },
+      resetDiySellPrice(){
+        this.minPrice = null;
+        this.maxPrice = null;
+        this.curSelPriceVal = null;
+      },
       confirmDiySellPricePop(column){
         if(this.curSelPriceVal){
           this.checkedConditionObj.sellMinPrice = Number(this.curSelPriceVal.split('-')[0]);
@@ -2308,6 +2321,7 @@ let CHECKED_CON_MAP = new Map();
         } else {
           this.checkedConditionObj.sellMinPrice = null;
           this.checkedConditionObj.sellMaxPrice = null;
+          this.handleCloseCon('sellPrice');
         }
         this.$nextTick(()=>{
           this.hideDiyFilterPop(column);
@@ -2327,6 +2341,9 @@ let CHECKED_CON_MAP = new Map();
       delLnItem(item,index){
         this.selTmpList.splice(index, 1);
         this.selLnArr.splice(this.selLnArr.indexOf(item.dictValue), 1);
+      },
+      resetDiyLn(){
+        this.selLnArr = [];
       },
       confirmDiyLnPop(column){
         if(this.checkedConditionArr.length > 0){
@@ -2689,9 +2706,14 @@ let CHECKED_CON_MAP = new Map();
         this.multipleSelection1.forEach(item=>{
           checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: this.imgPrefix + item.brandDrawImage, tmName: item.tmName, marketPrice: item.sellPrice, intCls: item.intCls, regNo: item.regNo})
         })
-        this.$store.commit(`warehouse/${type.SET_SELECTED_BRAND_ARR}`, checkedBrandArr);
-        let nineGridPage = `${location.protocol}//${location.host}/nineGridShare?satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
-        window.open(nineGridPage, '_blank', 'width=1350, height=830,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
+        addRedisData({type: 'girdShareData', content: JSON.stringify(checkedBrandArr)}).then(res=>{
+          if(res.code=='00000'){
+            let nineGridPage = `${location.protocol}//${location.host}/nineGridShare?satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
+            window.open(nineGridPage, '_blank', 'width=1350, height=830,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
+          }
+        })
+        // this.$store.commit(`warehouse/${type.SET_SELECTED_BRAND_ARR}`, checkedBrandArr);
+        
       },
     },
   }

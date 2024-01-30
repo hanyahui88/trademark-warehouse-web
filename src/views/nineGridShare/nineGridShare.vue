@@ -286,7 +286,7 @@
     <div class="opt-footer">
       <div class="opt-line">
         <div>
-          <div v-show="maxPageNum > 1" style="display: flex; align-items: center;">
+          <div v-if="maxPageNum > 1" style="display: flex; align-items: center;">
             <el-checkbox v-model="isCheckAll" style="margin-left: 10px">
               全部图片
             </el-checkbox>
@@ -330,7 +330,8 @@
     addShare,
     createQrcode,
     oss2Base64,
-    sysDict
+    sysDict,
+    getRedisData,
   } from "@/apis/common/common";
   import singleUpload from "@/components/singleUpload";
   import Html2Canvas from "html2canvas";
@@ -343,6 +344,7 @@
     },
     data() {
       return {
+        selectBrandArr: [],
         brokerInfo: {},
         isFirstLoadPic: true,
         prefix: "https://tm-files.oss-cn-beijing.aliyuncs.com/",
@@ -487,9 +489,9 @@
       }
     },
     computed: {
-      ...mapState('warehouse', {
-        selectBrandArr: state => state.selectBrandArr,
-      }),
+      // ...mapState('warehouse', {
+      //   selectBrandArr: state => state.selectBrandArr,
+      // }),
       ...mapState("userInfo", {
         userInfo: state => state.warehouseLoginInfoOffice,
       }),
@@ -720,6 +722,10 @@
       },
       async handleData() {
         var that = this;
+        let redisData = await getRedisData({type: 'girdShareData'});
+        if(redisData.code == '00000'){
+          this.selectBrandArr = JSON.parse(redisData.data);
+        }
         let originalData = JSON.parse(JSON.stringify(this.selectBrandArr));
         this.loadingFlag = true;
         this.showShareUrl = require("@/assets/images/common/noSharePic.png");
@@ -744,9 +750,7 @@
             item.marketPrice = item.marketPrice ?
               `￥ ${item.marketPrice}` :
               "面议";
-            item.qdsLogoUrlOrigin = item.qdsLogoUrl;
-            // item.qdsLogoImgUrl = await that.renderOss2Base(item.qdsLogoUrlOrigin);
-            item.qdsLogoImgUrl = item.qdsLogoUrlOrigin;
+            item.qdsLogoUrlOrigin = item.qdsLogoImgUrl;
 
             resolve(item)
           })
@@ -1318,13 +1322,9 @@
           } else {
             //chrome
             const blobInput = this.base64toBlob(base64, "image/png");
-            const clipboardItemInput = new ClipboardItem({
-              "image/png": blobInput
-            });
+            const clipboardItemInput = new ClipboardItem({ "image/png": blobInput });
             navigator.clipboard.write([clipboardItemInput]);
-            if (res.code === '00000') {
-              this.$message.success("复制成功");
-            }
+            this.$message.success("复制成功");
           }
         } catch (e) {
           console.warn(e);
@@ -1423,7 +1423,7 @@
       filterClasses() {
         const uniqueData = [];
         const tmNames = new Set();
-        this.currentBrandList.forEach(item => {
+        this.multiBrand.forEach(item => {
           if (!tmNames.has(item.tmName)) {
             tmNames.add(item.tmName);
             uniqueData.push(item);
@@ -1434,11 +1434,14 @@
             }
           }
         });
-        this.currentBrandList = JSON.parse(JSON.stringify(uniqueData))
+        this.multiBrand = JSON.parse(JSON.stringify(uniqueData))
+        this.total = this.multiBrand.length;
+        this.pageNo = 1;
+        this.handleBrandList();
       },
       copyBrandName() {
         let text = '';
-        this.currentBrandList.forEach(element => {
+        this.multiBrand.forEach(element => {
           text += element.regNo + "    " + element.tmName + "\n";
         });
         const textarea = document.createElement('textarea');
@@ -1447,9 +1450,7 @@
         textarea.select();
         document.execCommand('copy');
         document.body.removeChild(textarea);
-        if (res.code === '00000') {
-          this.$message.success("复制成功");
-        }
+        this.$message.success("复制成功");
       },
     }
   }

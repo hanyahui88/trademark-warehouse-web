@@ -1137,7 +1137,7 @@ let CHECKED_CON_MAP = new Map();
           })
         }
         if(type=='sellStatus'){
-          this.checkedConditionObj.sellerName = null;
+          this.checkedConditionObj.sellStatus = null;
           this.colData1.forEach(col=>{
             if(col.prop == type){
               this.$set(col,'curSelect',null);
@@ -1384,6 +1384,7 @@ let CHECKED_CON_MAP = new Map();
 
         this.checkedConditionObj.relateStoreId = null;
         this.checkedConditionObj.statusName = null;
+        this.checkedConditionObj.sellStatus = null;
 
         this.checkedConditionObj.intCls = [];
         this.checkedConditionObj.terms = [];

@@ -67,6 +67,7 @@
         this.belongLabelLoading = flag;
       },
       handleSelect(key, keyPath) {
+        localStorage.removeItem('sendUserList')
         this.activeIndex = key;
       },
       treeChangeFn(flag) {

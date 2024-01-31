@@ -2154,7 +2154,7 @@ let CHECKED_CON_MAP = new Map();
         }
         let checkedBrandArr = [];
         this.multipleSelection1.forEach(item=>{
-          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: this.imgPrefix + item.brandDrawImage, tmName: item.tmName, marketPrice: item.sellPrice, intCls: item.intCls, regNo: item.regNo})
+          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: this.imgPrefix + item.brandDrawImage, tmName: item.tmName, price: item.sellPrice * 100, intCls: item.intCls, regNo: item.regNo})
         })
         addRedisData({type: 'girdShareData', content: JSON.stringify(checkedBrandArr)}).then(res=>{
           if(res.code=='00000'){

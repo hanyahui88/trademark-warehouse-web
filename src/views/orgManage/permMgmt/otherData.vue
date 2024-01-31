@@ -95,10 +95,12 @@
         let res = await getDepartmentDataTreeNoStore(params);
         if (res) {
           this.treeData = res.data
-          this.treeData.forEach(element => {
-            this.traverseTree(element)
-          });
-          this.checkTree = this.treeData[0]
+          if (this.treeData && this.treeData.length > 0) {
+            this.treeData.forEach(element => {
+              this.traverseTree(element)
+            });
+            this.checkTree = this.treeData[0]
+          }
           if (this.checkTree) {
             this.getUserPageList()
           }

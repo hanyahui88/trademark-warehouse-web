@@ -747,9 +747,9 @@
 
         let dataInfo = await Promise.all(originalData.map((item, index) => {
           return new Promise(async function (resolve, reject) {
-            item.marketPrice = item.marketPrice ?
-              `￥ ${item.marketPrice}` :
-              "面议";
+            item.marketPrice = that.fen2yuanFixed(item.price)
+            ? `￥ ${that.fen2yuanFixed(item.price)}`
+            : "面议";
             item.qdsLogoUrlOrigin = item.qdsLogoImgUrl;
 
             resolve(item)

@@ -1029,6 +1029,7 @@ let CHECKED_CON_MAP = new Map();
       // 关闭当前筛选条件
       closeCheckCondition(type, curItem, isQueryCount) {
         this.$set(curItem, 'active', false);
+        this.selectedHistoryCondition = '';
         if(curItem.dictValue){
           this.checkedConditionArr.splice(this.checkedConditionArr.findIndex(ele => ele.dictValue == curItem.dictValue), 1);
         } else {
@@ -1208,6 +1209,7 @@ let CHECKED_CON_MAP = new Map();
       },
       // 给已选条件添加条件
       setSearchCondition(type, item, isNice, isQueryCount, notQu) {
+        this.selectedHistoryCondition = '';
         if (!isNice && !CHECKED_CON_MAP.has(type)) { // 非45大类
           CHECKED_CON_MAP.set(type, item);
 
@@ -1290,8 +1292,11 @@ let CHECKED_CON_MAP = new Map();
         })
       },
       // 清除所有查询条件
-      deletedAllSearchCondition() {
+      deletedAllSearchCondition(clearHis) {
         this.checkedConditionArr = [];
+        if(clearHis!=1){
+          this.selectedHistoryCondition = '';
+        }
 
         this.vague = "";
         this.iptType = '1';
@@ -1933,7 +1938,7 @@ let CHECKED_CON_MAP = new Map();
         if(!data || data.length==0){
           return
         }
-        that.deletedAllSearchCondition();
+        that.deletedAllSearchCondition('1');
         CHECKED_CON_MAP = new Map();
 
         Object.assign(that.checkedConditionArr, data);
@@ -2130,7 +2135,7 @@ let CHECKED_CON_MAP = new Map();
 
       goBrandInfo(curBrand) {
         let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.idStr}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
-        window.open(brandInfoPage, '_blank', 'width=1300, height=830,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
+        window.open(brandInfoPage, '_blank', 'width=1300, height=765,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
 
       showUpload(type){

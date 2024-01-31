@@ -219,6 +219,8 @@
             res.data.dataPermissionList.forEach(element => {
               this.othersTree = element.userIdList
             });
+          } else {
+              this.othersTree = []
           }
           this.saveData['menuIdList'] = this.tree
           this.$emit('changeLoading', false)

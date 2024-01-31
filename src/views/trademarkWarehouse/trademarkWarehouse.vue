@@ -27,7 +27,7 @@
             <span class="saveConditionBtn" @click="showSaveConditionDia()">
               <img src="@/assets/images/trademarkWarehouse/icon-save.png" alt="" /> <span>保存筛选</span>
             </span>
-            <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" @change="changeSelCondition" filterable placeholder="我保存的筛选" :filter-method="historyConditionFilterMethod">
+            <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" popper-class="dropdownTen" @change="changeSelCondition" filterable placeholder="我保存的筛选" >
               <el-option
                 v-for="(item, index) in historyConditionOptions"
                 :key="index"
@@ -1001,17 +1001,6 @@ let CHECKED_CON_MAP = new Map();
         });
       },
 
-      historyConditionFilterMethod(query) {
-        if (query) { //query存在
-          this.historyConditionOptions = this.dcHistoryConditionOptions.filter((item) => {
-            if (!!~item.conditionName.indexOf(query) || !!~item.conditionName.toUpperCase().indexOf(query.toUpperCase())) {
-              return true
-            }
-          })
-        } else {
-          this.historyConditionOptions = this.dcHistoryConditionOptions;
-        }
-      },
       handleCloseCon(lType, isCou){
         if(this.checkedConditionArr && this.checkedConditionArr.length > 0){
           let curItem = null;
@@ -1296,6 +1285,7 @@ let CHECKED_CON_MAP = new Map();
         this.checkedConditionArr = [];
         if(clearHis!=1){
           this.selectedHistoryCondition = '';
+          this.historyConditionOptions = this.dcHistoryConditionOptions;
         }
 
         this.vague = "";
@@ -3003,7 +2993,9 @@ let CHECKED_CON_MAP = new Map();
   }
 
 }
-
+.dropdownTen .el-select-dropdown__wrap{
+  max-height: 380px !important;
+}
 
 
 </style>

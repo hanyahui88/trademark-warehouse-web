@@ -4,13 +4,13 @@
       <div>
         <el-input v-model="input" @change="search" placeholder="请输入标签名称，多个请用逗号分隔，回车即可搜索" suffix-icon="el-icon-search">
         </el-input>
-        <el-tooltip :key="intClsListCyKey" class="item" effect="light" content="" placement="bottom">
-          <el-button size="small" type="text" class="brandType" :class="checkedSmallType.length ? 'hasNice' : 'noNice'"
-            @click="handleClick">
+        <el-popover placement="top" width="160" v-model="visible">
+          <el-button slot="reference" size="small" type="text" class="brandType"
+            :class="checkedSmallType.length ? 'hasNice' : 'noNice'">
             {{ checkedSmallType.length ? checkedSmallType.join(',') : '商标类别' }}
-            <i :class="checkedSmallType.length ? 'el-icon-close' : 'el-icon-arrow-down'"></i>
+            <i :class="checkedSmallType.length ? 'el-icon-close' : 'el-icon-arrow-down'" @click.stop="niceClose()"></i>
           </el-button>
-          <div slot="content">
+          <div>
             <div class="form-info">
               <ul class="nice-classify">
                 <li v-for="(item, index) in intClsListCy" :key="item.id" :class="{ 'active': item.active }"
@@ -19,12 +19,12 @@
                 </li>
               </ul>
               <div class="btn-wrapper">
-                <div class="btn cancel" @click="niceClose()">重 置</div>
-                <div class="btn" @click="niceCheck()">确 认</div>
+                <div style="margin-bottom: 20px;" class="btn cancel" @click="niceClose()">重 置</div>
+                <div style="margin-bottom: 20px;margin-right: 20px;" class="btn" @click="niceCheck()">确 认</div>
               </div>
             </div>
           </div>
-        </el-tooltip>
+        </el-popover>
       </div>
       <el-button class="tableAdd" type="primary" @click="addTag()">
         <img src="@/assets/images/common/addA.png" alt="" />
@@ -137,6 +137,7 @@
           total: 0
         },
         input: '',
+        visible: false,
         searchName: '',
         currentPage4: 4,
         tableData: [],
@@ -249,9 +250,6 @@
       handlePaginationChange(params) {
         this.getBaseLabelList()
       },
-      handleClick() {
-        this.checkedSmallType = []
-      },
       niceClose() {
         this.checkedSmallType = []
         this.intClsListCy.forEach(element => {
@@ -259,10 +257,12 @@
         });
         this.getBaseLabelList()
         this.intClsListCyKey++
+        this.visible = false
       },
       niceCheck() {
         this.getBaseLabelList()
         this.intClsListCyKey++
+        this.visible = false
       },
       // 点大类
       clickActive(item, index) {
@@ -412,7 +412,7 @@
   }
 </style>
 <style>
-  .dropdownTen .el-select-dropdown__wrap{
+  .dropdownTen .el-select-dropdown__wrap {
     max-height: 360px !important;
   }
 </style>

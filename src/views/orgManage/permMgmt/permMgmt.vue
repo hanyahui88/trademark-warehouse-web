@@ -2,7 +2,8 @@
   <div class="container">
     <!-- 左侧菜单组件 -->
     <div class="menu">
-      <div class="addPosition" v-if="rolePermissionList.some(obj => obj.code == 'station_role_manage_add')" @click="addPosition">
+      <div class="addPosition" v-if="rolePermissionList.some(obj => obj.code == 'station_role_manage_add')"
+        @click="addPosition">
         <img src="@/assets/images/common/add.png" alt="" />
         添加岗位
       </div>
@@ -270,11 +271,7 @@
               this.tree.push(element.idStr)
             });
           }
-          if (res.data.dataPermissionList.length > 0) {
-            res.data.dataPermissionList.forEach(element => {
-              this.othersTree = element.userIdList
-            });
-          }
+          this.othersTree = res.data.dataPermissionList
           this.saveData['menuIdList'] = this.tree
           this.$emit('changeLoading', false)
         }
@@ -348,31 +345,37 @@
         }
         this.addPositionFlag = false
       },
-      otherData(row) {
+      async otherData(row) {
+        let clickThisOtherTree = []
         this.otherDataId = row.code
-        if (this.othersTree.length > 0) {
+        await this.othersTree.forEach(element => {
+          if (element.menuCode === row.code) {
+            clickThisOtherTree = element.userIdList
+          }
+        });
+        if (clickThisOtherTree.length > 0) {
           if (this.saveData['dataList'] && this.saveData['dataList'].length > 0) {
             let index = this.saveData.dataList.findIndex(item => item.code === row.code);
             if (index !== -1) {
-              this.saveData.dataList[index].userList = this.othersTree;
+              this.saveData.dataList[index].userList = clickThisOtherTree;
             } else {
               this.saveData.dataList.push({
                 code: row.code,
-                userList: this.othersTree
+                userList: clickThisOtherTree
               });
             }
           } else {
             this.saveData['dataList'] = []
             this.saveData.dataList = [{
               code: row.code,
-              userList: this.othersTree
+              userList: clickThisOtherTree
             }]
           }
         } else {
           this.saveData['dataList'] = []
           this.saveData.dataList = [{
             code: row.code,
-            userList: this.othersTree
+            userList: clickThisOtherTree
           }]
         }
         this.$emit('treeChangeFn', true)
@@ -383,7 +386,8 @@
           query: {
             idStr: row.idStr,
             checkId: this.roleIdStr,
-            othersTree: this.othersTree,
+            othersTree: clickThisOtherTree,
+            otherDataId: this.otherDataId,
             queryType: 1,
             userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
             userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
@@ -403,15 +407,23 @@
         this.$emit('changeLoading', true)
         let userList = ''
         if (localStorage.getItem('sendUserList')) {
-          let userList = localStorage.getItem('sendUserList')
+          let userList = JSON.parse(localStorage.getItem('sendUserList'))
           if (userList && userList.length > 0) {
             if (this.saveData.dataList) {
-              this.saveData.dataList.forEach(element => {
-                if (element.code == this.otherDataId) {
-                  element.userList = JSON.parse(userList)
-                  element.userList.push(store.state.userInfo.warehouseLoginInfoOffice.userId || '')
+              userList.forEach(item => {
+                if (JSON.stringify(this.saveData.dataList).indexOf(item.otherDataId) != -1) {
+                  this.saveData.dataList.forEach(element => {
+                    if (element.code == item.otherDataId) {
+                      element.userList = item.otherData
+                    }
+                  })
+                } else {
+                  this.saveData.dataList.push({
+                    code: item.otherDataId,
+                    userList: item.otherData
+                  })
                 }
-              });
+              })
             }
           }
         }

@@ -57,6 +57,7 @@
         userName: '',
         userPhone: '',
         agencyName: '',
+        otherDataId: '',
       };
     },
     computed: {},
@@ -72,14 +73,18 @@
       this.agencyName = this.$route.query.agencyName
       this.queryType = this.$route.query.queryType
       this.idStr = this.$route.query.idStr
+      this.selectedRows = Array.isArray(this.$route.query.othersTree) ? this.$route.query.othersTree : [this.$route
+        .query
+        .othersTree
+      ]
+      this.otherDataId = this.$route.query.otherDataId
       this.getDepartmentDataTree()
-      this.selectedRows = this.$route.query.othersTree
     },
     methods: {
       async getDepartmentDataTree() {
         this.belongLabelLoading = true;
         let params = {
-          menuCode: this.idStr,
+          menuCode: this.otherDataId,
           queryType: Number(this.queryType),
           userIde: this.userIde,
           userName: this.userName,
@@ -171,7 +176,27 @@
               idStrArr.push(element)
             }
           });
-          localStorage.setItem('sendUserList', JSON.stringify(idStrArr));
+        }
+        let userList = JSON.parse(localStorage.getItem('sendUserList'))
+        if (userList && userList.length > 0) {
+          if (JSON.stringify(userList).indexOf(this.otherDataId) != -1) {
+            userList.forEach(element => {
+              if (element.otherDataId == this.otherDataId) {
+                element.otherData = idStrArr
+              }
+            });
+          } else {
+            userList.push({
+              otherDataId: this.otherDataId,
+              otherData: idStrArr
+            })
+          }
+          localStorage.setItem('sendUserList', JSON.stringify(userList));
+        } else {
+          let saveData = {}
+          saveData['otherDataId'] = this.otherDataId
+          saveData['otherData'] = idStrArr
+          localStorage.setItem('sendUserList', JSON.stringify([saveData]));
         }
         window.close();
       }

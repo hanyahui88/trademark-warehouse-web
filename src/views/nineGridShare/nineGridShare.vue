@@ -681,7 +681,7 @@
       goBrandInfo(curBrand) {
         let brandInfoPage =
           `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.id}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
-        window.open(brandInfoPage, '_blank', 'width=1300, height=830,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
+        window.open(brandInfoPage, '_blank', 'width=1300, height=765,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
       delCur(index, type, allIdx) {
         if (type == 'single') {

@@ -486,7 +486,7 @@
       <div class="lineItem">
         <div class="label">自定义筛选名称</div>
         <div class="con">
-          <el-input v-model="conditionName" type="text" size="small" class="ipt" placeholder="请输入，50字以内" maxlength="50" show-word-limit></el-input>
+          <el-input v-model="conditionName" type="text" size="small" class="ipt" placeholder="请输入，15字以内" maxlength="15" show-word-limit></el-input>
         </div>
       </div>
       <div class="footer">

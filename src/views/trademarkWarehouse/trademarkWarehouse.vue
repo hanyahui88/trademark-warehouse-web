@@ -1393,6 +1393,7 @@ let CHECKED_CON_MAP = new Map();
         })
 
         this.checkedConditionObj.relateStoreId = null;
+        this.checkedConditionObj.statusName = null;
 
         this.checkedConditionObj.intCls = [];
         this.checkedConditionObj.terms = [];

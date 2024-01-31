@@ -106,13 +106,13 @@
           <el-form-item label="所属部门：" :rules="[
             { required: true, message: '所属部门不能为空', trigger: 'blur' },
           ]">
-            <el-select v-model="addEmployeeForm.department" placeholder="请选择活动区域">
+            <el-select v-model="addEmployeeForm.department" placeholder="请选择所属部门">
               <el-option v-for="(item, index) in departmentList" :key="index" :label="item.name" :value="item.idStr">
               </el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="所属岗位：">
-            <el-select v-model="addEmployeeForm.position" placeholder="请选择活动区域">
+            <el-select v-model="addEmployeeForm.position" placeholder="请选择所属岗位">
               <el-option v-for="(item, index) in menuList" :key="index" :label="item.name" :value="item.idStr">
               </el-option>
             </el-select>

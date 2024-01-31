@@ -65,15 +65,29 @@
             <template slot="header">
               <div class="flex-container">
                 <span>数据权限</span>
-                <span class="otherData" @click="otherData">批量设置</span>
+                <span class="otherData" @click="otherData('batch')">批量设置</span>
               </div>
             </template>
             <template slot-scope="scope">
               <div class="flex-container lineC">
-                <el-checkbox v-model="checked" :disabled="true">
-                  我的数据
-                </el-checkbox>
-                <span class="otherData" @click="otherData(scope.row)">他人数据</span>
+                <div v-if="true" style="width: 100%; display: flex;justify-content: space-between;">
+                  <el-checkbox v-model="checked" :disabled="true">
+                    我的数据
+                  </el-checkbox>
+                  <span class="otherData" @click="otherData(scope.row)">他人数据</span>
+                </div>
+                <div v-if="false">
+                  <span style="display: flex;justify-content: space-between;">
+                    <el-checkbox v-model="checked" :disabled="true">
+                      我的数据
+                    </el-checkbox>
+                    <span class="otherData" @click="otherData(scope.row)">设置</span>
+                  </span>
+                  <span style="display: block;font-size: 12px;color: #999999;line-height: 18px;">
+                    <img style="width: 12px;height: 12px;" src="@/assets/images/common/icon-warning.png" alt="" />
+                    已设置策划一部等2个部门下共10人
+                  </span>
+                </div>
               </div>
             </template>
           </el-table-column>
@@ -92,7 +106,7 @@
             <el-input v-model="form.name" placeholder="请输入15字以内" maxlength="15" show-word-limit></el-input>
           </el-form-item>
           <el-form-item label="所属组织：">
-            <el-select v-model="form.org" placeholder="请选择活动区域">
+            <el-select v-model="form.org" placeholder="请选择所属组织">
               <el-option v-for="(item, index) in departmentList" :key="index" :label="item.name" :value="item.idStr">
               </el-option>
             </el-select>
@@ -147,6 +161,7 @@
         showContextMenu: false,
         addPositionFlag: false,
         delOrganizationFlag: false,
+        batchPerm: false,
         mustNeedClear: false,
         checkData: {},
         menuPosition: {
@@ -346,23 +361,54 @@
         this.addPositionFlag = false
       },
       async otherData(row) {
-        let clickThisOtherTree = []
-        this.otherDataId = row.code
-        await this.othersTree.forEach(element => {
-          if (element.menuCode === row.code) {
-            clickThisOtherTree = element.userIdList
-          }
-        });
-        if (clickThisOtherTree.length > 0) {
-          if (this.saveData['dataList'] && this.saveData['dataList'].length > 0) {
-            let index = this.saveData.dataList.findIndex(item => item.code === row.code);
-            if (index !== -1) {
-              this.saveData.dataList[index].userList = clickThisOtherTree;
+        if (row === 'batch') {
+          this.batchPerm = true
+          this.$emit('treeChangeFn', true)
+          const {
+            href
+          } = this.$router.resolve({
+            path: `/otherData`,
+            query: {
+              idStr: this.menuList[0].idStr,
+              checkId: this.roleIdStr,
+              othersTree: this.othersTree.length > 0 ? this.othersTree[0].userIdList : [],
+              otherDataId: this.tableData[0].code,
+              queryType: 1,
+              userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
+              userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
+              userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || '',
+              agencyId: localStorage.getItem('storageWhAgencyId') || '',
+              agencyName: localStorage.getItem('storageWhAgencyName') || '',
+            }
+          });
+          window.open(href, "_blank",
+            "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
+        } else {
+          this.batchPerm = false
+          let clickThisOtherTree = []
+          this.otherDataId = row.code
+          await this.othersTree.forEach(element => {
+            if (element.menuCode === row.code) {
+              clickThisOtherTree = element.userIdList
+            }
+          });
+          if (clickThisOtherTree.length > 0) {
+            if (this.saveData['dataList'] && this.saveData['dataList'].length > 0) {
+              let index = this.saveData.dataList.findIndex(item => item.code === row.code);
+              if (index !== -1) {
+                this.saveData.dataList[index].userList = clickThisOtherTree;
+              } else {
+                this.saveData.dataList.push({
+                  code: row.code,
+                  userList: clickThisOtherTree
+                });
+              }
             } else {
-              this.saveData.dataList.push({
+              this.saveData['dataList'] = []
+              this.saveData.dataList = [{
                 code: row.code,
                 userList: clickThisOtherTree
-              });
+              }]
             }
           } else {
             this.saveData['dataList'] = []
@@ -371,70 +417,92 @@
               userList: clickThisOtherTree
             }]
           }
-        } else {
-          this.saveData['dataList'] = []
-          this.saveData.dataList = [{
-            code: row.code,
-            userList: clickThisOtherTree
-          }]
+          this.$emit('treeChangeFn', true)
+          const {
+            href
+          } = this.$router.resolve({
+            path: `/otherData`,
+            query: {
+              idStr: row.idStr,
+              checkId: this.roleIdStr,
+              othersTree: clickThisOtherTree,
+              otherDataId: this.otherDataId,
+              queryType: 1,
+              userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
+              userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
+              userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || '',
+              agencyId: localStorage.getItem('storageWhAgencyId') || '',
+              agencyName: localStorage.getItem('storageWhAgencyName') || '',
+            }
+          });
+          window.open(href, "_blank",
+            "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
         }
-        this.$emit('treeChangeFn', true)
-        const {
-          href
-        } = this.$router.resolve({
-          path: `/otherData`,
-          query: {
-            idStr: row.idStr,
-            checkId: this.roleIdStr,
-            othersTree: clickThisOtherTree,
-            otherDataId: this.otherDataId,
-            queryType: 1,
-            userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
-            userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
-            userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || '',
-            agencyId: localStorage.getItem('storageWhAgencyId') || '',
-            agencyName: localStorage.getItem('storageWhAgencyName') || '',
-          }
-        });
-        window.open(href, "_blank",
-          "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
       },
       clearTree() {
         this.mustNeedClear = true
         this.getRoleMenuAndData()
       },
       async saveTree() {
-        this.$emit('changeLoading', true)
-        let userList = ''
-        if (localStorage.getItem('sendUserList')) {
-          let userList = JSON.parse(localStorage.getItem('sendUserList'))
-          if (userList && userList.length > 0) {
-            if (this.saveData.dataList) {
-              userList.forEach(item => {
-                if (JSON.stringify(this.saveData.dataList).indexOf(item.otherDataId) != -1) {
-                  this.saveData.dataList.forEach(element => {
-                    if (element.code == item.otherDataId) {
-                      element.userList = item.otherData
-                    }
-                  })
-                } else {
-                  this.saveData.dataList.push({
-                    code: item.otherDataId,
-                    userList: item.otherData
-                  })
-                }
-              })
+        if (this.batchPerm) {
+          this.$emit('changeLoading', true)
+          this.saveData.menuIdList = []
+          this.saveData.dataList = []
+          this.tableData.forEach(element => {
+            this.saveData.dataList.push({
+              code: element.code,
+              userList: JSON.parse(localStorage.getItem('sendUserList'))[0].otherData
+            })
+          });
+          this.saveData.dataList.forEach(element => {
+            element.userList = [...new Set(element.userList)]
+            element.userList.filter(item => item != 'null' && item != '' && item != undefined)
+          });
+          await updateRoleMenuAndData(this.saveData).then(res => {
+            this.getRoleMenuAndData()
+            this.$emit('changeLoading', false)
+            if (res.code === '00000') {
+              this.$message.success('保存成功');
+            }
+          })
+          localStorage.removeItem('sendUserList')
+        } else {
+          this.$emit('changeLoading', true)
+          let userList = ''
+          if (localStorage.getItem('sendUserList')) {
+            let userList = JSON.parse(localStorage.getItem('sendUserList'))
+            if (userList && userList.length > 0) {
+              if (this.saveData.dataList) {
+                userList.forEach(item => {
+                  if (JSON.stringify(this.saveData.dataList).indexOf(item.otherDataId) != -1) {
+                    this.saveData.dataList.forEach(element => {
+                      if (element.code == item.otherDataId) {
+                        element.userList = item.otherData
+                      }
+                    })
+                  } else {
+                    this.saveData.dataList.push({
+                      code: item.otherDataId,
+                      userList: item.otherData
+                    })
+                  }
+                })
+              }
             }
           }
+          this.saveData.dataList.forEach(element => {
+            element.userList = [...new Set(element.userList)]
+            element.userList.filter(item => item != 'null' && item != '' && item != undefined)
+          });
+          await updateRoleMenuAndData(this.saveData).then(res => {
+            this.getRoleMenuAndData()
+            this.$emit('changeLoading', false)
+            if (res.code === '00000') {
+              this.$message.success('保存成功');
+            }
+          })
+          localStorage.removeItem('sendUserList')
         }
-        await updateRoleMenuAndData(this.saveData).then(res => {
-          this.getRoleMenuAndData()
-          this.$emit('changeLoading', false)
-          if (res.code === '00000') {
-            this.$message.success('保存成功');
-          }
-        })
-        localStorage.removeItem('sendUserList')
       },
     }
   };

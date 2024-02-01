@@ -450,7 +450,7 @@
         this.getRoleMenuAndData()
       },
       async saveTree() {
-        let sendUserList = null;
+        let sendUserList = [];
         await getRedisData({
           type: 'sendUserList'
         }).then(res => {
@@ -460,7 +460,6 @@
         })
         if (this.batchPerm) {
           this.$emit('changeLoading', true)
-          this.saveData.menuIdList = []
           this.saveData.dataList = []
           this.tableData.forEach(element => {
             this.saveData.dataList.push({
@@ -468,10 +467,12 @@
               userList: JSON.parse(sendUserList)[0].otherData
             })
           });
-          this.saveData.dataList.forEach(element => {
-            element.userList = [...new Set(element.userList)]
-            element.userList.filter(item => item != 'null' && item != '' && item != undefined)
-          });
+          if (this.saveData.dataList) {
+            this.saveData.dataList.forEach(element => {
+              element.userList = [...new Set(element.userList)]
+              element.userList.filter(item => item != 'null' && item != '' && item != undefined)
+            });
+          }
           await updateRoleMenuAndData(this.saveData).then(res => {
             this.getRoleMenuAndData()
             this.$emit('changeLoading', false)
@@ -504,10 +505,12 @@
               }
             }
           }
-          this.saveData.dataList.forEach(element => {
-            element.userList = [...new Set(element.userList)]
-            element.userList.filter(item => item != 'null' && item != '' && item != undefined)
-          });
+          if (this.saveData.dataList) {
+            this.saveData.dataList.forEach(element => {
+              element.userList = [...new Set(element.userList)]
+              element.userList.filter(item => item != 'null' && item != '' && item != undefined)
+            });
+          }
           await updateRoleMenuAndData(this.saveData).then(res => {
             this.getRoleMenuAndData()
             this.$emit('changeLoading', false)

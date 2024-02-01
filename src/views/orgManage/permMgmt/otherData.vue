@@ -195,7 +195,7 @@
           content: JSON.stringify([saveData])
         }).then(res => {
           if (res.code === '00000') {
-            // window.close();
+            window.close();
           }
         })
       }

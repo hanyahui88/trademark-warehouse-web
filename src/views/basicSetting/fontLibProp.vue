@@ -167,7 +167,7 @@
           this.editRepositoryForm = {
             idStr: item.idStr,
             name: item.name,
-            department: item.departmentIds.split(',')
+            department: item.departmentIds ? item.departmentIds.split(',') : []
           }
         }
       },

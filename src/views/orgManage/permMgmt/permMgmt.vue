@@ -151,6 +151,9 @@
   import {
     getDepartmentTree
   } from '@/apis/basicSetting/basicSetting';
+  import {
+    getRedisData
+  } from '@/apis/common/common';
   export default {
     name: 'MenuCheckboxLayout',
     data() {
@@ -444,6 +447,14 @@
         this.getRoleMenuAndData()
       },
       async saveTree() {
+        let sendUserList = null;
+        await getRedisData({
+          type: 'sendUserList'
+        }).then(res => {
+          if (res.code === '00000') {
+            sendUserList = res.data;
+          }
+        })
         if (this.batchPerm) {
           this.$emit('changeLoading', true)
           this.saveData.menuIdList = []
@@ -451,7 +462,7 @@
           this.tableData.forEach(element => {
             this.saveData.dataList.push({
               code: element.code,
-              userList: JSON.parse(localStorage.getItem('sendUserList'))[0].otherData
+              userList: JSON.parse(sendUserList)[0].otherData
             })
           });
           this.saveData.dataList.forEach(element => {
@@ -469,8 +480,8 @@
         } else {
           this.$emit('changeLoading', true)
           let userList = ''
-          if (localStorage.getItem('sendUserList')) {
-            let userList = JSON.parse(localStorage.getItem('sendUserList'))
+          if (sendUserList) {
+            let userList = JSON.parse(sendUserList)
             if (userList && userList.length > 0) {
               if (this.saveData.dataList) {
                 userList.forEach(item => {

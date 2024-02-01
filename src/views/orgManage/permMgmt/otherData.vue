@@ -38,6 +38,9 @@
   import {
     getUserPageListNoStore,
   } from '@/apis/basicSetting/basicSetting';
+  import {
+    addRedisData
+  } from '@/apis/common/common';
   export default {
     name: '',
     components: {},
@@ -168,7 +171,7 @@
       windowClose() {
         window.close()
       },
-      closeWindow() {
+      async closeWindow() {
         let idStrArr = []
         if (this.selectedRows && this.selectedRows.length > 0) {
           this.selectedRows.forEach(element => {
@@ -192,13 +195,28 @@
             })
           }
           localStorage.setItem('sendUserList', JSON.stringify(userList));
+          await addRedisData({
+            type: 'sendUserList',
+            content: JSON.stringify(userList)
+          }).then(res => {
+            if (res.code === '00000') {
+              window.close();
+            }
+          })
         } else {
           let saveData = {}
           saveData['otherDataId'] = this.otherDataId
           saveData['otherData'] = idStrArr
           localStorage.setItem('sendUserList', JSON.stringify([saveData]));
+          await addRedisData({
+            type: 'sendUserList',
+            content: JSON.stringify([saveData])
+          }).then(res => {
+            if (res.code === '00000') {
+              window.close();
+            }
+          })
         }
-        window.close();
       }
     },
   }

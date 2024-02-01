@@ -327,7 +327,8 @@
         pCert: '',
         designSketch: '',
         appEffect: '',
-        loglistkey: 1
+        loglistkey: 1,
+        loglist:[]
       };
     },
     computed: {

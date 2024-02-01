@@ -51,3 +51,9 @@ export const getDepartmentDataTree = (params) => {
 export const getDepartmentDataTreeNoStore = (params) => {
   return request.postNoStore(prefix + '/department/getDepartmentDataTree', params);
 };
+
+
+// 查询用户所属的部门
+export const getDepartmentByUserId = (params) => {
+  return request.post(prefix + '/department/getDepartmentByUserId', params);
+};

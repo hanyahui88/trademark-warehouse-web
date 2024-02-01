@@ -7,7 +7,7 @@
           <el-input placeholder="请输入员工姓名/登录账号" @change="remoteMethod" v-model="searchValue" clearable
             suffix-icon="el-icon-search" style="margin-bottom: 10px;display: inline-block;">
           </el-input>
-          <div style="height: 100%;overflow-y: auto;">
+          <div style="height: calc(100% - 30px);overflow-y: auto;">
             <el-menu :default-active="defaultActive" class="el-menu-vertical-demo" @select="handleSelect">
               <el-menu-item :index="item.userIdStr" v-for="(item, index) in userPageList" :key="index">
                 <div class="staffItem">

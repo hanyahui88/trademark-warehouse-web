@@ -7,7 +7,7 @@
         <img src="@/assets/images/common/add.png" alt="" />
         添加岗位
       </div>
-      <div style="height: 100%;overflow-y: auto;">
+      <div style="height: calc(100% - 30px);overflow-y: auto;">
         <el-menu default-active="0" class="el-menu-vertical-demo" @select="handleSelect">
           <el-menu-item :index="String(index)" v-for="(item, index) in menuList" :key="index">
             <el-tooltip v-if="item.name.length > 8" class="item" effect="light" :content="item.name"
@@ -148,6 +148,7 @@
     getRoleMenuAndData,
     getMenuTree,
     updateRoleMenuAndData,
+    getDepartmentByUserId,
   } from '@/apis/orgManage/orgManage';
   import {
     getDepartmentTree
@@ -190,6 +191,7 @@
         saveData: {},
         otherDataId: '',
         departmentList: [],
+        checkDepMap: {}
       };
     },
     computed: {
@@ -293,7 +295,24 @@
           this.othersTree = res.data.dataPermissionList
           this.saveData['menuIdList'] = this.tree
           this.$emit('changeLoading', false)
+          this.othersTree.forEach(element => {
+            this.getDepartmentByUserId(element.userIdList, element.menuCode)
+          });
         }
+      },
+      async getDepartmentByUserId(idList, code) {
+        await getDepartmentByUserId({
+          userIdList: idList
+        }).then(res => {
+          res.data.forEach(element => {
+            let item = {
+              depList: element,
+              checkUserList: idList
+            }
+            this.checkDepMap[code] = item
+          });
+          console.log(this.tableData);
+        })
       },
       async addRole(formName) {
         this.$refs[formName].validate(async (valid) => {

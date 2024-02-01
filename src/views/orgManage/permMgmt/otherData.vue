@@ -90,7 +90,7 @@
         return row.userIdStr === this.userIde;
       },
       disabledFunc(row) {
-        return row.userIdStr === this.userIde;
+        return row.userIdStr !== this.userIde;
       },
       async getDepartmentDataTree() {
         this.belongLabelLoading = true;

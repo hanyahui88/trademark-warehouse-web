@@ -198,7 +198,7 @@
           agencyName: this.agencyName,
           type: 'sendUserList'
         }).then(res => {
-          if (res.code === '00000') {
+          if (res.code === '00000' && res.data.length > 0) {
             userList = JSON.parse(res.data);
           }
         })

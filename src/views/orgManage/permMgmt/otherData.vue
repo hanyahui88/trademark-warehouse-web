@@ -39,7 +39,7 @@
     getUserPageListNoStore,
   } from '@/apis/basicSetting/basicSetting';
   import {
-    addRedisData
+    addRedisDataNoStore
   } from '@/apis/common/common';
   export default {
     name: '',
@@ -195,7 +195,7 @@
             })
           }
           localStorage.setItem('sendUserList', JSON.stringify(userList));
-          await addRedisData({
+          await addRedisDataNoStore({
             userIde: this.userIde,
             userName: this.userName,
             userPhone: this.userPhone,
@@ -213,7 +213,7 @@
           saveData['otherDataId'] = this.otherDataId
           saveData['otherData'] = idStrArr
           localStorage.setItem('sendUserList', JSON.stringify([saveData]));
-          await addRedisData({
+          await addRedisDataNoStore({
             userIde: this.userIde,
             userName: this.userName,
             userPhone: this.userPhone,

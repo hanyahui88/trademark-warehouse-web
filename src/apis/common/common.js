@@ -65,8 +65,3 @@ export const getRedisData = (params) => {
 export const addRedisDataNoStore = (params) => {
   return request.postNoStore(prefix + '/common/addRedisData',params)
 };
-// 查询redis记录(保存一条记录)storage无法获取五件套
-export const getRedisDataNoStore = (params) => {
-  return request.postNoStore(prefix + '/common/getRedisData',params)
-};
-

@@ -31,6 +31,7 @@
 </template>
 
 <script>
+  import base from '@/utils/js/base';
   import store from "@/store/index";
   import {
     getDepartmentDataTreeNoStore
@@ -67,6 +68,7 @@
     watch: {},
     created() {},
     mounted() {
+      base.localStorageSet("whTokenValue", this.$route.query.qdsToken);
       this.userIde = this.$route.query.userIde
       this.userName = this.$route.query.userName
       this.userPhone = this.$route.query.userPhone
@@ -180,7 +182,6 @@
             }
           });
         }
-        let userList = JSON.parse(localStorage.getItem('sendUserList'))
         if (userList && userList.length > 0) {
           if (JSON.stringify(userList).indexOf(this.otherDataId) != -1) {
             userList.forEach(element => {
@@ -194,7 +195,6 @@
               otherData: idStrArr
             })
           }
-          localStorage.setItem('sendUserList', JSON.stringify(userList));
           await addRedisDataNoStore({
             userIde: this.userIde,
             userName: this.userName,
@@ -212,7 +212,6 @@
           let saveData = {}
           saveData['otherDataId'] = this.otherDataId
           saveData['otherData'] = idStrArr
-          localStorage.setItem('sendUserList', JSON.stringify([saveData]));
           await addRedisDataNoStore({
             userIde: this.userIde,
             userName: this.userName,

@@ -135,6 +135,7 @@
 </template>
 
 <script>
+  import base from '@/utils/js/base';
   import store from "@/store/index";
   import {
     mapState
@@ -372,6 +373,8 @@
           } = this.$router.resolve({
             path: `/otherData`,
             query: {
+              qdsToken: base.localStorageGet('whTokenValue'),
+              satoken: localStorage.getItem('storageWhSaToken'),
               idStr: this.menuList[0].idStr,
               checkId: this.roleIdStr,
               othersTree: this.othersTree.length > 0 ? this.othersTree[0].userIdList : [],

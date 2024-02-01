@@ -40,6 +40,7 @@
     getUserPageListNoStore,
   } from '@/apis/basicSetting/basicSetting';
   import {
+    getRedisDataNoStore,
     addRedisDataNoStore
   } from '@/apis/common/common';
   export default {
@@ -188,22 +189,63 @@
             }
           });
         }
-        let saveData = {}
-        saveData['otherDataId'] = this.otherDataId
-        saveData['otherData'] = idStrArr
-        await addRedisDataNoStore({
+        let userList = [];
+        await getRedisDataNoStore({
           userIde: this.userIde,
           userName: this.userName,
           userPhone: this.userPhone,
           agencyId: this.agencyId,
           agencyName: this.agencyName,
-          type: 'sendUserList',
-          content: JSON.stringify([saveData])
+          type: 'sendUserList'
         }).then(res => {
           if (res.code === '00000') {
-            window.close();
+            userList = JSON.parse(res.data);
           }
         })
+        if (userList && userList.length > 0) {
+          if (JSON.stringify(userList).indexOf(this.otherDataId) != -1) {
+            userList.forEach(element => {
+              if (element.otherDataId == this.otherDataId) {
+                element.otherData = idStrArr
+              }
+            });
+          } else {
+            userList.push({
+              otherDataId: this.otherDataId,
+              otherData: idStrArr
+            })
+          }
+          await addRedisDataNoStore({
+            userIde: this.userIde,
+            userName: this.userName,
+            userPhone: this.userPhone,
+            agencyId: this.agencyId,
+            agencyName: this.agencyName,
+            type: 'sendUserList',
+            content: JSON.stringify(userList)
+          }).then(res => {
+            if (res.code === '00000') {
+              window.close();
+            }
+          })
+        } else {
+          let saveData = {}
+          saveData['otherDataId'] = this.otherDataId
+          saveData['otherData'] = idStrArr
+          await addRedisDataNoStore({
+            userIde: this.userIde,
+            userName: this.userName,
+            userPhone: this.userPhone,
+            agencyId: this.agencyId,
+            agencyName: this.agencyName,
+            type: 'sendUserList',
+            content: JSON.stringify([saveData])
+          }).then(res => {
+            if (res.code === '00000') {
+              window.close();
+            }
+          })
+        }
       }
     },
   }

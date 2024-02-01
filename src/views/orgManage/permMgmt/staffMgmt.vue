@@ -75,13 +75,7 @@
               </template>
               <template slot-scope="scope">
                 <div class="flex-container lineC">
-                  <div v-if="true" style="width: 100%; display: flex;justify-content: space-between;">
-                    <el-checkbox v-model="checked" :disabled="true">
-                      我的数据
-                    </el-checkbox>
-                    <span class="otherData" @click="otherData(scope.row)">他人数据</span>
-                  </div>
-                  <div v-if="false">
+                  <div v-if="scope.row.checkUserList && scope.row.checkUserList.length > 0">
                     <span style="display: flex;justify-content: space-between;">
                       <el-checkbox v-model="checked" :disabled="true">
                         我的数据
@@ -90,8 +84,14 @@
                     </span>
                     <span style="display: block;font-size: 12px;color: #999999;line-height: 18px;">
                       <img style="width: 12px;height: 12px;" src="@/assets/images/common/icon-warning.png" alt="" />
-                      已设置策划一部等2个部门下共10人
+                      已设置{{ scope.row.checkDepList[0].name }}等{{ scope.row.checkDepList.length }}个部门下共{{ scope.row.checkUserList.length }}人
                     </span>
+                  </div>
+                  <div v-else style="width: 100%; display: flex;justify-content: space-between;">
+                    <el-checkbox v-model="checked" :disabled="true">
+                      我的数据
+                    </el-checkbox>
+                    <span class="otherData" @click="otherData(scope.row)">他人数据</span>
                   </div>
                 </div>
               </template>
@@ -112,7 +112,8 @@
   import {
     getMenuTree,
     getUserMenuAndData,
-    updateUserMenuAndData
+    updateUserMenuAndData,
+    getDepartmentByUserId,
   } from '@/apis/orgManage/orgManage';
   import {
     getRedisData
@@ -154,8 +155,8 @@
       window.addEventListener('click', () => {
         this.showContextMenu = false;
       });
-      this.getUserPageList()
       this.getMenuTree()
+      this.getUserPageList()
     },
     methods: {
       async getUserPageList() {
@@ -236,7 +237,24 @@
           this.othersTree = res.data.dataPermissionList
           this.saveData['menuIdList'] = this.tree
           this.$emit('changeLoading', false)
+          this.othersTree.forEach(element => {
+            this.getDepartmentByUserId(element.userIdList, element.menuCode)
+          });
         }
+      },
+      async getDepartmentByUserId(idList, code) {
+        await getDepartmentByUserId({
+          userIdList: idList
+        }).then(res => {
+          this.tableData.forEach((element, index) => {
+            if (element.code == code) {
+              element['checkDepList'] = res.data
+              element['checkUserList'] = idList
+            }
+            this.$set(this.tableData, index, element);
+          });
+          this.tableData = JSON.parse(JSON.stringify(this.tableData))
+        })
       },
       tableClick() {
         this.$emit('treeChangeFn', true)

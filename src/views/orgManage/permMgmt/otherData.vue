@@ -87,10 +87,10 @@
     },
     methods: {
       selectableFunc(row) {
-        return row.userIdStr === this.userIde;
+        return row.userIdStr !== this.checkId;
       },
       disabledFunc(row) {
-        return row.userIdStr !== this.userIde;
+        return row.userIdStr === this.checkId;
       },
       async getDepartmentDataTree() {
         this.belongLabelLoading = true;

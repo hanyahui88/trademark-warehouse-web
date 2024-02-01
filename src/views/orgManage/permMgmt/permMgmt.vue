@@ -70,13 +70,7 @@
             </template>
             <template slot-scope="scope">
               <div class="flex-container lineC">
-                <div v-if="true" style="width: 100%; display: flex;justify-content: space-between;">
-                  <el-checkbox v-model="checked" :disabled="true">
-                    我的数据
-                  </el-checkbox>
-                  <span class="otherData" @click="otherData(scope.row)">他人数据</span>
-                </div>
-                <div v-if="false">
+                <div v-if="scope.row.checkUserList&& scope.row.checkUserList.length>0">
                   <span style="display: flex;justify-content: space-between;">
                     <el-checkbox v-model="checked" :disabled="true">
                       我的数据
@@ -85,8 +79,14 @@
                   </span>
                   <span style="display: block;font-size: 12px;color: #999999;line-height: 18px;">
                     <img style="width: 12px;height: 12px;" src="@/assets/images/common/icon-warning.png" alt="" />
-                    已设置策划一部等2个部门下共10人
+                    已设置{{ scope.row.checkDepList[0].name }}等{{ scope.row.checkDepList.length }}个部门下共{{ scope.row.checkUserList.length }}人
                   </span>
+                </div>
+                <div v-else style="width: 100%; display: flex;justify-content: space-between;">
+                  <el-checkbox v-model="checked" :disabled="true">
+                    我的数据
+                  </el-checkbox>
+                  <span class="otherData" @click="otherData(scope.row)">他人数据</span>
                 </div>
               </div>
             </template>
@@ -191,7 +191,6 @@
         saveData: {},
         otherDataId: '',
         departmentList: [],
-        checkDepMap: {}
       };
     },
     computed: {
@@ -211,8 +210,8 @@
       window.addEventListener('click', () => {
         this.showContextMenu = false;
       });
-      this.getRoleList()
       this.getMenuTree()
+      this.getRoleList()
       this.getDepartmentTree()
     },
     watch: {},
@@ -304,14 +303,14 @@
         await getDepartmentByUserId({
           userIdList: idList
         }).then(res => {
-          res.data.forEach(element => {
-            let item = {
-              depList: element,
-              checkUserList: idList
+          this.tableData.forEach((element, index) => {
+            if (element.code == code) {
+              element['checkDepList'] = res.data
+              element['checkUserList'] = idList
             }
-            this.checkDepMap[code] = item
+            this.$set(this.tableData, index, element);
           });
-          console.log(this.tableData);
+          this.tableData = JSON.parse(JSON.stringify(this.tableData))
         })
       },
       async addRole(formName) {

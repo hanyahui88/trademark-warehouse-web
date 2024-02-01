@@ -14,7 +14,7 @@
         </div>
         <el-table :data="tableData" height="calc(100% - 100px)" style="width: 100%" ref="multipleTable"
           @selection-change="handleSelectionChange">
-          <el-table-column type="selection" width="55">
+          <el-table-column type="selection" width="55" :selectable="selectableFunc" :disabled="disabledFunc">
           </el-table-column>
           <el-table-column prop="name" label="员工姓名"></el-table-column>
           <el-table-column prop="departmentName" label="所属部门"></el-table-column>
@@ -86,6 +86,12 @@
       this.getDepartmentDataTree()
     },
     methods: {
+      selectableFunc(row) {
+        return row.userIdStr === this.userIde;
+      },
+      disabledFunc(row) {
+        return row.userIdStr === this.userIde;
+      },
       async getDepartmentDataTree() {
         this.belongLabelLoading = true;
         let params = {
@@ -274,6 +280,15 @@
 
     .el-button {
       margin-left: 24px;
+    }
+  }
+
+  ::v-deep .is-disabled .el-checkbox__inner {
+    background-color: #CDCDCD !important;
+    border-color: #CDCDCD !important;
+
+    &::after {
+      border-color: #fff !important;
     }
   }
 </style>

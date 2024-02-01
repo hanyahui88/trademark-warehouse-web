@@ -86,9 +86,12 @@
         this.leaveThePageFlag = false
       },
       saveReturn() {
-        this.leaveThePageFlag = false
-        window.open(this.pageTo, "_self")
         this.save()
+        this.belongLabelLoading = true
+        this.leaveThePageFlag = false
+        setTimeout(() => {
+          window.open(this.pageTo, "_self")
+        }, 1000);
       },
     },
   }

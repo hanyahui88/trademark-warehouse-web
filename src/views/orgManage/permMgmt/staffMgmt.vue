@@ -260,6 +260,8 @@
           } = this.$router.resolve({
             path: `/otherData`,
             query: {
+              qdsToken: base.localStorageGet('whTokenValue'),
+              satoken: localStorage.getItem('storageWhSaToken'),
               idStr: this.userPageList[0].idStr,
               checkId: this.roleIdStr,
               othersTree: this.othersTree.length > 0 ? this.othersTree[0].userIdList : [],

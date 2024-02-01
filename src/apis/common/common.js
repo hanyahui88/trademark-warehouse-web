@@ -61,3 +61,12 @@ export const getRedisData = (params) => {
   return request.post(prefix + '/common/getRedisData',params)
 };
 
+// 保存redis信息(只保存一条记录)storage无法获取五件套
+export const addRedisDataNoStore = (params) => {
+  return request.postNoStore(prefix + '/common/addRedisData',params)
+};
+// 查询redis记录(保存一条记录)storage无法获取五件套
+export const getRedisDataNoStore = (params) => {
+  return request.postNoStore(prefix + '/common/getRedisData',params)
+};
+

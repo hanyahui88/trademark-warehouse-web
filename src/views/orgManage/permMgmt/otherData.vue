@@ -196,6 +196,11 @@
           }
           localStorage.setItem('sendUserList', JSON.stringify(userList));
           await addRedisData({
+            userIde: this.userIde,
+            userName: this.userName,
+            userPhone: this.userPhone,
+            agencyId: this.agencyId,
+            agencyName: this.agencyName,
             type: 'sendUserList',
             content: JSON.stringify(userList)
           }).then(res => {
@@ -209,6 +214,11 @@
           saveData['otherData'] = idStrArr
           localStorage.setItem('sendUserList', JSON.stringify([saveData]));
           await addRedisData({
+            userIde: this.userIde,
+            userName: this.userName,
+            userPhone: this.userPhone,
+            agencyId: this.agencyId,
+            agencyName: this.agencyName,
             type: 'sendUserList',
             content: JSON.stringify([saveData])
           }).then(res => {

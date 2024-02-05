@@ -1,5 +1,5 @@
 <template>
-  <div v-loading="belongLabelLoading">
+  <div style="padding: 0 20px;background: #fff;" v-loading="belongLabelLoading">
     <el-menu :default-active="activeIndex" class="el-menu-demo" mode="horizontal" @select="handleSelect">
       <el-menu-item index="1">岗位权限</el-menu-item>
       <el-menu-item index="2">员工权限</el-menu-item>

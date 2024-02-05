@@ -151,17 +151,23 @@
           <el-tabs v-model="activeTab">
             <el-tab-pane label="设计信息" name="1">
               <el-descriptions border :column="1" size="small">
-                <el-descriptions-item label="商标名称"><span class="descriptInfo">{{detailObj.tmName?detailObj.tmName:'--' }}</span>
+                <el-descriptions-item label="商标名称"><span
+                    class="descriptInfo">{{detailObj.tmName?detailObj.tmName:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="所属标签"><span class="descriptInfo">{{detailObj.labelNames?detailObj.labelNames:'--' }}</span>
+                <el-descriptions-item label="所属标签"><span
+                    class="descriptInfo">{{detailObj.labelNames?detailObj.labelNames:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="商标形式"><span class="descriptInfo">{{detailObj.structName?detailObj.structName:'--' }}</span>
+                <el-descriptions-item label="商标形式"><span
+                    class="descriptInfo">{{detailObj.structName?detailObj.structName:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="商标属性"><span class="descriptInfo">{{ detailObj.attrName?detailObj.attrName:'--' }}</span>
+                <el-descriptions-item label="商标属性"><span
+                    class="descriptInfo">{{ detailObj.attrName?detailObj.attrName:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="来源方式"><span class="descriptInfo">{{ detailObj.source?detailObj.source:'--' }}</span>
+                <el-descriptions-item label="来源方式"><span
+                    class="descriptInfo">{{ detailObj.source?detailObj.source:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="品牌释义"><span class="descriptInfo">{{detailObj.brandDefinition?detailObj.brandDefinition:'--' }}</span>
+                <el-descriptions-item label="品牌释义"><span
+                    class="descriptInfo">{{detailObj.brandDefinition?detailObj.brandDefinition:'--' }}</span>
                 </el-descriptions-item>
               </el-descriptions>
             </el-tab-pane>
@@ -170,21 +176,29 @@
                 <el-descriptions-item v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_detail_price')"
                   label="销售价格"><span class="descriptInfo">{{ fen2yuanFixed(detailObj.sellPrice) }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="销售状态"><span class="descriptInfo">{{detailObj.sellStatus?detailObj.sellStatus:'--' }}</span>
+                <el-descriptions-item label="销售状态"><span
+                    class="descriptInfo">{{detailObj.sellStatus?detailObj.sellStatus:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="挂售状态"><span class="descriptInfo">{{detailObj.saleStatusName?detailObj.saleStatusName:'--' }}</span>
+                <el-descriptions-item label="挂售状态"><span
+                    class="descriptInfo">{{detailObj.saleStatusName?detailObj.saleStatusName:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="所属仓库"><span class="descriptInfo">{{detailObj.storeName?detailObj.storeName:'--' }}</span>
+                <el-descriptions-item label="所属仓库"><span
+                    class="descriptInfo">{{detailObj.storeName?detailObj.storeName:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="销售备注"><span class="descriptInfo">{{detailObj.remark?detailObj.remark:'--' }}</span>
+                <el-descriptions-item label="销售备注"><span
+                    class="descriptInfo">{{detailObj.remark?detailObj.remark:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="咨询次数"><span class="descriptInfo">{{detailObj.consultNum?detailObj.consultNum:'--' }}</span>
+                <el-descriptions-item label="咨询次数"><span
+                    class="descriptInfo">{{detailObj.consultNum?detailObj.consultNum:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="上架日期"><span class="descriptInfo">{{detailObj.upDate?detailObj.upDate:'--' }}</span>
+                <el-descriptions-item label="上架日期"><span
+                    class="descriptInfo">{{detailObj.upDate?detailObj.upDate:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="下架日期"><span class="descriptInfo">{{detailObj.downDate?detailObj.downDate:'--' }}</span>
+                <el-descriptions-item label="下架日期"><span
+                    class="descriptInfo">{{detailObj.downDate?detailObj.downDate:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="下架原因"><span class="descriptInfo">{{detailObj.downReason?detailObj.downReason:'--' }}</span>
+                <el-descriptions-item label="下架原因"><span
+                    class="descriptInfo">{{detailObj.downReason?detailObj.downReason:'--' }}</span>
                 </el-descriptions-item>
               </el-descriptions>
             </el-tab-pane>
@@ -193,13 +207,17 @@
                 <el-descriptions-item v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_detail_price')"
                   label="成交价格"><span class="descriptInfo">{{ fen2yuanFixed(detailObj.tradePrice) }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="成交日期"><span class="descriptInfo">{{detailObj.tradeDate?detailObj.tradeDate:'--' }}</span>
+                <el-descriptions-item label="成交日期"><span
+                    class="descriptInfo">{{detailObj.tradeDate?detailObj.tradeDate:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="交易状态"><span class="descriptInfo">{{detailObj.tradeStatus?detailObj.tradeStatus:'--' }}</span>
+                <el-descriptions-item label="交易状态"><span
+                    class="descriptInfo">{{detailObj.tradeStatus?detailObj.tradeStatus:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="交易渠道"><span class="descriptInfo">{{detailObj.tradeChannel?detailObj.tradeChannel:'--' }}</span>
+                <el-descriptions-item label="交易渠道"><span
+                    class="descriptInfo">{{detailObj.tradeChannel?detailObj.tradeChannel:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="交易人员"><span class="descriptInfo">{{detailObj.tradePerson?detailObj.tradePerson:'--' }}</span>
+                <el-descriptions-item label="交易人员"><span
+                    class="descriptInfo">{{detailObj.tradePerson?detailObj.tradePerson:'--' }}</span>
                 </el-descriptions-item>
               </el-descriptions>
             </el-tab-pane>
@@ -288,7 +306,8 @@
                   <span v-if="item.roleName.length>0">{{ item.roleName }} - </span>
                   <span>{{ item.operatorName }}</span>
                 </span>
-                <el-tooltip v-if="item.content.length>14" class="item" effect="light" :content="item.content" placement="top-start">
+                <el-tooltip v-if="item.content.length>14" class="item" effect="light" :content="item.content"
+                  placement="top-start">
                   <span class="info">{{ item.content }}</span>
                 </el-tooltip>
                 <span class="info" v-if="item.content.length<=14">{{ item.content }}</span>
@@ -328,7 +347,7 @@
         designSketch: '',
         appEffect: '',
         loglistkey: 1,
-        loglist:[]
+        loglist: []
       };
     },
     computed: {
@@ -554,7 +573,6 @@
 
   .container {
     padding: 10px;
-    padding-top: 0px;
     box-sizing: border-box;
 
     .top-section {
@@ -815,7 +833,7 @@
 
       .fileTitle {
         font-size: 13px;
-        font-family: SourceHanSansSC, SourceHanSansSC;
+        font-family: MicrosoftYaHei;
         font-weight: 400;
         color: #373737;
         line-height: 19px;
@@ -979,5 +997,18 @@
       text-decoration: underline;
       cursor: pointer;
     }
+  }
+
+  .el-tabs__item.is-active {
+    font-size: 14px;
+    font-family: MicrosoftYaHei, MicrosoftYaHei;
+    font-weight: bold;
+    color: #373737;
+  }
+
+  .el-descriptions-item__label.is-bordered-label {
+    font-size: 12px;
+    font-family: MicrosoftYaHei;
+    color: #222222;
   }
 </style>

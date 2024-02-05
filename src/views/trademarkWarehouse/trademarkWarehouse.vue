@@ -2292,7 +2292,8 @@ let CHECKED_CON_MAP = new Map();
               border: 1px solid #FFD0A9;
               padding: 6px 8px;
               margin-right: 8px;
-              margin-bottom: 8px;
+              margin-bottom: 4px;
+              margin-top: 4px;
               img{
                 width: 8px;
                 height: 8px;
@@ -2618,8 +2619,9 @@ let CHECKED_CON_MAP = new Map();
     .lineItem{
       display: flex;
       align-items: center;
+      font-size: 12px;
       .label{
-        width: 80px;
+        width: 70px;
       }
       .con{
         .ipt{

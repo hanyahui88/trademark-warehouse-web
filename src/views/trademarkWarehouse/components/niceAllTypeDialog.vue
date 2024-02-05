@@ -10,7 +10,7 @@
         <ul class="nice-classify">
           <li v-for="(item, index) in intClsListCy" :key="item.id"
             :class="{ 'active': item.active, 'haveData': item.have > 0 }" @click.stop="clickActive(item, index)">
-            <el-tooltip trigger="hover" placement="top-start" effect="light" popper-class="risk-popper-pop-my">
+            <el-tooltip trigger="hover" :visible-arrow="true" placement="top-start" effect="light" popper-class="risk-popper-pop-my">
               <template #content>
                 <div v-for="(it, i) in item.children" :key="it" @click.stop="clickActiveType(it, i, item)"
                   class="nice-classify-small-type" :class="{ 'active': checkedSmallType.includes(it) }">{{ it }}</div>
@@ -26,7 +26,7 @@
       </div>
       <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop()">
         商标类别
-        <img src="@/assets/images/common/more-arrow-down.png" style="width: 12px" alt="" />
+        <img src="@/assets/images/trademarkWarehouse/icon-sanjiao.png" style="width: 12px" alt="" />
       </span>
     </el-popover>
     
@@ -160,6 +160,7 @@ import {
 
 <style lang='scss' scoped>
   .nice-classify {
+    font-family: MicrosoftYaHei !important;
     padding: 10px;
     overflow: hidden;
     padding: 1px;
@@ -167,7 +168,7 @@ import {
     color: #666;
     margin-left: 15px;
     margin-top: 15px;
-    width: 960px;
+    width: 895px;
     li {
       float: left;
       cursor: pointer;
@@ -176,20 +177,28 @@ import {
         width: 96px;
         height: 32px;
         line-height: 32px;
-        padding-left: 8px;
-        border: 1px solid #e4e4e4;
-        margin-left: -1px;
-        margin-top: -1px;
+        border: 1px solid #E4E4E4;
+        // margin-left: -1px;
+        // margin-top: -1px;
         display: block;
-        text-align: left;
+        text-align: center;
+        font-size: 12px;
+        font-family: MicrosoftYaHei;
+        color: #666666;
+        &:hover {
+          border: 1px solid #FF7200;
+        }
       }
     }
 
     .active span {
       position: relative;
-      background: #ff7200;
+      background: rgba(255,114,0,0.1);
       border-radius: 1px 0px 0px 0px;
-      color: #fff;
+      font-size: 12px;
+      font-family: MicrosoftYaHei;
+      color: #FF7200;
+      border: 1px solid #FFD3B0;
     }
 
     .haveData {
@@ -254,5 +263,8 @@ import {
       background: #ff7200;
       color: #fff;
     }
+  }
+  .el-tooltip__popper .popper__arrow{
+    border-width: 0 !important;
   }
 </style>

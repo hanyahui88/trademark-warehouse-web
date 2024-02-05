@@ -174,6 +174,7 @@ export default {
 <style lang="scss" scoped>
 .dialogWrapper {
   color: #222;
+  font-family: MicrosoftYaHei !important;
   ::v-deep .el-dialog__title {
     font-weight: bold;
     font-size: $font-size-medium-x;
@@ -196,7 +197,6 @@ export default {
     margin-bottom: 10px;
     .label{
       font-size: 12px;
-      font-family: SourceHanSansSC, SourceHanSansSC;
       font-weight: 400;
       color: #666666;
       width: 90px;
@@ -208,7 +208,6 @@ export default {
     .con{
       flex: 1 ;
       font-size: 12px;
-      font-family: SourceHanSansSC, SourceHanSansSC;
       font-weight: 400;
       color: #222222;
     }
@@ -216,7 +215,6 @@ export default {
       display: flex;
       align-items: center;
       font-size: 12px;
-      font-family: SourceHanSansSC, SourceHanSansSC;
       font-weight: 400;
       color: #FF6655;
       cursor: pointer;
@@ -252,7 +250,6 @@ export default {
       margin-bottom: 8px;
       text-align: center;
       font-size: 12px;
-      font-family: PingFangSC, PingFang SC;
       font-weight: 400;
       color: #FF7200;
       

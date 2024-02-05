@@ -45,7 +45,7 @@
           </div>
           <el-dropdown @command="handleCommand"
             v-if="rolePermissionList.some(obj => obj.code == 'org_staff_manage_batch')">
-            <el-button type="primary">
+            <el-button type="primary yellowIcon">
               批量操作<i class="el-icon-arrow-down el-icon--right"></i>
             </el-button>
             <el-dropdown-menu slot="dropdown" style="width: 100px;">
@@ -899,8 +899,17 @@
     width: 100%;
   }
 
- ::v-deep .addEmployee {
+  ::v-deep .addEmployee {
     span {
+      margin-left: 2px;
+    }
+  }
+
+  ::v-deep .yellowIcon {
+    .el-icon-arrow-down {
+      transform: rotate(0deg);
+    }
+    .el-icon--right{
       margin-left: 2px;
     }
   }

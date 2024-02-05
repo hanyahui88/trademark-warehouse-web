@@ -293,6 +293,7 @@ export default {
     }
     .btn{
       width: 80px;
+      font-size: 14px;
     }
   }
 }

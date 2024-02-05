@@ -199,7 +199,7 @@ import draggable from 'vuedraggable';
       font-size: $font-size-medium-x;
     }
     ::v-deep .el-dialog__body {
-      padding-top: 10px;
+      padding-top: 20px;
     }
     .content{
       display: flex;
@@ -323,13 +323,13 @@ import draggable from 'vuedraggable';
     .sortWra{
       display: flex;
       align-items: center;
-      margin-top: 15px;
+      margin-top: 20px;
       .label{
         font-size: 13px;
         font-family: MicrosoftYaHei, MicrosoftYaHei;
         font-weight: bold;
         color: #222222;
-        width: 100px;
+        margin-right: 20px;
       }
     }
     .footer {
@@ -337,6 +337,7 @@ import draggable from 'vuedraggable';
       margin-top: 50px;
       .btn {
         width: 120px;
+        font-size: 14px;
       }
     }
   }

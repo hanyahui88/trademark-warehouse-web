@@ -63,7 +63,7 @@
   @import '@/assets/scss/elementSelf.scss';
 
   #basicSetting {
-    height: calc(100vh - 110px);
+    height: calc(100vh - 60px);
     display: flex;
     background-color: #fff;
     flex-direction: row;
@@ -113,5 +113,8 @@
       width: 100%;
       font-size: 12px;
     }
+  }
+  ::v-deep .el-table th.el-table__cell{
+    background-color: #fff;
   }
 </style>

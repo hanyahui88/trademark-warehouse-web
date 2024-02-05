@@ -130,9 +130,14 @@
   }
 }
 
-::v-deep .is-current .el-tree-node__content {
-  background-color: #fff4eb;
-  color: #FF7200;
+::v-deep .is-current {
+  .el-tree-node__content {
+    color: #FF7200;
+  }
+
+  .el-tree-node__expand-icon {
+    color: #FF7200;
+  }
 }
 
 /*滑动条*/
@@ -148,4 +153,39 @@
 ::-webkit-scrollbar-thumb {
   background-color: #EBECED;
   border-radius: 4px;
+}
+
+::v-deep .el-select__caret,
+::v-deep .el-icon-arrow-down {
+  &::before {
+    content: '';
+  }
+
+  background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png');
+  /* 替换为自定义图标的路径 */
+  background-size: 12px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+::v-deep .el-icon-arrow-down {
+  width: 14px;
+  height: 10px;
+  transform: rotate(180deg);
+}
+
+.yellowIcon {
+
+  ::v-deep .el-select__caret,
+  ::v-deep .el-icon-arrow-down {
+    &::before {
+      content: '';
+    }
+
+    background-image: url('@/assets/images/trademarkWarehouse/icon-huang-zhengsanjiao.png');
+    /* 替换为自定义图标的路径 */
+    background-size: 12px;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
 }

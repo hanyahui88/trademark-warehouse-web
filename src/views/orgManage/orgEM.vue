@@ -18,7 +18,7 @@
       </el-tree>
     </div>
     <!-- 自定义的右键菜单 -->
-    <div v-if="showContextMenu" class="custom-context-menu" :style="menuStyle">
+    <div v-if="showContextMenu" @mouseleave="showContextMenu=false" class="custom-context-menu" :style="menuStyle">
       <ul>
         <li v-if="rolePermissionList.some(obj=>obj.code=='org_staff_manage_add_org')" @click="doSomething('1')">添加组织
         </li>
@@ -45,7 +45,7 @@
           </div>
           <el-dropdown @command="handleCommand"
             v-if="rolePermissionList.some(obj => obj.code == 'org_staff_manage_batch')">
-            <el-button type="primary">
+            <el-button type="primary yellowIcon">
               批量操作<i class="el-icon-arrow-down el-icon--right"></i>
             </el-button>
             <el-dropdown-menu slot="dropdown" style="width: 100px;">
@@ -53,10 +53,12 @@
               <el-dropdown-item command="delete">删除员工</el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
-          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'org_staff_manage_add_preson')" @click="addEmployee()" icon="el-icon-plus">添加员工</el-button>
+          <el-button type="primary" class="addEmployee"
+            v-if="rolePermissionList.some(obj => obj.code == 'org_staff_manage_add_preson')" @click="addEmployee()"
+            icon="el-icon-plus">添加员工</el-button>
         </div>
       </div>
-      <el-table height="calc(100% - 30px)" :data="tableData" @selection-change="handleSelectionChange" stripe
+      <el-table height="calc(100% - 30px)" :data="tableData" @selection-change="handleSelectionChange"
         :default-sort="{ prop: 'date', order: 'descending' }">
         <el-table-column type="selection" width="55">
         </el-table-column>
@@ -67,7 +69,9 @@
         <el-table-column prop="email" label="邮箱"></el-table-column>
         <el-table-column label="操作">
           <template slot-scope="scope">
-            <el-button type="text" v-if="rolePermissionList.some(obj => obj.code == 'org_staff_manage_edit')" size="small" @click="addEmployee(scope.row)">编辑</el-button>
+            <span v-if="rolePermissionList.some(obj => obj.code == 'org_staff_manage_edit')"
+              @click="addEmployee(scope.row)"
+              style="cursor: pointer;color: #ff7200;padding-right: 20px;vertical-align: middle;font-size: 12px;">编辑</span>
           </template>
         </el-table-column>
       </el-table>
@@ -298,8 +302,8 @@
     computed: {
       menuStyle() {
         return {
-          top: this.menuPosition.y + 'px',
-          left: this.menuPosition.x + 'px'
+          top: this.menuPosition.y - 5 + 'px',
+          left: this.menuPosition.x - 5 + 'px'
         };
       },
       ...mapState("userInfo", {
@@ -747,7 +751,6 @@
 
   .custom-context-menu {
     position: absolute;
-    border: 1px solid #ccc;
     background-color: #fff;
     z-index: 1000;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
@@ -765,7 +768,7 @@
     line-height: 36px;
     box-sizing: border-box;
     padding-left: 10px;
-    font-size: 12px;
+    font-size: 14px;
     font-family: MicrosoftYaHei;
   }
 
@@ -894,5 +897,20 @@
 
   .el-select {
     width: 100%;
+  }
+
+  ::v-deep .addEmployee {
+    span {
+      margin-left: 2px;
+    }
+  }
+
+  ::v-deep .yellowIcon {
+    .el-icon-arrow-down {
+      transform: rotate(0deg);
+    }
+    .el-icon--right{
+      margin-left: 2px;
+    }
   }
 </style>

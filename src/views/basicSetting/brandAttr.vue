@@ -262,13 +262,13 @@
       .show {
         color: #22CC88;
         font-size: 12px;
-        line-height: 16px;
+        line-height: 18px;
       }
 
       .hide {
         color: #666666;
         font-size: 12px;
-        line-height: 16px;
+        line-height: 18px;
       }
     }
   }

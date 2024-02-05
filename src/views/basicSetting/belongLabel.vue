@@ -43,7 +43,7 @@
       <el-table-column prop="createTime" label="创建时间"></el-table-column>
       <el-table-column prop="address" label="操作" width="120">
         <template slot-scope="scope">
-          <el-button type="text" size="small" @click="addTag(scope.row)">编辑</el-button>
+          <span @click="addTag(scope.row)" style="cursor: pointer;color: #ff7200;padding-right: 20px;vertical-align: middle;font-size: 12px;">编辑</span>
           <img style="width: 16px;height: 16px;cursor: pointer;position: relative;top: 5px;"
             @click="deleteLabel(scope.row)" src="@/assets/images/common/icon-delete.png" alt="" />
         </template>
@@ -349,7 +349,7 @@
 
     .label-pagination {
       text-align: right;
-      margin: 5px 0;
+      margin: 12px 0;
     }
   }
 

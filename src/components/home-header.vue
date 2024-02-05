@@ -6,7 +6,7 @@
         <div class="nav-content">
           <el-menu :default-active="curPagePath" class="el-menu-demo" mode="horizontal" active-text-color="#ff7200" @select="handleSelect">
             <template v-for="item in roleMenuList">
-              <el-submenu v-if="item.children&&item.children.length>0" :key="item.code" :index="item.code">
+              <el-submenu v-if="item.children&&item.children.length>0" :key="item.code" :show-timeout="50" :hide-timeout="50" :index="item.code">
                 <template slot="title">
                   <i :class="item.icon"></i>
                   <span>{{ item.name }}</span>
@@ -91,10 +91,9 @@ export default {
   .header {
     width: 100%;
     height: 60px;
-    padding: 0 20px;
+    padding: 0 40px;
     box-sizing: border-box;
     background-color: #fff;
-    margin-bottom: 2px;
     box-shadow: 0px 0px 6px 0px rgba(11, 17, 60, 0.1);
     .header-nav {
       display: flex;
@@ -110,6 +109,27 @@ export default {
           font-size: $font-size-large-x;
           color: #222;
           margin-right: 50px;
+        }
+        .el-menu-demo{
+          &::v-deep .is-active .el-submenu__title{
+            border: none !important;
+            &::after{
+              content: "";
+              display: block;
+              width: 30px;
+              height: 2px;
+              background: #FF7200;
+              position: absolute;
+              bottom: 5px;
+              left: 35px;
+            }
+          }
+          &::v-deep .el-icon-arrow-down::before{
+            background-image: url("@/assets/images/trademarkWarehouse/icon-sanjiao.png");
+            background-size: 10px;
+            background-repeat: no-repeat;
+            background-position: center;
+          }
         }
       }
       .nav-right {

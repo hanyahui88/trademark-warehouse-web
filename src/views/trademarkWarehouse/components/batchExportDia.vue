@@ -193,6 +193,7 @@ import draggable from 'vuedraggable';
 <style lang="scss" scoped>
   .dialogWrapper {
     color: #222;
+    font-family: MicrosoftYaHei !important;
     ::v-deep .el-dialog__title {
       font-weight: bold;
       font-size: $font-size-medium-x;

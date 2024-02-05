@@ -11,10 +11,13 @@
                   v-for="item in checkedConditionArr"
                   :key="item.id"
                   class="checked-group-box"
-                >{{ item.dictLabel }}<span
-                  style="margin: 0 4px; cursor: pointer;position: relative;top: -1px;"
-                  @click="closeCheckCondition(item.type, item)"
-                >x</span></span>
+                >
+                  {{ item.dictLabel }}
+                  <span
+                    style="margin: 0 4px; cursor: pointer;"
+                    @click="closeCheckCondition(item.type, item)"
+                  ><img src="@/assets/images/trademarkWarehouse/icon-cha.png" alt="" /></span>
+                </span>
                 <span
                   v-if="checkedConditionArr.length"
                   class="checked-group-del"
@@ -27,7 +30,7 @@
             <span class="saveConditionBtn" @click="showSaveConditionDia()">
               <img src="@/assets/images/trademarkWarehouse/icon-save.png" alt="" /> <span>保存筛选</span>
             </span>
-            <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" popper-class="dropdownTen" @change="changeSelCondition" filterable placeholder="我保存的筛选" >
+            <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" popper-class="dropdownTen" @change="changeSelCondition" filterable placeholder="我保存的筛选">
               <el-option
                 v-for="(item, index) in historyConditionOptions"
                 :key="index"
@@ -217,14 +220,14 @@
       </div>
       <div class="table-content" ref="tableContent">
         <el-table
-          :data="tableData1" ref="tableDataRef1" width="100%" height="inherit" stripe highlight-current-row
+          :data="tableData1" ref="tableDataRef1" width="100%" height="inherit" highlight-current-row
           @selection-change="handleSelectionChange1" @sort-change="handleSortChange">
           <el-table-column type="selection" width="50" align="center"></el-table-column>
 
           <template v-for="(column) in colData1">
           
           <el-table-column
-          v-if="column && column.show"
+            v-if="column && column.show"
             :label="column.label" :key="column.label" :prop="column.prop"
             :sortable="column.sortable" :align="column.align" :min-width="column.width">
             <template #header>
@@ -704,7 +707,7 @@ let CHECKED_CON_MAP = new Map();
           {label: '注册证号',prop: 'regNo',width: "140",isFixed:false,sortable: false, align:'left',show: true,showDiyFilter: false},
           {label: '商标形式',prop: 'structName', curSelect: null, width: "140",isFixed:false,sortable: false, align:'left',show: true, showDiyFilter: false},
           {label: '商标名称',prop: 'tmName',width: "150",isFixed:false,sortable: false, align:'left',show: true,showDiyFilter: false},
-          {label: '商标图样',prop: 'brandDrawImage',width: "100",isFixed:false,sortable: false, align:'left',show: true},
+          {label: '商标图样',prop: 'brandDrawImage',width: "130",isFixed:false,sortable: false, align:'left',show: true},
           {label: '法律状态',prop: 'statusName', curSelect: null, width: "150",isFixed:false,sortable: false, align:'left',show: true, showDiyFilter: false},
           {label: '销售状态',prop: 'sellStatus', curSelect: null, width: "130",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '销售价格',prop: 'sellPrice',width: "120",isFixed:false,sortable: 'custom', align:'left',show: true, showDiyFilter: false},
@@ -2173,8 +2176,9 @@ let CHECKED_CON_MAP = new Map();
 <style lang='scss' scoped>
   .trademarkWarehouse {
     // padding: 1px 20px;
-    // background: #fff;
+    background: #fff;
     // box-sizing: border-box;
+    font-family: MicrosoftYaHei !important;
     min-height: calc(100vh - 120px);
     .defaultBtn{
       color: #333;
@@ -2183,6 +2187,7 @@ let CHECKED_CON_MAP = new Map();
       width: auto !important;
       padding: 10px !important;
       min-width: 80px;
+      height: 32px;
       &:hover{
         color: #FF7200;
         border-color: #FF7200;
@@ -2196,6 +2201,7 @@ let CHECKED_CON_MAP = new Map();
       width: auto !important;
       padding: 10px !important;
       min-width: 80px;
+      height: 32px;
       &:hover{
         color: #FF7200;
         border-color: #FF7200;
@@ -2209,6 +2215,7 @@ let CHECKED_CON_MAP = new Map();
       width: auto !important;
       padding: 10px !important;
       min-width: 80px;
+      height: 32px;
       &:hover{
         color: #FFFFFF;
         border-color: #FF7200;
@@ -2222,6 +2229,7 @@ let CHECKED_CON_MAP = new Map();
       width: auto !important;
       padding: 10px !important;
       min-width: 80px;
+      height: 32px;
       &:hover{
         color: #FFFFFF;
         border-color: #FF7200;
@@ -2233,7 +2241,7 @@ let CHECKED_CON_MAP = new Map();
       display: flex;
     }
     .searchCondition{
-      padding: 1px 20px;
+      padding: 1px 40px;
       background: #fff;
       box-sizing: border-box;
       margin-bottom: 10px;
@@ -2283,9 +2291,12 @@ let CHECKED_CON_MAP = new Map();
               color: #ff7200;
               border: 1px solid #FFD0A9;
               padding: 6px 8px;
-              margin-right: 4px;
-              margin-top: 5px;
-              margin-bottom: 5px;
+              margin-right: 8px;
+              margin-bottom: 8px;
+              img{
+                width: 8px;
+                height: 8px;
+              }
             }
             .checked-group-del {
               font-size: 12px;
@@ -2309,7 +2320,7 @@ let CHECKED_CON_MAP = new Map();
           font-size: 13px;
           font-family: MicrosoftYaHei;
           color: #222222;
-          height: 32px;
+          height: 28px;
           margin-right: 10px;
           cursor: pointer;
           span{
@@ -2323,6 +2334,15 @@ let CHECKED_CON_MAP = new Map();
         }
         .hisSel{
           width: 150px;
+          &::v-deep .el-select__caret {
+            &::before{
+              content: '';
+            }
+            background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png'); /* 替换为自定义图标的路径 */
+            background-size: 12px;
+            background-repeat: no-repeat;
+            background-position: center;
+          }
         }
       }
 
@@ -2355,6 +2375,7 @@ let CHECKED_CON_MAP = new Map();
             &::v-deep .el-input-group__prepend div.el-select .el-input__inner,
             &::v-deep .el-input-group__prepend div.el-select:hover .el-input__inner {
               border: none !important;
+              font-size: 12px !important;
             }
             &::v-deep .el-input-group__append{
               background-color: #fff;
@@ -2363,9 +2384,14 @@ let CHECKED_CON_MAP = new Map();
                 border-left: none !important;
               }
             }
-            &::v-deep el-input__inner{
+            &::v-deep .el-input__inner{
               border-left: none !important;
               border-right: none !important;
+              font-size: 12px;
+            }
+            &::v-deep .el-input-group__append, &::v-deep .el-input-group__prepend{
+              border-radius: 2px !important;
+              border: 1px solid #DDDDDD;
             }
             .searchBtn{
               width: 14px;
@@ -2378,8 +2404,8 @@ let CHECKED_CON_MAP = new Map();
             margin-right: 10px;
             border: 1px solid #DDDDDD;
             border-radius: 2px;
-            height: 32px;
-            line-height: 32px;
+            height: 30px;
+            line-height: 28px;
             background: #fff;
             margin-bottom: 5px;
             .label{
@@ -2394,8 +2420,18 @@ let CHECKED_CON_MAP = new Map();
               border: none !important;
               &::v-deep .el-input__inner{
                 border: none !important;
-                height: 30px;
-                line-height: 30px;
+                height: 28px;
+                line-height: 28px;
+                font-size: 12px !important;
+              }
+              &::v-deep .el-select__caret {
+                &::before{
+                  content: '';
+                }
+                background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png'); /* 替换为自定义图标的路径 */
+                background-size: 12px;
+                background-repeat: no-repeat;
+                background-position: center;
               }
             }
           }
@@ -2403,9 +2439,9 @@ let CHECKED_CON_MAP = new Map();
           .popoverText{
             margin-right: 10px;
             margin-bottom: 5px;
-            font-size: 13px;
-            height: 30px;
-            line-height: 30px;
+            font-size: 12px;
+            height: 28px;
+            line-height: 28px;
             border: 1px solid #e6e6e6;
             border-radius: 2px;
             display: inline-block;
@@ -2421,7 +2457,7 @@ let CHECKED_CON_MAP = new Map();
       }
     }
     .main-content{
-      padding: 15px 20px;
+      padding: 15px 40px;
       background: #fff;
       box-sizing: border-box;
       .ml40{
@@ -2437,9 +2473,9 @@ let CHECKED_CON_MAP = new Map();
         .filterIconWra{
           margin-right: 10px;
           display: inline-block;
-          width: 32px;
-          height: 32px;
-          line-height: 32px;
+          width: 30px;
+          height: 30px;
+          line-height: 30px;
           border-radius: 2px;
           border: 1px solid #CCCCCC;
           display: flex;
@@ -2498,6 +2534,15 @@ let CHECKED_CON_MAP = new Map();
             font-weight: bold;
             color: #222222;
           }
+          &::v-deep .el-select__caret {
+            &::before{
+              content: '';
+            }
+            background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png'); /* 替换为自定义图标的路径 */
+            background-size: 12px;
+            background-repeat: no-repeat;
+            background-position: center;
+          }
         }
         .colHeadPriceText{
           display: inline-block;
@@ -2542,8 +2587,15 @@ let CHECKED_CON_MAP = new Map();
     .homePaginationWra{
       text-align: right;
       position: fixed;
-      right: 20px;
-      bottom: 15px;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 48px;
+      line-height: 48px;
+      background: #FFFFFF;
+      border-radius: 0px 0px 4px 0px;
+      opacity: 0.95;
+      padding-right: 40px;
       &::v-deep .el-pagination{
         padding-right: 0 !important;
       }
@@ -2627,12 +2679,12 @@ let CHECKED_CON_MAP = new Map();
     }
     .headerCheckbox{
       display: block !important;
-      line-height: 30px;
+      line-height: 28px;
     }
     .headerCheckboxGroup{
       &::v-deep .el-checkbox{
         display: block !important;
-        line-height: 30px;
+        line-height: 28px;
       }
     }
   }
@@ -2996,6 +3048,9 @@ let CHECKED_CON_MAP = new Map();
 }
 .dropdownTen .el-select-dropdown__wrap{
   max-height: 380px !important;
+}
+.el-select-dropdown {
+  margin-top: 3px !important;
 }
 
 

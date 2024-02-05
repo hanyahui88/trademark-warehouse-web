@@ -225,7 +225,7 @@
           <el-table-column type="selection" width="50" align="center"></el-table-column>
 
           <template v-for="(column) in colData1">
-          
+
           <el-table-column
             v-if="column && column.show"
             :label="column.label" :key="column.label" :prop="column.prop"
@@ -1357,7 +1357,7 @@ let CHECKED_CON_MAP = new Map();
         this.colData1.forEach(col=>{
           this.$set(col,'curSelect',null);
         })
-        
+
         this.checkedConditionObj.relateAttrId = null;
         this.colData1.forEach(col=>{
           this.$set(col,'curSelect',null);
@@ -2048,7 +2048,7 @@ let CHECKED_CON_MAP = new Map();
               }
             })
           } else if(item.type=='storeName'){
-            this.checkedConditionObj.relateStoreId = item.dictValue; 
+            this.checkedConditionObj.relateStoreId = item.dictValue;
             this.colData1.forEach(col=>{
               if(col.prop == item.type){
                 this.$set(col,'curSelect',item.dictValue);
@@ -2130,7 +2130,7 @@ let CHECKED_CON_MAP = new Map();
 
       goBrandInfo(curBrand) {
         let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.idStr}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
-        window.open(brandInfoPage, '_blank', 'width=1300, height=765,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
+        window.open(brandInfoPage, '_blank', 'width=1300, height=775,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
 
       showUpload(type){
@@ -2167,7 +2167,7 @@ let CHECKED_CON_MAP = new Map();
           }
         })
         // this.$store.commit(`warehouse/${type.SET_SELECTED_BRAND_ARR}`, checkedBrandArr);
-        
+
       },
     },
   }

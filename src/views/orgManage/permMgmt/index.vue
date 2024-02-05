@@ -114,6 +114,7 @@
   .butSave {
     position: fixed;
     bottom: 0;
+    left: 0;
     text-align: right;
     width: 100%;
     height: 56px;
@@ -131,5 +132,23 @@
 
   .jumpBtn {
     margin-left: 10px !important;
+  }
+
+  .el-menu.el-menu--horizontal {
+    border: none;
+  }
+
+  .el-menu--horizontal>.el-menu-item {
+    font-size: 14px;
+    font-family: MicrosoftYaHei;
+    color: #666666;
+  }
+
+  .el-menu--horizontal>.el-menu-item.is-active {
+    border-color: transparent;
+    font-size: 14px;
+    font-family: MicrosoftYaHei, MicrosoftYaHei;
+    font-weight: bold;
+    color: #FF7200;
   }
 </style>

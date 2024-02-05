@@ -63,7 +63,7 @@
   @import '@/assets/scss/elementSelf.scss';
 
   #basicSetting {
-    height: calc(100vh - 60px);
+    height: calc(100vh - 80px);
     display: flex;
     background-color: #fff;
     flex-direction: row;

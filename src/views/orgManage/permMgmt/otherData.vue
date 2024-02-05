@@ -3,7 +3,7 @@
     <div class="header">
       <div class="left-part">
         <span class="left-part-title">选择可查看的部门</span>
-        <el-tree :data="treeData" node-key="idStr" :props="{label:'name'}" show-checkbox
+        <el-tree :data="treeData" node-key="idStr" :props="{ label: 'name' }" show-checkbox
           @check-change="handleCheckChange" :default-checked-keys="checkKeys" @node-click="handleNodeClick"
           default-expand-all :expand-on-click-node="false"></el-tree>
       </div>
@@ -12,7 +12,7 @@
           <span class="right-part-title">选择可查看的员工</span>
           <span class="SNOP">已选 <span>{{ selectedRows?selectedRows.length:0 }}</span> 人</span>
         </div>
-        <el-table :data="tableData" height="calc(100% - 100px)" style="width: 100%" ref="multipleTable"
+        <el-table :data="tableData" height="calc(100vh - 140px)" style="width: 100%" ref="multipleTable"
           @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" :selectable="selectableFunc" :disabled="disabledFunc">
           </el-table-column>
@@ -255,6 +255,8 @@
   @import '@/assets/scss/elementSelf.scss';
 
   #otherData {
+    padding: 10px;
+    box-sizing: border-box;
     height: 100vh;
     display: flex;
     flex-direction: column;
@@ -274,7 +276,9 @@
     border-radius: 4px;
     box-sizing: border-box;
     padding: 20px;
-
+    padding-bottom: 56px;
+    height: calc(100vh - 56px);
+    overflow: auto;
   }
 
   .right-part {
@@ -322,6 +326,7 @@
 
     .el-button {
       margin-left: 24px;
+      font-size: 14px;
     }
   }
 

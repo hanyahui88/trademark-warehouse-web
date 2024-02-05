@@ -189,3 +189,7 @@
     background-position: center;
   }
 }
+
+::v-deep .el-table th.el-table__cell {
+  background-color: #fff;
+}

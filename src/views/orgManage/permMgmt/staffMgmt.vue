@@ -293,7 +293,7 @@
             }
           });
           window.open(href, "_blank",
-            "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
+            "width=1200,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
         } else {
           this.batchPerm = false
           let clickThisOtherTree = []
@@ -349,7 +349,7 @@
             }
           });
           window.open(href, "_blank",
-            "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
+            "width=1200,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
         }
       },
       clearTree() {
@@ -438,6 +438,8 @@
   @import '@/assets/scss/elementSelf.scss';
 
   #staffMgmt {
+    border-top: 1px solid #EFEFEF;
+
     .container {
       height: calc(100vh - 160px);
       display: flex;
@@ -492,7 +494,7 @@
 
         .staffItem {
           display: flex;
-          justify-content: space-around;
+          justify-content: flex-start;
           align-items: center;
           cursor: pointer;
 
@@ -500,6 +502,8 @@
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
+            width: 100px;
+            margin-right: 10px;
           }
         }
       }
@@ -603,5 +607,13 @@
         margin-right: 60px;
       }
     }
+  }
+
+  ::v-deep .el-table__body tr.hover-row>td.el-table__cell {
+    background-color: #fff;
+  }
+
+  ::v-deep .el-table--enable-row-hover .el-table__body tr:hover>td.el-table__cell {
+    background-color: #fff;
   }
 </style>

@@ -681,6 +681,8 @@
   @import '@/assets/scss/elementSelf.scss';
 
   .container {
+    padding-bottom: 30px;
+    box-sizing: border-box;
     display: flex;
     height: calc(100vh - 80px);
     background-color: #ffff;

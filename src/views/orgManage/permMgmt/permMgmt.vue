@@ -406,7 +406,7 @@
             }
           });
           window.open(href, "_blank",
-            "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
+            "width=1200,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
         } else {
           this.batchPerm = false
           let clickThisOtherTree = []
@@ -462,7 +462,7 @@
             }
           });
           window.open(href, "_blank",
-            "width=980,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
+            "width=1200,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
         }
       },
       clearTree() {
@@ -549,6 +549,7 @@
   @import '@/assets/scss/elementSelf.scss';
 
   .container {
+    border-top: 1px solid #EFEFEF;
     height: calc(100vh - 160px);
     display: flex;
   }
@@ -722,5 +723,13 @@
     .el-checkbox:last-of-type {
       margin-right: 60px;
     }
+  }
+
+  ::v-deep .el-table__body tr.hover-row>td.el-table__cell {
+    background-color: #fff;
+  }
+
+  ::v-deep .el-table__body tr:hover>td.el-table__cell {
+    background-color: #fff;
   }
 </style>

@@ -1011,4 +1011,8 @@
     font-family: MicrosoftYaHei;
     color: #222222;
   }
+  .el-tabs__active-bar{
+    margin-left: 10px;
+    width: 30px !important;
+  }
 </style>

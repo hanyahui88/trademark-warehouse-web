@@ -686,6 +686,7 @@
     width: 260px;
     background-color: #fff;
     padding: 10px;
+    padding-left: 40px;
     box-sizing: border-box;
     border-right: 1px solid #e6e6e6;
 
@@ -782,6 +783,7 @@
     flex: 1;
     width: calc(100% - 260px);
     padding: 10px;
+    padding-right: 40px;
     box-sizing: border-box;
 
     .toolBox {

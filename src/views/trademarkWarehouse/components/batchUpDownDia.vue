@@ -3,7 +3,7 @@
     v-loading="loading"
     v-dialogDrag
     :visible.sync="showRemark"
-    width="340px"
+    width="420px"
     top="25vh"
     title="批量下架"
     :show-close="true"
@@ -138,12 +138,30 @@ export default {
       font-weight: 400;
       color: #222222;
     }
+    .selectWra{
+      width: 290px;
+      &::v-deep .el-input__inner{
+        height: 28px;
+        line-height: 28px;
+        font-size: 12px !important;
+      }
+      &::v-deep .el-select__caret {
+        &::before{
+          content: '';
+        }
+        background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png'); /* 替换为自定义图标的路径 */
+        background-size: 12px;
+        background-repeat: no-repeat;
+        background-position: center;
+      }
+    }
   }
   .footer{
     text-align: right;
     margin-top: 15px;
     .btn{
       width: 80px;
+      font-size: 14px;
     }
   }
 }

@@ -126,6 +126,7 @@ export default {
     margin-top: 15px;
     .btn{
       width: 80px;
+      font-size: 14px;
     }
   }
 }

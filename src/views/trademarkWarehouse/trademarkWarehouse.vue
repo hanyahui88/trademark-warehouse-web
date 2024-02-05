@@ -30,7 +30,7 @@
             <span class="saveConditionBtn" @click="showSaveConditionDia()">
               <img src="@/assets/images/trademarkWarehouse/icon-save.png" alt="" /> <span>保存筛选</span>
             </span>
-            <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" popper-class="dropdownTen" @change="changeSelCondition" filterable placeholder="我保存的筛选" >
+            <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" popper-class="dropdownTen" @change="changeSelCondition" filterable placeholder="我保存的筛选">
               <el-option
                 v-for="(item, index) in historyConditionOptions"
                 :key="index"

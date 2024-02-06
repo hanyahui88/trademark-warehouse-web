@@ -684,7 +684,7 @@
     padding-bottom: 30px;
     box-sizing: border-box;
     display: flex;
-    height: calc(100vh - 80px);
+    height: calc(100vh - 60px);
     background-color: #ffff;
   }
 

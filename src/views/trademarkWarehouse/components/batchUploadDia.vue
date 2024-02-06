@@ -123,12 +123,12 @@ export default {
       const isLt50M = file.size / 1024 / 1024 < 50;
       const isLt3M = file.size / 1024 / 1024 < 3;
       if (this.fileType == 'image' && !pictExt.includes(ext)) {
-        that.$message.warning('上传模板只能是 xls、xlsx格式!')
+        that.$message.warning(`上传模板只能是 ${pictExt.join(",")}格式!`)
         this.requested = false
         return false;
       }
       if (this.fileType == 'brand' && !brandExt.includes(ext)) {
-        that.$message.warning('上传模板只能是 xls、xlsx格式!')
+        that.$message.warning(`上传模板只能是 ${brandExt.join(",")}格式!`)
         this.requested = false
         return false;
       }

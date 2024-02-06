@@ -688,7 +688,7 @@
           let delIdx = (this.pageNo - 1) * this.picShareParams.rowNum * this.picShareParams.colNum + index;
           console.log('single-curIdx-delIdx', index, delIdx);
           this.multiBrand.splice(delIdx, 1)
-          this.handleBrandList();
+          this.handleBrandList(1);
         } else {
           let delIdx = allIdx * this.picShareParams.rowNum * this.picShareParams.colNum + index;
           console.log('all-curIdx-delIdx', index, delIdx);
@@ -1126,11 +1126,24 @@
           console.log(error);
         }
       },
-      handleBrandList() {
-        this.maxPageNum = Math.ceil(this.total / this.pageSize);
-        let startIndex = (this.pageNo - 1) * this.pageSize;
-        let endIdx = this.pageNo * this.pageSize;
-        this.currentBrandList = this.multiBrand.slice(startIndex, endIdx);
+      handleBrandList(isSDel) {
+        var that = this;
+        if(isSDel==1){
+          that.total = that.multiBrand.length;
+          that.maxPageNum = Math.ceil(that.multiBrand.length / that.pageSize);
+          let yuShu = that.multiBrand.length % that.pageSize;
+          if(yuShu == 0){
+            that.pageNo = that.pageNo - 1;
+          }
+          let startIndex = (that.pageNo - 1) * that.pageSize;
+          let endIdx = that.pageNo * that.pageSize;
+          that.currentBrandList = that.multiBrand.slice(startIndex, endIdx);
+        } else {
+          that.maxPageNum = Math.ceil(that.total / that.pageSize);
+          let startIndex = (that.pageNo - 1) * that.pageSize;
+          let endIdx = that.pageNo * that.pageSize;
+          that.currentBrandList = that.multiBrand.slice(startIndex, endIdx);
+        }
       },
       // 当前页
       handleCurrentChange(val) {

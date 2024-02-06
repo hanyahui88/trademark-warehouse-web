@@ -1,5 +1,5 @@
 <template>
-  <div class="container" v-loading="belongLabelLoading">
+  <div class="container orgEM" v-loading="belongLabelLoading">
     <!-- 左侧树形组件 -->
     <div class="sidebar">
       <el-input style="display: inline-block;margin-bottom: 20px;" placeholder="输入组织关键字" v-model="filterText">
@@ -911,8 +911,22 @@
     .el-icon-arrow-down {
       transform: rotate(0deg);
     }
-    .el-icon--right{
+
+    .el-icon--right {
       margin-left: 2px;
+    }
+  }
+
+  .orgEM {
+    ::v-deep .el-tree-node.is-current {
+      .el-tree-node__children {
+        .el-tree-node__content {
+          color: #333;
+        }
+        .el-tree-node__expand-icon{
+          color: #333;
+        }
+      }
     }
   }
 </style>

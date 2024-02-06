@@ -855,7 +855,7 @@
           align-items: center;
           justify-content: center;
           font-size: 12px;
-          font-family: SourceHanSansSC-Normal, SourceHanSansSC;
+          font-family: MicrosoftYaHei, MicrosoftYaHei;
           font-weight: 400;
           color: #d2d2d2;
 
@@ -942,7 +942,7 @@
 
       .upload-type-size {
         font-size: 12px;
-        font-family: SourceHanSansSC-Normal, SourceHanSansSC;
+        font-family: MicrosoftYaHei, MicrosoftYaHei;
         font-weight: 400;
         color: #999999;
         line-height: 20px;

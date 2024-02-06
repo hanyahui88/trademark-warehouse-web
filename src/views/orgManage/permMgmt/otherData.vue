@@ -3,9 +3,12 @@
     <div class="header">
       <div class="left-part">
         <span class="left-part-title">选择可查看的部门</span>
-        <el-tree :data="treeData" node-key="idStr" :props="{ label: 'name' }" show-checkbox
-          @check-change="handleCheckChange" :default-checked-keys="checkKeys" @node-click="handleNodeClick"
-          default-expand-all :expand-on-click-node="false"></el-tree>
+        <div
+          style="display: inline-block;height: 100%;width: 100%;box-sizing: border-box;margin-right: 10px;overflow: auto;">
+          <el-tree :data="treeData" node-key="idStr" :props="{ label: 'name' }" show-checkbox
+            @check-change="handleCheckChange" :default-checked-keys="checkKeys" @node-click="handleNodeClick"
+            default-expand-all :expand-on-click-node="false"></el-tree>
+        </div>
       </div>
       <div class="right-part">
         <div>
@@ -278,7 +281,6 @@
     padding: 20px;
     padding-bottom: 56px;
     height: calc(100vh - 56px);
-    overflow: auto;
   }
 
   .right-part {
@@ -291,7 +293,7 @@
 
     .SNOP {
       font-size: 12px;
-      font-family: SourceHanSansSC, SourceHanSansSC;
+      font-family: MicrosoftYaHei, MicrosoftYaHei;
       font-weight: 400;
       color: #373737;
       margin-left: 16px;

@@ -11,7 +11,7 @@
             <el-menu :default-active="defaultActive" class="el-menu-vertical-demo" @select="handleSelect">
               <el-menu-item :index="item.userIdStr" v-for="(item, index) in userPageList" :key="index">
                 <div class="staffItem">
-                  <el-tooltip v-if="item.name.length > 5" class="item" effect="light" :content="item.name"
+                  <el-tooltip v-if="item.name.length > 7" class="item" effect="light" :content="item.name"
                     placement="top-start">
                     <span class="name">{{ item.name }}</span>
                   </el-tooltip>
@@ -479,6 +479,7 @@
       .el-menu-item {
         height: 36px;
         line-height: 36px;
+        padding: 0 !important;
       }
 
       .el-menu-item:hover,
@@ -505,7 +506,7 @@
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
-            width: 100px;
+            width: 115px;
             margin-right: 10px;
           }
         }

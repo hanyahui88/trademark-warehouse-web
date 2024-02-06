@@ -2880,7 +2880,7 @@ let CHECKED_CON_MAP = new Map();
       }
       .sep{
         font-size: 12px;
-        font-family: SourceHanSansSC, SourceHanSansSC;
+        font-family: MicrosoftYaHei, MicrosoftYaHei;
         font-weight: 400;
         color: #222222;
         margin: 0 5px;

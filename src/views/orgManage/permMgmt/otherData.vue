@@ -273,7 +273,7 @@
 
   .left-part {
     margin-right: 10px;
-    width: 260px;
+    width: 250px;
     background: #FFFFFF;
     box-shadow: 0px 2px 11px 0px rgba(12, 27, 50, 0.1);
     border-radius: 4px;

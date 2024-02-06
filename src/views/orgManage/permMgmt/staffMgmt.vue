@@ -479,7 +479,7 @@
       .el-menu-item {
         height: 36px;
         line-height: 36px;
-        padding: 0 !important;
+        padding-left: 0 !important;
       }
 
       .el-menu-item:hover,

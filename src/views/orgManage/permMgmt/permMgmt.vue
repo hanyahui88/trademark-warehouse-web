@@ -191,6 +191,7 @@
         saveData: {},
         otherDataId: '',
         departmentList: [],
+        menuTreeData:'',
       };
     },
     computed: {
@@ -254,6 +255,7 @@
         this.$emit('changeLoading', true)
         let res = await getMenuTree();
         if (res) {
+          this.menuTreeData = JSON.stringify(res.data)
           this.tableData = res.data
           this.$emit('changeLoading', false)
         }
@@ -279,7 +281,8 @@
         this.saveData['roleIdStr'] = this.roleIdStr
         this.getRoleMenuAndData()
       },
-      async getRoleMenuAndData() {
+      async getRoleMenuAndData () {
+        this.tableData = JSON.parse(this.menuTreeData)
         this.$emit('changeLoading', true)
         let res = await getRoleMenuAndData({
           roleIdStr: this.roleIdStr,

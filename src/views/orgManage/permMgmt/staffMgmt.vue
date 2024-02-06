@@ -146,6 +146,7 @@
         tree: [],
         saveData: {},
         othersTree: [],
+        menuTreeData:'',
       };
     },
     computed: {},
@@ -181,6 +182,7 @@
           applicantIde: this.id
         });
         if (res) {
+          this.menuTreeData = JSON.stringify(res.data)
           this.tableData = res.data
           this.$emit('changeLoading', false)
         }
@@ -222,7 +224,8 @@
           this.$emit('changeLoading', false)
         })
       },
-      async getUserMenuAndData() {
+      async getUserMenuAndData () {
+        this.tableData = JSON.parse(this.menuTreeData)
         this.$emit('changeLoading', true)
         let res = await getUserMenuAndData({
           userIdStr: this.roleIdStr,

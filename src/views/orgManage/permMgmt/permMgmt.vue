@@ -409,7 +409,7 @@
             }
           });
           window.open(href, "_blank",
-            "width=1200,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
+            "width=1250,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
         } else {
           this.batchPerm = false
           let clickThisOtherTree = []
@@ -465,7 +465,7 @@
             }
           });
           window.open(href, "_blank",
-            "width=1200,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
+            "width=1250,height=760,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
         }
       },
       clearTree() {

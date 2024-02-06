@@ -4,7 +4,7 @@
       <div class="left-part">
         <span class="left-part-title">选择可查看的部门</span>
         <div
-          style="display: inline-block;height: 100%;width: 100%;box-sizing: border-box;margin-right: 10px;overflow: auto;">
+          style="display: inline-block;height: 100%;width: 100%;box-sizing: border-box;overflow: auto;padding-right: 10px;">
           <el-tree :data="treeData" node-key="idStr" :props="{ label: 'name' }" show-checkbox
             @check-change="handleCheckChange" :default-checked-keys="checkKeys" @node-click="handleNodeClick"
             default-expand-all :expand-on-click-node="false"></el-tree>
@@ -273,12 +273,12 @@
 
   .left-part {
     margin-right: 10px;
-    width: 250px;
+    width: 260px;
     background: #FFFFFF;
     box-shadow: 0px 2px 11px 0px rgba(12, 27, 50, 0.1);
     border-radius: 4px;
     box-sizing: border-box;
-    padding: 20px;
+    padding: 20px 10px;
     padding-bottom: 56px;
     height: calc(100vh - 56px);
   }
@@ -290,6 +290,7 @@
     border-radius: 4px;
     box-sizing: border-box;
     padding: 20px;
+    width: calc(100% - 300px);
 
     .SNOP {
       font-size: 12px;

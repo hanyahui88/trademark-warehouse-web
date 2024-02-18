@@ -383,6 +383,7 @@
           name: '',
           org: this.zyzcId,
         }
+        this.$refs['form'].clearValidate();
         this.addPositionFlag = false
       },
       async otherData(row) {

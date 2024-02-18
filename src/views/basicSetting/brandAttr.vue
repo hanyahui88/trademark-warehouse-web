@@ -178,6 +178,7 @@
       },
       async editBrandAttrClose() {
         this.editBrandAttrFlag = false
+        this.$refs['form'].clearValidate();
         this.editBrandAttrForm = {
           name: '',
           status: '1',

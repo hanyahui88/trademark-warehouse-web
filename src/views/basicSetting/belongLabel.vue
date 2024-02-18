@@ -55,7 +55,7 @@
     </div>
     <!-- dialog -->
     <!-- 添加员工 -->
-    <el-dialog :title="editFlag?'编辑标签':'添加标签'" :visible.sync="addTagFlag" width="30%">
+    <el-dialog :title="editFlag?'编辑标签':'添加标签'" :visible.sync="addTagFlag" width="30%" :before-close="editBrandAttrClose">
       <div>
         <el-form ref="form" :model="addTagForm" label-width="100px">
           <el-form-item label="标签名称：" prop="name" :rules="[
@@ -263,6 +263,10 @@
         this.getBaseLabelList()
         this.intClsListCyKey++
         this.visible = false
+      },
+      editBrandAttrClose () {
+        this.addTagFlag = false
+        this.$refs['form'].clearValidate();
       },
       // 点大类
       clickActive(item, index) {

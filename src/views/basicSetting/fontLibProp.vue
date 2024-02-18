@@ -19,7 +19,7 @@
     </el-table>
     <!-- dialog -->
     <!-- 编辑仓库 -->
-    <el-dialog :title="editFlag ? '编辑仓库' : '添加仓库'" :visible.sync="editRepositoryFlag" width="30%">
+    <el-dialog :title="editFlag ? '编辑仓库' : '添加仓库'" :visible.sync="editRepositoryFlag" width="30%" :before-close="editBrandAttrClose">
       <div>
         <el-form ref="form" :model="editRepositoryForm" label-width="100px">
           <el-form-item label="仓库名称：" prop="name" :rules="[
@@ -174,6 +174,10 @@
       deleteLabel(item) {
         this.deleteRepositoryFlag = true
         this.delIds = item.idStr
+      },
+      editBrandAttrClose () {
+        this.editRepositoryFlag = false
+        this.$refs['form'].clearValidate();
       },
     },
   }

@@ -124,11 +124,20 @@ export default {
               left: 35px;
             }
           }
-          &::v-deep .el-icon-arrow-down::before{
-            background-image: url("@/assets/images/trademarkWarehouse/icon-sanjiao.png");
-            background-size: 10px;
-            background-repeat: no-repeat;
-            background-position: center;
+          // &::v-deep .el-icon-arrow-down::before{
+          //   background-image: url("@/assets/images/trademarkWarehouse/icon-sanjiao.png");
+          //   background-size: 10px;
+          //   background-repeat: no-repeat;
+          //   background-position: center;
+          // }
+          &::v-deep .el-icon-arrow-down{
+            &::before{
+              content: url('@/assets/images/trademarkWarehouse/icon-sanjiao.png');
+            }
+            // background-image: url('@/assets/images/trademarkWarehouse/icon-sanjiao.png'); /* 替换为自定义图标的路径 */
+            // background-size: 12px;
+            // background-repeat: no-repeat;
+            // background-position: center;
           }
         }
       }

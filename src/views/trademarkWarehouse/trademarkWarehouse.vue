@@ -128,7 +128,7 @@
                   <span class="confirmBtn" @click="confirmRisk()">确认</span>
                 </div>
               </div>
-              <span slot="reference" class="popoverText" :class="{actPopText: riskPopoverVisible}" @click="riskPopoverVisible = true ">主体风险 <img src="@/assets/images/common/more-arrow-down.png" alt="" /></span>
+              <span slot="reference" class="popoverText" :class="{actPopText: riskPopoverVisible}" @click="riskPopoverVisible = true ">主体风险 <img src="@/assets/images/trademarkWarehouse/icon-sanjiao.png" alt="" /></span>
             </el-popover>
 
             <el-popover
@@ -165,7 +165,7 @@
                   <span class="confirmBtn" @click="confirmDate()">确认</span>
                 </div>
               </div>
-              <span slot="reference" class="popoverText" :class="{actPopText: datePopoverVisible}" @click="datePopoverVisible = true ">日期筛选 <img src="@/assets/images/common/more-arrow-down.png" alt="" /></span>
+              <span slot="reference" class="popoverText" :class="{actPopText: datePopoverVisible}" @click="datePopoverVisible = true ">日期筛选 <img src="@/assets/images/trademarkWarehouse/icon-sanjiao.png" alt="" /></span>
             </el-popover>
           </div>
 
@@ -786,7 +786,6 @@ let CHECKED_CON_MAP = new Map();
           this.$nextTick(()=>{
             if(newVal && newVal.length > 0){
               let searchDomH = this.$refs.conWrapper.offsetHeight;
-              console.log(searchDomH);
               if(searchDomH > 140){
                 this.setTableHeight();
                 this.setSearchContentHeight(220);
@@ -887,7 +886,6 @@ let CHECKED_CON_MAP = new Map();
       getList(){
         var that = this;
         that.homeLoading = true;
-        console.log(this.$store.state.userInfo.roleDepartmentId);
 
         let params = {
           ...that.checkedConditionObj,
@@ -1219,13 +1217,9 @@ let CHECKED_CON_MAP = new Map();
           }
         } else if (!isNice && CHECKED_CON_MAP.has(type)){
           let findEditItem = CHECKED_CON_MAP.get(type);
-          // 代理机构多选
-          if(type != 'agentName'){
-            CHECKED_CON_MAP.delete(type);
-          }
 
           if (typeof item !== 'string') {
-            let curFindIdx = this.checkedConditionArr.findIndex(ele => ele.dictValue == findEditItem.dictValue);
+            let curFindIdx = this.checkedConditionArr.findIndex(ele => ele.type == findEditItem.type && ele.dictValue == findEditItem.dictValue);
             if (curFindIdx > -1) {
               this.checkedConditionArr.splice(curFindIdx, 1);
             }
@@ -1244,10 +1238,6 @@ let CHECKED_CON_MAP = new Map();
               curFindIdx = this.checkedConditionArr.findIndex(ele => ele.dictValue == findEditItem.dictValue);
             }
             if (curFindIdx > -1) {
-              // 代理机构多选
-              if(type != 'agentName'){
-                this.checkedConditionArr.splice(curFindIdx, 1);
-              }
 
               if ((type == 'bidPrice' || type == 'applicantNum' || type == 'applicantTransferNum' || type == 'brandTransferCount' || type == 'zrbzTotal') && fromCertain) {
                 if (typeof findEditItem !== 'string') {
@@ -1649,6 +1639,7 @@ let CHECKED_CON_MAP = new Map();
           } else {
             let str = this.brandStructOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
             let obj = {dictLabel: `商标形式: ${str}`, dictValue: column.curSelect}
+            console.log(obj);
             this.setSearchCondition('structName', obj);
           }
         } else if(column.prop == 'saleStatusName'){
@@ -2359,6 +2350,15 @@ let CHECKED_CON_MAP = new Map();
           flex-wrap: wrap;
           .iptType{
             width: 120px;
+            &::v-deep .el-select__caret {
+              &::before{
+                content: '';
+              }
+              background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png'); /* 替换为自定义图标的路径 */
+              background-size: 12px;
+              background-repeat: no-repeat;
+              background-position: center;
+            }
           }
           .vagueIpt{
             width: 510px;
@@ -2415,6 +2415,7 @@ let CHECKED_CON_MAP = new Map();
               font-weight: 400;
               color: #999999;
               padding: 0 8px;
+              line-height: 30px;
             }
             .selectWra{
               width: 110px;
@@ -2449,10 +2450,13 @@ let CHECKED_CON_MAP = new Map();
             padding: 0 15px;
             background: #fff;
             cursor: pointer;
+            &:hover{
+              border: 1px solid #FF7200;
+            }
           }
           .actPopText{
             color: #FF7200;
-            border: 1px solid #FF7200;
+            // border: 1px solid #FF7200;
           }
         }
       }

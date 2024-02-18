@@ -443,10 +443,8 @@
 
             <template slot-scope="scope">
               <div v-if="column.prop == 'brandDrawImage' || column.prop == 'brandEffectImage'">
-                <span v-if="scope.row[column.prop]" class="imgItem" @mouseenter="showImg(scope.row[column.prop])">
-                  <a :href="imgPrefix + scope.row[column.prop]" target="_blank">
-                    <img :src="scope.row[column.prop].indexOf('.pdf') >-1 ? pdf : imgPrefix + scope.row[column.prop]" alt="" />
-                  </a>
+                <span v-if="scope.row[column.prop]" class="imgItem" @click="showImg(scope.row[column.prop])">
+                  <img :src="scope.row[column.prop].indexOf('.pdf') >-1 ? pdf : imgPrefix + scope.row[column.prop]" alt="" />
                 </span>
                 <span v-else>--</span>
               </div>

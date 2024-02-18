@@ -178,8 +178,8 @@ import {
         height: 32px;
         line-height: 32px;
         border: 1px solid #E4E4E4;
-        // margin-left: -1px;
-        // margin-top: -1px;
+        margin-left: -2px;
+        margin-top: -2px;
         display: block;
         text-align: center;
         font-size: 12px;
@@ -187,6 +187,12 @@ import {
         color: #666666;
         &:hover {
           border: 1px solid #FF7200;
+        }
+        &:nth-child(-n+9){
+          margin-top: 0;
+        }
+        &:nth-child(9n+1){
+          margin-left: 0;
         }
       }
     }

@@ -4,9 +4,9 @@
     <div class="sidebar">
       <el-input style="display: inline-block;margin-bottom: 20px;" placeholder="输入组织关键字" v-model="filterText">
       </el-input>
-      <el-tree class="tree" :data="treeData" :props="{ label: 'name' }" :filter-node-method="filterNode"
-        node-key="idStr" ref="tree" highlight-current default-expand-all :expand-on-click-node="false"
-        @node-click="handleNodeClick">
+      <el-tree class="tree" :data="treeData" :filter-node-method="filterNode"
+        :props="defaultProps" node-key="idStr" ref="tree" highlight-current default-expand-all
+        :expand-on-click-node="false" @node-click="handleNodeClick">
         <span class="custom-tree-node" slot-scope="{ node, data }">
           <el-tooltip v-if="node.label.length > 6" class="item" effect="light" :content="node.label"
             placement="top-start">
@@ -283,6 +283,15 @@
         departmentList: [],
         menuList: [],
         editFlag: false,
+        defaultProps: {
+          children: 'children',
+          label: 'name',
+          isLeaf: (data, node) => {
+            if (node.level === 2) {
+              return true
+            }
+          }
+        },
       };
     },
     watch: {
@@ -693,7 +702,7 @@
     width: 260px;
     background-color: #fff;
     padding: 10px;
-    padding-left: 40px;
+    padding-left: 30px;
     box-sizing: border-box;
     border-right: 1px solid #e6e6e6;
 
@@ -924,10 +933,14 @@
         .el-tree-node__content {
           color: #333;
         }
-        .el-tree-node__expand-icon{
+
+        .el-tree-node__expand-icon {
           color: #333;
         }
       }
     }
+  }
+  ::v-deep .is-leaf::before {
+    opacity: 0;
   }
 </style>

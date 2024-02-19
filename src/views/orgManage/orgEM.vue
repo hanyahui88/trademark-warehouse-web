@@ -382,6 +382,7 @@
       handleClose() {
         this.addEmployeeFlag = false
         this.editFlag = false
+        this.$refs['form'].clearValidate();
       },
       async deleteDepartmentById() {
         this.belongLabelLoading = true;

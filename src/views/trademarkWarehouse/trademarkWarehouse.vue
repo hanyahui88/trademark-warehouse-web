@@ -2112,9 +2112,9 @@ let CHECKED_CON_MAP = new Map();
         clearTimeout(this.timer)
         this.imgUrl = img.indexOf('.pdf') >-1 ? pdf : this.imgPrefix + img;
         this.imgShow = true;
-        this.timer = setTimeout(() => {
-          this.imgShow = false;
-        }, 2000);
+        // this.timer = setTimeout(() => {
+        //   this.imgShow = false;
+        // }, 2000);
       },
 
       goBrandInfo(curBrand) {

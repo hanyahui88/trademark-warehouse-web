@@ -146,7 +146,7 @@
         tree: [],
         saveData: {},
         othersTree: [],
-        menuTreeData:'',
+        menuTreeData: '',
       };
     },
     computed: {},
@@ -224,7 +224,7 @@
           this.$emit('changeLoading', false)
         })
       },
-      async getUserMenuAndData () {
+      async getUserMenuAndData() {
         this.tableData = JSON.parse(this.menuTreeData)
         this.$emit('changeLoading', true)
         let res = await getUserMenuAndData({
@@ -452,6 +452,7 @@
       width: 260px;
       background-color: #fff;
       padding: 20px;
+      padding-left: 10px;
       box-sizing: border-box;
       border-right: 1px solid #EFEFEF;
 

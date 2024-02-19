@@ -103,12 +103,11 @@ export default {
         display: flex;
         align-items: center;
         .platformText{
-          min-width: 100px;
+          width: 180px;
           text-align: left;
           font-weight: bold;
           font-size: $font-size-large-x;
           color: #222;
-          margin-right: 50px;
         }
         .el-menu-demo{
           &::v-deep .is-active .el-submenu__title{

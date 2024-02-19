@@ -128,7 +128,7 @@
                   <span class="confirmBtn" @click="confirmRisk()">确认</span>
                 </div>
               </div>
-              <span slot="reference" class="popoverText" :class="{actPopText: riskPopoverVisible}" @click="riskPopoverVisible = true ">主体风险 <img src="@/assets/images/trademarkWarehouse/icon-sanjiao.png" alt="" /></span>
+              <span slot="reference" class="popoverText" :class="{actPopText: riskPopoverVisible}" @click="riskPopoverVisible = true ">主体风险 <img :src="riskPopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
             </el-popover>
 
             <el-popover
@@ -165,7 +165,7 @@
                   <span class="confirmBtn" @click="confirmDate()">确认</span>
                 </div>
               </div>
-              <span slot="reference" class="popoverText" :class="{actPopText: datePopoverVisible}" @click="datePopoverVisible = true ">日期筛选 <img src="@/assets/images/trademarkWarehouse/icon-sanjiao.png" alt="" /></span>
+              <span slot="reference" class="popoverText" :class="{actPopText: datePopoverVisible}" @click="datePopoverVisible = true ">日期筛选 <img :src="datePopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
             </el-popover>
           </div>
 
@@ -2329,7 +2329,7 @@ let CHECKED_CON_MAP = new Map();
               content: '';
             }
             background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png'); /* 替换为自定义图标的路径 */
-            background-size: 12px;
+            background-size: 10px;
             background-repeat: no-repeat;
             background-position: center;
           }
@@ -2353,7 +2353,7 @@ let CHECKED_CON_MAP = new Map();
                 content: '';
               }
               background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png'); /* 替换为自定义图标的路径 */
-              background-size: 12px;
+              background-size: 10px;
               background-repeat: no-repeat;
               background-position: center;
             }
@@ -2392,6 +2392,21 @@ let CHECKED_CON_MAP = new Map();
               border-radius: 2px !important;
               border: 1px solid #DDDDDD;
             }
+            &:hover{
+              &::v-deep .el-input-group__append{
+                border: 1px solid #ff7200 !important;
+                border-left: none !important;
+              }
+              &::v-deep .el-input-group__prepend{
+                border: 1px solid #ff7200 !important;
+                border-right: none !important;
+              }
+              &::v-deep .el-input__inner{
+                border: 1px solid #ff7200 !important;
+                border-right: none !important;
+                border-left: none !important;
+              }
+            }
             .searchBtn{
               width: 14px;
               height: 14px;
@@ -2407,6 +2422,9 @@ let CHECKED_CON_MAP = new Map();
             line-height: 28px;
             background: #fff;
             margin-bottom: 5px;
+            &:hover{
+              border: 1px solid #ff7200;
+            }
             .label{
               font-size: 12px;
               font-family: PingFangSC, PingFang SC;
@@ -2429,7 +2447,7 @@ let CHECKED_CON_MAP = new Map();
                   content: '';
                 }
                 background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png'); /* 替换为自定义图标的路径 */
-                background-size: 12px;
+                background-size: 10px;
                 background-repeat: no-repeat;
                 background-position: center;
               }
@@ -2440,8 +2458,8 @@ let CHECKED_CON_MAP = new Map();
             margin-right: 10px;
             margin-bottom: 5px;
             font-size: 12px;
-            height: 28px;
-            line-height: 28px;
+            height: 30px;
+            line-height: 30px;
             border: 1px solid #e6e6e6;
             border-radius: 2px;
             display: inline-block;
@@ -2542,7 +2560,7 @@ let CHECKED_CON_MAP = new Map();
               content: '';
             }
             background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png'); /* 替换为自定义图标的路径 */
-            background-size: 12px;
+            background-size: 10px;
             background-repeat: no-repeat;
             background-position: center;
           }

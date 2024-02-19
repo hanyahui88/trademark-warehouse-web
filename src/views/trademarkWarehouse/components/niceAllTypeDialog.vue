@@ -26,7 +26,7 @@
       </div>
       <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop()">
         商标类别
-        <img src="@/assets/images/trademarkWarehouse/icon-sanjiao.png" style="width: 12px" alt="" />
+        <img :src="showNiceAllTypeVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px" alt="" />
       </span>
     </el-popover>
     

@@ -3,7 +3,7 @@
     v-loading="loading"
     v-dialogDrag
     :visible.sync="showRemark"
-    width="340px"
+    width="420px"
     top="25vh"
     :title="batchType=='attr' ?'分配商标属性':'分配商标仓库'"
     :show-close="true"

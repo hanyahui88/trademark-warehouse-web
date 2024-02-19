@@ -452,7 +452,6 @@
       width: 260px;
       background-color: #fff;
       padding: 20px;
-      padding-left: 10px;
       box-sizing: border-box;
       border-right: 1px solid #EFEFEF;
 

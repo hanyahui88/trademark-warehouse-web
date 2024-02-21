@@ -354,7 +354,8 @@
         loglistkey: 1,
         loglist: [],
         labelStyle: {
-          'width': '100px'
+          'width': '100px',
+          'vertical-align': 'middle'
         }
       };
     },

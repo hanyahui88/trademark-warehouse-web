@@ -3,11 +3,14 @@
     <div class="top-section">
       <div class="flex-container">
         <div class="image-area">
-          <img :src="
+          <img v-if="designSketch.length>0" :src="
             designSketch.indexOf('http://') > -1 ||
               designSketch.indexOf('https://') > -1
               ? designSketch
               : imgBaseUrl + designSketch" alt="" />
+          <div v-else style="color: #ccc;font-size: 12px;width: 140px;line-height: 140px;text-align: center;">
+            - 暂无图样 -
+          </div>
         </div>
         <div class="text-area">
           <div class="first-row">
@@ -151,72 +154,74 @@
           <el-tabs v-model="activeTab">
             <el-tab-pane label="设计信息" name="1">
               <el-descriptions border :column="1" size="small">
-                <el-descriptions-item label="商标名称"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="商标名称"><span
                     class="descriptInfo">{{detailObj.tmName?detailObj.tmName:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="所属标签"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="所属标签"><span
                     class="descriptInfo">{{detailObj.labelNames?detailObj.labelNames:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="商标形式"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="商标形式"><span
                     class="descriptInfo">{{detailObj.structName?detailObj.structName:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="商标属性"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="商标属性"><span
                     class="descriptInfo">{{ detailObj.attrName?detailObj.attrName:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="来源方式"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="来源方式"><span
                     class="descriptInfo">{{ detailObj.source?detailObj.source:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="品牌释义"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="品牌释义"><span
                     class="descriptInfo">{{detailObj.brandDefinition?detailObj.brandDefinition:'--' }}</span>
                 </el-descriptions-item>
               </el-descriptions>
             </el-tab-pane>
             <el-tab-pane label="销售信息" name="2">
               <el-descriptions border :column="1" size="small">
-                <el-descriptions-item v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_detail_price')"
-                  label="销售价格"><span class="descriptInfo">{{ fen2yuanFixed(detailObj.sellPrice) }}</span>
+                <el-descriptions-item :labelStyle="labelStyle"
+                  v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_detail_price')" label="销售价格"><span
+                    class="descriptInfo">{{ fen2yuanFixed(detailObj.sellPrice) }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="销售状态"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="销售状态"><span
                     class="descriptInfo">{{detailObj.sellStatus?detailObj.sellStatus:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="挂售状态"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="挂售状态"><span
                     class="descriptInfo">{{detailObj.saleStatusName?detailObj.saleStatusName:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="所属仓库"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="所属仓库"><span
                     class="descriptInfo">{{detailObj.storeName?detailObj.storeName:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="销售备注"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="销售备注"><span
                     class="descriptInfo">{{detailObj.remark?detailObj.remark:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="咨询次数"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="咨询次数"><span
                     class="descriptInfo">{{detailObj.consultNum?detailObj.consultNum:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="上架日期"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="上架日期"><span
                     class="descriptInfo">{{detailObj.upDate?detailObj.upDate:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="下架日期"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="下架日期"><span
                     class="descriptInfo">{{detailObj.downDate?detailObj.downDate:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="下架原因"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="下架原因"><span
                     class="descriptInfo">{{detailObj.downReason?detailObj.downReason:'--' }}</span>
                 </el-descriptions-item>
               </el-descriptions>
             </el-tab-pane>
             <el-tab-pane label="交易信息" name="3">
               <el-descriptions border :column="1" size="small">
-                <el-descriptions-item v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_detail_price')"
-                  label="成交价格"><span class="descriptInfo">{{ fen2yuanFixed(detailObj.tradePrice) }}</span>
+                <el-descriptions-item :labelStyle="labelStyle"
+                  v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_detail_price')" label="成交价格"><span
+                    class="descriptInfo">{{ fen2yuanFixed(detailObj.tradePrice) }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="成交日期"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="成交日期"><span
                     class="descriptInfo">{{detailObj.tradeDate?detailObj.tradeDate:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="交易状态"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="交易状态"><span
                     class="descriptInfo">{{detailObj.tradeStatus?detailObj.tradeStatus:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="交易渠道"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="交易渠道"><span
                     class="descriptInfo">{{detailObj.tradeChannel?detailObj.tradeChannel:'--' }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="交易人员"><span
+                <el-descriptions-item :labelStyle="labelStyle" label="交易人员"><span
                     class="descriptInfo">{{detailObj.tradePerson?detailObj.tradePerson:'--' }}</span>
                 </el-descriptions-item>
               </el-descriptions>
@@ -347,7 +352,10 @@
         designSketch: '',
         appEffect: '',
         loglistkey: 1,
-        loglist: []
+        loglist: [],
+        labelStyle: {
+          'width': '100px'
+        }
       };
     },
     computed: {
@@ -382,21 +390,23 @@
         await getAttachmentListByWarehouseId({
           warehouseId: this.$route.query.brandId
         }).then(res => {
-          res.data.forEach(element => {
-            if (element.attachmentType == '1') {
-              this.appEffect = element.attachmentUrl;
-              this.applicantData['appEffect'] = element.attachmentUrl;
-            } else if (element.attachmentType == '2') {
-              this.designSketch = element.attachmentUrl;
-              this.applicantData['designSketch'] = element.attachmentUrl;
-            } else if (element.attachmentType == '5') {
-              this.eCert = element.attachmentUrl;
-              this.applicantData['eCert'] = element.attachmentUrl;
-            } else if (element.attachmentType == '6') {
-              this.pCert = element.attachmentUrl;
-              this.applicantData['pCert'] = element.attachmentUrl;
-            }
-          });
+          if (res.data.length > 0) {
+            res.data.forEach(element => {
+              if (element.attachmentType == '1') {
+                this.appEffect = element.attachmentUrl;
+                this.applicantData['appEffect'] = element.attachmentUrl;
+              } else if (element.attachmentType == '2') {
+                this.designSketch = element.attachmentUrl;
+                this.applicantData['designSketch'] = element.attachmentUrl;
+              } else if (element.attachmentType == '5') {
+                this.eCert = element.attachmentUrl;
+                this.applicantData['eCert'] = element.attachmentUrl;
+              } else if (element.attachmentType == '6') {
+                this.pCert = element.attachmentUrl;
+                this.applicantData['pCert'] = element.attachmentUrl;
+              }
+            });
+          }
         })
       },
       // 上传成功回调PDF
@@ -724,7 +734,6 @@
           }
 
           .descriptInfo {
-            width: 500px;
             display: inline-block;
           }
         }
@@ -1011,8 +1020,13 @@
     font-family: MicrosoftYaHei;
     color: #222222;
   }
-  .el-tabs__active-bar{
+
+  .el-tabs__active-bar {
     margin-left: 10px;
     width: 30px !important;
+  }
+
+  ::v-deep .el-descriptions-item__cell {
+    width: 200px;
   }
 </style>

@@ -90,7 +90,7 @@ export default {
 <style lang="scss" scoped>
   .header {
     width: 100%;
-    height: 60px;
+    height: 40px;
     padding: 0 40px;
     box-sizing: border-box;
     background-color: #fff;
@@ -102,6 +102,7 @@ export default {
       .nav-left {
         display: flex;
         align-items: center;
+        height: 40px;
         .platformText{
           width: 164px;
           text-align: left;
@@ -119,7 +120,7 @@ export default {
               height: 2px;
               background: #FF7200;
               position: absolute;
-              bottom: 5px;
+              bottom: 0px;
               left: 35px;
             }
           }
@@ -142,8 +143,8 @@ export default {
       }
       .nav-right {
         position: relative;
-        height: 60px;
-        line-height: 60px;
+        // height: 60px;
+        // line-height: 60px;
         box-sizing: border-box;
         .nav-right-user{
           margin-left: 30px;

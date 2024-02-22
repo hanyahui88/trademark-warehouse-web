@@ -9070,8 +9070,8 @@
         border-bottom: 2px solid #ff7200;
         color: #303133; }
       .el-menu--horizontal > .el-submenu .el-submenu__title {
-        height: 46px;
-        line-height: 46px;
+        height: 30px;
+        line-height: 30px;
         border-bottom: 2px solid transparent;
         color: #909399; }
         .el-menu--horizontal > .el-submenu .el-submenu__title:hover {

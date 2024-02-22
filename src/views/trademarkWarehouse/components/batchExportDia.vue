@@ -135,6 +135,7 @@ import draggable from 'vuedraggable';
             this.checkedArr = storageExportFieldList;
           }
           this.checkedList = this.allFieldList.filter(al => this.checkedArr.some(ca => ca === al['field']));
+          this.isIndeterminate = this.checkedArr.length > 0 && this.checkedArr.length < this.allFieldList.length;
         }
       }
     },

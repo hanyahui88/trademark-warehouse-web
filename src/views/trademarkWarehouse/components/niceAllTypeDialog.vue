@@ -4,8 +4,9 @@
       ref="diyPopoverIntClsName"
       placement="bottom-start"
       width="200"
-      trigger="manual"
-      v-model="showNiceAllTypeVisible">
+      trigger="click"
+      @show="showDiyFilterPop"
+      @hide="hideDiyFilterPop">
       <div class="form-info">
         <ul class="nice-classify">
           <li v-for="(item, index) in intClsListCy" :key="item.id"
@@ -60,7 +61,9 @@ import {
     watch: {
       checkedType: {
         handler(newVal){
-          this.initData();
+          if(newVal.length > this.checkedSmallType.length){
+            this.initData();
+          }
           this.checkedSmallType = newVal;
           this.$nextTick(()=>{
             if(newVal && newVal.length > 0){
@@ -87,6 +90,7 @@ import {
         intClsList.forEach(item => {
           item.active = false;
           item.have = 0;
+          // item.have = item.have > 0 ? item.have-1 : 0;
           const id = item.id < 10 ? '0'+item.id.toString() : item.id.toString();
           if (groupsData.hasOwnProperty(id)) {
             item.children = Object.entries(groupsData[id]).map(([key, value]) => {
@@ -98,6 +102,9 @@ import {
       },
       showDiyFilterPop(){
         this.showNiceAllTypeVisible = true;
+      },
+      arraysAreEqual(arr1, arr2) {
+        return JSON.stringify(arr1) === JSON.stringify(arr2);
       },
       // 点大类
       clickActive(item, index) {
@@ -116,7 +123,13 @@ import {
         } else {
           item.active = true
           item.have = item.children.length
-          this.checkedSmallType = [...this.checkedSmallType, ...item.children]
+          // this.checkedSmallType = [...this.checkedSmallType, ...item.children]
+          
+          let arr = []
+          this.checkedSmallType.map((it) => {
+            if (!item.children.includes(it)) arr.push(it)
+          })
+          this.checkedSmallType = [...arr]
           this.checkedSmallType.push(String(item.id))
         }
         const setData = new Set(this.checkedSmallType);
@@ -124,20 +137,22 @@ import {
       },
       // 小类
       clickActiveType(it, index, item) {
-        const idx = this.checkedSmallType.indexOf(it)
-        console.log(idx);
+        var that= this;
+        const idx = that.checkedSmallType.indexOf(it)
         if (idx != -1) {
-          this.checkedSmallType.splice(idx, 1)
-          item.have -= 1
+          that.checkedSmallType.splice(idx, 1)
+          that.$set(item, 'have', item.have - 1);
           item.active = false
           return
         } else {
-          this.checkedSmallType.push(it)
-          item.have += 1
+          that.checkedSmallType.push(it)
+          that.$set(item, 'have', item.have + 1);
           if (item.have == item.children.length) {
             item.active = true
           }
         }
+        console.log(item);
+        that.$forceUpdate();
       },
       hideDiyFilterPop(){
         this.showNiceAllTypeVisible = false;
@@ -151,7 +166,6 @@ import {
       },
       confirmDiySellPricePop(){
         console.log(this.checkedSmallType);
-        this.hideDiyFilterPop();
         this.$emit('changeTypes',this.checkedSmallType)
       },
     },

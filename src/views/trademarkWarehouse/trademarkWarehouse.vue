@@ -87,9 +87,11 @@
             <el-popover
               placement="bottom"
               width="200"
-              trigger="manual"
+              trigger="click"
               content=""
-              v-model="riskPopoverVisible">
+              @show="showRiskPopoverVisible"
+              @hide="hideRiskPopoverVisible"
+              >
               <div class="popoverWrapper">
                 <div class="popoverItem">
                   <div class="ppLabel">商标申请量</div>
@@ -128,15 +130,16 @@
                   <span class="confirmBtn" @click="confirmRisk()">确认</span>
                 </div>
               </div>
-              <span slot="reference" class="popoverText" :class="{actPopText: riskPopoverVisible}" @click="riskPopoverVisible = true ">主体风险 <img :src="riskPopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
+              <span slot="reference" class="popoverText">主体风险 <img :src="riskPopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
             </el-popover>
 
             <el-popover
               placement="bottom"
               width="200"
-              trigger="manual"
+              trigger="click"
               content=""
-              v-model="datePopoverVisible">
+              @show="showDatePopoverVisible"
+              @hide="hideDatePopoverVisible">
               <div class="popoverWrapper">
                 <div class="popoverItem">
                   <div class="ppLabel">日期类型</div>
@@ -165,7 +168,7 @@
                   <span class="confirmBtn" @click="confirmDate()">确认</span>
                 </div>
               </div>
-              <span slot="reference" class="popoverText" :class="{actPopText: datePopoverVisible}" @click="datePopoverVisible = true ">日期筛选 <img :src="datePopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
+              <span slot="reference" class="popoverText">日期筛选 <img :src="datePopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
             </el-popover>
           </div>
 
@@ -239,8 +242,10 @@
                   :ref="'diyPopover' + column.prop"
                   placement="bottom"
                   width="200"
-                  trigger="manual"
-                  v-model="column.showDiyFilter">
+                  trigger="click"
+                  @show="() => showDiyFilterPop(column)"
+                  @hide="() => hideDiyFilterPop(column)"
+                  >
                   <div class="diyFilterIptPopoverWrapper">
                     <div class="diyFilterIptCon">
                       <el-input v-if="column.prop == 'regNo'" v-model="diyRegNoIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
@@ -249,17 +254,17 @@
                       <el-input v-if="column.prop == 'remark'" v-model="diyRemarkIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                     </div>
                     <div class="footer">
-                      <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
+                      <span class="resetBtn" @click="resetDiyFilterPop(column)">重置</span>
                       <span class="confirmBtn" @click="confirmDiyFilterPop(column)">确认</span>
                     </div>
                   </div>
-                  <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
+                  <span slot="reference" class="colHeadPpText">
                     {{ column.label }}
                     <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
                   </span>
                 </el-popover>
               </div>
-              <div v-else-if="column.prop == 'structName'">
+              <div v-else-if="column.prop == 'structName'" :title="column.label">
                 <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,column)">
                   <el-option
                     v-for="item in brandStructOpts"
@@ -297,8 +302,9 @@
                   :ref="'diyPopover' + column.prop"
                   placement="bottom"
                   width="200"
-                  trigger="manual"
-                  v-model="column.showDiyFilter">
+                  trigger="click"
+                  @show="() => showDiyFilterPop(column)"
+                  @hide="() => hideDiyFilterPop(column)">
                   <div class="diyTmNamePopoverWrapper">
                     <div class="diyTmNameCon">
                       <div class="diyTit">中文字数</div>
@@ -336,8 +342,9 @@
                   :ref="'diyPopover' + column.prop"
                   placement="bottom"
                   width="200"
-                  trigger="manual"
-                  v-model="column.showDiyFilter">
+                  trigger="click"
+                  @show="() => showDiyFilterPop(column)"
+                  @hide="() => hideDiyFilterPop(column)">
                   <div class="diySellPricePopoverWrapper">
                     <div class="diySellPriceCon">
                       <div class="iptPrice">
@@ -363,8 +370,9 @@
                   :ref="'diyPopover' + column.prop"
                   placement="bottom"
                   width="200"
-                  trigger="manual"
-                  v-model="column.showDiyFilter">
+                  trigger="click"
+                  @show="() => showDiyFilterPop(column)"
+                  @hide="() => hideDiyFilterPop(column)">
                   <div class="diyLnPopoverWrapper">
                     <div class="lnWra">
                       <el-select v-model="selLnArr" size="small" class="lnIptWr" multiple collapse-tags filterable popper-class="myOption"
@@ -470,7 +478,11 @@
     </div>
 
     <div class="homePaginationWra">
-      <g-pagination :query-params="homePagination" @handlePaginationChange="handlePaginationChange"></g-pagination>
+      <div class="pageFooter">
+        <div><div v-show="multipleSelection1.length > 0" class="selTot">已选<span> {{multipleSelection1.length}} </span>条记录</div></div>
+        <g-pagination :query-params="homePagination" @handlePaginationChange="handlePaginationChange"></g-pagination>
+      </div>
+      
     </div>
 
     <el-dialog
@@ -498,7 +510,7 @@
 
     <el-dialog
       :visible.sync="imgShow"
-      width="250px"
+      width="550px"
       top="25vh"
       :show-close="false"
       :append-to-body="false"
@@ -701,30 +713,30 @@ let CHECKED_CON_MAP = new Map();
 
         colFilterVisible: false,
         colData1: [
-          {label: '商标类别',prop: 'intClsName',width: "140",isFixed:true,sortable: false, align:'left',show: true,showDiyFilter: false},
-          {label: '注册证号',prop: 'regNo',width: "140",isFixed:false,sortable: false, align:'left',show: true,showDiyFilter: false},
-          {label: '商标形式',prop: 'structName', curSelect: null, width: "140",isFixed:false,sortable: false, align:'left',show: true, showDiyFilter: false},
+          {label: '商标类别',prop: 'intClsName',width: "120",isFixed:true,sortable: false, align:'left',show: true,showDiyFilter: false},
+          {label: '注册证号',prop: 'regNo',width: "120",isFixed:false,sortable: false, align:'left',show: true,showDiyFilter: false},
+          {label: '商标形式',prop: 'structName', curSelect: null, width: "100",isFixed:false,sortable: false, align:'left',show: true, showDiyFilter: false},
           {label: '商标名称',prop: 'tmName',width: "150",isFixed:false,sortable: false, align:'left',show: true,showDiyFilter: false},
           {label: '商标图样',prop: 'brandDrawImage',width: "130",isFixed:false,sortable: false, align:'left',show: true},
-          {label: '法律状态',prop: 'statusName', curSelect: null, width: "150",isFixed:false,sortable: false, align:'left',show: true, showDiyFilter: false},
-          {label: '销售状态',prop: 'sellStatus', curSelect: null, width: "130",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '法律状态',prop: 'statusName', curSelect: null, width: "110",isFixed:false,sortable: false, align:'left',show: true, showDiyFilter: false},
+          {label: '销售状态',prop: 'sellStatus', curSelect: null, width: "110",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '销售价格',prop: 'sellPrice',width: "120",isFixed:false,sortable: 'custom', align:'left',show: true, showDiyFilter: false},
-          {label: '挂售状态',prop: 'saleStatusName', curSelect: null, width: "120",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
-          {label: '申请日期',prop: 'appDate',width: "130",isFixed:false,sortable: false, align:'left',show: false},
-          {label: '初审日期',prop: 'announcementDate',width: "130",isFixed:false,sortable: false, align:'left',show: false},
-          {label: '注册日期',prop: 'regDate',width: "130",isFixed:false,sortable: false, align:'left',show: false},
-          {label: '上架日期',prop: 'upDate',width: "130",isFixed:false,sortable: false, align:'left',show: false},
-          {label: '下架日期',prop: 'downDate',width: "130",isFixed:false,sortable: false, align:'left',show: false},
-          {label: '成交日期',prop: 'tradeDate',width: "130",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '挂售状态',prop: 'saleStatusName', curSelect: null, width: "100",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '申请日期',prop: 'appDate',width: "110",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '初审日期',prop: 'announcementDate',width: "110",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '注册日期',prop: 'regDate',width: "110",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '上架日期',prop: 'upDate',width: "120",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '下架日期',prop: 'downDate',width: "120",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '成交日期',prop: 'tradeDate',width: "110",isFixed:false,sortable: false, align:'left',show: false},
           {label: '咨询次数',prop: 'consultNum',width: "100",isFixed:false,sortable: 'custom', align:'left',show: false},
           {label: '品牌释义',prop: 'brandDefinition',width: "180",isFixed:false,sortable: false, align:'left',show: true, showDiyFilter: false},
           {label: '适用范围',prop: 'scope',width: "180",isFixed:false,sortable: false, align:'left',show: true, showDiyFilter: false},
           {label: '所属群组',prop: 'goodCode',width: "180",isFixed:false,sortable: false, align:'left',show: false},
           {label: '所属标签',prop: 'labelNames',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
-          {label: '商标属性',prop: 'attrName', curSelect: null, width: "130",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
-          {label: '所属仓库',prop: 'storeName', curSelect: null, width: "160",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '商标属性',prop: 'attrName', curSelect: null, width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '所属仓库',prop: 'storeName', curSelect: null, width: "120",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '申请人名',prop: 'applicantName',width: "150",isFixed:false,sortable: false, align:'left',show: false},
-          {label: '来源方式',prop: 'source',width: "120",isFixed:false,sortable: false, align:'left',show: false},
+          {label: '来源方式',prop: 'source',width: "100",isFixed:false,sortable: false, align:'left',show: false},
           {label: '应用效果图',prop: 'brandEffectImage',width: "130",isFixed:false,sortable: false, align:'left',show: false},
           {label: '备注',prop: 'remark',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
         ],
@@ -852,7 +864,7 @@ let CHECKED_CON_MAP = new Map();
       setTableHeight(type) {
         let tableDom = this.$refs.tableContent;
         if (tableDom) {
-          tableDom.style.height = type == 'init' ? 'calc(100vh - 350px)' : 'calc(100vh - 430px)';
+          tableDom.style.height = type == 'init' ? 'calc(100vh - 325px)' : 'calc(100vh - 405px)';
         }
       },
       setSearchContentHeight(height) {
@@ -1394,10 +1406,11 @@ let CHECKED_CON_MAP = new Map();
         if(this.checkedConditionArr.length > 0){
           this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != '45types');
         }
+        console.log(222);
         let intCls = [],terms = [];
         this.checkedSmallType.forEach(item=>{
           if(item.length > 3){
-            let obj = {dictLabel: item, dictValue: item, active: true}
+            let obj = {dictLabel: item.substring(0, 2) +' ' + item, dictValue: item, active: true}
             this.setSearchCondition('45types', obj, true, 0, 1);
             terms.push(item);
           } else {
@@ -1484,6 +1497,18 @@ let CHECKED_CON_MAP = new Map();
          }
       },
 
+      showRiskPopoverVisible(){
+        this.riskPopoverVisible = true;
+      },
+      hideRiskPopoverVisible(){
+        this.riskPopoverVisible = false;
+      },
+      showDatePopoverVisible(){
+        this.datePopoverVisible = true;
+      },
+      hideDatePopoverVisible(){
+        this.datePopoverVisible = false;
+      },
       resetRisk(){
         this.popoverNumObj.brandApplicantMin = null;
         this.popoverNumObj.brandApplicantMax = null;
@@ -1522,8 +1547,6 @@ let CHECKED_CON_MAP = new Map();
           this.getList();
           this.getWarehouseFieldCountFn();
         })
-
-        this.riskPopoverVisible = false;
       },
       resetDate(){
         this.dateType = '1';
@@ -1577,8 +1600,6 @@ let CHECKED_CON_MAP = new Map();
         } else {
           this.handleCloseCon('dateRange');
         }
-
-        this.datePopoverVisible = false;
       },
 
       showDiyFilterPop(column){
@@ -1590,9 +1611,19 @@ let CHECKED_CON_MAP = new Map();
       hideDiyFilterPop(column){
         this.$set(column, 'showDiyFilter', false)
       },
+      resetDiyFilterPop(column){
+        if(column.prop == 'regNo'){
+          this.diyRegNoIpt = '';
+        } else if(column.prop == 'brandDefinition'){
+          this.diyBrandDefinitionIpt = '';
+        } else if(column.prop == 'scope'){
+          this.diyScopeIpt = '';
+        } else if(column.prop == 'remark'){
+          this.diyRemarkIpt = '';
+        }
+      },
       confirmDiyFilterPop(column){
         this.setHeaderIpt(column);
-        this.hideDiyFilterPop(column);
       },
       setHeaderIpt(column){
         if(column.prop == 'regNo'){
@@ -1729,7 +1760,6 @@ let CHECKED_CON_MAP = new Map();
         this.checkedConditionObj.brandChineseNumType = arr1;
         this.checkedConditionObj.brandEnglishNumType = arr2;
         this.$nextTick(()=>{
-          this.hideDiyFilterPop(column);
           this.homePagination.pageNo = 1;
           this.getList();
           this.getWarehouseFieldCountFn();
@@ -1766,9 +1796,6 @@ let CHECKED_CON_MAP = new Map();
           this.checkedConditionObj.sellMaxPrice = null;
           this.handleCloseCon('sellPrice');
         }
-        this.$nextTick(()=>{
-          this.hideDiyFilterPop(column);
-        })
       },
       lnFilterMethod(query){
         if (query) { //query存在
@@ -1799,7 +1826,6 @@ let CHECKED_CON_MAP = new Map();
 
         this.checkedConditionObj.relateLabelIds = this.selLnArr.join(',');
         this.$nextTick(()=>{
-          this.hideDiyFilterPop(column);
           this.homePagination.pageNo = 1;
           this.getList();
           this.getWarehouseFieldCountFn();
@@ -1925,7 +1951,7 @@ let CHECKED_CON_MAP = new Map();
         that.deletedAllSearchCondition('1');
         CHECKED_CON_MAP = new Map();
 
-        Object.assign(that.checkedConditionArr, data);
+        
         let arr1 = [], arr2 = [], arr3 = [],arr4 = [];
         data.forEach(item=>{
           CHECKED_CON_MAP.set(item.type, item);
@@ -2076,8 +2102,12 @@ let CHECKED_CON_MAP = new Map();
             ss && arr3.push(ss);
           } else if(item.type=='45types'){
             arr4.push(item.dictValue + '');
+            if(item.dictValue.length > 2){
+              item.dictLabel = item.dictValue.substring(0,2) + ' ' + item.dictLabel;
+            }
           }
         })
+        Object.assign(that.checkedConditionArr, data);
 
         that.$nextTick(()=>{
           that.checkedConditionObj.brandChineseNumType = arr1;
@@ -2233,14 +2263,13 @@ let CHECKED_CON_MAP = new Map();
       padding: 1px 40px;
       background: #fff;
       box-sizing: border-box;
-      margin-bottom: 10px;
     }
     .condition-wrapper{
       background: #fafafa;
       width: 100%;
       padding: 5px 10px;
       box-sizing: border-box;
-      margin: 10px 0;
+      margin: 10px 0 14px;
       .condition-info{
         flex: 1;
         width: calc(100% - 260px);
@@ -2359,9 +2388,9 @@ let CHECKED_CON_MAP = new Map();
             }
           }
           .vagueIpt{
-            width: 510px;
-            margin-right: 5px;
-            margin-bottom: 5px;
+            width: 470px;
+            margin-right: 6px;
+            margin-bottom: 6px;
           }
           .mixIpt{
             &::v-deep .el-input-group__prepend{
@@ -2387,6 +2416,7 @@ let CHECKED_CON_MAP = new Map();
               border-left: none !important;
               border-right: none !important;
               font-size: 12px;
+              padding-right: 0;
             }
             &::v-deep .el-input-group__append, &::v-deep .el-input-group__prepend{
               border-radius: 2px !important;
@@ -2415,13 +2445,13 @@ let CHECKED_CON_MAP = new Map();
           }
           .prependSelect{
             display: flex;
-            margin-right: 10px;
+            margin-right: 6px;
             border: 1px solid #DDDDDD;
             border-radius: 2px;
             height: 30px;
             line-height: 28px;
             background: #fff;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             &:hover{
               border: 1px solid #ff7200;
             }
@@ -2434,13 +2464,14 @@ let CHECKED_CON_MAP = new Map();
               line-height: 30px;
             }
             .selectWra{
-              width: 110px;
+              width: 90px;
               border: none !important;
               &::v-deep .el-input__inner{
                 border: none !important;
                 height: 28px;
                 line-height: 28px;
                 font-size: 12px !important;
+                padding-left: 10px;
               }
               &::v-deep .el-select__caret {
                 &::before{
@@ -2455,8 +2486,8 @@ let CHECKED_CON_MAP = new Map();
           }
 
           .popoverText{
-            margin-right: 10px;
-            margin-bottom: 5px;
+            margin-right: 6px;
+            margin-bottom: 6px;
             font-size: 12px;
             height: 30px;
             line-height: 30px;
@@ -2478,7 +2509,7 @@ let CHECKED_CON_MAP = new Map();
       }
     }
     .main-content{
-      padding: 15px 40px;
+      padding: 0 40px 10px;
       background: #fff;
       box-sizing: border-box;
       .ml40{
@@ -2525,7 +2556,7 @@ let CHECKED_CON_MAP = new Map();
       }
       .table-content{
         font-size: $font-size-small;
-        margin-top: 10px;
+        margin-top: 14px;
         &::v-deep .el-table{
           font-size: $font-size-small;
           thead th{
@@ -2538,6 +2569,9 @@ let CHECKED_CON_MAP = new Map();
           .el-table__body-wrapper::-webkit-scrollbar-thumb {
             background-color: #E5E5E5;
             border-radius: 6px;
+          }
+          .el-table__body tr.current-row > td.el-table__cell{
+            background-color: #ecf5ff !important;
           }
         }
         .colHeadPpText{
@@ -2554,6 +2588,7 @@ let CHECKED_CON_MAP = new Map();
             border: none !important;
             font-weight: bold;
             color: #222222;
+            padding-left: 0 !important;
           }
           &::v-deep .el-select__caret {
             &::before{
@@ -2586,6 +2621,7 @@ let CHECKED_CON_MAP = new Map();
             height: 100%;
             max-height: 100px;
             max-width: 100px;
+            object-fit: contain;
           }
         }
         .ellipsis{
@@ -2610,13 +2646,29 @@ let CHECKED_CON_MAP = new Map();
       position: fixed;
       right: 0;
       bottom: 0;
-      width: 100%;
+      width: calc(100% - 80px);
       height: 48px;
       line-height: 48px;
       background: #FFFFFF;
       border-radius: 0px 0px 4px 0px;
       opacity: 0.95;
       padding-right: 40px;
+      padding-left: 40px;
+      .pageFooter{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        .selTot{
+          font-size: 12px;
+          font-family: MicrosoftYaHei;
+          color: #333333;
+          position: relative;
+          top: -5px;
+          span{
+            color: #ff7200;
+          }
+        }
+      }
       &::v-deep .el-pagination{
         padding-right: 0 !important;
       }
@@ -2663,15 +2715,16 @@ let CHECKED_CON_MAP = new Map();
       padding: 0;
     }
     .imgCon{
-      width: 250px;
-      height: 250px;
+      width: 550px;
+      height: 400px;
       padding: 10px;
       box-sizing: border-box;
       img{
         width: 100%;
         height: 100%;
-        max-width: 250px;
-        max-height: 250px;
+        max-width: 550px;
+        max-height: 400px;
+        object-fit: contain;
       }
     }
 

@@ -125,6 +125,17 @@ import draggable from 'vuedraggable';
     watch: {
       showVisible(val) {
         this.showRemark = val;
+        if(val){
+          let storageExportFieldList = JSON.parse(localStorage.getItem('whExportFieldList_'+document.domain));
+          let defaultExportFieldList = ['intClsName','regNo','tmName','brandDrawImage','sellPrice','brandDefinition','scope'];
+          console.log(storageExportFieldList);
+          if(!storageExportFieldList || storageExportFieldList.length === 0){
+            this.checkedArr = defaultExportFieldList;
+          } else {
+            this.checkedArr = storageExportFieldList;
+          }
+          this.checkedList = this.allFieldList.filter(al => this.checkedArr.some(ca => ca === al['field']));
+        }
       }
     },
     methods: {
@@ -164,13 +175,16 @@ import draggable from 'vuedraggable';
           return
         }
         this.loading = true;
+        let exportArr = [];
+        exportArr = this.checkedList.map(item => item.field);
         exportWarehouse({idStrList: this.idStrList, fieldList: this.checkedList, fieldSort: this.sortArr[0], sort: this.sortArr[1]}).then(res=>{
           this.loading = false;
           if(res.code == '00000'){
+            localStorage.setItem('whExportFieldList_'+document.domain, JSON.stringify(exportArr));
             if(res.data){
             window.open(`https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`);
             that.$nextTick(()=>{
-              this.$message.success('导出成功');
+              this.$message.success('导出成功，浏览器导出可在右上角下载内容中查看');
               that.handleCloseDialog();
             })
           }

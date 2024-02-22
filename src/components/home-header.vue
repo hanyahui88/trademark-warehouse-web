@@ -103,7 +103,7 @@ export default {
         display: flex;
         align-items: center;
         .platformText{
-          width: 180px;
+          width: 164px;
           text-align: left;
           font-weight: bold;
           font-size: $font-size-large-x;

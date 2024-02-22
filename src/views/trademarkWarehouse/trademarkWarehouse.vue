@@ -765,6 +765,9 @@ let CHECKED_CON_MAP = new Map();
         showBatchUploadDiaVisible: false,
         showBatchExportDiaVisible:false,
         fileType: '',
+
+        screenWidth: '',
+        screenHeight: '',
       };
     },
     computed: {
@@ -798,14 +801,23 @@ let CHECKED_CON_MAP = new Map();
               let searchDomH = this.$refs.conWrapper.offsetHeight;
               if(searchDomH > 140){
                 this.setTableHeight();
-                this.setSearchContentHeight(220);
+                // this.setSearchContentHeight(220);
+                if(this.screenWidth >= 1575){
+                  this.setSearchContentHeight(180);
+                } else {
+                  this.setSearchContentHeight(220);
+                }
               } else {
                 this.setTableHeight('init');
                 this.setSearchContentHeight(150);
               }
             } else{
               this.setTableHeight('init');
-              this.setSearchContentHeight(150);
+              if(this.screenWidth >= 1575){
+                this.setSearchContentHeight(115);
+              } else {
+                this.setSearchContentHeight(150);
+              }
             }
             this.$forceUpdate();
           })
@@ -830,11 +842,46 @@ let CHECKED_CON_MAP = new Map();
         },
         deep: true
       },
+      screenWidth: {
+        handler(newVal, oldVal){
+          console.log(newVal);
+          if(this.checkedConditionArr && this.checkedConditionArr.length > 0){
+            let searchDomH = this.$refs.conWrapper.offsetHeight;
+            if(searchDomH > 140){
+              this.setTableHeight();
+              if(this.screenWidth >= 1575){
+                this.setSearchContentHeight(180);
+              } else {
+                this.setSearchContentHeight(220);
+              }
+            } else {
+              this.setTableHeight('init');
+              this.setSearchContentHeight(150);
+            }
+          } else{
+            this.setTableHeight('init');
+            if(this.screenWidth >= 1575){
+              this.setSearchContentHeight(115);
+            } else {
+              this.setSearchContentHeight(150);
+            }
+          }
+        }
+      },
     },
     created() {
       this.handleTableHead1();
     },
     mounted() {
+      this.screenWidth = document.body.clientWidth;
+      this.screenHeight = document.body.clientHeight;
+      console.log(this.screenWidth);
+      window.onresize = () => {
+        return (() => {
+          this.screenWidth = document.body.clientWidth;
+          this.screenHeight = document.body.clientHeight;
+        })();
+      };
       this.pickerOptions = base.pickerOptions;
 
       this.getConditionListFn();
@@ -845,7 +892,7 @@ let CHECKED_CON_MAP = new Map();
       this.getList();
       this.$nextTick(()=>{
         this.setTableHeight('init');
-        this.setSearchContentHeight(150);
+        // this.setSearchContentHeight(150);
       })
     },
 
@@ -864,7 +911,21 @@ let CHECKED_CON_MAP = new Map();
       setTableHeight(type) {
         let tableDom = this.$refs.tableContent;
         if (tableDom) {
-          tableDom.style.height = type == 'init' ? 'calc(100vh - 325px)' : 'calc(100vh - 405px)';
+          if(type == 'init'){
+            if(this.screenWidth >= 1575){
+              tableDom.style.height = 'calc(100vh - 255px)';
+            } else {
+              tableDom.style.height = 'calc(100vh - 290px)';
+            }
+          } else {
+            if(this.screenWidth >= 1575){
+              tableDom.style.height = 'calc(100vh - 320px)';
+            } else {
+              tableDom.style.height = 'calc(100vh - 360px)';
+            }
+            // tableDom.style.height = 'calc(100vh - 360px)';
+          }
+          // tableDom.style.height = type == 'init' ? 'calc(100vh - 290px)' : 'calc(100vh - 360px)';
         }
       },
       setSearchContentHeight(height) {
@@ -2388,7 +2449,7 @@ let CHECKED_CON_MAP = new Map();
             }
           }
           .vagueIpt{
-            width: 470px;
+            width: 471px;
             margin-right: 6px;
             margin-bottom: 6px;
           }
@@ -2556,7 +2617,7 @@ let CHECKED_CON_MAP = new Map();
       }
       .table-content{
         font-size: $font-size-small;
-        margin-top: 14px;
+        // margin-top: 14px;
         &::v-deep .el-table{
           font-size: $font-size-small;
           thead th{

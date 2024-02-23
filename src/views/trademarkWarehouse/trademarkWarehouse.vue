@@ -85,10 +85,11 @@
             </div>
 
             <el-popover
+              ref="riskPopover"
               placement="bottom"
               width="200"
-              trigger="click"
               content=""
+              :visible.sync="riskPopoverVisible"
               @show="showRiskPopoverVisible"
               @hide="hideRiskPopoverVisible"
               >
@@ -130,14 +131,15 @@
                   <span class="confirmBtn" @click="confirmRisk()">确认</span>
                 </div>
               </div>
-              <span slot="reference" class="popoverText">主体风险 <img :src="riskPopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
+              <span slot="reference" class="popoverText" @click="riskPopoverVisible = true " >主体风险 <img :src="riskPopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
             </el-popover>
 
             <el-popover
+              ref="datePopover"
               placement="bottom"
               width="200"
-              trigger="click"
               content=""
+              :visible.sync="datePopoverVisible"
               @show="showDatePopoverVisible"
               @hide="hideDatePopoverVisible">
               <div class="popoverWrapper">
@@ -168,7 +170,7 @@
                   <span class="confirmBtn" @click="confirmDate()">确认</span>
                 </div>
               </div>
-              <span slot="reference" class="popoverText">日期筛选 <img :src="datePopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
+              <span slot="reference" class="popoverText" @click="datePopoverVisible = true ">日期筛选 <img :src="datePopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
             </el-popover>
           </div>
 
@@ -242,7 +244,7 @@
                   :ref="'diyPopover' + column.prop"
                   placement="bottom"
                   width="200"
-                  trigger="click"
+                  :visible.sync="column.showDiyFilter"
                   @show="() => showDiyFilterPop(column)"
                   @hide="() => hideDiyFilterPop(column)"
                   >
@@ -258,7 +260,7 @@
                       <span class="confirmBtn" @click="confirmDiyFilterPop(column)">确认</span>
                     </div>
                   </div>
-                  <span slot="reference" class="colHeadPpText">
+                  <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
                     {{ column.label }}
                     <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
                   </span>
@@ -302,7 +304,7 @@
                   :ref="'diyPopover' + column.prop"
                   placement="bottom"
                   width="200"
-                  trigger="click"
+                  :visible.sync="column.showDiyFilter"
                   @show="() => showDiyFilterPop(column)"
                   @hide="() => hideDiyFilterPop(column)">
                   <div class="diyTmNamePopoverWrapper">
@@ -342,7 +344,7 @@
                   :ref="'diyPopover' + column.prop"
                   placement="bottom"
                   width="200"
-                  trigger="click"
+                  :visible.sync="column.showDiyFilter"
                   @show="() => showDiyFilterPop(column)"
                   @hide="() => hideDiyFilterPop(column)">
                   <div class="diySellPricePopoverWrapper">
@@ -370,7 +372,7 @@
                   :ref="'diyPopover' + column.prop"
                   placement="bottom"
                   width="200"
-                  trigger="click"
+                  :visible.sync="column.showDiyFilter"
                   @show="() => showDiyFilterPop(column)"
                   @hide="() => hideDiyFilterPop(column)">
                   <div class="diyLnPopoverWrapper">
@@ -1608,6 +1610,8 @@ let CHECKED_CON_MAP = new Map();
           this.getList();
           this.getWarehouseFieldCountFn();
         })
+        this.riskPopoverVisible = false;
+        this.$refs['riskPopover'].doClose();
       },
       resetDate(){
         this.dateType = '1';
@@ -1661,6 +1665,8 @@ let CHECKED_CON_MAP = new Map();
         } else {
           this.handleCloseCon('dateRange');
         }
+        this.datePopoverVisible = false;
+        this.$refs['datePopover'].doClose();
       },
 
       showDiyFilterPop(column){
@@ -1671,6 +1677,8 @@ let CHECKED_CON_MAP = new Map();
       },
       hideDiyFilterPop(column){
         this.$set(column, 'showDiyFilter', false)
+        this.$refs['diyPopover' + column.prop][0].doClose();
+        
       },
       resetDiyFilterPop(column){
         if(column.prop == 'regNo'){
@@ -1685,6 +1693,7 @@ let CHECKED_CON_MAP = new Map();
       },
       confirmDiyFilterPop(column){
         this.setHeaderIpt(column);
+        this.hideDiyFilterPop(column);
       },
       setHeaderIpt(column){
         if(column.prop == 'regNo'){
@@ -1821,6 +1830,7 @@ let CHECKED_CON_MAP = new Map();
         this.checkedConditionObj.brandChineseNumType = arr1;
         this.checkedConditionObj.brandEnglishNumType = arr2;
         this.$nextTick(()=>{
+          this.hideDiyFilterPop(column);
           this.homePagination.pageNo = 1;
           this.getList();
           this.getWarehouseFieldCountFn();
@@ -1857,6 +1867,9 @@ let CHECKED_CON_MAP = new Map();
           this.checkedConditionObj.sellMaxPrice = null;
           this.handleCloseCon('sellPrice');
         }
+        this.$nextTick(()=>{
+          this.hideDiyFilterPop(column);
+        })
       },
       lnFilterMethod(query){
         if (query) { //query存在
@@ -1887,6 +1900,7 @@ let CHECKED_CON_MAP = new Map();
 
         this.checkedConditionObj.relateLabelIds = this.selLnArr.join(',');
         this.$nextTick(()=>{
+          this.hideDiyFilterPop(column);
           this.homePagination.pageNo = 1;
           this.getList();
           this.getWarehouseFieldCountFn();

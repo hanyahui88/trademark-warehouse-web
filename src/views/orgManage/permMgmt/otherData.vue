@@ -359,7 +359,7 @@
         }
 
         .el-tree-node__expand-icon {
-          color: #333;
+          color: #c0c4cc;
         }
       }
     }

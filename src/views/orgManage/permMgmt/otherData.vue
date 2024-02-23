@@ -5,7 +5,7 @@
         <span class="left-part-title">选择可查看的部门</span>
         <div
           style="display: inline-block;height: 100%;width: 100%;box-sizing: border-box;overflow: auto;padding-right: 10px;">
-          <el-tree :data="treeData" node-key="idStr" :props="{ label: 'name' }" show-checkbox
+          <el-tree :data="treeData" node-key="idStr" :props="defaultProps" show-checkbox
             @check-change="handleCheckChange" :default-checked-keys="checkKeys" @node-click="handleNodeClick"
             default-expand-all :expand-on-click-node="false"></el-tree>
         </div>
@@ -66,6 +66,15 @@
         userPhone: '',
         agencyName: '',
         otherDataId: '',
+        defaultProps: {
+          children: 'children',
+          label: 'name',
+          isLeaf: (data, node) => {
+            if (node.level === 2) {
+              return true
+            }
+          }
+        },
       };
     },
     computed: {},
@@ -340,5 +349,23 @@
     &::after {
       border-color: #fff !important;
     }
+  }
+
+  #otherData {
+    ::v-deep .el-tree-node.is-current {
+      .el-tree-node__children {
+        .el-tree-node__content {
+          color: #333;
+        }
+
+        .el-tree-node__expand-icon {
+          color: #333;
+        }
+      }
+    }
+  }
+
+  ::v-deep .is-leaf::before {
+    opacity: 0;
   }
 </style>

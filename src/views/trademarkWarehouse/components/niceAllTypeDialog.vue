@@ -4,7 +4,7 @@
       ref="diyPopoverIntClsName"
       placement="bottom-start"
       width="200"
-      trigger="click"
+      :visible.sync="showNiceAllTypeVisible"
       @show="showDiyFilterPop"
       @hide="hideDiyFilterPop">
       <div class="form-info">
@@ -156,6 +156,7 @@ import {
       },
       hideDiyFilterPop(){
         this.showNiceAllTypeVisible = false;
+        this.$refs['diyPopoverIntClsName'].doClose();
       },
       resetChecked(){
         this.checkedSmallType = [];
@@ -167,6 +168,7 @@ import {
       confirmDiySellPricePop(){
         console.log(this.checkedSmallType);
         this.$emit('changeTypes',this.checkedSmallType)
+        this.hideDiyFilterPop();
       },
     },
   }

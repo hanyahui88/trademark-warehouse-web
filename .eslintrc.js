@@ -43,13 +43,14 @@ module.exports = {
               "max": 1,
               "allowFirstLine": false
             }
-        }],
+          }],
         "vue/no-v-html": "off",
         'vue/singleline-html-element-content-newline': 'off',
         'vue/multiline-html-element-content-newline': 'off',
         "vue/first-attribute-linebreak": ["error", {
             "singleline": "ignore",
             "multiline": "ignore"
-        }]
+        }],
+        'vue/no-lone-template': 'off',
     }
 }

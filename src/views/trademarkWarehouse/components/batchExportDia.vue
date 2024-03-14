@@ -78,10 +78,10 @@ import draggable from 'vuedraggable';
         showRemark: false,
         allFieldList: [
           {fieldName: '商标类别',field: 'intClsName',},
-          {fieldName: '注册证号',field: 'regNo',},
+          {fieldName: '申请号',field: 'regNo',},
           {fieldName: '商标形式',field: 'structName',},
           {fieldName: '商标名称',field: 'tmName',},
-          {fieldName: '商标图样',field: 'brandDrawImage',},
+          {fieldName: '图样效果图',field: 'brandDrawImage',},
           {fieldName: '法律状态',field: 'statusName',},
           {fieldName: '销售状态',field: 'sellStatus',},
           {fieldName: '销售价格',field: 'sellPrice',},
@@ -185,7 +185,7 @@ import draggable from 'vuedraggable';
             if(res.data){
             window.open(`https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`);
             that.$nextTick(()=>{
-              this.$message.success('导出成功，浏览器导出可在右上角下载内容中查看');
+              this.$message.success('导出成功，请查看浏览器下载内容');
               that.handleCloseDialog();
             })
           }

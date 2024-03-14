@@ -46,6 +46,10 @@ export const addAttr = (params) => {
 export const addStore = (params) => {
   return request.post(prefix + '/warehouse/addStore', params);
 };
+// 获取商标密钥
+export const getBrandEncryptionKey = (params) => {
+  return request.post(prefix + '/warehouse/getBrandEncryptionKey', params);
+};
 
 // 根据条件获取数据.
 export const getConditionList = (params) => {

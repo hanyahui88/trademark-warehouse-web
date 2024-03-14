@@ -70,6 +70,8 @@ import {
               this.intClsListCy.forEach(cls=>{
                 if(newVal.includes(cls.id+'')){
                   this.$set(cls,'active',true)
+                } else {
+                  this.$set(cls,'active',false)
                 }
               })
             }

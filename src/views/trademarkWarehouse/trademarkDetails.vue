@@ -3,11 +3,11 @@
     <div class="top-section">
       <div class="flex-container">
         <div class="image-area">
-          <img v-if="designSketch.length>0" :src="
-            designSketch.indexOf('http://') > -1 ||
-              designSketch.indexOf('https://') > -1
-              ? designSketch
-              : imgBaseUrl + designSketch" alt="" />
+          <img v-if="detailObj.logoOriginalUrl" :src="
+            detailObj.logoOriginalUrl.indexOf('http://') > -1 ||
+              detailObj.logoOriginalUrl.indexOf('https://') > -1
+              ? detailObj.logoOriginalUrl
+              : imgBaseUrl + detailObj.logoOriginalUrl" alt="" />
           <div v-else style="color: #ccc;font-size: 12px;width: 140px;line-height: 140px;text-align: center;">
             - 暂无图样 -
           </div>
@@ -262,6 +262,7 @@
                 <p @click="againUpload('designSketch')">重传</p>
               </div>
             </div>
+            <span class="fileFoot" @click="openOrigin('designSketch')">查看源件</span>
           </div>
           <div class="upload-box">
             <span class="fileTitle">应用效果图</span>
@@ -296,6 +297,7 @@
                 <p @click="againUpload('appEffect')">重传</p>
               </div>
             </div>
+            <span class="fileFoot" @click="openOrigin('appEffect')">查看源件</span>
           </div>
         </div>
       </div>
@@ -350,7 +352,9 @@
         eCert: '',
         pCert: '',
         designSketch: '',
+        designSketchOrigin: '',
         appEffect: '',
+        appEffectOrigin: '',
         loglistkey: 1,
         loglist: [],
         labelStyle: {
@@ -398,6 +402,7 @@
                 this.applicantData['appEffect'] = element.attachmentUrl;
               } else if (element.attachmentType == '2') {
                 this.designSketch = element.attachmentUrl;
+                this.designSketchOrigin = '';
                 this.applicantData['designSketch'] = element.attachmentUrl;
               } else if (element.attachmentType == '5') {
                 this.eCert = element.attachmentUrl;
@@ -405,6 +410,10 @@
               } else if (element.attachmentType == '6') {
                 this.pCert = element.attachmentUrl;
                 this.applicantData['pCert'] = element.attachmentUrl;
+              } else if (element.attachmentType == '3') {
+                this.designSketchOrigin = element.attachmentUrl;
+              } else if (element.attachmentType == '4') {
+                this.appEffectOrigin = element.attachmentUrl;
               }
             });
           }
@@ -575,6 +584,29 @@
       openFile(url) {
         window.open(url, "_blank");
       },
+      openOrigin(type){
+        if(type=='appEffect'){
+          if(this.appEffectOrigin){
+            window.open(this.appEffectOrigin, "_blank");
+          } else {
+            this.$alert('商标信息导入时未添加该源文件地址', '未添加提示', {
+              confirmButtonText: '我知道了',
+              callback: action => {
+              }
+            });
+          }
+        } else if(type=='designSketch'){
+          if(this.designSketchOrigin){
+            window.open(this.designSketchOrigin, "_blank");
+          } else {
+            this.$alert('商标信息导入时未添加该源文件地址', '未添加提示', {
+              confirmButtonText: '我知道了',
+              callback: action => {
+              }
+            });
+          }
+        }
+      },
     },
   };
 </script>
@@ -740,7 +772,7 @@
         }
 
         .lower-left-section {
-          height: 167px;
+          height: 194px;
           display: flex;
           margin-top: 10px;
           box-sizing: border-box;
@@ -848,6 +880,19 @@
         color: #373737;
         line-height: 19px;
         margin-bottom: 8px;
+      }
+      .fileFoot{
+        font-size: 13px;
+        font-family: MicrosoftYaHei;
+        font-weight: 400;
+        color: #373737;
+        line-height: 19px;
+        cursor: pointer;
+        text-decoration: underline;
+        margin-top: 8px;
+        &:hover{
+          color: #FF7200;
+        }
       }
 
       .upload-item {

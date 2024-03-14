@@ -23,7 +23,7 @@
           <el-select v-model="selLnArr" class="mySel" size="small" multiple collapse-tags filterable placeholder="标签关键字" :filter-method="lnFilterMethod">
             <el-option
               v-for="item in labelNameOpts"
-              :key="item.dictLabel"
+              :key="item.idStr"
               :label="item.dictLabel"
               :value="item.dictValue"
               :title="item.dictLabel"

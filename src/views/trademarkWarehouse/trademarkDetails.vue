@@ -488,6 +488,7 @@
         await saveAttachment(params).then(res => {
           if (res.code === '00000') {
             this.$message.success('上传成功');
+            this.getAttachmentListByWarehouseId();
           }
         })
       },

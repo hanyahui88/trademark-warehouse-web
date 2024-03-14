@@ -347,6 +347,7 @@
         belongLabelLoading: false,
         activeTab: '1',
         applicantData: {},
+        applicantIdMap: {},
         uploadUrl: `https://phoenix.quandashi.com/upload/upload`,
         imgBaseUrl: "https://tm-files.oss-cn-beijing.aliyuncs.com/",
         eCert: '',
@@ -400,16 +401,20 @@
               if (element.attachmentType == '1') {
                 this.appEffect = element.attachmentUrl;
                 this.applicantData['appEffect'] = element.attachmentUrl;
+                this.applicantIdMap['appEffect'] = element.idStr;
               } else if (element.attachmentType == '2') {
                 this.designSketch = element.attachmentUrl;
                 this.designSketchOrigin = '';
                 this.applicantData['designSketch'] = element.attachmentUrl;
+                this.applicantIdMap['designSketch'] = element.idStr;
               } else if (element.attachmentType == '5') {
                 this.eCert = element.attachmentUrl;
                 this.applicantData['eCert'] = element.attachmentUrl;
+                this.applicantIdMap['eCert'] = element.idStr;
               } else if (element.attachmentType == '6') {
                 this.pCert = element.attachmentUrl;
                 this.applicantData['pCert'] = element.attachmentUrl;
+                this.applicantIdMap['pCert'] = element.idStr;
               } else if (element.attachmentType == '3') {
                 this.designSketchOrigin = element.attachmentUrl;
               } else if (element.attachmentType == '4') {
@@ -432,24 +437,36 @@
                 self.eCert = res.data.urls[0];
                 params['attachmentType'] = 5;
                 params['attachmentName'] = '电子版注册证';
+                if (self.applicantIdMap['eCert']) {
+                  params['idStr'] = self.applicantIdMap['eCert'];
+                }
                 this.save(params)
                 break;
               case 'pCert':
                 self.pCert = res.data.urls[0];
                 params['attachmentType'] = 6;
                 params['attachmentName'] = '纸质版注册证';
+                if (self.applicantIdMap['pCert']) {
+                  params['idStr'] = self.applicantIdMap['pCert'];
+                }
                 this.save(params)
                 break;
               case 'designSketch':
                 self.designSketch = res.data.urls[0];
                 params['attachmentType'] = 2;
                 params['attachmentName'] = '图样效果图';
+                if (self.applicantIdMap['designSketch']) {
+                  params['idStr'] = self.applicantIdMap['designSketch'];
+                }
                 this.save(params)
                 break;
               case 'appEffect':
                 self.appEffect = res.data.urls[0];
                 params['attachmentType'] = 1;
                 params['attachmentName'] = '应用效果图';
+                if (self.applicantIdMap['appEffect']) {
+                  params['idStr'] = self.applicantIdMap['appEffect'];
+                }
                 this.save(params)
                 break;
               default:

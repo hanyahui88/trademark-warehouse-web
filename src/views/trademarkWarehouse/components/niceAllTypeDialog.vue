@@ -68,6 +68,12 @@ import {
           this.$nextTick(()=>{
             if(newVal && newVal.length > 0){
               this.intClsListCy.forEach(cls=>{
+                cls.have = 0;
+                newVal.forEach(it=>{
+                  if(it.length > 2 && Number(it.substring(0,2)) == cls.id ){
+                    cls.have ++
+                  }
+                })
                 if(newVal.includes(cls.id+'')){
                   this.$set(cls,'active',true)
                 } else {
@@ -76,7 +82,6 @@ import {
               })
             }
           })
-          
         },
         deep: true,
         immediate: true
@@ -153,7 +158,6 @@ import {
             item.active = true
           }
         }
-        console.log(item);
         that.$forceUpdate();
       },
       hideDiyFilterPop(){
@@ -168,7 +172,6 @@ import {
         })
       },
       confirmDiySellPricePop(){
-        console.log(this.checkedSmallType);
         this.$emit('changeTypes',this.checkedSmallType)
         this.hideDiyFilterPop();
       },

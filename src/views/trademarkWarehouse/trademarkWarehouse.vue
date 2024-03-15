@@ -6,7 +6,7 @@
           <div class="condition-info" :class="isOpen?'openedInfo':'closedInfo'">
             <div class="conditionTitle">筛选条件：</div>
             <div class="conditionList">
-              <div class="checked-group">
+              <div class="checked-group" ref="checkedGroup">
                 <span
                   v-for="item in checkedConditionArr"
                   :key="item.id"
@@ -25,6 +25,14 @@
                   @click="deletedAllSearchCondition"
                 >全部清除</span>
               </div>
+            </div>
+            <div class="ellMore" ref="ellMore">
+              <span>...</span>
+              <span
+                v-if="checkedConditionArr.length"
+                class="checked-group-del"
+                @click="deletedAllSearchCondition"
+              >全部清除</span>
             </div>
           </div>
           <div class="condition-history">
@@ -924,6 +932,19 @@ let CHECKED_CON_MAP = new Map();
               this.setSearchContentHeight(150);
             }
           }
+          this.$nextTick(()=>{
+            let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
+            console.log(checkedGroupH);
+            if(checkedGroupH > 36){
+              if(!this.isOpen){
+                this.$refs.ellMore.style.display = 'block';
+              } else {
+                this.$refs.ellMore.style.display = 'none';
+              }
+            } else {
+              this.$refs.ellMore.style.display = 'none';
+            }
+          })
           
           // this.$nextTick(()=>{
           //   if(newVal && newVal.length > 0){
@@ -1048,14 +1069,34 @@ let CHECKED_CON_MAP = new Map();
     methods: {
       toggleOpen(){
         this.isOpen = !this.isOpen;
+        let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
         if(this.isOpen){
-          this.setTableHeight();
-          if(this.screenWidth >= 1575){
-            this.setSearchContentHeight(180);
+          this.$refs.ellMore.style.display = 'none';
+          
+          if(checkedGroupH > 36){
+            this.setTableHeight();
+            if(this.screenWidth >= 1575){
+              this.setSearchContentHeight(180);
+            } else {
+              this.setSearchContentHeight(220);
+            }
           } else {
-            this.setSearchContentHeight(220);
+            this.setTableHeight('init');
+            if(this.screenWidth >= 1575){
+              this.setSearchContentHeight(115);
+            } else {
+              this.setSearchContentHeight(150);
+            }
           }
         } else {
+          console.log(checkedGroupH);
+          if(checkedGroupH > 36){
+            if(!this.isOpen){
+              this.$refs.ellMore.style.display = 'block';
+            } else {
+              this.$refs.ellMore.style.display = 'none';
+            }
+          } 
           this.setTableHeight('init');
           if(this.screenWidth >= 1575){
             this.setSearchContentHeight(115);
@@ -2532,9 +2573,9 @@ let CHECKED_CON_MAP = new Map();
             ss && arr3.push(ss);
           } else if(item.type=='45types'){
             arr4.push(item.dictValue + '');
-            if(item.dictValue.length > 2){
-              item.dictLabel = item.dictValue.substring(0,2) + ' ' + item.dictLabel;
-            }
+            // if(item.dictValue.length > 2){
+            //   item.dictLabel = item.dictValue.substring(0,2) + ' ' + item.dictLabel;
+            // }
           }
         })
         Object.assign(that.checkedConditionArr, data);
@@ -2712,6 +2753,7 @@ let CHECKED_CON_MAP = new Map();
         width: calc(100% - 260px);
         font-size: 13px;
         display: flex;
+        position: relative;
         // max-height: 108px;
         // overflow: auto;
         &::-webkit-scrollbar {
@@ -2769,6 +2811,26 @@ let CHECKED_CON_MAP = new Map();
             }
           }
         }
+        .ellMore{
+          display: none;
+          position: absolute;
+          right: 0;
+          top: 0;
+          line-height: 36px;
+          color: #ff7200;
+          z-index: 9;
+          background: #fafafa;
+          padding-left: 10px;
+          .checked-group-del {
+            font-size: 12px;
+            font-family: PingFangSC, PingFang SC;
+            font-weight: 400;
+            color: #FF7200;
+            cursor: pointer;
+            line-height: 36px;
+            margin-left: 10px;
+          }
+        }
       }
       .condition-history{
         width: 235px;
@@ -2780,7 +2842,7 @@ let CHECKED_CON_MAP = new Map();
           font-size: 13px;
           font-family: MicrosoftYaHei;
           color: #222222;
-          height: 28px;
+          height: 36px;
           margin-right: 10px;
           cursor: pointer;
           span{

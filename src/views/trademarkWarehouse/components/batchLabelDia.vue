@@ -72,6 +72,10 @@ export default {
         return [];
       }
     },
+    cls: {
+      type: String,
+      default: ''
+    },
   },
   data() {
     return {
@@ -106,7 +110,7 @@ export default {
       if(val){
         that.labelNameOpts = [];
         this.dcLabelNameOpts = that.labelNameOpts;
-        getBaseLabelList({pageNo: 1, pageSize: 999}).then(res=>{
+        getBaseLabelList({pageNo: 1, pageSize: 999, brandCategoryNum: this.cls}).then(res=>{
           let arr = res.data.records;
           arr.forEach(item =>{
             that.labelNameOpts.push({

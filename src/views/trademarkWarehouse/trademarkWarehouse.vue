@@ -3,8 +3,9 @@
     <div class="searchCondition" ref="searchContent">
       <div class="condition-wrapper" ref="conWrapper">
         <div class="flex" style="position: relative;">
+          <div class="conditionTitle">筛选条件：</div>
           <div class="condition-info" :class="isOpen?'openedInfo':'closedInfo'">
-            <div class="conditionTitle">筛选条件：</div>
+            
             <div class="conditionList">
               <div class="checked-group" ref="checkedGroup">
                 <span
@@ -676,7 +677,7 @@ let CHECKED_CON_MAP = new Map();
           pageNo: 1,
           total: 0
         },
-        isOpen: false,
+        isOpen: true,
         selectedHistoryCondition: '',
         historyConditionOptions: [],
         dcHistoryConditionOptions: [],
@@ -910,26 +911,48 @@ let CHECKED_CON_MAP = new Map();
         handler(newVal){
           if(this.checkedConditionArr.length > 0){
             if(this.isOpen){
-              this.setTableHeight();
-              if(this.screenWidth >= 1575){
-                this.setSearchContentHeight(180);
-              } else {
-                this.setSearchContentHeight(220);
-              }
+              this.$nextTick(()=>{
+                let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
+                if(checkedGroupH > 36){
+                  this.setTableHeight();
+                  if(this.screenWidth >= 1575){
+                    this.setSearchContentHeight(180);
+                  } else {
+                    this.setSearchContentHeight(220);
+                  }
+                } else {
+                  this.setTableHeight('default');
+                  if(this.screenWidth >= 1575){
+                    this.setSearchContentHeight(115);
+                  } else {
+                    this.setSearchContentHeight(150);
+                  }
+                }
+              })
             } else {
-              this.setTableHeight('init');
+              if(this.isOpen){
+                this.setTableHeight('default');
+                if(this.screenWidth >= 1575){
+                  this.setSearchContentHeight(115);
+                } else {
+                  this.setSearchContentHeight(150);
+                }
+              } else {
+                this.setTableHeight('init');
+                this.setSearchContentHeight(52);
+              }
+            }
+          } else {
+            if(this.isOpen){
+              this.setTableHeight('default');
               if(this.screenWidth >= 1575){
                 this.setSearchContentHeight(115);
               } else {
                 this.setSearchContentHeight(150);
               }
-            }
-          } else {
-            this.setTableHeight('init');
-            if(this.screenWidth >= 1575){
-              this.setSearchContentHeight(115);
             } else {
-              this.setSearchContentHeight(150);
+              this.setTableHeight('init');
+              this.setSearchContentHeight(52);
             }
           }
           this.$nextTick(()=>{
@@ -946,30 +969,6 @@ let CHECKED_CON_MAP = new Map();
             }
           })
           
-          // this.$nextTick(()=>{
-          //   if(newVal && newVal.length > 0){
-              // let searchDomH = this.$refs.conWrapper.offsetHeight;
-              // if(searchDomH > 140){
-              //   this.setTableHeight();
-              //   if(this.screenWidth >= 1575){
-              //     this.setSearchContentHeight(180);
-              //   } else {
-              //     this.setSearchContentHeight(220);
-              //   }
-              // } else {
-              //   this.setTableHeight('init');
-              //   this.setSearchContentHeight(150);
-              // }
-          //   } else{
-              // this.setTableHeight('init');
-              // if(this.screenWidth >= 1575){
-              //   this.setSearchContentHeight(115);
-              // } else {
-              //   this.setSearchContentHeight(150);
-              // }
-          //   }
-          //   this.$forceUpdate();
-          // })
         },
         deep: true,
         immediate: true,
@@ -993,50 +992,49 @@ let CHECKED_CON_MAP = new Map();
       screenWidth: {
         handler(newVal, oldVal){
           if(this.checkedConditionArr.length > 0){
+            let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
             if(this.isOpen){
-              this.setTableHeight();
-              if(this.screenWidth >= 1575){
-                this.setSearchContentHeight(180);
+              if(checkedGroupH > 36){
+                this.setTableHeight();
+                if(this.screenWidth >= 1575){
+                  this.setSearchContentHeight(180);
+                } else {
+                  this.setSearchContentHeight(220);
+                }
               } else {
-                this.setSearchContentHeight(220);
+                this.setTableHeight('default');
+                if(this.screenWidth >= 1575){
+                  this.setSearchContentHeight(115);
+                } else {
+                  this.setSearchContentHeight(150);
+                }
               }
             } else {
-              this.setTableHeight('init');
+              if(this.isOpen){
+                this.setTableHeight('default');
+                if(this.screenWidth >= 1575){
+                  this.setSearchContentHeight(115);
+                } else {
+                  this.setSearchContentHeight(150);
+                }
+              } else {
+                this.setTableHeight('init');
+                this.setSearchContentHeight(52);
+              }
+            }
+          } else {
+            if(this.isOpen){
+              this.setTableHeight('default');
               if(this.screenWidth >= 1575){
                 this.setSearchContentHeight(115);
               } else {
                 this.setSearchContentHeight(150);
               }
-            }
-          } else {
-            this.setTableHeight('init');
-            if(this.screenWidth >= 1575){
-              this.setSearchContentHeight(115);
             } else {
-              this.setSearchContentHeight(150);
+              this.setTableHeight('init');
+              this.setSearchContentHeight(52);
             }
           }
-          // if(this.checkedConditionArr && this.checkedConditionArr.length > 0){
-          //   let searchDomH = this.$refs.conWrapper.offsetHeight;
-          //   if(searchDomH > 140){
-          //     this.setTableHeight();
-          //     if(this.screenWidth >= 1575){
-          //       this.setSearchContentHeight(180);
-          //     } else {
-          //       this.setSearchContentHeight(220);
-          //     }
-          //   } else {
-          //     this.setTableHeight('init');
-          //     this.setSearchContentHeight(150);
-          //   }
-          // } else{
-          //   this.setTableHeight('init');
-          //   if(this.screenWidth >= 1575){
-          //     this.setSearchContentHeight(115);
-          //   } else {
-          //     this.setSearchContentHeight(150);
-          //   }
-          // }
         }
       },
     },
@@ -1062,7 +1060,7 @@ let CHECKED_CON_MAP = new Map();
       this.getWarehouseFieldCountFn();
       this.getList();
       this.$nextTick(()=>{
-        this.setTableHeight('init');
+        this.setTableHeight('default');
       })
     },
 
@@ -1081,7 +1079,7 @@ let CHECKED_CON_MAP = new Map();
               this.setSearchContentHeight(220);
             }
           } else {
-            this.setTableHeight('init');
+            this.setTableHeight('default');
             if(this.screenWidth >= 1575){
               this.setSearchContentHeight(115);
             } else {
@@ -1098,11 +1096,12 @@ let CHECKED_CON_MAP = new Map();
             }
           } 
           this.setTableHeight('init');
-          if(this.screenWidth >= 1575){
-            this.setSearchContentHeight(115);
-          } else {
-            this.setSearchContentHeight(150);
-          }
+          this.setSearchContentHeight(52);
+          // if(this.screenWidth >= 1575){
+          //   this.setSearchContentHeight(115);
+          // } else {
+          //   this.setSearchContentHeight(150);
+          // }
         }
       },
       // 处理表头
@@ -1128,17 +1127,24 @@ let CHECKED_CON_MAP = new Map();
       setTableHeight(type) {
         let tableDom = this.$refs.tableContent;
         if (tableDom) {
-          if(type == 'init'){
+          if(type == 'default'){
             if(this.screenWidth >= 1575){
-              tableDom.style.height = 'calc(100vh - 255px)';
+              tableDom.style.height = 'calc(100vh - 265px)';
             } else {
-              tableDom.style.height = 'calc(100vh - 290px)';
+              tableDom.style.height = 'calc(100vh - 300px)';
             }
+          } else if(type == 'init'){
+            tableDom.style.height = 'calc(100vh - 202px)';
+            // if(this.screenWidth >= 1575){
+            //   tableDom.style.height = 'calc(100vh - 255px)';
+            // } else {
+            //   tableDom.style.height = 'calc(100vh - 290px)';
+            // }
           } else {
             if(this.screenWidth >= 1575){
-              tableDom.style.height = 'calc(100vh - 320px)';
+              tableDom.style.height = 'calc(100vh - 330px)';
             } else {
-              tableDom.style.height = 'calc(100vh - 360px)';
+              tableDom.style.height = 'calc(100vh - 370px)';
             }
           }
         }
@@ -2733,6 +2739,7 @@ let CHECKED_CON_MAP = new Map();
       padding: 1px 40px;
       background: #fff;
       box-sizing: border-box;
+      overflow: hidden;
     }
     .condition-wrapper{
       background: #fafafa;
@@ -2748,9 +2755,15 @@ let CHECKED_CON_MAP = new Map();
         max-height: 36px;
         overflow: hidden;
       }
+      .conditionTitle{
+        width: 70px;
+        margin-right: 5px;
+        line-height: 32px;
+        font-size: 13px;
+      }
       .condition-info{
         flex: 1;
-        width: calc(100% - 260px);
+        width: calc(100% - 330px);
         font-size: 13px;
         display: flex;
         position: relative;
@@ -2767,11 +2780,7 @@ let CHECKED_CON_MAP = new Map();
         &::-webkit-scrollbar-track {
           background-color: #fefefe;
         }
-        .conditionTitle{
-          width: 70px;
-          margin-right: 5px;
-          line-height: 32px;
-        }
+        
         .conditionList{
           width: calc(100% - 85px);
           display: flex;
@@ -3034,6 +3043,7 @@ let CHECKED_CON_MAP = new Map();
       }
     }
     .main-content{
+      margin-top: 10px;
       padding: 0 40px 10px;
       background: #fff;
       box-sizing: border-box;

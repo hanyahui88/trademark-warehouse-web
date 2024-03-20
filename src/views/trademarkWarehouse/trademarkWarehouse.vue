@@ -1627,7 +1627,7 @@ let CHECKED_CON_MAP = new Map();
         this.checkedConditionObj.intCls = [];
         this.checkedConditionObj.terms = [];
         this.checkedSmallType = [];
-        this.$refs.niceAllTypeDialog[0].resetChecked();
+        this.$refs.niceAllTypeDialog && this.$refs.niceAllTypeDialog.length > 0 && this.$refs.niceAllTypeDialog[0].resetChecked();
 
         this.checkedConditionObj.isEffectPicture = null;
         this.checkedConditionObj.sameTmNameType = null;
@@ -2288,17 +2288,9 @@ let CHECKED_CON_MAP = new Map();
               (location.hostname == "localhost" ||
                 location.hostname == "apre-wh.quandashi.com")
             ) {
-              if (ref.indexOf('qianjianjihua') > -1) {
-                href = "https://apre-client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
-              } else {
-                href = "https://apre-client-v2.quandashi.com/search/searchdetail?id=" + encryptionKey
-              }
+              href = "https://apre-client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
             } else {
-              if (ref.indexOf('qianjianjihua') > -1) {
-                href = "https://client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
-              } else {
-                href = "https://client-v2.quandashi.com/search/searchdetail?id=" + encryptionKey
-              }
+              href = "https://client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
             }
             window.open(href, "_blank",
               "width=1280,height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
@@ -2653,7 +2645,7 @@ let CHECKED_CON_MAP = new Map();
         }
         let checkedBrandArr = [];
         this.multipleSelection1.forEach(item=>{
-          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: this.imgPrefix + item.brandDrawImage, tmName: item.tmName, price: item.sellPrice * 100, intCls: item.intCls, regNo: item.regNo})
+          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: item.logoOriginalUrl.indexOf('http') > -1 ? item.logoOriginalUrl : this.imgPrefix + item.logoOriginalUrl, tmName: item.tmName, price: item.sellPrice * 100, intCls: item.intCls, regNo: item.regNo})
         })
         addRedisData({type: 'girdShareData', content: JSON.stringify(checkedBrandArr)}).then(res=>{
           if(res.code=='00000'){
@@ -2744,7 +2736,7 @@ let CHECKED_CON_MAP = new Map();
     .condition-wrapper{
       background: #fafafa;
       width: 100%;
-      padding: 5px 10px;
+      padding: 8px 10px;
       box-sizing: border-box;
       margin: 10px 0 14px;
       .openedInfo{

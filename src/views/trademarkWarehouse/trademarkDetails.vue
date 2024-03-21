@@ -3,11 +3,11 @@
     <div class="top-section">
       <div class="flex-container">
         <div class="image-area">
-          <img v-if="designSketch.length>0" :src="
-            designSketch.indexOf('http://') > -1 ||
-              designSketch.indexOf('https://') > -1
-              ? designSketch
-              : imgBaseUrl + designSketch" alt="" />
+          <img v-if="detailObj.logoOriginalUrl" :src="
+            detailObj.logoOriginalUrl.indexOf('http://') > -1 ||
+              detailObj.logoOriginalUrl.indexOf('https://') > -1
+              ? detailObj.logoOriginalUrl
+              : imgBaseUrl + detailObj.logoOriginalUrl" alt="" />
           <div v-else style="color: #ccc;font-size: 12px;width: 140px;line-height: 140px;text-align: center;">
             - 暂无图样 -
           </div>
@@ -262,6 +262,7 @@
                 <p @click="againUpload('designSketch')">重传</p>
               </div>
             </div>
+            <span class="fileFoot" @click="openOrigin('leftOrigin')">查看源件</span>
           </div>
           <div class="upload-box">
             <span class="fileTitle">应用效果图</span>
@@ -296,6 +297,7 @@
                 <p @click="againUpload('appEffect')">重传</p>
               </div>
             </div>
+            <span class="fileFoot" @click="openOrigin('rightOrigin')">查看源件</span>
           </div>
         </div>
       </div>
@@ -345,12 +347,15 @@
         belongLabelLoading: false,
         activeTab: '1',
         applicantData: {},
+        applicantIdMap: {},
         uploadUrl: `https://phoenix.quandashi.com/upload/upload`,
         imgBaseUrl: "https://tm-files.oss-cn-beijing.aliyuncs.com/",
         eCert: '',
         pCert: '',
         designSketch: '',
+        rightOrigin: '',
         appEffect: '',
+        leftOrigin: '',
         loglistkey: 1,
         loglist: [],
         labelStyle: {
@@ -396,15 +401,23 @@
               if (element.attachmentType == '1') {
                 this.appEffect = element.attachmentUrl;
                 this.applicantData['appEffect'] = element.attachmentUrl;
+                this.applicantIdMap['appEffect'] = element.idStr;
               } else if (element.attachmentType == '2') {
                 this.designSketch = element.attachmentUrl;
                 this.applicantData['designSketch'] = element.attachmentUrl;
+                this.applicantIdMap['designSketch'] = element.idStr;
               } else if (element.attachmentType == '5') {
                 this.eCert = element.attachmentUrl;
                 this.applicantData['eCert'] = element.attachmentUrl;
+                this.applicantIdMap['eCert'] = element.idStr;
               } else if (element.attachmentType == '6') {
                 this.pCert = element.attachmentUrl;
                 this.applicantData['pCert'] = element.attachmentUrl;
+                this.applicantIdMap['pCert'] = element.idStr;
+              } else if (element.attachmentType == '3') {
+                this.rightOrigin = element.attachmentUrl;
+              } else if (element.attachmentType == '4') {
+                this.leftOrigin = element.attachmentUrl;
               }
             });
           }
@@ -423,24 +436,36 @@
                 self.eCert = res.data.urls[0];
                 params['attachmentType'] = 5;
                 params['attachmentName'] = '电子版注册证';
+                if (self.applicantIdMap['eCert']) {
+                  params['idStr'] = self.applicantIdMap['eCert'];
+                }
                 this.save(params)
                 break;
               case 'pCert':
                 self.pCert = res.data.urls[0];
                 params['attachmentType'] = 6;
                 params['attachmentName'] = '纸质版注册证';
+                if (self.applicantIdMap['pCert']) {
+                  params['idStr'] = self.applicantIdMap['pCert'];
+                }
                 this.save(params)
                 break;
               case 'designSketch':
                 self.designSketch = res.data.urls[0];
                 params['attachmentType'] = 2;
                 params['attachmentName'] = '图样效果图';
+                if (self.applicantIdMap['designSketch']) {
+                  params['idStr'] = self.applicantIdMap['designSketch'];
+                }
                 this.save(params)
                 break;
               case 'appEffect':
                 self.appEffect = res.data.urls[0];
                 params['attachmentType'] = 1;
                 params['attachmentName'] = '应用效果图';
+                if (self.applicantIdMap['appEffect']) {
+                  params['idStr'] = self.applicantIdMap['appEffect'];
+                }
                 this.save(params)
                 break;
               default:
@@ -462,6 +487,7 @@
         await saveAttachment(params).then(res => {
           if (res.code === '00000') {
             this.$message.success('上传成功');
+            this.getAttachmentListByWarehouseId();
           }
         })
       },
@@ -574,6 +600,29 @@
       },
       openFile(url) {
         window.open(url, "_blank");
+      },
+      openOrigin(type){
+        if(type=='leftOrigin'){
+          if(this.leftOrigin){
+            window.open(this.leftOrigin, "_blank");
+          } else {
+            this.$alert('商标信息导入时未添加该源文件地址', '未添加提示', {
+              confirmButtonText: '我知道了',
+              callback: action => {
+              }
+            });
+          }
+        } else if(type=='rightOrigin'){
+          if(this.rightOrigin){
+            window.open(this.rightOrigin, "_blank");
+          } else {
+            this.$alert('商标信息导入时未添加该源文件地址', '未添加提示', {
+              confirmButtonText: '我知道了',
+              callback: action => {
+              }
+            });
+          }
+        }
       },
     },
   };
@@ -740,7 +789,7 @@
         }
 
         .lower-left-section {
-          height: 167px;
+          height: 194px;
           display: flex;
           margin-top: 10px;
           box-sizing: border-box;
@@ -848,6 +897,19 @@
         color: #373737;
         line-height: 19px;
         margin-bottom: 8px;
+      }
+      .fileFoot{
+        font-size: 13px;
+        font-family: MicrosoftYaHei;
+        font-weight: 400;
+        color: #373737;
+        line-height: 19px;
+        cursor: pointer;
+        text-decoration: underline;
+        margin-top: 8px;
+        &:hover{
+          color: #FF7200;
+        }
       }
 
       .upload-item {

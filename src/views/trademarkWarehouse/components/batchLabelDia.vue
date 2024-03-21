@@ -23,7 +23,7 @@
           <el-select v-model="selLnArr" class="mySel" size="small" multiple collapse-tags filterable placeholder="标签关键字" :filter-method="lnFilterMethod">
             <el-option
               v-for="item in labelNameOpts"
-              :key="item.dictLabel"
+              :key="item.idStr"
               :label="item.dictLabel"
               :value="item.dictValue"
               :title="item.dictLabel"
@@ -72,6 +72,10 @@ export default {
         return [];
       }
     },
+    cls: {
+      type: String,
+      default: ''
+    },
   },
   data() {
     return {
@@ -106,7 +110,7 @@ export default {
       if(val){
         that.labelNameOpts = [];
         this.dcLabelNameOpts = that.labelNameOpts;
-        getBaseLabelList({pageNo: 1, pageSize: 999}).then(res=>{
+        getBaseLabelList({pageNo: 1, pageSize: 999, brandCategoryNum: this.cls}).then(res=>{
           let arr = res.data.records;
           arr.forEach(item =>{
             that.labelNameOpts.push({

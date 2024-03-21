@@ -299,8 +299,8 @@
           </div>
         </div>
         <div>
-          <el-button v-show="!isCheckAll" class="newBut" size="small" @click="filterClasses()">
-            <span>过滤同名多类</span>
+          <el-button v-show="!isCheckAll" class="newBut" size="small" :disabled="disableFilter" @click="filterClasses()">
+            <span> {{ ifFiltered ? '取消过滤同名多类' : '过滤同名多类' }} </span>
           </el-button>
           <el-button v-show="!isCheckAll" class="newBut" size="small" @click="copyBrandName()">
             <span>复制商标名</span>
@@ -448,7 +448,7 @@
           showPrice: false,
           showRegNo: false,
           showCls: false,
-          showConnect: true,
+          showConnect: false,
           headerBgImg: "",
           headerBgImgList: [],
           bodyBgColor: "#f1f1f1",
@@ -478,6 +478,7 @@
 
         deepCloneBrandList: [], // 深拷贝数组
         currentBrandList: [],
+        dcFilterList: [],
         pageNo: 1,
         pageSize: 0,
         total: 0,
@@ -485,6 +486,8 @@
         maxPageNum: 0,
         brokerQrcode: require("@/assets/images/common/ewm.png"), // 经纪人二维码
 
+        disableFilter: false, // 过滤同名多类按钮是否禁用
+        ifFiltered: false, // 是否过滤同名多类
         batchBrandList: [] // 全部图片列表
       }
     },
@@ -681,7 +684,7 @@
       goBrandInfo(curBrand) {
         let brandInfoPage =
           `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.id}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
-        window.open(brandInfoPage, '_blank', 'width=1300, height=765,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
+        window.open(brandInfoPage, '_blank', 'width=1200, height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
       delCur(index, type, allIdx) {
         if (type == 'single') {
@@ -703,6 +706,9 @@
               this.multiBrand.slice(i * this.pageSize, (i + 1) * this.pageSize)
             );
           }
+        }
+        if(this.ifFiltered){
+          this.disableFilter = true;
         }
       },
       // 生成经纪人二维码
@@ -1434,20 +1440,45 @@
         }
       },
       filterClasses() {
-        const uniqueData = [];
-        const tmNames = new Set();
-        this.multiBrand.forEach(item => {
-          if (!tmNames.has(item.tmName)) {
-            tmNames.add(item.tmName);
-            uniqueData.push(item);
-          } else {
-            const existingItem = uniqueData.find(data => data.tmName === item.tmName);
-            if (existingItem.marketPrice > item.marketPrice) {
-              existingItem.marketPrice = item.marketPrice;
+        this.ifFiltered = !this.ifFiltered;
+        // const uniqueData = [];
+        // const tmNames = new Set();
+        // this.multiBrand.forEach(item => {
+        //   if (!tmNames.has(item.tmName) || item.tmName == '图形') {
+        //     tmNames.add(item.tmName);
+        //     uniqueData.push(item);
+        //   } else {
+        //     const existingItem = uniqueData.find(data => data.tmName === item.tmName);
+        //     if (existingItem.marketPrice > item.marketPrice) {
+        //       existingItem.marketPrice = item.marketPrice;
+        //     }
+        //   }
+        // });
+
+        // 过滤掉图形商标
+        let trademarkArray = this.multiBrand.filter(trademark => !trademark.tmName.includes('图形'));
+        // 对商标进行排序，按照商标名和大类进行排序
+        trademarkArray.sort((a, b) => a.tmName.localeCompare(b.tmName) || a.intCls - b.intCls || a.marketPrice - b.marketPrice);
+
+        let filteredTrademarks = [];
+        let seenNames = new Set();
+
+        trademarkArray.forEach(trademark => {
+            if (!seenNames.has(trademark.tmName)) {
+                seenNames.add(trademark.tmName);
+                filteredTrademarks.push(trademark);
             }
-          }
         });
-        this.multiBrand = JSON.parse(JSON.stringify(uniqueData))
+
+        console.log(filteredTrademarks);
+        console.log(this.multiBrand);
+        if(this.ifFiltered){
+          this.dcFilterList = JSON.parse(JSON.stringify(this.multiBrand));
+          this.multiBrand = JSON.parse(JSON.stringify(filteredTrademarks))
+        } else{
+          this.multiBrand = JSON.parse(JSON.stringify(this.dcFilterList));
+        }
+        // this.multiBrand = JSON.parse(JSON.stringify(filteredTrademarks))
         this.total = this.multiBrand.length;
         this.pageNo = 1;
         this.handleBrandList();
@@ -1489,6 +1520,13 @@
     .newBut {
       color: #ff7200;
       border-color: #ff7200;
+    }
+    .newBut.is-disabled{
+      color: #C0C4CC;
+      cursor: not-allowed;
+      background-image: none;
+      background-color: #FFFFFF;
+      border-color: #EBEEF5;
     }
 
     .top-content {

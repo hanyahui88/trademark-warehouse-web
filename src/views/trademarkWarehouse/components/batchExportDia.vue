@@ -78,10 +78,10 @@ import draggable from 'vuedraggable';
         showRemark: false,
         allFieldList: [
           {fieldName: '商标类别',field: 'intClsName',},
-          {fieldName: '注册证号',field: 'regNo',},
+          {fieldName: '申请号',field: 'regNo',},
           {fieldName: '商标形式',field: 'structName',},
           {fieldName: '商标名称',field: 'tmName',},
-          {fieldName: '商标图样',field: 'brandDrawImage',},
+          {fieldName: '图样效果图',field: 'brandDrawImage',},
           {fieldName: '法律状态',field: 'statusName',},
           {fieldName: '销售状态',field: 'sellStatus',},
           {fieldName: '销售价格',field: 'sellPrice',},
@@ -183,9 +183,26 @@ import draggable from 'vuedraggable';
           if(res.code == '00000'){
             localStorage.setItem('whExportFieldList_'+document.domain, JSON.stringify(exportArr));
             if(res.data){
-            window.open(`https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`);
+            // window.open(`https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`);
+            let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`
+            // 创建一个隐藏的<a>标签
+            var link = document.createElement('a');
+            link.style.display = 'none';
+            document.body.appendChild(link);
+
+            // 设置链接的下载地址
+            link.href = url;
+
+            // 指定下载文件的名称
+            // link.download = 'filename';
+
+            // 模拟用户点击链接来触发下载
+            link.click();
+
+            // 移除<a>标签
+            document.body.removeChild(link);
             that.$nextTick(()=>{
-              this.$message.success('导出成功，浏览器导出可在右上角下载内容中查看');
+              this.$message.success('导出成功，请查看浏览器下载内容');
               that.handleCloseDialog();
             })
           }

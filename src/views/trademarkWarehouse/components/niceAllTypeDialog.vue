@@ -10,13 +10,13 @@
       <div class="form-info">
         <ul class="nice-classify">
           <li v-for="(item, index) in intClsListCy" :key="item.id"
-            :class="{ 'active': item.active, 'haveData': item.have > 0 }" @click.stop="clickActive(item, index)">
+             @click.stop="clickActive(item, index)">
             <el-tooltip trigger="hover" :visible-arrow="true" placement="top-start" effect="light" popper-class="risk-popper-pop-my">
               <template #content>
                 <div v-for="(it, i) in item.children" :key="it" @click.stop="clickActiveType(it, i, item)"
                   class="nice-classify-small-type" :class="{ 'active': checkedSmallType.includes(it) }">{{ it }}</div>
               </template>
-              <span>{{ item.fullName }}</span>
+              <span :class="{ 'active': item.active, 'haveData': item.have > 0 }">{{ item.fullName }}</span>
             </el-tooltip>
           </li>
         </ul>
@@ -68,13 +68,20 @@ import {
           this.$nextTick(()=>{
             if(newVal && newVal.length > 0){
               this.intClsListCy.forEach(cls=>{
+                cls.have = 0;
+                newVal.forEach(it=>{
+                  if(it.length > 2 && Number(it.substring(0,2)) == cls.id ){
+                    cls.have ++
+                  }
+                })
                 if(newVal.includes(cls.id+'')){
                   this.$set(cls,'active',true)
+                } else {
+                  this.$set(cls,'active',false)
                 }
               })
             }
           })
-          
         },
         deep: true,
         immediate: true
@@ -151,7 +158,6 @@ import {
             item.active = true
           }
         }
-        console.log(item);
         that.$forceUpdate();
       },
       hideDiyFilterPop(){
@@ -166,7 +172,6 @@ import {
         })
       },
       confirmDiySellPricePop(){
-        console.log(this.checkedSmallType);
         this.$emit('changeTypes',this.checkedSmallType)
         this.hideDiyFilterPop();
       },
@@ -184,7 +189,7 @@ import {
     color: #666;
     margin-left: 15px;
     margin-top: 15px;
-    width: 895px;
+    width: 930px;
     li {
       float: left;
       cursor: pointer;
@@ -201,6 +206,9 @@ import {
         font-size: 12px;
         font-family: MicrosoftYaHei;
         color: #666666;
+        margin-right: 4px;
+        margin-bottom: 4px;
+        border-radius: 4px;
         &:hover {
           border: 1px solid #FF7200;
         }
@@ -213,20 +221,20 @@ import {
       }
     }
 
-    .active span {
+    .active {
       position: relative;
-      background: rgba(255,114,0,0.1);
-      border-radius: 1px 0px 0px 0px;
+      background: #ffe4ce !important;
+      border-radius: 4px;
       font-size: 12px;
       font-family: MicrosoftYaHei;
       color: #FF7200;
-      border: 1px solid #FFD3B0;
+      border: 1px solid #FF7200 !important;
     }
 
     .haveData {
-      border-color: #ffb072;
+      border-color: #e4e4e4;
       color: #ff7200;
-      background: #FFF0E5;
+      background: #ffffff;
     }
   }
   .footer{

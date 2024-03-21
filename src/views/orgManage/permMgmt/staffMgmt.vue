@@ -157,7 +157,9 @@
         this.showContextMenu = false;
       });
       this.getMenuTree()
-      this.getUserPageList()
+      setTimeout(() => {
+        this.getUserPageList()
+      }, 500);
     },
     methods: {
       async getUserPageList() {

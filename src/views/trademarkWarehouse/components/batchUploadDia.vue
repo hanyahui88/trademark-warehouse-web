@@ -3,7 +3,7 @@
     v-loading="loading"
     v-dialogDrag
     :visible.sync="showRemark"
-    width="520px"
+    width="540px"
     top="25vh"
     :title="fileType=='image' ? '批量导入图片' : '批量导入商标'"
     :show-close="true"
@@ -26,10 +26,12 @@
           <img src="@/assets/images/trademarkWarehouse/icon-tishi.png" alt="" /> 导入须知
         </div>
         <div v-if="fileType=='image'">
-          <p>1、图样导入：图样按照商标的申请号命名（如47836782.jpg）;</p>
-          <p>2、效果图：效果图按照大类+商标名的方式命名（如43类-哆啦A梦.jpg）;</p>
-          <p>3、放到同一文件夹下;</p>
-          <p>4、图片格式支持：JPG、PNG等。</p>
+          <p>1、图样效果图：放置在【pattern】文件夹下并用商标号命名(如47836782.jpg);</p>
+          <p>2、应用效果图：放置在【application】文件夹下并用商标号命名(如47836782.jpg);</p>
+          <p>3、纸质版注册证：放置在【certificate】文件夹下并用商标号命名(如47836782.jpg);</p>
+          <p>4、电子版注册证：放置在【elecertificate】文件夹下并用商标号命名(如47836782.jpg);</p>
+          <p>5、以压缩包的方式导入，支持ZIP格式;</p>
+          <p>6、图片格式支持：JPG、PNG。</p>
         </div>
         <div v-if="fileType=='brand'">
           <p>1、下载模板并根据模板要求填写内容</p>
@@ -39,7 +41,7 @@
         </div>
       </div>
       <div class="footer">
-        <el-button v-if="fileType=='brand'" class="normalBtn btn" size="small" @click="handleCloseDialog()">
+        <el-button class="normalBtn btn" size="small" @click="handleCloseDialog()">
           <a :href="downloadTemplateUrl"> 下载模板</a>
         </el-button>
         <el-upload
@@ -96,14 +98,15 @@ export default {
   watch: {
     showVisible(val) {
       this.showRemark = val;
-      if(val && this.fileType == 'brand'){
+      if(val){
         this.getDownloadTemplateFile();
       }
     }
   },
   methods: {
     getDownloadTemplateFile() {
-      sysDict({ dictType: "warehouse_import_brand" }).then((res) => {
+      let dictType = this.fileType == 'brand'? 'warehouse_import_brand' : 'warehouse_import_picture';
+      sysDict({ dictType: dictType }).then((res) => {
         if (res.code == "00000") {
           this.downloadTemplateUrl = res.data && res.data.length > 0 ? res.data[0].dictValue : '';
         }

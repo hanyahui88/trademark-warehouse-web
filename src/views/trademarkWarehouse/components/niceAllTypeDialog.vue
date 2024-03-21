@@ -10,13 +10,13 @@
       <div class="form-info">
         <ul class="nice-classify">
           <li v-for="(item, index) in intClsListCy" :key="item.id"
-            :class="{ 'active': item.active, 'haveData': item.have > 0 }" @click.stop="clickActive(item, index)">
+             @click.stop="clickActive(item, index)">
             <el-tooltip trigger="hover" :visible-arrow="true" placement="top-start" effect="light" popper-class="risk-popper-pop-my">
               <template #content>
                 <div v-for="(it, i) in item.children" :key="it" @click.stop="clickActiveType(it, i, item)"
                   class="nice-classify-small-type" :class="{ 'active': checkedSmallType.includes(it) }">{{ it }}</div>
               </template>
-              <span>{{ item.fullName }}</span>
+              <span :class="{ 'active': item.active, 'haveData': item.have > 0 }">{{ item.fullName }}</span>
             </el-tooltip>
           </li>
         </ul>
@@ -189,7 +189,7 @@ import {
     color: #666;
     margin-left: 15px;
     margin-top: 15px;
-    width: 895px;
+    width: 930px;
     li {
       float: left;
       cursor: pointer;
@@ -206,6 +206,9 @@ import {
         font-size: 12px;
         font-family: MicrosoftYaHei;
         color: #666666;
+        margin-right: 4px;
+        margin-bottom: 4px;
+        border-radius: 4px;
         &:hover {
           border: 1px solid #FF7200;
         }
@@ -218,9 +221,9 @@ import {
       }
     }
 
-    .active span {
+    .active {
       position: relative;
-      background: rgba(255,114,0,0.1);
+      background: #ffe4ce !important;
       border-radius: 1px 0px 0px 0px;
       font-size: 12px;
       font-family: MicrosoftYaHei;
@@ -229,9 +232,9 @@ import {
     }
 
     .haveData {
-      border-color: #ffb072;
+      border-color: #e4e4e4;
       color: #ff7200;
-      background: #FFF0E5;
+      background: #ffffff;
     }
   }
   .footer{

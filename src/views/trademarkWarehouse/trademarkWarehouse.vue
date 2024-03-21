@@ -350,7 +350,7 @@
                   </div>
                   <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
                     {{ column.label }}
-                    <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                    <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
                 </el-popover>
               </div>
@@ -378,7 +378,7 @@
                   </div>
                   <span slot="reference" class="colHeadPriceText" @click.stop="showDiyFilterPop(column)">
                     {{ column.label }}
-                    <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                    <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
                 </el-popover>
               </div>
@@ -453,7 +453,7 @@
                   </div>
                   <span slot="reference" class="colHeadPriceText" @click.stop="showDiyFilterPop(column)">
                     {{ column.label }}
-                    <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                    <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
                 </el-popover>
               </div>
@@ -480,7 +480,7 @@
                   </div>
                   <span slot="reference" class="colHeadPriceText" @click.stop="showDiyFilterPop(column)">
                     {{ column.label }}
-                    <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                    <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
                 </el-popover>
               </div>
@@ -826,7 +826,7 @@ let CHECKED_CON_MAP = new Map();
         colData1: [
           {label: '商标类别',prop: 'intClsName',width: "120",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
           {label: '申请号',prop: 'regNo',width: "120",isFixed:false,sortable: false, align:'left',show: false,showDiyFilter: false},
-          {label: '商标形式',prop: 'structName', curSelect: null, width: "100",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '商标形式',prop: 'structName', curSelect: null, width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '商标名称',prop: 'tmName',width: "150",isFixed:false,sortable: false, align:'left',show: false,showDiyFilter: false},
           {label: '图样效果图',prop: 'brandDrawImage',width: "130",isFixed:false,sortable: false, align:'left',show: false},
           {label: '法律状态',prop: 'statusName', width: "110",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
@@ -1129,12 +1129,12 @@ let CHECKED_CON_MAP = new Map();
         if (tableDom) {
           if(type == 'default'){
             if(this.screenWidth >= 1575){
-              tableDom.style.height = 'calc(100vh - 265px)';
+              tableDom.style.height = 'calc(100vh - 255px)';
             } else {
-              tableDom.style.height = 'calc(100vh - 300px)';
+              tableDom.style.height = 'calc(100vh - 290px)';
             }
           } else if(type == 'init'){
-            tableDom.style.height = 'calc(100vh - 202px)';
+            tableDom.style.height = 'calc(100vh - 192px)';
             // if(this.screenWidth >= 1575){
             //   tableDom.style.height = 'calc(100vh - 255px)';
             // } else {
@@ -1142,9 +1142,9 @@ let CHECKED_CON_MAP = new Map();
             // }
           } else {
             if(this.screenWidth >= 1575){
-              tableDom.style.height = 'calc(100vh - 330px)';
+              tableDom.style.height = 'calc(100vh - 320px)';
             } else {
-              tableDom.style.height = 'calc(100vh - 370px)';
+              tableDom.style.height = 'calc(100vh - 360px)';
             }
           }
         }
@@ -1943,10 +1943,22 @@ let CHECKED_CON_MAP = new Map();
       },
 
       showDiyFilterPop(column){
+        // this.colData1.forEach(item=>{
+        //   this.$set(item, 'showDiyFilter', false)
+        // })
+        // this.$set(column, 'showDiyFilter', true)
+
         this.colData1.forEach(item=>{
-          this.$set(item, 'showDiyFilter', false)
+          if(column.prop == item.prop){
+            this.$set(item, 'showDiyFilter', true)
+          } else {
+            this.$set(item, 'showDiyFilter', false)
+            this.$refs['diyPopover' + item.prop] && this.$refs['diyPopover' + item.prop].length > 0 && this.$refs['diyPopover' + item.prop][0].doClose();
+          }
         })
-        this.$set(column, 'showDiyFilter', true)
+        this.$nextTick(()=>{
+          this.$set(column, 'showDiyFilter', true)
+        })
       },
       hideDiyFilterPop(column){
         this.$set(column, 'showDiyFilter', false)
@@ -3333,7 +3345,6 @@ let CHECKED_CON_MAP = new Map();
   }
   .datePicker{
     width: 205px;
-    margin-top: 15px;
   }
   .footer{
     margin-top: 15px;
@@ -3569,7 +3580,7 @@ let CHECKED_CON_MAP = new Map();
     .mulDictLabel{
       height: 36px;
       line-height: 36px;
-      padding: 0 30px;
+      padding: 0 30px 0 20px;
       box-sizing: border-box;
       background: #ffffff;
       font-size: 12px;
@@ -3585,7 +3596,7 @@ let CHECKED_CON_MAP = new Map();
       background-image: url('@/assets/images/trademarkWarehouse/icon-duihao.png'); /* 替换为自定义图标的路径 */
       background-size: 20px;
       background-repeat: no-repeat;
-      background-position: 146px;
+      background-position: 136px;
     }
   }
   .footer{

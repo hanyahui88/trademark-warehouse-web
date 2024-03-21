@@ -3,10 +3,11 @@
     <div class="searchCondition" ref="searchContent">
       <div class="condition-wrapper" ref="conWrapper">
         <div class="flex" style="position: relative;">
+          <div class="conditionTitle">筛选条件：</div>
           <div class="condition-info" :class="isOpen?'openedInfo':'closedInfo'">
-            <div class="conditionTitle">筛选条件：</div>
+            
             <div class="conditionList">
-              <div class="checked-group">
+              <div class="checked-group" ref="checkedGroup">
                 <span
                   v-for="item in checkedConditionArr"
                   :key="item.id"
@@ -26,12 +27,57 @@
                 >全部清除</span>
               </div>
             </div>
+            <div class="ellMore" ref="ellMore">
+              <span>...</span>
+              <span
+                v-if="checkedConditionArr.length"
+                class="checked-group-del"
+                @click="deletedAllSearchCondition"
+              >全部清除</span>
+            </div>
           </div>
           <div class="condition-history">
             <span class="saveConditionBtn" @click="showSaveConditionDia()">
               <img src="@/assets/images/trademarkWarehouse/icon-save.png" alt="" /> <span>保存筛选</span>
             </span>
-            <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" popper-class="dropdownTen" @change="changeSelCondition" filterable placeholder="我保存的筛选">
+            <el-popover
+              placement="bottom-end"
+              width="400"
+              trigger="click"
+              v-model="filterState"
+              style="top: 79px"
+            >
+              <div class="filter-search-box">
+                <el-input
+                  placeholder="请输入关键字"
+                  suffix-icon="el-icon-search"
+                  v-model="selectedHistoryConditionSearch"
+                >
+                </el-input>
+                <div class="filter-search-content globalScroll">
+                  <div
+                    class="filter-item"
+                    v-for="(item, index) in historyConditionOptions"
+                    v-show="item.conditionName.includes(selectedHistoryConditionSearch)"
+                    :key="index"
+                    :style="{color: item.id == selectedHistoryCondition ? '#ff7200' : '#222'}"
+                    @click="changeSelCondition(item)"
+                  >
+                    {{ item.conditionName }}
+                  </div>
+                </div>
+              </div>
+              <div class="filter-box" slot="reference">
+                <nav class="filter-name">{{ selectedHistoryConditionName ? selectedHistoryConditionName : '已存筛选' }}</nav>
+                <i
+                  v-if="filterState"
+                  class="el-icon-caret-top"
+                  style="color: #ff7200"
+                ></i>
+                <i v-else class="el-icon-caret-bottom"></i>
+              </div>
+            </el-popover>
+            <!-- <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" popper-class="dropdownTen" @change="changeSelCondition" filterable placeholder="我保存的筛选">
               <el-option
                 v-for="(item, index) in historyConditionOptions"
                 :key="index"
@@ -42,7 +88,7 @@
                 style="width: 150px;"
               >
               </el-option>
-            </el-select>
+            </el-select> -->
           </div>
           <div class="slide">
             <el-tooltip class="item" effect="dark" :content="isOpen?'收起':'展开'" placement="bottom">
@@ -341,7 +387,7 @@
                   </div>
                   <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
                     {{ column.label }}
-                    <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                    <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
                 </el-popover>
               </div>
@@ -369,7 +415,7 @@
                   </div>
                   <span slot="reference" class="colHeadPriceText" @click.stop="showDiyFilterPop(column)">
                     {{ column.label }}
-                    <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                    <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
                 </el-popover>
               </div>
@@ -444,7 +490,7 @@
                   </div>
                   <span slot="reference" class="colHeadPriceText" @click.stop="showDiyFilterPop(column)">
                     {{ column.label }}
-                    <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                    <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
                 </el-popover>
               </div>
@@ -471,7 +517,7 @@
                   </div>
                   <span slot="reference" class="colHeadPriceText" @click.stop="showDiyFilterPop(column)">
                     {{ column.label }}
-                    <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                    <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
                 </el-popover>
               </div>
@@ -597,7 +643,7 @@
       class="dialogWrapper"
     >
       <div class="lineItem">
-        <div class="label">自定义筛选名称</div>
+        <div class="label"><span style="color: red;">*</span> 自定义筛选名称</div>
         <div class="con">
           <el-input v-model="conditionName" type="text" size="small" class="ipt" placeholder="请输入，50字以内" maxlength="50" show-word-limit></el-input>
         </div>
@@ -624,7 +670,7 @@
 
     <batch-remark-dia :show-visible="showBatchRemarkDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-remark-dia>
     <batch-up-down-dia :show-visible="showBatchUDDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-up-down-dia>
-    <batch-label-dia :show-visible="showBatchAddLabelDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-label-dia>
+    <batch-label-dia :show-visible="showBatchAddLabelDiaVisible" :id-str-list="idStrList" :cls="intClsList[0]+''" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-label-dia>
     <batch-attr-dia :show-visible="showBatchAttrDiaVisible" :id-str-list="idStrList" :batch-type="batchType" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-attr-dia>
 
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
@@ -668,8 +714,10 @@ let CHECKED_CON_MAP = new Map();
           pageNo: 1,
           total: 0
         },
-        isOpen: false,
+        isOpen: true,
         selectedHistoryCondition: '',
+        selectedHistoryConditionSearch: "",
+        selectedHistoryConditionName: "",
         historyConditionOptions: [],
         dcHistoryConditionOptions: [],
 
@@ -817,7 +865,7 @@ let CHECKED_CON_MAP = new Map();
         colData1: [
           {label: '商标类别',prop: 'intClsName',width: "120",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
           {label: '申请号',prop: 'regNo',width: "120",isFixed:false,sortable: false, align:'left',show: false,showDiyFilter: false},
-          {label: '商标形式',prop: 'structName', curSelect: null, width: "100",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '商标形式',prop: 'structName', curSelect: null, width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '商标名称',prop: 'tmName',width: "150",isFixed:false,sortable: false, align:'left',show: false,showDiyFilter: false},
           {label: '图样效果图',prop: 'brandDrawImage',width: "130",isFixed:false,sortable: false, align:'left',show: false},
           {label: '法律状态',prop: 'statusName', width: "110",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
@@ -871,6 +919,7 @@ let CHECKED_CON_MAP = new Map();
 
         screenWidth: '',
         screenHeight: '',
+        filterState: false,
       };
     },
     computed: {
@@ -902,53 +951,64 @@ let CHECKED_CON_MAP = new Map();
         handler(newVal){
           if(this.checkedConditionArr.length > 0){
             if(this.isOpen){
-              this.setTableHeight();
-              if(this.screenWidth >= 1575){
-                this.setSearchContentHeight(180);
-              } else {
-                this.setSearchContentHeight(220);
-              }
+              this.$nextTick(()=>{
+                let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
+                if(checkedGroupH > 36){
+                  this.setTableHeight();
+                  if(this.screenWidth >= 1575){
+                    this.setSearchContentHeight(180);
+                  } else {
+                    this.setSearchContentHeight(220);
+                  }
+                } else {
+                  this.setTableHeight('default');
+                  if(this.screenWidth >= 1575){
+                    this.setSearchContentHeight(115);
+                  } else {
+                    this.setSearchContentHeight(150);
+                  }
+                }
+              })
             } else {
-              this.setTableHeight('init');
+              if(this.isOpen){
+                this.setTableHeight('default');
+                if(this.screenWidth >= 1575){
+                  this.setSearchContentHeight(115);
+                } else {
+                  this.setSearchContentHeight(150);
+                }
+              } else {
+                this.setTableHeight('init');
+                this.setSearchContentHeight(60);
+              }
+            }
+          } else {
+            if(this.isOpen){
+              this.setTableHeight('default');
               if(this.screenWidth >= 1575){
                 this.setSearchContentHeight(115);
               } else {
                 this.setSearchContentHeight(150);
               }
-            }
-          } else {
-            this.setTableHeight('init');
-            if(this.screenWidth >= 1575){
-              this.setSearchContentHeight(115);
             } else {
-              this.setSearchContentHeight(150);
+              this.setTableHeight('init');
+              this.setSearchContentHeight(60);
             }
           }
+          this.$nextTick(()=>{
+            let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
+            console.log(checkedGroupH);
+            if(checkedGroupH > 36){
+              if(!this.isOpen){
+                this.$refs.ellMore.style.display = 'block';
+              } else {
+                this.$refs.ellMore.style.display = 'none';
+              }
+            } else {
+              this.$refs.ellMore.style.display = 'none';
+            }
+          })
           
-          // this.$nextTick(()=>{
-          //   if(newVal && newVal.length > 0){
-              // let searchDomH = this.$refs.conWrapper.offsetHeight;
-              // if(searchDomH > 140){
-              //   this.setTableHeight();
-              //   if(this.screenWidth >= 1575){
-              //     this.setSearchContentHeight(180);
-              //   } else {
-              //     this.setSearchContentHeight(220);
-              //   }
-              // } else {
-              //   this.setTableHeight('init');
-              //   this.setSearchContentHeight(150);
-              // }
-          //   } else{
-              // this.setTableHeight('init');
-              // if(this.screenWidth >= 1575){
-              //   this.setSearchContentHeight(115);
-              // } else {
-              //   this.setSearchContentHeight(150);
-              // }
-          //   }
-          //   this.$forceUpdate();
-          // })
         },
         deep: true,
         immediate: true,
@@ -972,50 +1032,49 @@ let CHECKED_CON_MAP = new Map();
       screenWidth: {
         handler(newVal, oldVal){
           if(this.checkedConditionArr.length > 0){
+            let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
             if(this.isOpen){
-              this.setTableHeight();
-              if(this.screenWidth >= 1575){
-                this.setSearchContentHeight(180);
+              if(checkedGroupH > 36){
+                this.setTableHeight();
+                if(this.screenWidth >= 1575){
+                  this.setSearchContentHeight(180);
+                } else {
+                  this.setSearchContentHeight(220);
+                }
               } else {
-                this.setSearchContentHeight(220);
+                this.setTableHeight('default');
+                if(this.screenWidth >= 1575){
+                  this.setSearchContentHeight(115);
+                } else {
+                  this.setSearchContentHeight(150);
+                }
               }
             } else {
-              this.setTableHeight('init');
+              if(this.isOpen){
+                this.setTableHeight('default');
+                if(this.screenWidth >= 1575){
+                  this.setSearchContentHeight(115);
+                } else {
+                  this.setSearchContentHeight(150);
+                }
+              } else {
+                this.setTableHeight('init');
+                this.setSearchContentHeight(60);
+              }
+            }
+          } else {
+            if(this.isOpen){
+              this.setTableHeight('default');
               if(this.screenWidth >= 1575){
                 this.setSearchContentHeight(115);
               } else {
                 this.setSearchContentHeight(150);
               }
-            }
-          } else {
-            this.setTableHeight('init');
-            if(this.screenWidth >= 1575){
-              this.setSearchContentHeight(115);
             } else {
-              this.setSearchContentHeight(150);
+              this.setTableHeight('init');
+              this.setSearchContentHeight(60);
             }
           }
-          // if(this.checkedConditionArr && this.checkedConditionArr.length > 0){
-          //   let searchDomH = this.$refs.conWrapper.offsetHeight;
-          //   if(searchDomH > 140){
-          //     this.setTableHeight();
-          //     if(this.screenWidth >= 1575){
-          //       this.setSearchContentHeight(180);
-          //     } else {
-          //       this.setSearchContentHeight(220);
-          //     }
-          //   } else {
-          //     this.setTableHeight('init');
-          //     this.setSearchContentHeight(150);
-          //   }
-          // } else{
-          //   this.setTableHeight('init');
-          //   if(this.screenWidth >= 1575){
-          //     this.setSearchContentHeight(115);
-          //   } else {
-          //     this.setSearchContentHeight(150);
-          //   }
-          // }
         }
       },
     },
@@ -1041,27 +1100,48 @@ let CHECKED_CON_MAP = new Map();
       this.getWarehouseFieldCountFn();
       this.getList();
       this.$nextTick(()=>{
-        this.setTableHeight('init');
+        this.setTableHeight('default');
       })
     },
 
     methods: {
       toggleOpen(){
         this.isOpen = !this.isOpen;
+        let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
         if(this.isOpen){
-          this.setTableHeight();
-          if(this.screenWidth >= 1575){
-            this.setSearchContentHeight(180);
+          this.$refs.ellMore.style.display = 'none';
+          
+          if(checkedGroupH > 36){
+            this.setTableHeight();
+            if(this.screenWidth >= 1575){
+              this.setSearchContentHeight(180);
+            } else {
+              this.setSearchContentHeight(220);
+            }
           } else {
-            this.setSearchContentHeight(220);
+            this.setTableHeight('default');
+            if(this.screenWidth >= 1575){
+              this.setSearchContentHeight(115);
+            } else {
+              this.setSearchContentHeight(150);
+            }
           }
         } else {
+          console.log(checkedGroupH);
+          if(checkedGroupH > 36){
+            if(!this.isOpen){
+              this.$refs.ellMore.style.display = 'block';
+            } else {
+              this.$refs.ellMore.style.display = 'none';
+            }
+          } 
           this.setTableHeight('init');
-          if(this.screenWidth >= 1575){
-            this.setSearchContentHeight(115);
-          } else {
-            this.setSearchContentHeight(150);
-          }
+          this.setSearchContentHeight(60);
+          // if(this.screenWidth >= 1575){
+          //   this.setSearchContentHeight(115);
+          // } else {
+          //   this.setSearchContentHeight(150);
+          // }
         }
       },
       // 处理表头
@@ -1087,12 +1167,19 @@ let CHECKED_CON_MAP = new Map();
       setTableHeight(type) {
         let tableDom = this.$refs.tableContent;
         if (tableDom) {
-          if(type == 'init'){
+          if(type == 'default'){
             if(this.screenWidth >= 1575){
               tableDom.style.height = 'calc(100vh - 255px)';
             } else {
               tableDom.style.height = 'calc(100vh - 290px)';
             }
+          } else if(type == 'init'){
+            tableDom.style.height = 'calc(100vh - 200px)';
+            // if(this.screenWidth >= 1575){
+            //   tableDom.style.height = 'calc(100vh - 255px)';
+            // } else {
+            //   tableDom.style.height = 'calc(100vh - 290px)';
+            // }
           } else {
             if(this.screenWidth >= 1575){
               tableDom.style.height = 'calc(100vh - 320px)';
@@ -1298,6 +1385,8 @@ let CHECKED_CON_MAP = new Map();
       closeCheckCondition(type, curItem, isQueryCount) {
         this.$set(curItem, 'active', false);
         this.selectedHistoryCondition = '';
+        this.selectedHistoryConditionName = "";
+        this.selectedHistoryConditionSearch = "";
         if(curItem.dictValue){
           this.checkedConditionArr.splice(this.checkedConditionArr.findIndex(ele => ele.dictValue == curItem.dictValue), 1);
         } else {
@@ -1490,6 +1579,8 @@ let CHECKED_CON_MAP = new Map();
       // 给已选条件添加条件
       setSearchCondition(type, item, isNice, isQueryCount, notQu) {
         this.selectedHistoryCondition = '';
+        this.selectedHistoryConditionName = "";
+        this.selectedHistoryConditionSearch = "";
         if (!isNice && !CHECKED_CON_MAP.has(type)) { // 非45大类
           CHECKED_CON_MAP.set(type, item);
 
@@ -1568,6 +1659,8 @@ let CHECKED_CON_MAP = new Map();
         this.checkedConditionArr = [];
         if(clearHis!=1){
           this.selectedHistoryCondition = '';
+          this.selectedHistoryConditionName = "";
+          this.selectedHistoryConditionSearch = "";
           this.historyConditionOptions = this.dcHistoryConditionOptions;
         }
 
@@ -1580,7 +1673,7 @@ let CHECKED_CON_MAP = new Map();
         this.checkedConditionObj.intCls = [];
         this.checkedConditionObj.terms = [];
         this.checkedSmallType = [];
-        this.$refs.niceAllTypeDialog[0].resetChecked();
+        this.$refs.niceAllTypeDialog && this.$refs.niceAllTypeDialog.length > 0 && this.$refs.niceAllTypeDialog[0].resetChecked();
 
         this.checkedConditionObj.isEffectPicture = null;
         this.checkedConditionObj.sameTmNameType = null;
@@ -1896,10 +1989,22 @@ let CHECKED_CON_MAP = new Map();
       },
 
       showDiyFilterPop(column){
+        // this.colData1.forEach(item=>{
+        //   this.$set(item, 'showDiyFilter', false)
+        // })
+        // this.$set(column, 'showDiyFilter', true)
+
         this.colData1.forEach(item=>{
-          this.$set(item, 'showDiyFilter', false)
+          if(column.prop == item.prop){
+            this.$set(item, 'showDiyFilter', true)
+          } else {
+            this.$set(item, 'showDiyFilter', false)
+            this.$refs['diyPopover' + item.prop] && this.$refs['diyPopover' + item.prop].length > 0 && this.$refs['diyPopover' + item.prop][0].doClose();
+          }
         })
-        this.$set(column, 'showDiyFilter', true)
+        this.$nextTick(()=>{
+          this.$set(column, 'showDiyFilter', true)
+        })
       },
       hideDiyFilterPop(column){
         this.$set(column, 'showDiyFilter', false)
@@ -2080,8 +2185,8 @@ let CHECKED_CON_MAP = new Map();
         }
         this.$nextTick(()=>{
           this.hideDiyFilterPop(column);
-          this.homePagination.pageNo = 1;
-          this.getList();
+          // this.homePagination.pageNo = 1;
+          // this.getList();
         })
       },
       // 不获取count
@@ -2241,17 +2346,9 @@ let CHECKED_CON_MAP = new Map();
               (location.hostname == "localhost" ||
                 location.hostname == "apre-wh.quandashi.com")
             ) {
-              if (ref.indexOf('qianjianjihua') > -1) {
-                href = "https://apre-client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
-              } else {
-                href = "https://apre-client-v2.quandashi.com/search/searchdetail?id=" + encryptionKey
-              }
+              href = "https://apre-client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
             } else {
-              if (ref.indexOf('qianjianjihua') > -1) {
-                href = "https://client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
-              } else {
-                href = "https://client-v2.quandashi.com/search/searchdetail?id=" + encryptionKey
-              }
+              href = "https://client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
             }
             window.open(href, "_blank",
               "width=1280,height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
@@ -2532,9 +2629,9 @@ let CHECKED_CON_MAP = new Map();
             ss && arr3.push(ss);
           } else if(item.type=='45types'){
             arr4.push(item.dictValue + '');
-            if(item.dictValue.length > 2){
-              item.dictLabel = item.dictValue.substring(0,2) + ' ' + item.dictLabel;
-            }
+            // if(item.dictValue.length > 2){
+            //   item.dictLabel = item.dictValue.substring(0,2) + ' ' + item.dictLabel;
+            // }
           }
         })
         Object.assign(that.checkedConditionArr, data);
@@ -2562,7 +2659,10 @@ let CHECKED_CON_MAP = new Map();
           that.getWarehouseFieldCountFn();
         })
       },
-      changeSelCondition(){
+      changeSelCondition(item){
+        this.selectedHistoryCondition = item.id;
+        this.selectedHistoryConditionName = item.conditionName;
+        this.filterState = false;
         let key = this.historyConditionOptions.filter(item=>item.id==this.selectedHistoryCondition)[0].conditionName
         this.getConditionListFn(key);
       },
@@ -2606,7 +2706,7 @@ let CHECKED_CON_MAP = new Map();
         }
         let checkedBrandArr = [];
         this.multipleSelection1.forEach(item=>{
-          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: this.imgPrefix + item.brandDrawImage, tmName: item.tmName, price: item.sellPrice * 100, intCls: item.intCls, regNo: item.regNo})
+          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: item.logoOriginalUrl.indexOf('http') > -1 ? item.logoOriginalUrl : this.imgPrefix + item.logoOriginalUrl, tmName: item.tmName, price: item.sellPrice * 100, intCls: item.intCls, regNo: item.regNo})
         })
         addRedisData({type: 'girdShareData', content: JSON.stringify(checkedBrandArr)}).then(res=>{
           if(res.code=='00000'){
@@ -2692,11 +2792,12 @@ let CHECKED_CON_MAP = new Map();
       padding: 1px 40px;
       background: #fff;
       box-sizing: border-box;
+      overflow: hidden;
     }
     .condition-wrapper{
       background: #fafafa;
       width: 100%;
-      padding: 5px 10px;
+      padding: 8px 10px;
       box-sizing: border-box;
       margin: 10px 0 14px;
       .openedInfo{
@@ -2707,11 +2808,18 @@ let CHECKED_CON_MAP = new Map();
         max-height: 36px;
         overflow: hidden;
       }
+      .conditionTitle{
+        width: 70px;
+        margin-right: 5px;
+        line-height: 32px;
+        font-size: 13px;
+      }
       .condition-info{
         flex: 1;
-        width: calc(100% - 260px);
+        width: calc(100% - 330px);
         font-size: 13px;
         display: flex;
+        position: relative;
         // max-height: 108px;
         // overflow: auto;
         &::-webkit-scrollbar {
@@ -2725,11 +2833,7 @@ let CHECKED_CON_MAP = new Map();
         &::-webkit-scrollbar-track {
           background-color: #fefefe;
         }
-        .conditionTitle{
-          width: 70px;
-          margin-right: 5px;
-          line-height: 32px;
-        }
+        
         .conditionList{
           width: calc(100% - 85px);
           display: flex;
@@ -2769,9 +2873,29 @@ let CHECKED_CON_MAP = new Map();
             }
           }
         }
+        .ellMore{
+          display: none;
+          position: absolute;
+          right: 0;
+          top: 0;
+          line-height: 36px;
+          color: #ff7200;
+          z-index: 9;
+          background: #fafafa;
+          padding-left: 10px;
+          .checked-group-del {
+            font-size: 12px;
+            font-family: PingFangSC, PingFang SC;
+            font-weight: 400;
+            color: #FF7200;
+            cursor: pointer;
+            line-height: 36px;
+            margin-left: 10px;
+          }
+        }
       }
       .condition-history{
-        width: 235px;
+        width: 158px;
         display: flex;
         margin-left: 10px;
         .saveConditionBtn{
@@ -2780,7 +2904,7 @@ let CHECKED_CON_MAP = new Map();
           font-size: 13px;
           font-family: MicrosoftYaHei;
           color: #222222;
-          height: 28px;
+          height: 32px;
           margin-right: 10px;
           cursor: pointer;
           span{
@@ -2802,6 +2926,22 @@ let CHECKED_CON_MAP = new Map();
             background-size: 10px;
             background-repeat: no-repeat;
             background-position: center;
+          }
+        }
+        .filter-box {
+          line-height: 36px;
+          display: flex;
+          align-items: center;
+          font-family: MicrosoftYaHei;
+          font-size: 13px;
+          color: #666666;
+          cursor: pointer;
+
+          .filter-name {
+            max-width: 63px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
           }
         }
       }
@@ -2972,6 +3112,7 @@ let CHECKED_CON_MAP = new Map();
       }
     }
     .main-content{
+      margin-top: 10px;
       padding: 0 40px 10px;
       background: #fff;
       box-sizing: border-box;
@@ -3238,6 +3379,48 @@ let CHECKED_CON_MAP = new Map();
     }
   }
 }
+.filter-search-box {
+    width: 288px;
+    padding: 24px 0 24px 20px;
+
+    .filter-search-content {
+      width: 100%;
+      margin-top: 16px;
+      width: 100%;
+      max-height: 268px;
+      overflow-y: auto;
+
+      .filter-item {
+        width: 262px;
+        padding-left: 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: MicrosoftYaHei;
+        font-size: 12px;
+        line-height: 32px;
+        cursor: pointer;
+
+        &:hover {
+          background: #F6F6F6;
+          border-radius: 4px;
+        }
+      }
+    }
+
+    &::v-deep .el-input {
+      width: 272px !important;
+    }
+
+    &::v-deep .el-input__inner {
+      height: 32px !important;
+      line-height: 32px !important;
+    }
+
+    &::v-deep .el-input__icon {
+      line-height: 32px !important;
+    }
+}
 </style>
 <style lang="scss">
 .myOption .el-select-dropdown__wrap {
@@ -3269,7 +3452,6 @@ let CHECKED_CON_MAP = new Map();
   }
   .datePicker{
     width: 205px;
-    margin-top: 15px;
   }
   .footer{
     margin-top: 15px;
@@ -3505,7 +3687,7 @@ let CHECKED_CON_MAP = new Map();
     .mulDictLabel{
       height: 36px;
       line-height: 36px;
-      padding: 0 30px;
+      padding: 0 30px 0 20px;
       box-sizing: border-box;
       background: #ffffff;
       font-size: 12px;
@@ -3521,7 +3703,7 @@ let CHECKED_CON_MAP = new Map();
       background-image: url('@/assets/images/trademarkWarehouse/icon-duihao.png'); /* 替换为自定义图标的路径 */
       background-size: 20px;
       background-repeat: no-repeat;
-      background-position: 146px;
+      background-position: 136px;
     }
   }
   .footer{

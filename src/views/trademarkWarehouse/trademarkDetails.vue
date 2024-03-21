@@ -262,7 +262,7 @@
                 <p @click="againUpload('designSketch')">重传</p>
               </div>
             </div>
-            <span class="fileFoot" @click="openOrigin('designSketch')">查看源件</span>
+            <span class="fileFoot" @click="openOrigin('leftOrigin')">查看源件</span>
           </div>
           <div class="upload-box">
             <span class="fileTitle">应用效果图</span>
@@ -297,7 +297,7 @@
                 <p @click="againUpload('appEffect')">重传</p>
               </div>
             </div>
-            <span class="fileFoot" @click="openOrigin('appEffect')">查看源件</span>
+            <span class="fileFoot" @click="openOrigin('rightOrigin')">查看源件</span>
           </div>
         </div>
       </div>
@@ -353,9 +353,9 @@
         eCert: '',
         pCert: '',
         designSketch: '',
-        designSketchOrigin: '',
+        rightOrigin: '',
         appEffect: '',
-        appEffectOrigin: '',
+        leftOrigin: '',
         loglistkey: 1,
         loglist: [],
         labelStyle: {
@@ -404,7 +404,6 @@
                 this.applicantIdMap['appEffect'] = element.idStr;
               } else if (element.attachmentType == '2') {
                 this.designSketch = element.attachmentUrl;
-                this.designSketchOrigin = '';
                 this.applicantData['designSketch'] = element.attachmentUrl;
                 this.applicantIdMap['designSketch'] = element.idStr;
               } else if (element.attachmentType == '5') {
@@ -416,9 +415,9 @@
                 this.applicantData['pCert'] = element.attachmentUrl;
                 this.applicantIdMap['pCert'] = element.idStr;
               } else if (element.attachmentType == '3') {
-                this.designSketchOrigin = element.attachmentUrl;
+                this.rightOrigin = element.attachmentUrl;
               } else if (element.attachmentType == '4') {
-                this.appEffectOrigin = element.attachmentUrl;
+                this.leftOrigin = element.attachmentUrl;
               }
             });
           }
@@ -488,6 +487,7 @@
         await saveAttachment(params).then(res => {
           if (res.code === '00000') {
             this.$message.success('上传成功');
+            this.getAttachmentListByWarehouseId();
           }
         })
       },
@@ -602,9 +602,9 @@
         window.open(url, "_blank");
       },
       openOrigin(type){
-        if(type=='appEffect'){
-          if(this.appEffectOrigin){
-            window.open(this.appEffectOrigin, "_blank");
+        if(type=='leftOrigin'){
+          if(this.leftOrigin){
+            window.open(this.leftOrigin, "_blank");
           } else {
             this.$alert('商标信息导入时未添加该源文件地址', '未添加提示', {
               confirmButtonText: '我知道了',
@@ -612,9 +612,9 @@
               }
             });
           }
-        } else if(type=='designSketch'){
-          if(this.designSketchOrigin){
-            window.open(this.designSketchOrigin, "_blank");
+        } else if(type=='rightOrigin'){
+          if(this.rightOrigin){
+            window.open(this.rightOrigin, "_blank");
           } else {
             this.$alert('商标信息导入时未添加该源文件地址', '未添加提示', {
               confirmButtonText: '我知道了',

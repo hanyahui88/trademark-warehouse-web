@@ -1441,27 +1441,44 @@
       },
       filterClasses() {
         this.ifFiltered = !this.ifFiltered;
-        const uniqueData = [];
-        const tmNames = new Set();
-        this.multiBrand.forEach(item => {
-          if (!tmNames.has(item.tmName) || item.tmName == '图形') {
-            tmNames.add(item.tmName);
-            uniqueData.push(item);
-          } else {
-            const existingItem = uniqueData.find(data => data.tmName === item.tmName);
-            if (existingItem.marketPrice > item.marketPrice) {
-              existingItem.marketPrice = item.marketPrice;
+        // const uniqueData = [];
+        // const tmNames = new Set();
+        // this.multiBrand.forEach(item => {
+        //   if (!tmNames.has(item.tmName) || item.tmName == '图形') {
+        //     tmNames.add(item.tmName);
+        //     uniqueData.push(item);
+        //   } else {
+        //     const existingItem = uniqueData.find(data => data.tmName === item.tmName);
+        //     if (existingItem.marketPrice > item.marketPrice) {
+        //       existingItem.marketPrice = item.marketPrice;
+        //     }
+        //   }
+        // });
+
+        // 过滤掉图形商标
+        let trademarkArray = this.multiBrand.filter(trademark => !trademark.tmName.includes('图形'));
+        // 对商标进行排序，按照商标名和大类进行排序
+        trademarkArray.sort((a, b) => a.tmName.localeCompare(b.tmName) || a.intCls - b.intCls || a.marketPrice - b.marketPrice);
+
+        let filteredTrademarks = [];
+        let seenNames = new Set();
+
+        trademarkArray.forEach(trademark => {
+            if (!seenNames.has(trademark.tmName)) {
+                seenNames.add(trademark.tmName);
+                filteredTrademarks.push(trademark);
             }
-          }
         });
+
+        console.log(filteredTrademarks);
         console.log(this.multiBrand);
         if(this.ifFiltered){
           this.dcFilterList = JSON.parse(JSON.stringify(this.multiBrand));
-          this.multiBrand = JSON.parse(JSON.stringify(uniqueData))
+          this.multiBrand = JSON.parse(JSON.stringify(filteredTrademarks))
         } else{
           this.multiBrand = JSON.parse(JSON.stringify(this.dcFilterList));
         }
-        // this.multiBrand = JSON.parse(JSON.stringify(uniqueData))
+        // this.multiBrand = JSON.parse(JSON.stringify(filteredTrademarks))
         this.total = this.multiBrand.length;
         this.pageNo = 1;
         this.handleBrandList();

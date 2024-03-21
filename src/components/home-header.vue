@@ -120,7 +120,7 @@ export default {
               height: 2px;
               background: #FF7200;
               position: absolute;
-              bottom: 0px;
+              bottom: -4px;
               left: 35px;
             }
           }

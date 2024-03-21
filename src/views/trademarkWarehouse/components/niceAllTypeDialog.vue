@@ -224,11 +224,11 @@ import {
     .active {
       position: relative;
       background: #ffe4ce !important;
-      border-radius: 1px 0px 0px 0px;
+      border-radius: 4px;
       font-size: 12px;
       font-family: MicrosoftYaHei;
       color: #FF7200;
-      border: 1px solid #FFD3B0;
+      border: 1px solid #FF7200 !important;
     }
 
     .haveData {

@@ -40,7 +40,44 @@
             <span class="saveConditionBtn" @click="showSaveConditionDia()">
               <img src="@/assets/images/trademarkWarehouse/icon-save.png" alt="" /> <span>保存筛选</span>
             </span>
-            <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" popper-class="dropdownTen" @change="changeSelCondition" filterable placeholder="我保存的筛选">
+            <el-popover
+              placement="bottom-end"
+              width="400"
+              trigger="click"
+              v-model="filterState"
+              style="top: 79px"
+            >
+              <div class="filter-search-box">
+                <el-input
+                  placeholder="请输入关键字"
+                  suffix-icon="el-icon-search"
+                  v-model="selectedHistoryConditionSearch"
+                >
+                </el-input>
+                <div class="filter-search-content globalScroll">
+                  <div
+                    class="filter-item"
+                    v-for="(item, index) in historyConditionOptions"
+                    v-show="item.conditionName.includes(selectedHistoryConditionSearch)"
+                    :key="index"
+                    :style="{color: item.id == selectedHistoryCondition ? '#ff7200' : '#222'}"
+                    @click="changeSelCondition(item)"
+                  >
+                    {{ item.conditionName }}
+                  </div>
+                </div>
+              </div>
+              <div class="filter-box" slot="reference">
+                <nav class="filter-name">{{ selectedHistoryConditionName ? selectedHistoryConditionName : '已存筛选' }}</nav>
+                <i
+                  v-if="filterState"
+                  class="el-icon-caret-top"
+                  style="color: #ff7200"
+                ></i>
+                <i v-else class="el-icon-caret-bottom"></i>
+              </div>
+            </el-popover>
+            <!-- <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" popper-class="dropdownTen" @change="changeSelCondition" filterable placeholder="我保存的筛选">
               <el-option
                 v-for="(item, index) in historyConditionOptions"
                 :key="index"
@@ -51,7 +88,7 @@
                 style="width: 150px;"
               >
               </el-option>
-            </el-select>
+            </el-select> -->
           </div>
           <div class="slide">
             <el-tooltip class="item" effect="dark" :content="isOpen?'收起':'展开'" placement="bottom">
@@ -679,6 +716,8 @@ let CHECKED_CON_MAP = new Map();
         },
         isOpen: true,
         selectedHistoryCondition: '',
+        selectedHistoryConditionSearch: "",
+        selectedHistoryConditionName: "",
         historyConditionOptions: [],
         dcHistoryConditionOptions: [],
 
@@ -880,6 +919,7 @@ let CHECKED_CON_MAP = new Map();
 
         screenWidth: '',
         screenHeight: '',
+        filterState: false,
       };
     },
     computed: {
@@ -939,7 +979,7 @@ let CHECKED_CON_MAP = new Map();
                 }
               } else {
                 this.setTableHeight('init');
-                this.setSearchContentHeight(52);
+                this.setSearchContentHeight(60);
               }
             }
           } else {
@@ -952,7 +992,7 @@ let CHECKED_CON_MAP = new Map();
               }
             } else {
               this.setTableHeight('init');
-              this.setSearchContentHeight(52);
+              this.setSearchContentHeight(60);
             }
           }
           this.$nextTick(()=>{
@@ -1019,7 +1059,7 @@ let CHECKED_CON_MAP = new Map();
                 }
               } else {
                 this.setTableHeight('init');
-                this.setSearchContentHeight(52);
+                this.setSearchContentHeight(60);
               }
             }
           } else {
@@ -1032,7 +1072,7 @@ let CHECKED_CON_MAP = new Map();
               }
             } else {
               this.setTableHeight('init');
-              this.setSearchContentHeight(52);
+              this.setSearchContentHeight(60);
             }
           }
         }
@@ -1096,7 +1136,7 @@ let CHECKED_CON_MAP = new Map();
             }
           } 
           this.setTableHeight('init');
-          this.setSearchContentHeight(52);
+          this.setSearchContentHeight(60);
           // if(this.screenWidth >= 1575){
           //   this.setSearchContentHeight(115);
           // } else {
@@ -1134,7 +1174,7 @@ let CHECKED_CON_MAP = new Map();
               tableDom.style.height = 'calc(100vh - 290px)';
             }
           } else if(type == 'init'){
-            tableDom.style.height = 'calc(100vh - 192px)';
+            tableDom.style.height = 'calc(100vh - 200px)';
             // if(this.screenWidth >= 1575){
             //   tableDom.style.height = 'calc(100vh - 255px)';
             // } else {
@@ -1345,6 +1385,8 @@ let CHECKED_CON_MAP = new Map();
       closeCheckCondition(type, curItem, isQueryCount) {
         this.$set(curItem, 'active', false);
         this.selectedHistoryCondition = '';
+        this.selectedHistoryConditionName = "";
+        this.selectedHistoryConditionSearch = "";
         if(curItem.dictValue){
           this.checkedConditionArr.splice(this.checkedConditionArr.findIndex(ele => ele.dictValue == curItem.dictValue), 1);
         } else {
@@ -1537,6 +1579,8 @@ let CHECKED_CON_MAP = new Map();
       // 给已选条件添加条件
       setSearchCondition(type, item, isNice, isQueryCount, notQu) {
         this.selectedHistoryCondition = '';
+        this.selectedHistoryConditionName = "";
+        this.selectedHistoryConditionSearch = "";
         if (!isNice && !CHECKED_CON_MAP.has(type)) { // 非45大类
           CHECKED_CON_MAP.set(type, item);
 
@@ -1615,6 +1659,8 @@ let CHECKED_CON_MAP = new Map();
         this.checkedConditionArr = [];
         if(clearHis!=1){
           this.selectedHistoryCondition = '';
+          this.selectedHistoryConditionName = "";
+          this.selectedHistoryConditionSearch = "";
           this.historyConditionOptions = this.dcHistoryConditionOptions;
         }
 
@@ -2139,8 +2185,8 @@ let CHECKED_CON_MAP = new Map();
         }
         this.$nextTick(()=>{
           this.hideDiyFilterPop(column);
-          this.homePagination.pageNo = 1;
-          this.getList();
+          // this.homePagination.pageNo = 1;
+          // this.getList();
         })
       },
       // 不获取count
@@ -2613,7 +2659,10 @@ let CHECKED_CON_MAP = new Map();
           that.getWarehouseFieldCountFn();
         })
       },
-      changeSelCondition(){
+      changeSelCondition(item){
+        this.selectedHistoryCondition = item.id;
+        this.selectedHistoryConditionName = item.conditionName;
+        this.filterState = false;
         let key = this.historyConditionOptions.filter(item=>item.id==this.selectedHistoryCondition)[0].conditionName
         this.getConditionListFn(key);
       },
@@ -2846,7 +2895,7 @@ let CHECKED_CON_MAP = new Map();
         }
       }
       .condition-history{
-        width: 235px;
+        width: 158px;
         display: flex;
         margin-left: 10px;
         .saveConditionBtn{
@@ -2855,7 +2904,7 @@ let CHECKED_CON_MAP = new Map();
           font-size: 13px;
           font-family: MicrosoftYaHei;
           color: #222222;
-          height: 36px;
+          height: 32px;
           margin-right: 10px;
           cursor: pointer;
           span{
@@ -2877,6 +2926,22 @@ let CHECKED_CON_MAP = new Map();
             background-size: 10px;
             background-repeat: no-repeat;
             background-position: center;
+          }
+        }
+        .filter-box {
+          line-height: 36px;
+          display: flex;
+          align-items: center;
+          font-family: MicrosoftYaHei;
+          font-size: 13px;
+          color: #666666;
+          cursor: pointer;
+
+          .filter-name {
+            max-width: 63px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
           }
         }
       }
@@ -3313,6 +3378,48 @@ let CHECKED_CON_MAP = new Map();
       }
     }
   }
+}
+.filter-search-box {
+    width: 288px;
+    padding: 24px 0 24px 20px;
+
+    .filter-search-content {
+      width: 100%;
+      margin-top: 16px;
+      width: 100%;
+      max-height: 268px;
+      overflow-y: auto;
+
+      .filter-item {
+        width: 262px;
+        padding-left: 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: MicrosoftYaHei;
+        font-size: 12px;
+        line-height: 32px;
+        cursor: pointer;
+
+        &:hover {
+          background: #F6F6F6;
+          border-radius: 4px;
+        }
+      }
+    }
+
+    &::v-deep .el-input {
+      width: 272px !important;
+    }
+
+    &::v-deep .el-input__inner {
+      height: 32px !important;
+      line-height: 32px !important;
+    }
+
+    &::v-deep .el-input__icon {
+      line-height: 32px !important;
+    }
 }
 </style>
 <style lang="scss">

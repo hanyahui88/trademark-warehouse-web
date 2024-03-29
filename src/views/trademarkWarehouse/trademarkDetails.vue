@@ -349,7 +349,7 @@
         applicantData: {},
         applicantIdMap: {},
         uploadUrl: `https://phoenix.quandashi.com/upload/upload`,
-        imgBaseUrl: "https://tm-files.oss-cn-beijing.aliyuncs.com/",
+        imgBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
         eCert: '',
         pCert: '',
         designSketch: '',

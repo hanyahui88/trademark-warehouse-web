@@ -46,7 +46,7 @@ export default {
   },
   data() {
     return {
-      imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com',
+      imgPrefix: 'https://tm-other.oss-cn-beijing.aliyuncs.com',
       breadCrumbName: '',
     }
   },
@@ -66,7 +66,7 @@ export default {
     }
   },
   mounted(){
-    
+
   },
   methods: {
     // 工作台点击

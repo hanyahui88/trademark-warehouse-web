@@ -53,7 +53,7 @@
           >
             重新上传
           </div>
-          <!-- <div 
+          <!-- <div
             slot="trigger"
             class="hover-zoom"
             @click="preview(file)"
@@ -94,7 +94,7 @@ export default {
   },
   data() {
     return {
-      prefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
+      prefix: 'https://tm-other.oss-cn-beijing.aliyuncs.com/',
       userId: this.$store.state.userInfo.warehouseLoginInfoOffice.userId,
       dialogVisible: false,
       showHoverPayload: false,
@@ -112,7 +112,7 @@ export default {
       },
     }
   },
-  
+
   watch: {
     uploadFileList(val) {
       let params = {

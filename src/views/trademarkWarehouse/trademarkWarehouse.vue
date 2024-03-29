@@ -5,7 +5,7 @@
         <div class="flex" style="position: relative;">
           <div class="conditionTitle">筛选条件：</div>
           <div class="condition-info" :class="isOpen?'openedInfo':'closedInfo'">
-            
+
             <div class="conditionList">
               <div class="checked-group" ref="checkedGroup">
                 <span
@@ -477,7 +477,7 @@
                   @hide="() => hideDiyFilterPop(column)">
                   <div class="diyMulPopoverWrapper">
                     <div v-if="statusNameOpts.length > 0" class="diyMulCon">
-                      <div v-for="(mul) in statusNameOpts" :key="mul.dictValue" class="mulDictLabel" 
+                      <div v-for="(mul) in statusNameOpts" :key="mul.dictValue" class="mulDictLabel"
                       :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}({{ mul.count }})</div>
                     </div>
                     <div v-else class="diyMulCon">
@@ -504,7 +504,7 @@
                   @hide="() => hideDiyFilterPop(column)">
                   <div class="diyMulPopoverWrapper">
                     <div v-if="sellStatusOpts.length > 0" class="diyMulCon">
-                      <div v-for="(mul) in sellStatusOpts" :key="mul.dictValue" class="mulDictLabel" 
+                      <div v-for="(mul) in sellStatusOpts" :key="mul.dictValue" class="mulDictLabel"
                       :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}({{ mul.count }})</div>
                     </div>
                     <div v-else class="diyMulCon">
@@ -531,7 +531,7 @@
                   @hide="() => hideDiyFilterPop(column)">
                   <div class="diyMulPopoverWrapper">
                     <div v-if="storeNameOpts.length > 0" class="diyMulCon">
-                      <div v-for="(mul) in storeNameOpts" :key="mul.dictValue" class="mulDictLabel" 
+                      <div v-for="(mul) in storeNameOpts" :key="mul.dictValue" class="mulDictLabel"
                       :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}({{ mul.count }})</div>
                     </div>
                     <div v-else class="diyMulCon">
@@ -911,7 +911,7 @@ let CHECKED_CON_MAP = new Map();
         imgUrl: '',
         imgShow: false,
         timer: null,
-        imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
+        imgPrefix: 'https://tm-other.oss-cn-beijing.aliyuncs.com/',
 
         showBatchUploadDiaVisible: false,
         showBatchExportDiaVisible:false,
@@ -1008,7 +1008,7 @@ let CHECKED_CON_MAP = new Map();
               this.$refs.ellMore.style.display = 'none';
             }
           })
-          
+
         },
         deep: true,
         immediate: true,
@@ -1110,7 +1110,7 @@ let CHECKED_CON_MAP = new Map();
         let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
         if(this.isOpen){
           this.$refs.ellMore.style.display = 'none';
-          
+
           if(checkedGroupH > 36){
             this.setTableHeight();
             if(this.screenWidth >= 1575){
@@ -1134,7 +1134,7 @@ let CHECKED_CON_MAP = new Map();
             } else {
               this.$refs.ellMore.style.display = 'none';
             }
-          } 
+          }
           this.setTableHeight('init');
           this.setSearchContentHeight(60);
           // if(this.screenWidth >= 1575){
@@ -2009,7 +2009,7 @@ let CHECKED_CON_MAP = new Map();
       hideDiyFilterPop(column){
         this.$set(column, 'showDiyFilter', false)
         this.$refs['diyPopover' + column.prop][0].doClose();
-        
+
       },
       resetDiyFilterPop(column){
         if(column.prop == 'regNo'){
@@ -2106,7 +2106,7 @@ let CHECKED_CON_MAP = new Map();
               // this.setSearchCondition('statusName', item, false, 1);
             }
           })
-          
+
           this.checkedConditionObj.statusName = arr1;
           if(arr1 && arr1.length > 0){
             let obj = {dictLabel: `法律状态: ${arr1.join('、')}`, dictValue: arr1.join('、')}
@@ -2114,7 +2114,7 @@ let CHECKED_CON_MAP = new Map();
           } else {
             this.handleCloseCon('statusName', 1);
           }
-          
+
           // this.checkedConditionObj.statusName = evt;
           // if(evt == null){
           //   this.handleCloseCon('statusName', 1);
@@ -2142,7 +2142,7 @@ let CHECKED_CON_MAP = new Map();
           } else {
             this.handleCloseCon('sellStatus', 1);
           }
-          
+
           // this.checkedConditionObj.sellStatus = arr1;
           // this.checkedConditionObj.sellStatus = evt;
           // if(evt == null){
@@ -2172,7 +2172,7 @@ let CHECKED_CON_MAP = new Map();
           } else {
             this.handleCloseCon('storeName', 1);
           }
-          
+
           // this.checkedConditionObj.relateStoreId = arr1;
           // this.checkedConditionObj.relateStoreId = evt;
           // if(evt == null){
@@ -2481,7 +2481,7 @@ let CHECKED_CON_MAP = new Map();
         that.deletedAllSearchCondition('1');
         CHECKED_CON_MAP = new Map();
 
-        
+
         let arr1 = [], arr2 = [], arr3 = [],arr4 = [];
         data.forEach(item=>{
           CHECKED_CON_MAP.set(item.type, item);
@@ -2593,7 +2593,7 @@ let CHECKED_CON_MAP = new Map();
                 this.$set(this.sellStatusOpts[i],'active',true);
               }
             }
-            
+
           } else if(item.type=='storeName'){
             this.checkedConditionObj.relateStoreId = item.dictValue.split('、');
             for(let i = 0; i < this.storeNameOpts.length; i++){
@@ -2833,7 +2833,7 @@ let CHECKED_CON_MAP = new Map();
         &::-webkit-scrollbar-track {
           background-color: #fefefe;
         }
-        
+
         .conditionList{
           width: calc(100% - 85px);
           display: flex;

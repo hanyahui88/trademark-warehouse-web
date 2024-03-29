@@ -103,7 +103,8 @@
                   eCert.indexOf('https://') > -1
                   ? eCert
                   : imgBaseUrl + eCert
-              " alt="" />
+              " alt="" v-if="eCert.indexOf('.pdf')==-1"/>
+              <img class="file-img" :src="pdf" alt="" v-else/>
               <div class="upload-hove-loading">
                 <p @click="onPreview('eCert')">查看</p>
                 <p @click="downLoadFile('eCert')">下载</p>
@@ -137,7 +138,8 @@
                   pCert.indexOf('https://') > -1
                   ? pCert
                   : imgBaseUrl + pCert
-              " alt="" />
+              " alt="" v-if="pCert.indexOf('.pdf') == -1"/>
+              <img class="file-img" :src="pdf" alt="" v-else/>
               <div class="upload-hove-loading">
                 <p @click="onPreview('pCert')">查看</p>
                 <p @click="downLoadFile('pCert')">下载</p>
@@ -255,7 +257,8 @@
                     designSketch.indexOf('https://') > -1
                     ? designSketch
                     : imgBaseUrl + designSketch
-                " alt="" />
+              " alt="" v-if="designSketch.indexOf('.pdf') == -1"/>
+              <img class="file-img" :src="pdf" alt="" v-else/>
               <div class="upload-hove-loading">
                 <p @click="onPreview('designSketch')">查看</p>
                 <p @click="downLoadFile('designSketch')">下载</p>
@@ -290,7 +293,8 @@
                     appEffect.indexOf('https://') > -1
                     ? appEffect
                     : imgBaseUrl + appEffect
-                " alt="" />
+              " alt="" v-if="appEffect.indexOf('.pdf') == -1"/>
+              <img class="file-img" :src="pdf" alt="" v-else/>
               <div class="upload-hove-loading">
                 <p @click="onPreview('appEffect')">查看</p>
                 <p @click="downLoadFile('appEffect')">下载</p>
@@ -329,6 +333,7 @@
 
 <script>
   import store from "@/store/index";
+  import pdf from "@/assets/images/common/icon-pdf.png";
   import {
     getWarehouseById,
     getAttachmentListByWarehouseId,
@@ -349,7 +354,7 @@
         applicantData: {},
         applicantIdMap: {},
         uploadUrl: `https://phoenix.quandashi.com/upload/upload`,
-        imgBaseUrl: "https://tm-files.oss-cn-beijing.aliyuncs.com/",
+        imgBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
         eCert: '',
         pCert: '',
         designSketch: '',
@@ -361,7 +366,8 @@
         labelStyle: {
           'width': '100px',
           'vertical-align': 'middle'
-        }
+        },
+        pdf:pdf
       };
     },
     computed: {
@@ -604,7 +610,7 @@
       openOrigin(type){
         if(type=='leftOrigin'){
           if(this.leftOrigin){
-            window.open(this.leftOrigin, "_blank");
+            window.open('https://tm-other.oss-cn-beijing.aliyuncs.com/'+this.leftOrigin, "_blank");
           } else {
             this.$alert('商标信息导入时未添加该源文件地址', '未添加提示', {
               confirmButtonText: '我知道了',
@@ -614,7 +620,7 @@
           }
         } else if(type=='rightOrigin'){
           if(this.rightOrigin){
-            window.open(this.rightOrigin, "_blank");
+            window.open('https://tm-other.oss-cn-beijing.aliyuncs.com/'+this.rightOrigin, "_blank");
           } else {
             this.$alert('商标信息导入时未添加该源文件地址', '未添加提示', {
               confirmButtonText: '我知道了',

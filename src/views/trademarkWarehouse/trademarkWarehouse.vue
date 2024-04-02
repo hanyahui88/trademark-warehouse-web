@@ -911,7 +911,7 @@ let CHECKED_CON_MAP = new Map();
         imgUrl: '',
         imgShow: false,
         timer: null,
-        imgPrefix: 'https://tm-other.oss-cn-beijing.aliyuncs.com/',
+        imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
 
         showBatchUploadDiaVisible: false,
         showBatchExportDiaVisible:false,

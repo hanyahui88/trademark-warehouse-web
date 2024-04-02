@@ -347,7 +347,7 @@
         selectBrandArr: [],
         brokerInfo: {},
         isFirstLoadPic: true,
-        prefix: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
+        prefix: "https://tm-files.oss-cn-beijing.aliyuncs.com/",
         defaultImg: 'this.src="' + require('@/assets/images/common/avatar.png') + '"',
         defImg: require('@/assets/images/common/avatar.png'),
         loadingFlag: false,

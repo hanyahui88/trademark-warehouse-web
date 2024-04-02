@@ -183,8 +183,8 @@ import draggable from 'vuedraggable';
           if(res.code == '00000'){
             localStorage.setItem('whExportFieldList_'+document.domain, JSON.stringify(exportArr));
             if(res.data){
-            // window.open(`https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`);
-            let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`
+            // window.open(`https://tm-other.oss-cn-beijing.aliyuncs.com/${res.data}`);
+            let url = `https://tm-other.oss-cn-beijing.aliyuncs.com/${res.data}`
             // 创建一个隐藏的<a>标签
             var link = document.createElement('a');
             link.style.display = 'none';

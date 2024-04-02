@@ -700,7 +700,7 @@
 
               .status {
                 margin-left: 12px;
-                width: 74px;
+                min-width: 74px;
                 height: 22px;
                 line-height: 22px;
                 text-align: center;
@@ -709,6 +709,8 @@
                 font-size: 12px;
                 font-family: MicrosoftYaHei;
                 color: #FF7200;
+                padding: 0 5px;
+                box-sizing: border-box;
               }
             }
           }

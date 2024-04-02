@@ -587,7 +587,7 @@
             <template slot-scope="scope">
               <div v-if="column.prop == 'brandDrawImage' || column.prop == 'brandEffectImage'">
                 <span v-if="scope.row[column.prop]" class="imgItem" @click="showImg(scope.row[column.prop])">
-                  <img :src="scope.row[column.prop].indexOf('.pdf') >-1 ? pdf : imgPrefix + scope.row[column.prop]" alt="" />
+                  <img :src="scope.row[column.prop].indexOf('.pdf') >-1 ? pdf : toBaseUrl + scope.row[column.prop]" alt="" />
                 </span>
                 <span v-else>--</span>
               </div>
@@ -912,6 +912,7 @@ let CHECKED_CON_MAP = new Map();
         imgShow: false,
         timer: null,
         imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
+        toBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
 
         showBatchUploadDiaVisible: false,
         showBatchExportDiaVisible:false,
@@ -2346,9 +2347,9 @@ let CHECKED_CON_MAP = new Map();
               (location.hostname == "localhost" ||
                 location.hostname == "apre-wh.quandashi.com")
             ) {
-              href = "https://apre-client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
+              href = "http://apre-client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
             } else {
-              href = "https://client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
+              href = "http://client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
             }
             window.open(href, "_blank",
               "width=1280,height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
@@ -2669,7 +2670,7 @@ let CHECKED_CON_MAP = new Map();
 
       showImg(img){
         clearTimeout(this.timer)
-        this.imgUrl = img.indexOf('.pdf') >-1 ? pdf : this.imgPrefix + img;
+        this.imgUrl = img.indexOf('.pdf') >-1 ? pdf : this.toBaseUrl + img;
         this.imgShow = true;
         // this.timer = setTimeout(() => {
         //   this.imgShow = false;

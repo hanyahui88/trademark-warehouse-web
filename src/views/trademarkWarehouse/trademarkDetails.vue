@@ -680,7 +680,7 @@
       openOrigin(type){
         if(type=='leftOrigin'){
           if(this.leftOrigin){
-            window.open('https://tm-other.oss-cn-beijing.aliyuncs.com/'+this.leftOrigin, "_blank");
+            window.open(this.leftOrigin, "_blank");
           } else {
             this.$alert('商标信息导入时未添加该源文件地址', '未添加提示', {
               confirmButtonText: '我知道了',
@@ -690,7 +690,7 @@
           }
         } else if(type=='rightOrigin'){
           if(this.rightOrigin){
-            window.open('https://tm-other.oss-cn-beijing.aliyuncs.com/'+this.rightOrigin, "_blank");
+            window.open(this.rightOrigin, "_blank");
           } else {
             this.$alert('商标信息导入时未添加该源文件地址', '未添加提示', {
               confirmButtonText: '我知道了',

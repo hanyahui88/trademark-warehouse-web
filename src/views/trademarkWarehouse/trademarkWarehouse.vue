@@ -587,7 +587,7 @@
             <template slot-scope="scope">
               <div v-if="column.prop == 'brandDrawImage' || column.prop == 'brandEffectImage'">
                 <span v-if="scope.row[column.prop]" class="imgItem" @click="showImg(scope.row[column.prop])">
-                  <img :src="scope.row[column.prop].indexOf('.pdf') >-1 ? pdf : toBaseUrl + scope.row[column.prop]" alt="" />
+                  <img :src="scope.row[column.prop].indexOf('.pdf') >-1 ? pdf : (scope.row[column.prop].indexOf('http') > -1 ? scope.row[column.prop] : toBaseUrl + scope.row[column.prop])" alt="" />
                 </span>
                 <span v-else>--</span>
               </div>
@@ -2678,7 +2678,7 @@ let CHECKED_CON_MAP = new Map();
 
       showImg(img){
         clearTimeout(this.timer)
-        this.imgUrl = img.indexOf('.pdf') >-1 ? pdf : this.toBaseUrl + img;
+        this.imgUrl = img.indexOf('.pdf') >-1 ? pdf : (img.indexOf('http') > -1 ? img : this.toBaseUrl + img);
         this.imgShow = true;
         // this.timer = setTimeout(() => {
         //   this.imgShow = false;

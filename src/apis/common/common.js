@@ -35,7 +35,10 @@ export const sysDict = (params) => {
 export const imgUpload = (params) => {
   return request.postMul('/bsapi/upload/upload',params);
 }
-
+// zy图片上传
+export const zyImgUpload = (params) => {
+  return request.postMul('/bsapi/zuul/upload/upload2other',params);
+}
 // 分享商标
 export const addShare = (params) => {
   return request.post('/api/source/share/addShare', params);

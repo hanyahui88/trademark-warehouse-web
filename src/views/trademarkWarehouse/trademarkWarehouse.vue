@@ -1379,6 +1379,14 @@ let CHECKED_CON_MAP = new Map();
           }
           if(curItem){
             this.closeCheckCondition(lType, curItem, isCou);
+          } else if(lType=='statusName' || lType=='sellStatus' || lType== 'storeName'){
+            this.$nextTick(()=>{
+              this.homePagination.pageNo = 1;
+              if(isCou != 1){
+                this.getWarehouseFieldCountFn();
+              }
+              this.getList()
+            })
           }
         }
       },

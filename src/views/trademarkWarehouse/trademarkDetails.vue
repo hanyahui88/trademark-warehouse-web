@@ -79,7 +79,7 @@
           <div class="bod"></div>
           <div class="upload-box">
             <span class="fileTitle">电子版注册证</span>
-            <el-upload v-show="!eCert" ref="eCert" :action="uploadUrl" :on-success="
+            <!-- <el-upload v-show="!eCert" ref="eCert" :action="uploadUrl" :on-success="
               (response, file) => {
                 return handleAvatarSuccessPDF(
                   response,
@@ -90,6 +90,16 @@
               }
             " :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
               :data="{ type: 1, fileSize: 0 }">
+              <div class="upload-item">
+                <div class="upload-item-no">
+                  <i class="el-icon-plus icon-size"></i>
+                  <span>上传文件</span>
+                </div>
+              </div>
+            </el-upload> -->
+
+            <el-upload v-show="!eCert" ref="eCert" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'eCert')" :auto-upload="false"
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
@@ -114,7 +124,7 @@
           </div>
           <div class="upload-box">
             <span class="fileTitle">纸质版注册证</span>
-            <el-upload v-show="!pCert" ref="pCert" :action="uploadUrl" :on-success="
+            <!-- <el-upload v-show="!pCert" ref="pCert" :action="uploadUrl" :on-success="
               (response, file) => {
                 return handleAvatarSuccessPDF(
                   response,
@@ -125,6 +135,15 @@
               }
             " :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
               :data="{ type: 1, fileSize: 0 }">
+              <div class="upload-item">
+                <div class="upload-item-no">
+                  <i class="el-icon-plus icon-size"></i>
+                  <span>上传文件</span>
+                </div>
+              </div>
+            </el-upload> -->
+            <el-upload v-show="!pCert" ref="pCert" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'pCert')" :auto-upload="false"
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
@@ -233,7 +252,7 @@
         <div class="lower-left-section">
           <div class="upload-box">
             <span class="fileTitle">图样效果图</span>
-            <el-upload v-show="!designSketch" ref="designSketch" :action="uploadUrl" :on-success="
+            <!-- <el-upload v-show="!designSketch" ref="designSketch" :action="uploadUrl" :on-success="
                 (response, file) => {
                   return handleAvatarSuccessPDF(
                     response,
@@ -244,6 +263,15 @@
                 }
               " :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
               :data="{ type: 1, fileSize: 0 }">
+              <div class="upload-item">
+                <div class="upload-item-no">
+                  <i class="el-icon-plus icon-size"></i>
+                  <span>上传文件</span>
+                </div>
+              </div>
+            </el-upload> -->
+            <el-upload v-show="!designSketch" ref="designSketch" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'designSketch')" :auto-upload="false"
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
@@ -269,7 +297,7 @@
           </div>
           <div class="upload-box">
             <span class="fileTitle">应用效果图</span>
-            <el-upload v-show="!appEffect" ref="appEffect" :action="uploadUrl" :on-success="
+            <!-- <el-upload v-show="!appEffect" ref="appEffect" :action="uploadUrl" :on-success="
                 (response, file) => {
                   return handleAvatarSuccessPDF(
                     response,
@@ -280,6 +308,16 @@
                 }
               " :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
               :data="{ type: 1, fileSize: 0 }">
+              <div class="upload-item">
+                <div class="upload-item-no">
+                  <i class="el-icon-plus icon-size"></i>
+                  <span>上传文件</span>
+                </div>
+              </div>
+            </el-upload> -->
+
+            <el-upload v-show="!appEffect" ref="appEffect" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'appEffect')" :auto-upload="false"
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
@@ -340,6 +378,7 @@
     saveAttachment,
     getOperateLoglist
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
+  import { zyImgUpload } from '@/apis/common/common';
   import _validate from "@/utils/js/validate.js";
   import {
     mapState
@@ -429,17 +468,48 @@
           }
         })
       },
+      async uploadFile(file, fileUrl) {
+        let params = Object.assign({}, {
+          type: 15,
+          fileSize: file.raw.size,
+          file: file.raw,
+          fileUrl: fileUrl,
+          timestamp: new Date().getTime(),
+          sign: new Date().getTime(),
+          format: 'json'
+        });
+        let res = await zyImgUpload(params);
+        return res;
+      },
+      handleFileUrl(file, name){
+        let url = 'zhongyuan/';
+        let fMap = new Map([
+          ['appEffect', 'apply_effect/'],
+          ['designSketch', 'logo_effect/'],
+          ['eCert', 'electronic_certificate/'],
+          ['pCert', 'paper_certificate/'],
+        ]);
+        url = url + fMap.get(name) + this.detailObj.regNo + "/" + this.detailObj.intCls + '/' + file.name;
+        console.log(url);
+        return url;
+      },
+      async onUploadChange(file, fileList, name){
+        console.log(name);
+        let fileUrl = this.handleFileUrl(file, name);
+        let res = await this.uploadFile(file, fileUrl);
+        this.handleAvatarSuccessPDF(res, file, name, { type: '', ocr: false });
+      },
       // 上传成功回调PDF
       handleAvatarSuccessPDF(res, file, name, obj) {
         let self = this;
         if (res.code == 9091 && res.subCode == 10002) {
-          if (!_validate.checkListEmpty(res.data.urls)) {
+          if (!_validate.checkListEmpty(res.data)) {
             let params = {
-              attachmentUrl: res.data.urls[0],
+              attachmentUrl: res.data,
             }
             switch (name) {
               case 'eCert':
-                self.eCert = res.data.urls[0];
+                self.eCert = res.data;
                 params['attachmentType'] = 5;
                 params['attachmentName'] = '电子版注册证';
                 if (self.applicantIdMap['eCert']) {
@@ -448,7 +518,7 @@
                 this.save(params)
                 break;
               case 'pCert':
-                self.pCert = res.data.urls[0];
+                self.pCert = res.data;
                 params['attachmentType'] = 6;
                 params['attachmentName'] = '纸质版注册证';
                 if (self.applicantIdMap['pCert']) {
@@ -457,7 +527,7 @@
                 this.save(params)
                 break;
               case 'designSketch':
-                self.designSketch = res.data.urls[0];
+                self.designSketch = res.data;
                 params['attachmentType'] = 2;
                 params['attachmentName'] = '图样效果图';
                 if (self.applicantIdMap['designSketch']) {
@@ -466,7 +536,7 @@
                 this.save(params)
                 break;
               case 'appEffect':
-                self.appEffect = res.data.urls[0];
+                self.appEffect = res.data;
                 params['attachmentType'] = 1;
                 params['attachmentName'] = '应用效果图';
                 if (self.applicantIdMap['appEffect']) {
@@ -477,7 +547,7 @@
               default:
                 break;
             }
-            this.applicantData[name] = res.data.urls[0];
+            this.applicantData[name] = res.data;
           }
         } else {
           self.$message.warning(res.subMessage);

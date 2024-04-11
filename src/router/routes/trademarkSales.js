@@ -2,7 +2,7 @@ const trademarkWarehouse = [
   {
       path: '/consultMag',
       name: 'consultMag',
-      component: () => import(/* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/consultMag'),
+      component: () => import(/* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/consultMag/consultMag'),
       meta: {
         name: '商标咨询',
         breadCrumbName: '商标咨询'
@@ -11,7 +11,7 @@ const trademarkWarehouse = [
   {
       path: '/consultDetail',
       name: 'consultDetail',
-      component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/consultDetail'),
+      component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/consultMag/consultDetail'),
       meta: {
         name: '咨询详情',
         breadCrumbName: '咨询详情'

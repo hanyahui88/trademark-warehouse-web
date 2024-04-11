@@ -20,7 +20,7 @@ const trademarkWarehouse = [
   {
       path: '/customerMag',
       name: 'customerMag',
-      component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/customerMag'),
+      component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/customerMag/customerMag'),
       meta: {
         name: '客户管理',
         breadCrumbName: '客户管理'
@@ -29,7 +29,7 @@ const trademarkWarehouse = [
   {
       path: '/applicantMag',
       name: 'applicantMag',
-      component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/applicantMag'),
+      component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/applicantMag/applicantMag'),
       meta: {
         name: '申请人管理',
         breadCrumbName: '申请人管理'

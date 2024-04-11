@@ -27,6 +27,24 @@ const trademarkWarehouse = [
       }
   },
   {
+      path: '/customerWindowAdd',
+      name: 'customerWindow',
+      component: () => import( /* webpackChunkName: "orgManage" */ '@/views/trademarkSales/customerMag/customerWindow'),
+      meta: {
+        name: '新增客户',
+        breadCrumbName: '新增客户',
+      }
+  },
+  {
+      path: '/customerWindowEdit',
+      name: 'customerWindow',
+      component: () => import( /* webpackChunkName: "orgManage" */ '@/views/trademarkSales/customerMag/customerWindow'),
+      meta: {
+        name: '编辑客户',
+        breadCrumbName: '编辑客户',
+      }
+  },
+  {
       path: '/applicantMag',
       name: 'applicantMag',
       component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/applicantMag/applicantMag'),

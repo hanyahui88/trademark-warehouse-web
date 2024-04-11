@@ -21,12 +21,11 @@
     <div class="bottom-section">
       <div class="table-wrapper">
         <div class="right-btn">
-          <el-button type="primary"><i class="el-icon-plus"></i> 新增</el-button>
+          <el-button type="primary" @click="edit"><i class="el-icon-plus"></i> 新增</el-button>
         </div>
         <el-table :data="tableData" style="width: 100%;height: 600px;">
           <el-table-column label="公司名称">
             <template>
-              <!-- <template slot-scope="scope"> -->
               <div class="companyNameTag">企业</div>
               <div class="companyName">中圆国际科技有限公司</div>
             </template>
@@ -48,7 +47,9 @@
             </template>
           </el-table-column>
           <el-table-column label="操作">
-            <div class="edit">编辑</div>
+            <template slot-scope="scope">
+              <div class="edit" @click="edit(scope.row)">编辑</div>
+            </template>
           </el-table-column>
         </el-table>
       </div>
@@ -64,6 +65,8 @@
 </template>
 
 <script>
+import base from '@/utils/js/base';
+import store from "@/store/index";
   export default {
     data() {
       return {
@@ -82,6 +85,26 @@
       },
       handleCurrentChange(val) {
         this.currentPage = val;
+      },
+      edit (row) {
+        console.log(row);
+        let path = ''
+        if (row) {
+          path = '/customerWindowEdit'
+        } else {
+          path = '/customerWindowAdd'
+        }
+        const {
+          href
+        } = this.$router.resolve({
+          path: path,
+          query: {
+            qdsToken: base.localStorageGet('whTokenValue'),
+            satoken: localStorage.getItem('storageWhSaToken'),
+          }
+        });
+        window.open(href, "_blank",
+        "width=1000,height=562,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
       }
     }
   };

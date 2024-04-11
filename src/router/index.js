@@ -3,6 +3,7 @@ import VueRouter from 'vue-router'
 import trademarkWarehouse from './routes/trademarkWarehouse'
 import nineGridShare from '@/router/routes/nineGridShare';
 import orgManage from './routes/orgManage'
+import trademarkSales from './routes/trademarkSales'
 
 import * as type from "@/store/mutation-types";
 import base from '@/utils/js/base';
@@ -26,6 +27,7 @@ const routes = [
   ...trademarkWarehouse,
   ...nineGridShare,
   ...orgManage,
+  ...trademarkSales,
 ]
 
 const router = new VueRouter({

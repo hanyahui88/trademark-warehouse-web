@@ -17,7 +17,25 @@ const trademarkWarehouse = [
         breadCrumbName: '咨询详情'
       }
   },
-  
+  {
+      path: '/customerMag',
+      name: 'customerMag',
+      component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/customerMag'),
+      meta: {
+        name: '客户管理',
+        breadCrumbName: '客户管理'
+      }
+  },
+  {
+      path: '/applicantMag',
+      name: 'applicantMag',
+      component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/applicantMag'),
+      meta: {
+        name: '申请人管理',
+        breadCrumbName: '申请人管理'
+      }
+  },
+
 ];
 
 export default trademarkWarehouse

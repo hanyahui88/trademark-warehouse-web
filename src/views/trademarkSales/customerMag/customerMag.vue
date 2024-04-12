@@ -1,6 +1,5 @@
 <template>
   <div id="customerMag">
-    <!-- 上部分 -->
     <div class="top-section">
       <div class="input-wrapper">
         <el-input class="name" size="small" placeholder="标签/公司名称/地址/税号/联系人/等信息查询" v-model="input1">
@@ -17,7 +16,6 @@
       </div>
     </div>
 
-    <!-- 下部分 -->
     <div class="bottom-section">
       <div class="table-wrapper">
         <div class="right-btn">
@@ -53,7 +51,6 @@
           </el-table-column>
         </el-table>
       </div>
-      <!-- 分页组件 -->
       <div class="pagination">
         <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="currentPage"
           :page-sizes="[10, 20, 30, 40]" :page-size="pageSize" layout="total, sizes, prev, pager, next, jumper"

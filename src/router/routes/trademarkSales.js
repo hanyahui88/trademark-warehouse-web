@@ -53,7 +53,24 @@ const trademarkWarehouse = [
         breadCrumbName: '申请人管理'
       }
   },
-
+  {
+      path: '/applicantMagWindowAdd',
+      name: 'applicantMagWindow',
+      component: () => import( /* webpackChunkName: "orgManage" */ '@/views/trademarkSales/applicantMag/applicantMagWindow'),
+      meta: {
+        name: '新增申请人',
+        breadCrumbName: '新增申请人',
+      }
+  },
+  {
+      path: '/applicantMagWindowEdit',
+      name: 'applicantMagWindow',
+      component: () => import( /* webpackChunkName: "orgManage" */ '@/views/trademarkSales/applicantMag/applicantMagWindow'),
+      meta: {
+        name: '编辑申请人',
+        breadCrumbName: '编辑申请人',
+      }
+  },
 ];
 
 export default trademarkWarehouse

@@ -57,7 +57,7 @@
         </el-form>
       </div>
       <div class="section" v-if="accountType == 'personal'">
-        <div class="section-title">企业信息</div>
+        <div class="section-title">个人信息</div>
         <el-form :model="enterpriseForm" :rules="rules" label-width="100px">
           <el-row :gutter="20">
             <el-col :span="12">

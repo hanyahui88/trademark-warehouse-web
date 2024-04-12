@@ -19,13 +19,15 @@
     <div class="bottom-section">
       <div class="table-wrapper">
         <div class="right-btn">
-          <el-button type="primary" @click="edit"><i class="el-icon-plus"></i> 新增</el-button>
+          <el-button type="primary" @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
         </div>
         <el-table :data="tableData" style="width: 100%;" height="600">
-          <el-table-column label="公司名称">
+          <el-table-column label="申请人名称" width="220" show-overflow-tooltip="true">
             <template>
-              <div class="companyNameTag">企业</div>
-              <div class="companyName">中圆国际科技有限公司</div>
+              <div class="applicantBox">
+                <div class="companyNameTag">企业</div>
+                <div class="companyName">中圆国际科技有限公司中圆国际科技有限公司</div>
+              </div>
             </template>
           </el-table-column>
           <el-table-column label="标签">
@@ -266,6 +268,20 @@
           font-size: 12px;
           color: #1C86FF;
           box-sizing: border-box;
+          width: 34px;
+          height: 18px;
+          line-height: 14px;
+        }
+
+        .companyName {
+          flex: 1;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .applicantBox {
+          display: flex;
         }
 
         .Tag {
@@ -330,8 +346,25 @@
       }
     }
   }
+
   // tooltip黑箭头
-  .el-tooltip__popper .popper__arrow{
+  .el-tooltip__popper .popper__arrow {
     border-width: 0 !important;
+  }
+
+  /* 更改背景色 */
+  .el-tooltip__popper.is-dark {
+    background: #fff !important;
+    color: #000;
+    box-shadow: 0px 2px 6px 0px rgba(12, 27, 50, 0.3);
+  }
+
+  /* 更改箭头颜色 */
+  .el-tooltip__popper[x-placement^=top] .popper__arrow::after {
+    border-top-color: #fff !important;
+  }
+
+  .el-tooltip__popper[x-placement^=top] .popper__arrow {
+    border-top-color: #fff !important;
   }
 </style>

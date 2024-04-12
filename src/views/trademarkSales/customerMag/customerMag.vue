@@ -21,7 +21,7 @@
         <div class="right-btn">
           <el-button type="primary" @click="edit"><i class="el-icon-plus"></i> 新增</el-button>
         </div>
-        <el-table :data="tableData" style="width: 100%;height: 600px;">
+        <el-table :data="tableData" style="width: 100%;" height="600">
           <el-table-column label="公司名称">
             <template>
               <div class="companyNameTag">企业</div>
@@ -41,7 +41,26 @@
           </el-table-column>
           <el-table-column label="联系人">
             <template>
-              <div class="custom-div" style="text-decoration: underline;cursor: pointer;">Custom Content</div>
+              <el-tooltip class="item" effect="light" placement="right">
+                <div slot="content">
+                  <div class="contactsInfo">
+                    <div class="infoLine">
+                      <div class="contactsInfo-title">联系人：</div>
+                      <div class="contactsInfo-content">张小雨</div>
+                    </div>
+                    <div class="infoLine">
+                      <div class="contactsInfo-title">微信号：</div>
+                      <div class="contactsInfo-content">18843990099</div>
+                    </div>
+                    <div class="infoLine">
+                      <div class="contactsInfo-title">咨询内容：</div>
+                      <div class="contactsInfo-content">内容内容内容内容内容内容内容内容内容内容内容内容内容</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="custom-div" style="display: inline-block;text-decoration: underline;cursor: pointer;">Custom
+                  Content</div>
+              </el-tooltip>
             </template>
           </el-table-column>
           <el-table-column label="操作">
@@ -62,15 +81,15 @@
 </template>
 
 <script>
-import base from '@/utils/js/base';
-import store from "@/store/index";
+  import base from '@/utils/js/base';
+  import store from "@/store/index";
   export default {
     data() {
       return {
         input1: '',
         nature: "all",
         tableData: [
-          1, 2, 3, 4, 5, 6, 7
+          1, 2, 3, 4, 5, 6, 7, 2, 3, 4, 5, 6, 7
         ], // Your table data here
         currentPage: 1,
         pageSize: 10
@@ -83,7 +102,7 @@ import store from "@/store/index";
       handleCurrentChange(val) {
         this.currentPage = val;
       },
-      edit (row) {
+      edit(row) {
         console.log(row);
         let path = ''
         if (row) {
@@ -101,7 +120,7 @@ import store from "@/store/index";
           }
         });
         window.open(href, "_blank",
-        "width=1000,height=562,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
+          "width=1000,height=562,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
       }
     }
   };
@@ -260,6 +279,7 @@ import store from "@/store/index";
         }
 
         .edit {
+          display: inline-block;
           font-size: 12px;
           color: #FF7200;
           line-height: 16px;
@@ -285,5 +305,33 @@ import store from "@/store/index";
       padding: 10px 30px;
       background-color: #fff;
     }
+  }
+
+  .contactsInfo {
+    width: 300px;
+    box-sizing: border-box;
+    padding: 10px;
+
+    .infoLine {
+      display: flex;
+      font-size: 12px;
+      line-height: 22px;
+      text-align: left;
+      font-style: normal;
+
+      .contactsInfo-title {
+        width: 60px;
+        color: #666666;
+      }
+
+      .contactsInfo-content {
+        flex: 1;
+        color: #333333;
+      }
+    }
+  }
+  // tooltip黑箭头
+  .el-tooltip__popper .popper__arrow{
+    border-width: 0 !important;
   }
 </style>

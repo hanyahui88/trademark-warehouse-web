@@ -21,7 +21,7 @@
         <div class="right-btn">
           <el-button type="primary" @click="edit"><i class="el-icon-plus"></i> 新增</el-button>
         </div>
-        <el-table :data="tableData" style="width: 100%;height: 600px;">
+        <el-table :data="tableData" style="width: 100%;" height="600">
           <el-table-column label="申请人名称" width="220">
             <template>
               <div class="companyNameTag">企业</div>
@@ -38,24 +38,43 @@
           <el-table-column label="证照信息" width="220">
             <template>
               <div style="display: flex;">
-                <div class="imgbox">
-                  <img @click="imgShow=true" src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
+                <div @click="imgShow=true" class="imgbox">
+                  <img src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
                 </div>
-                <div class="imgbox">
-                  <img @click="imgShow=true" src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
+                <div @click="imgShow=true" class="imgbox">
+                  <img src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
                 </div>
-                <div class="imgbox">
-                  <img @click="imgShow=true" src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
+                <div @click="imgShow=true" class="imgbox">
+                  <img src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
                 </div>
-                <div class="imgbox">
-                  <img @click="imgShow=true" src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
+                <div @click="imgShow=true" class="imgbox">
+                  <img src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
                 </div>
               </div>
             </template>
           </el-table-column>
           <el-table-column label="联系人">
             <template>
-              <div class="custom-div" style="text-decoration: underline;cursor: pointer;">Custom Content</div>
+              <el-tooltip class="item" effect="light" placement="right">
+                <div slot="content">
+                  <div class="contactsInfo">
+                    <div class="infoLine">
+                      <div class="contactsInfo-title">联系人：</div>
+                      <div class="contactsInfo-content">张小雨</div>
+                    </div>
+                    <div class="infoLine">
+                      <div class="contactsInfo-title">微信号：</div>
+                      <div class="contactsInfo-content">18843990099</div>
+                    </div>
+                    <div class="infoLine">
+                      <div class="contactsInfo-title">咨询内容：</div>
+                      <div class="contactsInfo-content">内容内容内容内容内容内容内容内容内容内容内容内容内容</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="custom-div" style="display: inline-block;text-decoration: underline;cursor: pointer;">Custom
+                  Content</div>
+              </el-tooltip>
             </template>
           </el-table-column>
           <el-table-column label="操作">
@@ -89,7 +108,7 @@
         input1: '',
         nature: "all",
         tableData: [
-          1, 2, 3, 4, 5, 6, 7
+          1, 2, 3, 4, 5, 6, 7, 8, 9
         ], // Your table data here
         currentPage: 1,
         pageSize: 10,
@@ -280,6 +299,7 @@
         }
 
         .edit {
+          display: inline-block;
           font-size: 12px;
           color: #FF7200;
           line-height: 16px;
@@ -347,5 +367,33 @@
       }
     }
 
+  }
+
+  .contactsInfo {
+    width: 300px;
+    box-sizing: border-box;
+    padding: 10px;
+
+    .infoLine {
+      display: flex;
+      font-size: 12px;
+      line-height: 22px;
+      text-align: left;
+      font-style: normal;
+
+      .contactsInfo-title {
+        width: 60px;
+        color: #666666;
+      }
+
+      .contactsInfo-content {
+        flex: 1;
+        color: #333333;
+      }
+    }
+  }
+  // tooltip黑箭头
+  .el-tooltip__popper .popper__arrow{
+    border-width: 0 !important;
   }
 </style>

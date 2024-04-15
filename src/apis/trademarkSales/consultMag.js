@@ -8,3 +8,8 @@ let bsPreFix = '/bsapi';
 export const getRoleList = (params) => {
   return request.post(prefix + '/role/getRoleList', params);
 };
+
+//组织员工管理-查找部门树
+export const getDepartmentTree = (params) => {
+  return request.post(prefix + '/department/getDepartmentTree', params);
+};

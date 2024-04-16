@@ -18,6 +18,15 @@ const trademarkWarehouse = [
       }
   },
   {
+      path: '/consRecEntry',
+      name: 'consRecEntry',
+      component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/consultMag/consRecEntry'),
+      meta: {
+        name: '录入咨询记录',
+        breadCrumbName: '录入咨询记录'
+      }
+  },
+  {
       path: '/customerMag',
       name: 'customerMag',
       component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/customerMag/customerMag'),

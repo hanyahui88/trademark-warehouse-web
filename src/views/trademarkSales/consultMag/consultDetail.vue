@@ -31,7 +31,7 @@
     <!-- 第二部分 -->
     <div class="section">
       <div class="section-title">咨询商标</div>
-      <el-table :data="tableData" border>
+      <el-table :data="tableData" border empty-text="暂无商标信息">
         <el-table-column prop="name" label="商标名称"></el-table-column>
         <el-table-column prop="category" label="商标类别"></el-table-column>
         <el-table-column prop="registrationNumber" label="注册号"></el-table-column>

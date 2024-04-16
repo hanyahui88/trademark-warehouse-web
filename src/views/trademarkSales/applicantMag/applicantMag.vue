@@ -21,7 +21,7 @@
         <div class="right-btn">
           <el-button type="primary" @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
         </div>
-        <el-table :data="tableData" style="width: 100%;" height="600">
+        <el-table :data="tableData" style="width: 100%;" height="600" empty-text="暂无信息">
           <el-table-column label="申请人名称" width="220" show-overflow-tooltip="true">
             <template>
               <div class="applicantBox">

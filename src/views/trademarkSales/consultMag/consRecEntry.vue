@@ -89,33 +89,17 @@
           <div slot="reference" class="addBrand" @click="showTooltip"><i></i>添加商标</div>
           <div class="tooltip-content">
             <div class="tooltip-section">
-              <el-input placeholder="请输入商标名称/申请号搜索" suffix-icon="el-icon-search"></el-input>
+              <el-input placeholder="请输入商标名称/申请号搜索" @input="getList" v-model="brandSearchInfo"
+                suffix-icon="el-icon-search"></el-input>
             </div>
             <div class="tooltip-section">
-              <el-checkbox v-model="selectedBrand" label="1">
+              <el-checkbox v-for="(item,index) in selectBrandList" :key="index" v-model="selectedBrand"
+                :label="item.idStr" :disabled="checkDisabledArr.indexOf(item.idStr)>-1">
                 <div class="brandItem">
-                  <span>数码宝贝</span>
+                  <span class="tmName">{{ item.tmName }}</span>
                   <span>
-                    <span class="brandType">09-数码宝贝</span>
-                    <span>12345678</span>
-                  </span>
-                </div>
-              </el-checkbox>
-              <el-checkbox v-model="selectedBrand" label="2">
-                <div class="brandItem">
-                  <span>数码宝贝</span>
-                  <span>
-                    <span class="brandType">09-数码宝贝</span>
-                    <span>12345678</span>
-                  </span>
-                </div>
-              </el-checkbox>
-              <el-checkbox v-model="selectedBrand" label="3">
-                <div class="brandItem">
-                  <span>数码宝贝</span>
-                  <span>
-                    <span class="brandType">09-数码宝贝</span>
-                    <span>12345678</span>
+                    <span class="brandType">{{ item.intClsName}}</span>
+                    <span>{{ item.regNo }}</span>
                   </span>
                 </div>
               </el-checkbox>
@@ -130,42 +114,45 @@
           </div>
         </el-popover>
       </div>
-      <el-table :data="tableData" border empty-text="暂无商标信息">
-        <el-table-column prop="name" label="商标名称"></el-table-column>
-        <el-table-column prop="category" label="商标类别"></el-table-column>
-        <el-table-column prop="applicationNumber" label="申请号"></el-table-column>
-        <el-table-column prop="pricing" label="定价(元)"></el-table-column>
-        <el-table-column prop="quotation" label="报价(元)">
-          <!-- <template slot-scope="scope"> -->
-          <template>
+      <el-table :data="tableData" empty-text="暂无商标信息">
+        <el-table-column align="center" prop="tmName" label="商标名称"></el-table-column>
+        <el-table-column align="center" prop="intClsName" label="商标类别"></el-table-column>
+        <el-table-column align="center" prop="regNo" label="申请号"></el-table-column>
+        <el-table-column align="center" prop="sellPrice" label="定价(元)"></el-table-column>
+        <el-table-column align="center" prop="offer" label="报价(元)">
+          <template slot-scope="scope">
             <div class="tableInp">
-              <el-input v-model="input" placeholder="请输入" oninput="value=value.replace(/[^\d.]/g,'')"></el-input>
+              <el-input v-model="scope.row.offer" placeholder="请输入" @input="cleanNumberWithTwoDecimals(scope.row)">
+              </el-input>
               <span class="unit">元</span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="discount" label="折扣"></el-table-column>
-        <el-table-column prop="consultationStage" label="咨询阶段">
-          <!-- <template slot-scope="scope"> -->
-          <template>
-            <el-select v-model="value" placeholder="请选择">
-              <el-option label="询价" value="询价"></el-option>
-              <el-option label="预留" value="预留"></el-option>
+        <el-table-column align="center" prop="discount" label="折扣">
+          <template slot-scope="scope">
+            {{ discount(scope.row) }}
+          </template>
+        </el-table-column>
+        <el-table-column align="center" prop="consultationStage" label="咨询阶段">
+          <template slot-scope="scope">
+            <el-select v-model="scope.row.consultationStage" placeholder="请选择">
+              <el-option label="询价" value="1"></el-option>
+              <el-option label="预留" value="2"></el-option>
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="days" label="天数">
-          <!-- <template slot-scope="scope"> -->
-          <template>
+        <el-table-column align="center" prop="days" label="天数">
+          <template slot-scope="scope">
             <div class="tableInp">
-              <el-input v-model="input" placeholder="请输入" oninput="value=value.replace(/[^\d.]/g,'')"></el-input>
+              <el-input v-model="scope.row.days" :disabled="scope.row.consultationStage == '1'" placeholder="请输入"
+                @input="scope.row.days=scope.row.days.replace(/[^\d.]/g,'')"></el-input>
               <span class="unit">天</span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作">
+        <el-table-column align="center" label="操作">
           <template slot-scope="scope">
-            <el-button type="text" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button type="text" @click="delBrand(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -193,6 +180,12 @@
 </template>
 
 <script>
+  import {
+    mapState
+  } from 'vuex';
+  import {
+    getWarehousePageList
+  } from '@/apis/trademarkWarehouse/trademarkWarehouse';
   export default {
     name: '',
     components: {},
@@ -217,6 +210,11 @@
         tooltipVisible: false,
         selectedBrand: [],
         isDisabled: false,
+        brandSearchInfo: '',
+        constStage: '',
+        input: '',
+        selectBrandList: [],
+        checkDisabledArr: [],
         rules: {
           aaaaaa: [{
             required: true,
@@ -256,52 +254,76 @@
         },
       };
     },
-    computed: {},
-    watch: {},
-    created() {
-      this.tableData = [{
-        name: '商标名称',
-        category: '商标类别',
-        applicationNumber: '申请号',
-        pricing: '123123',
-        quotation: '报价(元)',
-        discount: '--',
-        consultationStage: '咨询阶段',
-        days: '天数'
-      }, {
-        name: '商标名称',
-        category: '商标类别',
-        applicationNumber: '申请号',
-        pricing: '123123',
-        quotation: '报价(元)',
-        discount: '--',
-        consultationStage: '咨询阶段',
-        days: '天数'
-      }, {
-        name: '商标名称',
-        category: '商标类别',
-        applicationNumber: '申请号',
-        pricing: '123123',
-        quotation: '报价(元)',
-        discount: '--',
-        consultationStage: '咨询阶段',
-        days: '天数'
-      }, ];
+    computed: {
+      ...mapState('userInfo', {
+        roleDepartmentId: state => state.roleDepartmentId,
+      }),
+      discount(row) {
+        return (row) => {
+          if (row.offer && row.sellPrice) {
+            return ((row.offer / row.sellPrice) * 100).toFixed(2) + '折'
+          } else {
+            return '--'
+          }
+        }
+      },
     },
+    watch: {},
+    created() {},
     methods: {
-      handleEdit(row) {
-        // 编辑操作
+      cleanNumberWithTwoDecimals(scope) {
+        let cleaned = scope.offer.replace(/[^\d.]/g, '');
+        let parts = cleaned.split('.');
+        if (parts.length > 1) {
+          parts[1] = parts[1].slice(0, 2);
+        }
+        this.offer = parts.join('.');
+      },
+      delBrand(row) {
+        this.tableData = this.tableData.filter(element => {
+          return row.idStr !== element.idStr;
+        });
       },
       windowClose() {},
       save() {},
-      showTooltip() {},
+      async showTooltip() {
+        await this.getList()
+        this.selectedBrand = []
+        this.checkDisabledArr = []
+        this.tableData.forEach(element => {
+          this.selectedBrand.push(element.idStr)
+          this.checkDisabledArr.push(element.idStr)
+        });
+      },
       cancel() {
         this.tooltipVisible = false;
       },
       addBrand() {
-        // 添加商标逻辑
+        this.tableData = []
+        this.selectedBrand.forEach(element => {
+          this.selectBrandList.forEach(elem => {
+            if (element == elem.idStr) {
+              this.tableData.push(elem)
+            }
+          });
+        });
         this.tooltipVisible = false;
-      }
+      },
+      getList() {
+        var that = this;
+        let params = {
+          hasBrandName: this.brandSearchInfo,
+          sellStatus: ['在售', '预留', '已定'],
+          departmentId: that.roleDepartmentId || this.$store.state.userInfo.roleDepartmentId,
+          pageNo: 1,
+          pageSize: 50
+        }
+        getWarehousePageList(params).then(res => {
+          if (res.code == '00000') {
+            this.selectBrandList = res.data.records
+          }
+        })
+      },
     }
   }
 </script>
@@ -533,6 +555,25 @@
 
   .tooltip-section:nth-of-type(2) {
     padding: 0 16px;
+    max-height: 180px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    width: calc(100% - 10px);
+    padding-right: 5px;
+
+    &::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: #E5E5E5;
+      border-radius: 5px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background-color: #fefefe;
+    }
   }
 
   .tooltip-divider {
@@ -558,6 +599,13 @@
     .brandType {
       margin-right: 16px;
     }
+
+    .tmName {
+      width: 100px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   ::v-deep .el-checkbox {
@@ -573,8 +621,31 @@
     background: #F7F8F9;
   }
 </style>
-<style>
+<style lang='scss'>
   body {
     overflow-x: hidden !important;
+  }
+
+  .is-disabled .el-checkbox__inner {
+    background: #ccc !important;
+    color: #fff !important;
+    border-color: #ccc !important;
+  }
+  .is-disabled .el-checkbox__inner::after{
+    border-color: #fff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: #E5E5E5;
+    border-radius: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: #fefefe;
   }
 </style>

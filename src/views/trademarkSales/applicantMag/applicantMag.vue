@@ -1,5 +1,5 @@
 <template>
-  <div id="applicantMag">
+  <div id="applicantMag" v-loading="homeLoading">
     <div class="top-section">
       <div class="input-wrapper">
         <el-input @change="getSaleApplicantPage" class="name" size="small" placeholder="标签/公司名称/地址/税号/联系人/等信息查询"
@@ -129,6 +129,7 @@
         imgShow: false,
         checkRow: null,
         pageTotal: 0,
+        homeLoading:false,
       };
     },
     mounted() {
@@ -138,13 +139,15 @@
       applicantWindow
     },
     methods: {
-      async getSaleApplicantPage() {
+      async getSaleApplicantPage () {
+        this.homeLoading = true
         await getSaleApplicantPage({
           pageNo: this.currentPage,
           pageSize: this.pageSize,
           type: this.nature,
           variable: this.input1,
         }).then(res => {
+          this.homeLoading = false
           if (res.success) {
             this.pageTotal = res.data.total
             this.tableData = res.data.records;

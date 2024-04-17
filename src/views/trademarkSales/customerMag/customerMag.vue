@@ -1,5 +1,5 @@
 <template>
-  <div id="customerMag">
+  <div v-loading="homeLoading" id="customerMag">
     <div class="top-section">
       <div class="input-wrapper">
         <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="标签/公司名称/地址/税号/联系人/等信息查询"
@@ -53,7 +53,8 @@
                   <div class="contactsInfo">
                     <div class="infoLine">
                       <div class="contactsInfo-title">联系人：</div>
-                      <div class="contactsInfo-content">{{ scope.row.contactName?scope.row.contactName:scope.row.name }}</div>
+                      <div class="contactsInfo-content">{{ scope.row.contactName?scope.row.contactName:scope.row.name }}
+                      </div>
                     </div>
                     <div class="infoLine">
                       <div class="contactsInfo-title">电话：</div>
@@ -108,6 +109,7 @@
         dialogTitle: '',
         checkRow: null,
         pageTotal: 0,
+        homeLoading: true,
       };
     },
     mounted() {
@@ -126,13 +128,14 @@
         this.getSaleCustomerPage()
       },
       async getSaleCustomerPage() {
+        this.homeLoading = true
         await getSaleCustomerPage({
           pageNo: this.currentPage,
           pageSize: this.pageSize,
           type: this.nature,
           variable: this.input1,
         }).then(res => {
-          console.log(res);
+          this.homeLoading = false
           if (res.success) {
             this.tableData = res.data.records;
             this.pageTotal = res.data.total

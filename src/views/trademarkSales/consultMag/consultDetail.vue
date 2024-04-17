@@ -1,29 +1,29 @@
 <template>
-  <div id="consultDetail">
+  <div id="consultDetail" v-loading="homeLoading">
     <!-- 第一部分 -->
     <div class="section">
       <div class="section-title">咨询信息</div>
       <el-descriptions :column="2" class="descriptions">
         <el-descriptions-item label="咨询公司">
-          北京梦知网科技有限公司（知产同行）
+          {{detailData.consultCompany }}
         </el-descriptions-item>
         <el-descriptions-item label="咨询内容">
-          内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容
+          {{detailData.consultContent }}
         </el-descriptions-item>
         <el-descriptions-item label="咨询人">
-          张小雨
+          {{detailData.consultName }}
         </el-descriptions-item>
         <el-descriptions-item label="购买意愿">
-          一般
+          {{detailData.buyIdea }}
         </el-descriptions-item>
         <el-descriptions-item label="咨询时间">
-          2023-09-01 12:33:45
+          {{detailData.consultTime }}
         </el-descriptions-item>
         <el-descriptions-item label="来源">
-          微信-15048339099
+          {{detailData.source }}
         </el-descriptions-item>
         <el-descriptions-item label="业务员">
-          王小二
+          {{detailData.userName }}
         </el-descriptions-item>
       </el-descriptions>
     </div>
@@ -31,14 +31,14 @@
     <!-- 第二部分 -->
     <div class="section">
       <div class="section-title">咨询商标</div>
-      <el-table :data="tableData" border empty-text="暂无商标信息">
-        <el-table-column prop="name" label="商标名称"></el-table-column>
-        <el-table-column prop="category" label="商标类别"></el-table-column>
-        <el-table-column prop="registrationNumber" label="注册号"></el-table-column>
-        <el-table-column prop="pricing" label="定价(元)"></el-table-column>
-        <el-table-column prop="quotation" label="报价(元)"></el-table-column>
+      <el-table :data="detailData.consultBrandList" border empty-text="暂无商标信息">
+        <el-table-column prop="tmName" label="商标名称"></el-table-column>
+        <el-table-column prop="intCls" label="商标类别"></el-table-column>
+        <el-table-column prop="regNo" label="注册号"></el-table-column>
+        <el-table-column prop="sellPrice" label="定价(元)"></el-table-column>
+        <el-table-column prop="offerPrice" label="报价(元)"></el-table-column>
         <el-table-column prop="discount" label="折扣"></el-table-column>
-        <el-table-column prop="consultationStage" label="咨询阶段"></el-table-column>
+        <el-table-column prop="consultStage" label="咨询阶段"></el-table-column>
       </el-table>
     </div>
 
@@ -46,21 +46,24 @@
     <div class="section">
       <div class="section-title">跟进反馈</div>
       <el-timeline>
-        <el-timeline-item v-for="item in timelineItems" :key="item.time">
-          <div class="time">{{ item.time }}</div>
-          <div class="name">{{ item.name }}</div>
-          <div class="info">{{ item.info }}</div>
+        <el-timeline-item v-for="item in detailData.followFeedbackList" :key="item.time">
+          <div class="time">{{ item.feedbackTime }}</div>
+          <div class="name" v-if="item.type == 1">{{ item.tmName }}
+            {{ item.intClsName? '【'+item.intClsName+'】': item.intClsName }}</div>
+          <div class="name" v-if="item.type == 2">{{ item.userName }}</div>
+          <div class="info" v-if="item.type == 1">修改咨询阶段为{{ item.consultStageName }}</div>
+          <div class="info" v-if="item.type == 2">添加跟进内容：{{ item.followContent }}</div>
         </el-timeline-item>
       </el-timeline>
     </div>
 
     <div class="section bottom">
       <el-button @click="windowClose">返 回</el-button>
-      <el-button class="deleteBut" @click="deleteInfo()" :disabled="isDisabled">取消预留</el-button>
+      <el-button class="deleteBut" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_cancel')" @click="deleteInfo()">取消预留</el-button>
     </div>
 
     <!-- 删除员工 -->
-    <el-dialog :visible.sync="removeTagFlag" width="380px" center :show-close="false" class="confirmDialog">
+    <el-dialog :visible.sync="removeTagFlag" width="380px" center :show-close="false" class="confirmDialog  ">
       <div class="content-wrapper">
         <img src="@/assets/images/common/warning.png" alt="" />
         <div>
@@ -77,83 +80,41 @@
 </template>
 
 <script>
-import {
-  getConsultById
-} from '@/apis/trademarkSales/consultMag';
+  import {
+    getConsultById
+  } from '@/apis/trademarkSales/consultMag';
+  import {
+    mapState
+  } from 'vuex';
   export default {
     data() {
       return {
-        tableData: [], // 表格数据
-        timelineItems: [ // 时间线数据
-          {
-            time: '2024-01-01',
-            name: '张三',
-            info: '咨询内容1'
-          },
-          {
-            time: '2024-02-15',
-            name: '李四',
-            info: '咨询内容2'
-          },
-          {
-            time: '2024-02-16',
-            name: '李四',
-            info: '咨询内容2'
-          },
-          {
-            time: '2024-02-17',
-            name: '李四',
-            info: '咨询内容2'
-          },
-        ],
-        isDisabled: false,
+        detailData: {},
         removeTagFlag: false,
+        homeLoading:true,
       };
     },
     created() {
-      this.tableData = [{
-        name: '商标名称1',
-        category: '1类',
-        registrationNumber: '123456789',
-        pricing: '1000',
-        quotation: '800',
-        discount: '80%',
-        consultationStage: '已报价'
-      }, {
-        name: '商标名称1',
-        category: '1类',
-        registrationNumber: '123456789',
-        pricing: '1000',
-        quotation: '800',
-        discount: '80%',
-        consultationStage: '已报价'
-      }, {
-        name: '商标名称1',
-        category: '1类',
-        registrationNumber: '123456789',
-        pricing: '1000',
-        quotation: '800',
-        discount: '80%',
-        consultationStage: '已报价'
-      }, {
-        name: '商标名称1',
-        category: '1类',
-        registrationNumber: '123456789',
-        pricing: '1000',
-        quotation: '800',
-        discount: '80%',
-        consultationStage: '已报价'
-      }, {
-        name: '商标名称1',
-        category: '1类',
-        registrationNumber: '123456789',
-        pricing: '1000',
-        quotation: '800',
-        discount: '80%',
-        consultationStage: '已报价'
-      }, ];
+      this.getConsultById()
+    },
+    computed: {
+      ...mapState('userInfo', {
+        rolePermissionList: state => state.rolePermissionList,
+      }),
     },
     methods: {
+      async getConsultById () {
+        this.homeLoading = true
+        await getConsultById({
+          idStr: "2L",
+          batchNo: "ZX202404161715043d3d"
+        }).then(res => {
+          this.homeLoading = false
+          if (res.success) {
+            this.detailData = res.data
+          }
+        })
+      },
       windowClose() {},
       deleteInfo() {
         this.removeTagFlag = true
@@ -186,6 +147,16 @@ import {
     .el-descriptions-item__label {
       width: 70px;
     }
+  }
+
+  .el-table th.el-table__cell.is-leaf {
+    padding: 10px 0;
+    font-size: 13px;
+  }
+
+  .el-table td.el-table__cell {
+    padding: 13px 0;
+    font-size: 12px;
   }
 
   .section:nth-of-type(3) {
@@ -256,7 +227,7 @@ import {
   .info {
     color: #666666;
     text-align: left;
-    width: calc(100% - 200PX);
+    width: calc(100% - 350px);
   }
 
   .el-timeline-item__tail {
@@ -301,12 +272,14 @@ import {
     .el-dialog__header {
       padding: 0;
       height: 16px;
-      box-shadow:none;
+      box-shadow: none;
     }
-    .btn:nth-of-type(2){
+
+    .btn:nth-of-type(2) {
       background: #FF6655;
     }
-    .btn:nth-of-type(2):hover{
+
+    .btn:nth-of-type(2):hover {
       opacity: 0.8;
     }
   }

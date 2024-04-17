@@ -55,8 +55,8 @@
     </div>
 
     <div class="section bottom">
-      <el-button @click="windowClose">返回</el-button>
-      <el-button class="deleteBut" @click="deleteInfo()" :disabled="isDisabled">删除</el-button>
+      <el-button @click="windowClose">返 回</el-button>
+      <el-button class="deleteBut" @click="deleteInfo()" :disabled="isDisabled">取消预留</el-button>
     </div>
 
     <!-- 删除员工 -->
@@ -65,18 +65,21 @@
         <img src="@/assets/images/common/warning.png" alt="" />
         <div>
           <div class="title">操作提醒</div>
-          <div class="text">此操作将删除当前所选的咨询记录，确认删除？</div>
+          <div class="text">此操作将取消预留当前所选的咨询记录，确认取消？</div>
         </div>
       </div>
       <div class="btn-wrapper">
         <div class="btn cancel" @click="removeTagFlag = false">取 消</div>
-        <div class="btn" @click="deleteById()">删 除</div>
+        <div class="btn" @click="deleteById()">确 认</div>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
+import {
+  getConsultById
+} from '@/apis/trademarkSales/consultMag';
   export default {
     data() {
       return {

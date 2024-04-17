@@ -5,11 +5,11 @@
         <div class="section-title" style="float: left;line-height: 34px;padding-right: 35px;">账号性质</div>
         <el-radio-group class="groupBox" style="float: left;" @change="onChangeAccountType" v-model="accountType"
           :disabled="radioDisabled">
-          <el-radio-button label="enterprise">企业账号</el-radio-button>
-          <el-radio-button label="personal">个人账号</el-radio-button>
+          <el-radio-button label="1">企业账号</el-radio-button>
+          <el-radio-button label="2">个人账号</el-radio-button>
         </el-radio-group>
       </div>
-      <div class="section" v-if="accountType == 'enterprise'">
+      <div class="section" v-if="accountType == '1'">
         <div class="section-title">企业信息</div>
         <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
           <el-row :gutter="20">
@@ -57,7 +57,7 @@
           </el-row>
         </el-form>
       </div>
-      <div class="section" v-if="accountType == 'personal'">
+      <div class="section" v-if="accountType == '2'">
         <div class="section-title">个人信息</div>
         <el-form :model="enterpriseForm" ref="personalInfo" :rules="rules" label-width="100px">
           <el-row :gutter="20">
@@ -103,7 +103,7 @@
         </el-form>
       </div>
       <div style="padding-bottom: 64px;">
-        <div class="section" v-if="accountType == 'enterprise'">
+        <div class="section" v-if="accountType == '1'">
           <div class="section-title">营业执照</div>
           <div style="width: 112px;">
             <div class="upload-box">
@@ -133,7 +133,7 @@
             </div>
           </div>
         </div>
-        <div class="section" v-if="accountType == 'personal'">
+        <div class="section" v-if="accountType == '2'">
           <div class="section-title">证照信息</div>
           <div class="fileItem">
             <div class="upload-box">
@@ -263,6 +263,10 @@
   import {
     zyImgUpload
   } from '@/apis/common/common';
+  import {
+    addSaleApplicant,
+    updateSaleApplicant
+  } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
     components: {
@@ -276,7 +280,7 @@
     },
     data() {
       return {
-        accountType: 'enterprise',
+        accountType: '1',
         enterpriseForm: {
           name: '',
           idNumber: '',
@@ -339,6 +343,7 @@
       if (this.checkRow) {
         this.radioDisabled = true
         this.enterpriseForm = this.checkRow
+        this.accountType = String(this.checkRow.type)
       }
     },
 
@@ -554,25 +559,54 @@
         this.$emit('closeDialog')
       },
       save() {
-        this.$refs['enterpriseInfo'].validate(async (valid) => {
-          if (valid) {
-            this.$refs['accountInfo'].validate(async (valid) => {
-              if (valid) {
-                if (this.radioDisabled) {
-                  this.updateSaleCustomer()
-                } else {
-                  this.addSaleCustomer()
-                }
-                this.$message.success('操作成功');
-                this.windowClose()
+        if (this.accountType == '1') {
+          this.$refs['enterpriseInfo'].validate(async (valid) => {
+            if (valid) {
+              if (this.radioDisabled) {
+                this.updateSaleApplicant()
               } else {
-                return false;
+                this.addSaleApplicant()
               }
-            });
-          } else {
-            return false;
+            } else {
+              return false;
+            }
+          });
+        }
+        if (this.accountType == '2') {
+          this.$refs['personalInfo'].validate(async (valid) => {
+            if (valid) {
+              if (this.radioDisabled) {
+                this.updateSaleApplicant()
+              } else {
+                this.addSaleApplicant()
+              }
+            } else {
+              return false;
+            }
+          });
+        }
+      },
+      async updateSaleApplicant() {
+        await updateSaleApplicant({
+          ...this.enterpriseForm,
+          type: this.accountType,
+        }).then(res => {
+          if (res.success) {
+            this.$message.success('操作成功');
+            this.windowClose()
           }
-        });
+        })
+      },
+      async addSaleApplicant() {
+        await addSaleApplicant({
+          ...this.enterpriseForm,
+          type: this.accountType
+        }).then(res => {
+          if (res.success) {
+            this.$message.success('操作成功');
+            this.windowClose()
+          }
+        })
       },
     },
   }
@@ -841,6 +875,10 @@
         padding: 8px 20px;
       }
     }
+  }
+
+  .el-radio-button__inner {
+    background: #ff7200;
   }
 </style>
 <style>

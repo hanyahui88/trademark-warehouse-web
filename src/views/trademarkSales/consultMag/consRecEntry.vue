@@ -632,7 +632,7 @@
     border-color: #ccc !important;
   }
   .is-disabled .el-checkbox__inner::after{
-    border-color: #fff;
+    border-color: #fff !important;
   }
 
   ::-webkit-scrollbar {

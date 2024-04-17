@@ -14,6 +14,12 @@ export const getDepartmentTree = (params) => {
   return request.post(prefix + '/department/getDepartmentTree', params);
 };
 
+//查询商标咨询详情
+//查询申请人列表-分页
+export const getConsultById = (params) => {
+  return request.post(prefix + '/consult/getConsultById', params);
+};
+
 // 客户列表
 //查询客户列表-分页
 export const getSaleCustomerPage = (params) => {

@@ -63,7 +63,7 @@
                   <div class="contactsInfo">
                     <div class="infoLine">
                       <div class="contactsInfo-title">联系人：</div>
-                      <div class="contactsInfo-content">{{ scope.row.contactName }}</div>
+                      <div class="contactsInfo-content">{{ scope.row.contactName?scope.row.contactName:scope.row.name }}</div>
                     </div>
                     <div class="infoLine">
                       <div class="contactsInfo-title">电话：</div>
@@ -76,7 +76,7 @@
                   </div>
                 </div>
                 <div class="custom-div" style="display: inline-block;text-decoration: underline;cursor: pointer;">
-                  {{ scope.row.contactName }}</div>
+                  {{ scope.row.contactName?scope.row.contactName:scope.row.name }}</div>
               </el-tooltip>
             </template>
           </el-table-column>
@@ -159,10 +159,10 @@
       edit(row) {
         this.checkRow = null
         if (row) {
-          this.dialogTitle = '编辑客户'
+          this.dialogTitle = '编辑申请人'
           this.checkRow = row
         } else {
-          this.dialogTitle = '新增客户'
+          this.dialogTitle = '新增申请人'
         }
         this.applicantWindowShow = true;
       },
@@ -171,7 +171,7 @@
         this.imgShow = true
       },
       closeDialog() {
-        this.customerWindowShow = false;
+        this.applicantWindowShow = false;
         this.getSaleApplicantPage()
       },
     }

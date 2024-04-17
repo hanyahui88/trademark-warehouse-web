@@ -208,6 +208,7 @@
       if (this.checkRow) {
         this.radioDisabled = true
         this.enterpriseForm = this.checkRow
+        this.accountType = String(this.checkRow.type)
       }
     },
 
@@ -247,8 +248,6 @@
                 } else {
                   this.addSaleCustomer()
                 }
-                this.$message.success('操作成功');
-                this.windowClose()
               } else {
                 return false;
               }
@@ -264,7 +263,8 @@
           type: this.accountType,
         }).then(res => {
           if (res.success) {
-            console.log(res);
+            this.$message.success('操作成功');
+            this.windowClose()
           }
         })
       },
@@ -274,7 +274,8 @@
           type: this.accountType
         }).then(res => {
           if (res.success) {
-            console.log(res);
+            this.$message.success('操作成功');
+            this.windowClose()
           }
         })
       },

@@ -103,12 +103,12 @@
         </el-form>
       </div>
       <div style="padding-bottom: 64px;">
-        <div class="section" v-if="accountType == '1'">
+        <div class="section" :key="imgKey" v-if="accountType == '1'">
           <div class="section-title">营业执照</div>
           <div style="width: 112px;">
             <div class="upload-box">
-              <el-upload v-show="!appEffect" ref="appEffect" action=""
-                :on-change="(file, fileList) => onUploadChange(file, fileList, 'appEffect')" :auto-upload="false"
+              <el-upload v-show="!applicantIdMap['11']" ref="11" action=""
+                :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照')" :auto-upload="false"
                 :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
                 <div class="upload-item">
                   <div class="upload-item-no">
@@ -117,28 +117,24 @@
                   </div>
                 </div>
               </el-upload>
-              <div class="upload-item upload-hover" v-show="appEffect">
-                <img class="file-img" :src="
-                    appEffect.indexOf('http://') > -1 ||
-                      appEffect.indexOf('https://') > -1
-                      ? appEffect
-                      : imgBaseUrl + appEffect
-                  " alt="" v-if="appEffect.indexOf('.pdf') == -1" />
+              <div class="upload-item upload-hover" v-show="applicantIdMap['11']">
+                <img class="file-img" :src="applicantIdMap['11']" alt=""
+                  v-if="applicantIdMap['11']&&(applicantIdMap['11'].indexOf('.pdf') == -1)" />
                 <img class="file-img" :src="pdf" alt="" v-else />
                 <div class="upload-hove-loading">
-                  <p @click="onPreview('appEffect')">查看大图</p>
-                  <p @click="againUpload('appEffect')">重新上传</p>
+                  <p @click="onPreview('11')">查看大图</p>
+                  <p @click="againUpload('11')">重新上传</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <div class="section" v-if="accountType == '2'">
+        <div class="section" v-if="imgKey&&accountType == '2'">
           <div class="section-title">证照信息</div>
           <div class="fileItem">
             <div class="upload-box">
-              <el-upload v-show="!appEffect" ref="appEffect" action=""
-                :on-change="(file, fileList) => onUploadChange(file, fileList, 'appEffect')" :auto-upload="false"
+              <el-upload v-if="!applicantIdMap['13']" ref="13" action=""
+                :on-change="(file, fileList) => onUploadChange(file, fileList, '身份证人像面')" :auto-upload="false"
                 :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
                 <div class="upload-item">
                   <div class="upload-item-no">
@@ -147,17 +143,13 @@
                   </div>
                 </div>
               </el-upload>
-              <div class="upload-item upload-hover" v-show="appEffect">
-                <img class="file-img" :src="
-                    appEffect.indexOf('http://') > -1 ||
-                      appEffect.indexOf('https://') > -1
-                      ? appEffect
-                      : imgBaseUrl + appEffect
-                  " alt="" v-if="appEffect.indexOf('.pdf') == -1" />
+              <div class="upload-item upload-hover" v-show="applicantIdMap['13']">
+                <img class="file-img" :src="applicantIdMap['13']" alt=""
+                  v-if="applicantIdMap['13']&&(applicantIdMap['13'].indexOf('.pdf') == -1)" />
                 <img class="file-img" :src="pdf" alt="" v-else />
                 <div class="upload-hove-loading">
-                  <p @click="onPreview('appEffect')">查看大图</p>
-                  <p @click="againUpload('appEffect')">重新上传</p>
+                  <p @click="onPreview('13')">查看大图</p>
+                  <p @click="againUpload('13')">重新上传</p>
                 </div>
               </div>
               <span class="fileFoot">人像面</span>
@@ -165,8 +157,8 @@
           </div>
           <div class="fileItem">
             <div class="upload-box">
-              <el-upload v-show="!appEffect" ref="appEffect" action=""
-                :on-change="(file, fileList) => onUploadChange(file, fileList, 'appEffect')" :auto-upload="false"
+              <el-upload v-show="!applicantIdMap['14']" ref="14" action=""
+                :on-change="(file, fileList) => onUploadChange(file, fileList, '身份证国徽面')" :auto-upload="false"
                 :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
                 <div class="upload-item">
                   <div class="upload-item-no">
@@ -175,17 +167,13 @@
                   </div>
                 </div>
               </el-upload>
-              <div class="upload-item upload-hover" v-show="appEffect">
-                <img class="file-img" :src="
-                    appEffect.indexOf('http://') > -1 ||
-                      appEffect.indexOf('https://') > -1
-                      ? appEffect
-                      : imgBaseUrl + appEffect
-                  " alt="" v-if="appEffect.indexOf('.pdf') == -1" />
+              <div class="upload-item upload-hover" v-show="applicantIdMap['14']">
+                <img class="file-img" :src="applicantIdMap['14']" alt=""
+                  v-if="applicantIdMap['14']&&(applicantIdMap['14'].indexOf('.pdf') == -1)" />
                 <img class="file-img" :src="pdf" alt="" v-else />
                 <div class="upload-hove-loading">
-                  <p @click="onPreview('appEffect')">查看大图</p>
-                  <p @click="againUpload('appEffect')">重新上传</p>
+                  <p @click="onPreview('14')">查看大图</p>
+                  <p @click="againUpload('14')">重新上传</p>
                 </div>
               </div>
               <span class="fileFoot">国徽面</span>
@@ -193,8 +181,8 @@
           </div>
           <div class="fileItem">
             <div class="upload-box">
-              <el-upload v-show="!appEffect" ref="appEffect" action=""
-                :on-change="(file, fileList) => onUploadChange(file, fileList, 'appEffect')" :auto-upload="false"
+              <el-upload v-show="!applicantIdMap['15']" ref="15" action=""
+                :on-change="(file, fileList) => onUploadChange(file, fileList, '身份证正反面')" :auto-upload="false"
                 :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
                 <div class="upload-item">
                   <div class="upload-item-no">
@@ -203,17 +191,13 @@
                   </div>
                 </div>
               </el-upload>
-              <div class="upload-item upload-hover" v-show="appEffect">
-                <img class="file-img" :src="
-                    appEffect.indexOf('http://') > -1 ||
-                      appEffect.indexOf('https://') > -1
-                      ? appEffect
-                      : imgBaseUrl + appEffect
-                  " alt="" v-if="appEffect.indexOf('.pdf') == -1" />
+              <div class="upload-item upload-hover" v-show="applicantIdMap['15']">
+                <img class="file-img" :src="applicantIdMap['15']" alt=""
+                  v-if="applicantIdMap['15']&&(applicantIdMap['15'].indexOf('.pdf') == -1)" />
                 <img class="file-img" :src="pdf" alt="" v-else />
                 <div class="upload-hove-loading">
-                  <p @click="onPreview('appEffect')">查看大图</p>
-                  <p @click="againUpload('appEffect')">重新上传</p>
+                  <p @click="onPreview('15')">查看大图</p>
+                  <p @click="againUpload('15')">重新上传</p>
                 </div>
               </div>
               <span class="fileFoot">正反面</span>
@@ -221,8 +205,8 @@
           </div>
           <div class="fileItem">
             <div class="upload-box">
-              <el-upload v-show="!appEffect" ref="appEffect" action=""
-                :on-change="(file, fileList) => onUploadChange(file, fileList, 'appEffect')" :auto-upload="false"
+              <el-upload v-show="!applicantIdMap['12']" ref="12" action=""
+                :on-change="(file, fileList) => onUploadChange(file, fileList, '个体户执照')" :auto-upload="false"
                 :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
                 <div class="upload-item">
                   <div class="upload-item-no">
@@ -231,17 +215,13 @@
                   </div>
                 </div>
               </el-upload>
-              <div class="upload-item upload-hover" v-show="appEffect">
-                <img class="file-img" :src="
-                    appEffect.indexOf('http://') > -1 ||
-                      appEffect.indexOf('https://') > -1
-                      ? appEffect
-                      : imgBaseUrl + appEffect
-                  " alt="" v-if="appEffect.indexOf('.pdf') == -1" />
+              <div class="upload-item upload-hover" v-show="applicantIdMap['12']">
+                <img class="file-img" :src="applicantIdMap['12']" alt=""
+                  v-if="applicantIdMap['12']&&(applicantIdMap['12'].indexOf('.pdf') == -1)" />
                 <img class="file-img" :src="pdf" alt="" v-else />
                 <div class="upload-hove-loading">
-                  <p @click="onPreview('appEffect')">查看大图</p>
-                  <p @click="againUpload('appEffect')">重新上传</p>
+                  <p @click="onPreview('12')">查看大图</p>
+                  <p @click="againUpload('12')">重新上传</p>
                 </div>
               </div>
               <span class="fileFoot">个体户执照</span>
@@ -258,6 +238,7 @@
 </template>
 
 <script>
+  import pdf from "@/assets/images/common/icon-pdf.png";
   import _validate from "@/utils/js/validate.js";
   import AreaSelect from '@/components/area-select.vue';
   import {
@@ -267,6 +248,9 @@
     addSaleApplicant,
     updateSaleApplicant
   } from '@/apis/trademarkSales/consultMag';
+  import {
+    mapState
+  } from 'vuex';
   export default {
     name: '',
     components: {
@@ -280,6 +264,8 @@
     },
     data() {
       return {
+        imgKey: 1,
+        pdf: pdf,
         accountType: '1',
         enterpriseForm: {
           name: '',
@@ -293,9 +279,9 @@
           bankCardNo: '',
           postalCode: '',
         },
+        applicantIdMap: {},
         isDisabled: false,
         radioDisabled: false,
-        // appEffect: 'http://other.quandashi.com/zhongyuan/apply_effect/74800057/0/74800057.png',
         appEffect: '',
         rules: {
           name: [{
@@ -336,13 +322,22 @@
         },
       };
     },
-    computed: {},
+    computed: {
+      ...mapState("userInfo", {
+        userInfo: state => state.warehouseLoginInfoOffice,
+      }),
+    },
     watch: {},
     created() {},
     mounted() {
       if (this.checkRow) {
         this.radioDisabled = true
         this.enterpriseForm = this.checkRow
+        if (this.enterpriseForm.attachmentList) {
+          this.enterpriseForm.attachmentList.forEach(element => {
+            this.applicantIdMap[element.type] = element.url
+          });
+        }
         this.accountType = String(this.checkRow.type)
       }
     },
@@ -368,24 +363,14 @@
         }
       },
       getDefaultVal() {
-        // return `${this.buyerInfo.provName}${this.sellerInfo.cityName}${this.sellerInfo.areaName}`;
+        return `${this.enterpriseForm.province}${this.enterpriseForm.city}${this.enterpriseForm.area}`;
       },
       // 省市区三级联动后的方法
       getChangArea(area, postCode, person) {
-        console.log(area);
-        // this.zr_province_id = area.prov || '';
-        // this.zr_city_id = area.city || '';
-        // this.zr_area_id = area.area || '';
-        // this.zr_province = area.provStr || '';
-        // this.zr_city = area.cityStr || '';
-        // this.zr_area = area.areaStr || '';
-        // if (postCode != '' && person !== 'apply') {
-        //   this.tempAddress = area;
-        // } else {
-        //   this.applyAddress = area;
-        // }
-        this.zr_post_code = postCode;
-        // this.zr_pca = `${area.provStr}${area.cityStr}`;
+        this.enterpriseForm.area = area.areaStr;
+        this.enterpriseForm.city = area.cityStr;
+        this.enterpriseForm.province = area.provStr;
+        this.enterpriseForm.postalCode = postCode;
       },
       // 上传限制PDF JPG 2
       beforeAvatarPJUpload(file) {
@@ -395,87 +380,84 @@
         }
         const isLt2M = file.size / 1024 / 1024 < 2;
         return new Promise((resolve, reject) => {
-          // if (!isPDF) {
-          //   this.$message.error("上传文件只能是 PDF或JPG 格式!");
-          //   reject();
-          // } else if (!isLt2M) {
-          //   this.$message.error("上传文件大小不能超过 2MB!");
-          //   reject();
-          // } else {
-          //   resolve();
-          // }
           resolve();
         });
       },
       handleFileUrl(file, name) {
         let url = 'zhongyuan/';
+        let date = new Date()
+        let batchNumber = this.userInfo.userId.slice(-6) + date.getFullYear() + date.getMonth() + date.getDate() + date
+          .getHours() + date.getMinutes() +
+          date.getSeconds();
         let fMap = new Map([
-          ['appEffect', 'apply_effect/'],
-          ['designSketch', 'logo_effect/'],
-          ['eCert', 'electronic_certificate/'],
-          ['pCert', 'paper_certificate/'],
+          ['营业执照', '11'],
+          ['个体户执照', '12'],
+          ['身份证人像面', '13'],
+          ['身份证国徽面', '14'],
+          ['身份证正反面', '15'],
         ]);
-        url = url + fMap.get(name) + this.detailObj.regNo + "/" + this.detailObj.intCls + '/' + file.name;
-        console.log(url);
+        url = url + fMap.get(name) + '/' + batchNumber + "/" + file.name;
         return url;
       },
       // 上传成功回调PDF
       handleAvatarSuccessPDF(res, file, name, obj) {
         let self = this;
         if (res.code == 9091 && res.subCode == 10002) {
+          let params = {
+            url: res.data,
+          }
           if (!_validate.checkListEmpty(res.data)) {
-            let params = {
-              attachmentUrl: res.data,
-            }
             switch (name) {
-              case 'eCert':
-                self.eCert = res.data;
-                params['attachmentType'] = 5;
-                params['attachmentName'] = '电子版注册证';
-                if (self.applicantIdMap['eCert']) {
-                  params['idStr'] = self.applicantIdMap['eCert'];
-                }
-                this.save(params)
+              case '营业执照':
+                params['type'] = 11;
+                this.applicantIdMap['11'] = res.data
                 break;
-              case 'pCert':
-                self.pCert = res.data;
-                params['attachmentType'] = 6;
-                params['attachmentName'] = '纸质版注册证';
-                if (self.applicantIdMap['pCert']) {
-                  params['idStr'] = self.applicantIdMap['pCert'];
-                }
-                this.save(params)
+              case '身份证人像面':
+                params['type'] = 13;
+                this.applicantIdMap['13'] = res.data
                 break;
-              case 'designSketch':
-                self.designSketch = res.data;
-                params['attachmentType'] = 2;
-                params['attachmentName'] = '图样效果图';
-                if (self.applicantIdMap['designSketch']) {
-                  params['idStr'] = self.applicantIdMap['designSketch'];
-                }
-                this.save(params)
+              case '身份证国徽面':
+                params['type'] = 14;
+                this.applicantIdMap['14'] = res.data
                 break;
-              case 'appEffect':
-                self.appEffect = res.data;
-                params['attachmentType'] = 1;
-                params['attachmentName'] = '应用效果图';
-                if (self.applicantIdMap['appEffect']) {
-                  params['idStr'] = self.applicantIdMap['appEffect'];
-                }
-                this.save(params)
+              case '身份证正反面':
+                params['type'] = 15;
+                this.applicantIdMap['15'] = res.data
+                break;
+              case '个体户执照':
+                params['type'] = 12;
+                this.applicantIdMap['12'] = res.data
                 break;
               default:
                 break;
             }
-            this.applicantData[name] = res.data;
+            if (this.enterpriseForm.attachmentList) {
+              let pushFlag = 0
+              this.enterpriseForm.attachmentList.forEach(element => {
+                if (element.type == params.type) {
+                  element.url = params.url;
+                  element.type = params.type;
+                  delete element.idStr
+                } else {
+                  if (pushFlag == 0) {
+                    pushFlag++
+                    this.enterpriseForm.attachmentList.push(params)
+                  }
+                }
+              });
+            } else {
+              this.enterpriseForm['attachmentList'] = [params];
+            }
+            this.imgKey++
+            // this.applicantData[name] = res.data;
           }
         } else {
           self.$message.warning(res.subMessage);
         }
         setTimeout(() => {
-          this.getOperateLoglist();
+          // this.getOperateLoglist();
         }, 5000);
-        self.$refs[name].clearFiles();
+        // self.$refs[name].clearFiles();
       },
       async onUploadChange(file, fileList, name) {
         console.log(name);
@@ -503,12 +485,23 @@
       onPreview(name) {
         let self = this;
         if (!_validate.checkEmpty(name)) {
-          let url =
-            self.applicantData[name].indexOf("http://") > -1 ||
-            self.applicantData[name].indexOf("https://") > -1 ?
-            self.applicantData[name] :
-            self.imgBaseUrl + self.applicantData[name];
-          window.open(url, "_blank");
+          let url = self.applicantIdMap[name]
+          if (url.indexOf('.pdf') == -1) {
+            window.open(url, "_blank");
+          } else {
+            fetch(url)
+              .then(response => response.blob()) // 获取Blob对象
+              .then(blob => {
+                const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
+                const link = document.createElement('a'); // 创建a标签
+                link.href = objectUrl;
+                link.download = '证照信息'; // 设置下载的文件名
+                document.body.appendChild(link); // 将a标签添加到DOM中
+                link.click(); // 触发点击事件，开始下载
+                document.body.removeChild(link); // 下载完成后移除a标签
+              })
+              .catch(error => console.error(error));
+          }
         } else {
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }

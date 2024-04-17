@@ -51,7 +51,8 @@
               <div style="display: flex;">
                 <div v-for="(item, index) in scope.row.attachmentList" :key="index" @click="watchThis(item.url)"
                   class="imgbox">
-                  <img :src="item.url" alt="" />
+                  <img v-if="item.url.indexOf('.pdf') == -1" :src="item.url" alt="" />
+                  <img v-else :src="pdf" alt="" />
                 </div>
               </div>
             </template>
@@ -63,7 +64,8 @@
                   <div class="contactsInfo">
                     <div class="infoLine">
                       <div class="contactsInfo-title">联系人：</div>
-                      <div class="contactsInfo-content">{{ scope.row.contactName?scope.row.contactName:scope.row.name }}</div>
+                      <div class="contactsInfo-content">{{ scope.row.contactName?scope.row.contactName:scope.row.name }}
+                      </div>
                     </div>
                     <div class="infoLine">
                       <div class="contactsInfo-title">电话：</div>
@@ -107,7 +109,7 @@
 </template>
 
 <script>
-  import base from '@/utils/js/base';
+  import pdf from "@/assets/images/common/icon-pdf.png";
   import applicantWindow from './applicantWindow.vue';
   import {
     getSaleApplicantPage
@@ -115,6 +117,7 @@
   export default {
     data() {
       return {
+        pdf: pdf,
         input1: '',
         nature: "",
         applicantWindowShow: false,
@@ -125,7 +128,7 @@
         dialogTitle: '',
         imgShow: false,
         checkRow: null,
-        pageTotal:0,
+        pageTotal: 0,
       };
     },
     mounted() {
@@ -167,8 +170,23 @@
         this.applicantWindowShow = true;
       },
       watchThis(url) {
-        this.watchUrl = url
-        this.imgShow = true
+        if (url.indexOf('.pdf') == -1) {
+          this.watchUrl = url
+          this.imgShow = true
+        } else {
+          fetch(url)
+            .then(response => response.blob()) // 获取Blob对象
+            .then(blob => {
+              const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
+              const link = document.createElement('a'); // 创建a标签
+              link.href = objectUrl;
+              link.download = '证照信息'; // 设置下载的文件名
+              document.body.appendChild(link); // 将a标签添加到DOM中
+              link.click(); // 触发点击事件，开始下载
+              document.body.removeChild(link); // 下载完成后移除a标签
+            })
+            .catch(error => console.error(error));
+        }
       },
       closeDialog() {
         this.applicantWindowShow = false;

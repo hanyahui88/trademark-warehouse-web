@@ -1,6 +1,6 @@
 <template>
   <el-dialog v-loading="loading" v-dialogDrag :visible.sync="showRemark" width="860px" top="10vh"
-    title="批量导出咨询记录" :show-close="true" :append-to-body="false"
+    title="跟进反馈" :show-close="true" :append-to-body="false"
     :close-on-click-modal="false" class="dialogWrapper" @close="handleCloseDialog">
     <div class="dialogContent">
       <div class="feedbackInfo">
@@ -387,7 +387,8 @@ export default {
           margin-right: 10px;
           .suffixP{
             position: relative;
-            top: 8px;
+            top: 7px;
+            font-size: 11px
           }
         }
       }

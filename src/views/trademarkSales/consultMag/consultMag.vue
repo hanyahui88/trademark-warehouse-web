@@ -171,7 +171,7 @@
                 <p>{{ scope.row.intCls }} 类</p>
               </template>
             </el-table-column>
-            <el-table-column prop="consultInfo" label="咨询方" min-width="20%">
+            <el-table-column prop="consultInfo" label="咨询公司" min-width="16%">
               <template slot-scope="scope">
                 <div class="consultInfo">
                   <div class="ellipsis" :title="scope.row.consultCompany">{{ scope.row.consultCompany }}</div>
@@ -205,13 +205,13 @@
                 <span>{{ scope.row.propertyName ? scope.row.propertyName : '--' }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="consultStageName" label="咨询阶段" min-width="8%">
+            <el-table-column prop="consultStageName" label="咨询阶段" min-width="9%">
               <template slot-scope="scope">
                 <span>{{ scope.row.consultStageName }}</span>
                 <span v-if="scope.row.consultDay > 0"> - {{ scope.row.consultDay }} 天</span>
               </template>
             </el-table-column>
-            <el-table-column prop="offerPrice" label="报价(元)" min-width="8%">
+            <el-table-column prop="offerPrice" label="报价(元)" min-width="10%">
               <template slot-scope="scope">
                 <span>{{ scope.row.offerPrice ? '￥' +scope.row.offerPrice : '--' }}</span>
               </template>
@@ -221,7 +221,11 @@
                 <span>{{ scope.row.buyIdeaName ? scope.row.buyIdeaName : '--' }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="userName" label="业务员" min-width="8%"></el-table-column>
+            <el-table-column prop="userName" label="业务员" min-width="8%">
+              <template slot-scope="scope">
+                <p class="ellipsis" :title="scope.row.userName">{{ scope.row.userName }}</p>
+              </template>
+            </el-table-column>
             <el-table-column prop="brandInfo" label="最新跟进" min-width="12%">
               <template slot-scope="scope">
                 <template v-if="scope.row.followPlanList.length == 0 && scope.row.followFeedbackList.length == 0">--</template>
@@ -232,22 +236,22 @@
                         <div class="consultPlanTitle">最新跟进：</div>
                         <div class="consultPlanItem" v-if="scope.row.followPlanList && scope.row.followPlanList.length > 0">
                           <div class="plWra">计划</div>
-                          <div class="followTime">{{ scope.row.followPlanList[0].followTime }}</div>
+                          <div class="followTime">{{ scope.row.followPlanList[0].followTime.split(' ')[0] }}</div>
                           <div class="spe">
                             <div class="cir"></div>
                             <div class="vLine"></div>
                           </div>
-                          <div class="followContent">{{ scope.row.followPlanList[0].followContent }}</div>
+                          <div class="followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
                         </div>
                         <template v-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0">
                           <div class="consultPlanItem" v-for="(item, index) in scope.row.followFeedbackList.slice(0, 3)" :key="index">
                             <div class="plWraEmp">&nbsp;&nbsp;</div>
-                            <div class="followTime">{{ item.followTime }}</div>
+                            <div class="followTime">{{ item.followTime.split(' ')[0] }}</div>
                             <div class="spe">
                               <div class="cir"></div>
                               <div class="vLine"></div>
                             </div>
-                            <div class="followContent">{{ item.followContent }}</div>
+                            <div class="followContent" :title="item.followContent">{{ item.followContent }}</div>
                           </div>
                         </template>
                       </div>
@@ -255,14 +259,14 @@
                     <div v-if="scope.row.followPlanList && scope.row.followPlanList.length > 0" class="custom-div consultPlan">
                       <div class="pl">
                         <div class="line1">[计划]</div>
-                        <div class="line1 ellipsis" :title="scope.row.followPlanList[0].followTime">{{ scope.row.followPlanList[0].followTime }}</div>
+                        <div class="line1 ellipsis" :title="scope.row.followPlanList[0].followTime.split(' ')[0]">{{ scope.row.followPlanList[0].followTime.split(' ')[0] }}</div>
                         <div class="line2 ellipsis" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
                       </div>
                       <div class="consultPlanMore"></div>
                     </div>
                     <div v-else-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0" class="custom-div consultPlan">
                       <div class="pr">
-                        <div class="line1 ellipsis" :title="scope.row.followFeedbackList[0].followTime">{{ scope.row.followFeedbackList[0].followTime }}</div>
+                        <div class="line1 ellipsis" :title="scope.row.followFeedbackList[0].followTime.split(' ')[0]">{{ scope.row.followFeedbackList[0].followTime.split(' ')[0] }}</div>
                         <div class="line2 ellipsis" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent }}</div>
                       </div>
                       <div class="consultPlanMore"></div>
@@ -406,23 +410,23 @@
                   <span>{{ scope.row.propertyName ? scope.row.propertyName : '--' }}</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="consultStageName" label="咨询阶段" min-width="8%">
+              <el-table-column prop="consultStageName" label="咨询阶段" min-width="9%">
                 <template slot-scope="scope">
                   <span>{{ scope.row.consultStageName }}</span>
                   <span v-if="scope.row.consultDay > 0"> - {{ scope.row.consultDay }} 天</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="offerPrice" label="报价(元)" min-width="8%">
+              <el-table-column prop="offerPrice" label="报价(元)" min-width="10%">
                 <template slot-scope="scope">
                   <span>{{ scope.row.offerPrice ? '￥' +scope.row.offerPrice : '--' }}</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="buyIdeaName" label="购买意向" min-width="8%">
+              <el-table-column prop="buyIdeaName" label="购买意向" min-width="10%">
                 <template slot-scope="scope">
                   <span>{{ scope.row.buyIdeaName ? scope.row.buyIdeaName : '--' }}</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="brandInfo" label="最新跟进" min-width="18%">
+              <el-table-column prop="brandInfo" label="最新跟进" min-width="16%">
                 <template slot-scope="scope">
                   <template v-if="scope.row.followPlanList.length == 0 && scope.row.followFeedbackList.length == 0">--</template>
                   <div v-else class="flex">
@@ -432,22 +436,22 @@
                           <div class="consultPlanTitle">最新跟进：</div>
                           <div class="consultPlanItem" v-if="scope.row.followPlanList && scope.row.followPlanList.length > 0">
                             <div class="plWra">计划</div>
-                            <div class="followTime">{{ scope.row.followPlanList[0].followTime }}</div>
+                            <div class="followTime">{{ scope.row.followPlanList[0].followTime.split(' ')[0] }}</div>
                             <div class="spe">
                               <div class="cir"></div>
                               <div class="vLine"></div>
                             </div>
-                            <div class="followContent">{{ scope.row.followPlanList[0].followContent }}</div>
+                            <div class="followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
                           </div>
                           <template v-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0">
                             <div class="consultPlanItem" v-for="(item, index) in scope.row.followFeedbackList.slice(0, 3)" :key="index">
                               <div class="plWraEmp">&nbsp;&nbsp;</div>
-                              <div class="followTime">{{ item.followTime }}</div>
+                              <div class="followTime">{{ item.followTime.split(' ')[0] }}</div>
                               <div class="spe">
                                 <div class="cir"></div>
                                 <div class="vLine"></div>
                               </div>
-                              <div class="followContent">{{ item.followContent }}</div>
+                              <div class="followContent" :title="item.followContent">{{ item.followContent }}</div>
                             </div>
                           </template>
                         </div>
@@ -455,14 +459,14 @@
                       <div v-if="scope.row.followPlanList && scope.row.followPlanList.length > 0" class="custom-div consultPlan">
                         <div class="pl">
                           <div class="line1">[计划]</div>
-                          <div class="line1 ellipsis" :title="scope.row.followPlanList[0].followTime">{{ scope.row.followPlanList[0].followTime }}</div>
+                          <div class="line1 ellipsis" :title="scope.row.followPlanList[0].followTime.split(' ')[0]">{{ scope.row.followPlanList[0].followTime.split(' ')[0] }}</div>
                           <div class="line2 ellipsis" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
                         </div>
                         <div class="consultPlanMore"></div>
                       </div>
                       <div v-else-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0" class="custom-div consultPlan">
                         <div class="pr">
-                          <div class="line1 ellipsis" :title="scope.row.followFeedbackList[0].followTime">{{ scope.row.followFeedbackList[0].followTime }}</div>
+                          <div class="line1 ellipsis" :title="scope.row.followFeedbackList[0].followTime.split(' ')[0]">{{ scope.row.followFeedbackList[0].followTime.split(' ')[0] }}</div>
                           <div class="line2 ellipsis" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent }}</div>
                         </div>
                         <div class="consultPlanMore"></div>
@@ -509,7 +513,7 @@
                   <p class="ellipsis" :title="scope.row.intClsName">{{ scope.row.intClsName }} </p>
                 </template>
               </el-table-column>
-              <el-table-column prop="consultInfo" label="咨询方" min-width="20%">
+              <el-table-column prop="consultInfo" label="咨询公司" min-width="16%">
                 <template slot-scope="scope">
                   <div class="consultInfo">
                     <div class="ellipsis" :title="scope.row.consultCompany">{{ scope.row.consultCompany }}</div>
@@ -538,18 +542,18 @@
                   </div>
                 </template>
               </el-table-column>
-              <el-table-column prop="consultStageName" label="咨询阶段" min-width="8%">
+              <el-table-column prop="consultStageName" label="咨询阶段" min-width="9%">
                 <template slot-scope="scope">
                   <span>{{ scope.row.consultStageName }}</span>
                   <span v-if="scope.row.consultDay > 0"> - {{ scope.row.consultDay }} 天</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="offerPrice" label="报价(元)" min-width="8%">
+              <el-table-column prop="offerPrice" label="报价(元)" min-width="10%">
                 <template slot-scope="scope">
                   <span>{{ scope.row.offerPrice ? '￥' +scope.row.offerPrice : '--' }}</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="sellPrice" label="定价(元)" min-width="8%">
+              <el-table-column prop="sellPrice" label="定价(元)" min-width="10%">
                 <template slot-scope="scope">
                   <span>{{ scope.row.sellPrice ? '￥' +scope.row.sellPrice : '--' }}</span>
                 </template>
@@ -569,22 +573,22 @@
                           <div class="consultPlanTitle">最新跟进：</div>
                           <div class="consultPlanItem" v-if="scope.row.followPlanList && scope.row.followPlanList.length > 0">
                             <div class="plWra">计划</div>
-                            <div class="followTime">{{ scope.row.followPlanList[0].followTime }}</div>
+                            <div class="followTime">{{ scope.row.followPlanList[0].followTime.split(' ')[0] }}</div>
                             <div class="spe">
                               <div class="cir"></div>
                               <div class="vLine"></div>
                             </div>
-                            <div class="followContent">{{ scope.row.followPlanList[0].followContent }}</div>
+                            <div class="followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
                           </div>
                           <template v-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0">
                             <div class="consultPlanItem" v-for="(item, index) in scope.row.followFeedbackList.slice(0, 3)" :key="index">
                               <div class="plWraEmp">&nbsp;&nbsp;</div>
-                              <div class="followTime">{{ item.followTime }}</div>
+                              <div class="followTime">{{ item.followTime.split(' ')[0] }}</div>
                               <div class="spe">
                                 <div class="cir"></div>
                                 <div class="vLine"></div>
                               </div>
-                              <div class="followContent">{{ item.followContent }}</div>
+                              <div class="followContent" :title="item.followContent">{{ item.followContent }}</div>
                             </div>
                           </template>
                         </div>
@@ -592,14 +596,14 @@
                       <div v-if="scope.row.followPlanList && scope.row.followPlanList.length > 0" class="custom-div consultPlan">
                         <div class="pl">
                           <div class="line1">[计划]</div>
-                          <div class="line1 ellipsis" :title="scope.row.followPlanList[0].followTime">{{ scope.row.followPlanList[0].followTime }}</div>
+                          <div class="line1 ellipsis" :title="scope.row.followPlanList[0].followTime.split(' ')[0]">{{ scope.row.followPlanList[0].followTime.split(' ')[0] }}</div>
                           <div class="line2 ellipsis" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
                         </div>
                         <div class="consultPlanMore"></div>
                       </div>
                       <div v-else-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0" class="custom-div consultPlan">
                         <div class="pr">
-                          <div class="line1 ellipsis" :title="scope.row.followFeedbackList[0].followTime">{{ scope.row.followFeedbackList[0].followTime }}</div>
+                          <div class="line1 ellipsis" :title="scope.row.followFeedbackList[0].followTime.split(' ')[0]">{{ scope.row.followFeedbackList[0].followTime.split(' ')[0] }}</div>
                           <div class="line2 ellipsis" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent }}</div>
                         </div>
                         <div class="consultPlanMore"></div>
@@ -819,7 +823,8 @@ export default {
     this.getDepartmentList();
     this.checkedConditionObj.businessId = this.warehouseLoginInfoOffice.userId
     this.getSalesmanList();
-    this.getDgjTotal();
+    // TODO 
+    // this.getDgjTotal();
     this.getAllList();
     this.$nextTick(()=>{
       this.setTableHeight('init');
@@ -1925,8 +1930,8 @@ export default {
             background-color: #ffffff;
           }
           .el-table__body-wrapper::-webkit-scrollbar {
-            width: 10px;
-            height: 10px;
+            width: 5px;
+            height: 5px;
           }
           .el-table__body-wrapper::-webkit-scrollbar-thumb {
             background-color: #E5E5E5;
@@ -2236,8 +2241,8 @@ export default {
               background-color: #ffffff;
             }
             .el-table__body-wrapper::-webkit-scrollbar {
-              width: 10px;
-              height: 10px;
+              width: 5px;
+              height: 5px;
             }
             .el-table__body-wrapper::-webkit-scrollbar-thumb {
               background-color: #E5E5E5;
@@ -2466,6 +2471,8 @@ export default {
     }
     .consultPlanItem{
       display: flex;
+      line-height: 18px;
+      max-height: 36px;
       .plWra{
         width: 34px;
         height: 18px;
@@ -2493,7 +2500,7 @@ export default {
       .spe{
         width: 20px;
         position: relative;
-        padding-top: 7px;
+        padding-top: 5px;
         .cir{
           width: 7px;
           height: 7px;
@@ -2510,7 +2517,7 @@ export default {
       }
       .followContent{
         flex: 1;
-        height: 18px;
+        // height: 18px;
         line-height: 18px;
         font-family: MicrosoftYaHei;
         font-size: 12px;
@@ -2518,6 +2525,11 @@ export default {
         line-height: 18px;
         text-align: left;
         font-style: normal;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2; /* 控制显示行数 */
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
     }
   }

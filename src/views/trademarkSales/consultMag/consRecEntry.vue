@@ -58,7 +58,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="销售员" prop="userName">
-              {{ form.userName }}
+              <span style="font-size: 13px;">{{ form.userName }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -182,6 +182,7 @@
 
 <script>
   import store from "@/store/index";
+  import Vue from 'vue'
   import {
     mapState
   } from 'vuex';
@@ -369,6 +370,7 @@
         this.selectedBrand.forEach(element => {
           this.selectBrandList.forEach(elem => {
             if (element == elem.idStr) {
+              Vue.set(elem, 'consultationStage', '1');
               this.tableData.push(elem)
             }
           });

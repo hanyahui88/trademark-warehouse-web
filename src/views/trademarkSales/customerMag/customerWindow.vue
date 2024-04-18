@@ -31,7 +31,7 @@
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="税号" prop="idNumber">
-                <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的身份证号" maxlength="18"></el-input>
+                <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的企业税号" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">

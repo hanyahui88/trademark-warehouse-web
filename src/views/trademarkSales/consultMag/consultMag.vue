@@ -2611,7 +2611,7 @@ export default {
 .el-tooltip__popper .popper__arrow{
   border-width: 0 !important;
 }
-.el-dialog__body {
+.consRecEntryShow .el-dialog__body {
   padding: 0;
 }
 .consRecEntryShow .el-dialog{

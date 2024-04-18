@@ -58,8 +58,9 @@
     </div>
 
     <div class="section bottom">
-      <el-button @click="windowClose">返 回</el-button>
-      <el-button class="deleteBut" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_cancel')" @click="deleteInfo()">取消预留</el-button>
+      <el-button @click="windowClose">返回</el-button>
+      <el-button class="cancelReseBut" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_cancel')"
+        @click="cancelReseInfo()">取消预留</el-button>
     </div>
 
     <!-- 删除员工 -->
@@ -68,12 +69,12 @@
         <img src="@/assets/images/common/warning.png" alt="" />
         <div>
           <div class="title">操作提醒</div>
-          <div class="text">此操作将取消预留当前所选的咨询记录，确认取消？</div>
+          <div class="text">此操作将取消预留当前所选的咨询记录，确认取消预留？</div>
         </div>
       </div>
       <div class="btn-wrapper">
         <div class="btn cancel" @click="removeTagFlag = false">取 消</div>
-        <div class="btn" @click="deleteById()">确 认</div>
+        <div class="btn" @click="cancelReseById()">确 认</div>
       </div>
     </el-dialog>
   </div>
@@ -81,7 +82,8 @@
 
 <script>
   import {
-    getConsultById
+    getConsultById,
+    cancelReservation
   } from '@/apis/trademarkSales/consultMag';
   import {
     mapState
@@ -91,10 +93,10 @@
       return {
         detailData: {},
         removeTagFlag: false,
-        homeLoading:true,
+        homeLoading: true,
       };
     },
-  created () {
+    created() {
       this.getConsultById()
     },
     computed: {
@@ -103,7 +105,7 @@
       }),
     },
     methods: {
-      async getConsultById () {
+      async getConsultById() {
         this.homeLoading = true
         await getConsultById({
           idStr: this.$route.query.idStr,
@@ -115,13 +117,27 @@
           }
         })
       },
-      windowClose() {},
-      deleteInfo() {
+      windowClose() {
+        this.$router.go(-1)
+      },
+      cancelReseInfo() {
         this.removeTagFlag = true
       },
-      async deleteById() {
-        this.removeTagFlag = false
-      }
+      async cancelReseById() {
+        this.cancelReservation()
+      },
+      async cancelReservation() {
+        await cancelReservation({
+          idStr: this.$route.query.idStr,
+          batchNo: this.$route.query.batchNo
+        }).then(res => {
+          if (res.success) {
+            this.removeTagFlag = false
+            this.$message.success('取消预留成功')
+            this.$router.go(0)
+          }
+        })
+      },
     },
   };
 </script>
@@ -256,14 +272,14 @@
       padding: 8px 20px;
     }
 
-    .deleteBut {
+    .cancelReseBut {
       width: 120px;
       height: 32px;
       background: #FF6655;
       color: #fff;
     }
 
-    .deleteBut:hover {
+    .cancelReseBut:hover {
       opacity: 0.8;
     }
   }

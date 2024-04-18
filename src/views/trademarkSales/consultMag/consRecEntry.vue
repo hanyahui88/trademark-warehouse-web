@@ -59,7 +59,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="咨询时间" prop="consultTime">
-              <el-date-picker v-model="form.consultTime" type="date" placeholder="选择日期" value-format="yyyy-MM-dd">
+              <el-date-picker v-model="form.consultTime" type="date" placeholder="选择日期" value-format="yyyy-MM-dd hh:mm:ss" format="yyyy-MM-dd hh:mm:ss">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -106,8 +106,8 @@
           </div>
         </el-popover>
       </div>
-      <el-table :data="tableData" empty-text="暂无商标信息">
-        <el-table-column align="center" prop="tmName" label="商标名称"></el-table-column>
+      <el-table :data="tableData" empty-text="暂无商标信息" max-height="300">
+        <el-table-column align="left" prop="tmName" label="商标名称"></el-table-column>
         <el-table-column align="center" prop="intClsName" label="商标类别"></el-table-column>
         <el-table-column align="center" prop="regNo" label="申请号"></el-table-column>
         <el-table-column align="center" prop="sellPrice" label="定价(元)"></el-table-column>
@@ -158,7 +158,7 @@
       <div class="section-title">跟进计划</div>
       <el-form :model="form" ref="followForm" :rules="rules" label-width="100px">
         <el-form-item label="跟进日期" prop="followTime">
-          <el-date-picker class="followUpDate" v-model="form.followTime" value-format="yyyy-MM-dd" type="date"
+          <el-date-picker class="followUpDate" v-model="form.followTime" value-format="yyyy-MM-dd hh:mm:ss" format="yyyy-MM-dd hh:mm:ss" type="date"
             placeholder="选择日期">
           </el-date-picker>
         </el-form-item>
@@ -408,6 +408,7 @@
   #consRecEntry {
     background: #f5f5f5;
     padding: 10px;
+    overflow-y: auto;
   }
 
   .section {

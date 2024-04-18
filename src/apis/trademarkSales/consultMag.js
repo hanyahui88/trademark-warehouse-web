@@ -42,6 +42,10 @@ export const addConsult = (params) => {
 export const followUpFeedback = (params) => {
   return request.post(prefix + '/consult/followUpFeedback', params);
 };
+// 取消预留
+export const cancelReservation = (params) => {
+  return request.post(prefix + '/consult/cancelReservation', params);
+};
 
 
 // 客户列表

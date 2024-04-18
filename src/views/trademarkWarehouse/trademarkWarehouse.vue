@@ -1237,9 +1237,6 @@ let CHECKED_CON_MAP = new Map();
             that.homePagination.total = res.data.total;
           }
         })
-        setTimeout(() => {
-          this.homeLoading = false;
-        }, 1000);
       },
       getWarehouseFieldCountFn(){
         var that = this;

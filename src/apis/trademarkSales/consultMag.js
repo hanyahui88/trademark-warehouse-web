@@ -53,6 +53,10 @@ export const addSaleCustomer = (params) => {
 export const updateSaleCustomer = (params) => {
   return request.post(prefix + '/saleCustomer/updateSaleCustomer', params);
 };
+//根据名称查询标签
+export const getLabelListByName = (params) => {
+  return request.post(prefix + '/saleCustomer/getLabelListByName', params);
+};
 
 // 申请人列表
 //查询申请人列表-分页

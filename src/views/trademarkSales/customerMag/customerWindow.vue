@@ -19,8 +19,12 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="标签" prop="bankName">
-                <el-input v-model="enterpriseForm.bankName" placeholder="请输入，50字以内" maxlength="50"></el-input>
+              <el-form-item label="标签" prop="label">
+                <el-select v-model="enterpriseForm.label" multiple filterable remote reserve-keyword
+                  placeholder="请输入，50字以内" :remote-method="remoteMethod" :loading="labelLoading" maxlength="50">
+                  <el-option v-for="(item, index) in labelOptions" :key="index" :label="item.label" :value="item.value">
+                  </el-option>
+                </el-select>
               </el-form-item>
             </el-col>
           </el-row>
@@ -130,7 +134,8 @@
 <script>
   import {
     addSaleCustomer,
-    updateSaleCustomer
+    updateSaleCustomer,
+    getLabelListByName
   } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
@@ -151,6 +156,7 @@
           contactName: '',
           contactPhone: '',
           email: '',
+          label: [],
           bankName: '',
           bankAccountNo: '',
           bankCardNo: '',
@@ -199,6 +205,8 @@
             trigger: 'blur'
           }],
         },
+        labelLoading: false,
+        labelOptions: [],
       };
     },
     computed: {},
@@ -221,6 +229,7 @@
           contactName: '',
           contactPhone: '',
           email: '',
+          label: [],
           bankName: '',
           bankAccountNo: '',
           bankCardNo: '',
@@ -279,6 +288,26 @@
           }
         })
       },
+      async remoteMethod(query) {
+        if (query !== '') {
+          this.bankNameLoading = true;
+          await getLabelListByName({
+            name: query
+          }).then(res => {
+            if (res.success) {
+              this.bankNameLoading = false;
+              this.bankNameOptions = res.data.map(item => {
+                return {
+                  label: item.name,
+                  value: item.name
+                }
+              })
+            }
+          })
+        } else {
+          this.bankNameOptions = [];
+        }
+      }
     },
   }
 </script>

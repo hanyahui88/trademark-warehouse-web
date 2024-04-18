@@ -85,7 +85,8 @@
             <span class="tipTxt">等商标已有相同咨询公司及咨询人的咨询记录，无法再次添加，您可添加相应的跟进反馈</span>
           </div>
         </span>
-        <el-popover :visible-arrow="false" effect="light" placement="bottom" v-model="tooltipVisible">
+        <el-popover :visible-arrow="false" effect="light" placement="bottom" v-model="tooltipVisible"
+          v-loading="homeLoading">
           <div slot="reference" class="addBrand" @click="showTooltip"><i></i>添加商标</div>
           <div class="tooltip-content">
             <div class="tooltip-section">
@@ -252,6 +253,7 @@
             trigger: 'blur'
           }],
         },
+        homeLoading: false,
       };
     },
     computed: {
@@ -311,6 +313,7 @@
       },
       getList() {
         var that = this;
+        this.homeLoading = true
         let params = {
           hasBrandName: this.brandSearchInfo,
           sellStatus: ['在售', '预留', '已定'],
@@ -319,6 +322,7 @@
           pageSize: 50
         }
         getWarehousePageList(params).then(res => {
+          this.homeLoading = false
           if (res.code == '00000') {
             this.selectBrandList = res.data.records
           }
@@ -631,7 +635,8 @@
     color: #fff !important;
     border-color: #ccc !important;
   }
-  .is-disabled .el-checkbox__inner::after{
+
+  .is-disabled .el-checkbox__inner::after {
     border-color: #fff !important;
   }
 

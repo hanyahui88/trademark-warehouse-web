@@ -1,6 +1,5 @@
 <template>
   <div id="consultDetail" v-loading="homeLoading">
-    <!-- 第一部分 -->
     <div class="section">
       <div class="section-title">咨询信息</div>
       <el-descriptions :column="2" class="descriptions">
@@ -14,35 +13,47 @@
           {{detailData.consultName }}
         </el-descriptions-item>
         <el-descriptions-item label="购买意愿">
-          {{detailData.buyIdea }}
+          {{ consultIdeaMap[detailData.buyIdea] }}
         </el-descriptions-item>
         <el-descriptions-item label="咨询时间">
           {{detailData.consultTime }}
         </el-descriptions-item>
         <el-descriptions-item label="来源">
-          {{detailData.source }}
+          {{ consultSourceMap[detailData.source] }}
         </el-descriptions-item>
         <el-descriptions-item label="业务员">
           {{detailData.userName }}
         </el-descriptions-item>
       </el-descriptions>
     </div>
-
-    <!-- 第二部分 -->
     <div class="section">
       <div class="section-title">咨询商标</div>
       <el-table :data="detailData.consultBrandList" border empty-text="暂无商标信息">
         <el-table-column prop="tmName" label="商标名称"></el-table-column>
-        <el-table-column prop="intCls" label="商标类别"></el-table-column>
+        <el-table-column prop="intClsName" label="商标类别"></el-table-column>
         <el-table-column prop="regNo" label="注册号"></el-table-column>
-        <el-table-column prop="sellPrice" label="定价(元)"></el-table-column>
-        <el-table-column prop="offerPrice" label="报价(元)"></el-table-column>
-        <el-table-column prop="discount" label="折扣"></el-table-column>
-        <el-table-column prop="consultStage" label="咨询阶段"></el-table-column>
+        <el-table-column prop="sellPrice" label="定价(元)">
+          <template slot-scope="scope">
+            {{ scope.row.sellPrice? (scope.row.sellPrice).toFixed(2) +' 元':'--'}}
+          </template>
+        </el-table-column>
+        <el-table-column prop="offerPrice" label="报价(元)">
+          <template slot-scope="scope">
+            {{ scope.row.offerPrice ? (scope.row.offerPrice).toFixed(2) + ' 元' : '--' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="discount" label="折扣">
+          <template slot-scope="scope">
+            <div>{{ scope.row.discount? scope.row.discount+' 折':'--' }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="consultStage" label="咨询阶段">
+          <template slot-scope="scope">
+            <div>{{ consultationStageMap[scope.row.consultStage] }}</div>
+          </template>
+        </el-table-column>
       </el-table>
     </div>
-
-    <!-- 第三部分 -->
     <div class="section">
       <div class="section-title">跟进反馈</div>
       <el-timeline>
@@ -86,6 +97,9 @@
     cancelReservation
   } from '@/apis/trademarkSales/consultMag';
   import {
+    sysDict,
+  } from '@/apis/common/common';
+  import {
     mapState
   } from 'vuex';
   export default {
@@ -94,9 +108,16 @@
         detailData: {},
         removeTagFlag: false,
         homeLoading: true,
+        consultSource: [],
+        consultIdea: [],
+        consultationStage: [],
+        consultSourceMap: {},
+        consultIdeaMap: {},
+        consultationStageMap: {},
       };
     },
     created() {
+      this.querySearchCondition()
       this.getConsultById()
     },
     computed: {
@@ -105,6 +126,36 @@
       }),
     },
     methods: {
+      querySearchCondition() {
+        this.brandStructOpts = [];
+        let promiseArr = [
+          sysDict({
+            dictType: "CONSULT_SOURCE"
+          }), // 来源
+          sysDict({
+            dictType: "CONSULT_IDEA"
+          }), // 购买意愿
+          sysDict({
+            dictType: "CONSULT_STAGE"
+          }), // 咨询阶段
+        ];
+        Promise.all(promiseArr).then((res) => {
+          this.consultSource = res[0].data;
+          this.consultIdea = res[1].data;
+          this.consultationStage = res[2].data;
+          this.consultSource.forEach(element => {
+            this.consultSourceMap[element.dictValue] = element.dictLabel;
+          });
+          this.consultIdea.forEach(element => {
+            this.consultIdeaMap[element.dictValue] = element.dictLabel;
+          });
+          this.consultationStage.forEach(element => {
+            this.consultationStageMap[element.dictValue] = element.dictLabel;
+          });
+        }, (err) => {
+          console.log('筛选条件查询失败');
+        });
+      },
       async getConsultById() {
         this.homeLoading = true
         await getConsultById({

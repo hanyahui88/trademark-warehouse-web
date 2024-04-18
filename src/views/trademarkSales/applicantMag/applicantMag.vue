@@ -4,7 +4,7 @@
       <div class="input-wrapper">
         <el-input @change="getSaleApplicantPage" class="name" size="small" placeholder="标签/公司名称/地址/税号/联系人/等信息查询"
           v-model="input1">
-          <i slot="suffix" class="search" @change="getSaleApplicantPage"></i>
+          <i slot="suffix" class="search" @click="getSaleApplicantPage"></i>
         </el-input>
         <div class="prependSelect">
           <span class="label">性质</span>

@@ -115,7 +115,11 @@
         <el-table-column align="left" prop="tmName" label="商标名称"></el-table-column>
         <el-table-column align="center" prop="intClsName" label="商标类别"></el-table-column>
         <el-table-column align="center" prop="regNo" label="申请号"></el-table-column>
-        <el-table-column align="center" prop="sellPrice" label="定价(元)"></el-table-column>
+        <el-table-column align="center" prop="sellPrice" label="定价(元)">
+          <template slot-scope="scope">
+            {{ scope.row.sellPrice ? (scope.row.sellPrice / 100).toFixed(2) + ' 元' : '--' }}
+          </template>
+        </el-table-column>
         <el-table-column align="center" prop="offerPrice" label="报价(元)">
           <template slot-scope="scope">
             <div class="tableInp">
@@ -282,7 +286,7 @@
       discount(row) {
         return (row) => {
           if (row.offerPrice && row.sellPrice) {
-            return ((row.offerPrice / row.sellPrice) * 100).toFixed(2) + '折'
+            return ((row.offerPrice / (row.sellPrice / 100)) * 10).toFixed(2) + '折'
           } else {
             return '--'
           }
@@ -332,6 +336,7 @@
       },
       windowClose() {
         this.$emit('closeDialog')
+        this.$emit('updateSuccess')
       },
       save() {
         this.$refs['form'].validate(async (valid) => {
@@ -431,8 +436,9 @@
             regNo: element.regNo,
             intCls: element.intCls,
             sellPrice: element.sellPrice,
-            offerPrice: element.offerPrice,
-            discount: element.offerPrice ? ((element.offerPrice / element.sellPrice) * 100).toFixed(2) : '',
+            offerPrice: element.offerPrice * 100,
+            discount: element.offerPrice ? ((element.offerPrice / (element.sellPrice / 100)) * 10).toFixed(
+              2) : '',
             consultDay: element.consultDay ? element.consultDay : '',
           });
         })
@@ -448,7 +454,6 @@
           if (res.data.status == '1') {
             this.$message.success('添加成功')
             this.windowClose()
-            this.$emit('refreshConsultList')
           } else if (res.data.status == '0') {
             this.tipsFlag = true
             this.tipsBrands = res.data.tmName

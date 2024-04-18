@@ -33,7 +33,7 @@
           </el-table-column>
           <el-table-column label="标签">
             <template slot-scope="scope">
-              <div class="Tag">{{ scope.row.bankName }}</div>
+              <div v-if="scope.row.label" class="Tag">{{ scope.row.label }}</div>
             </template>
           </el-table-column>
           <el-table-column label="地址">

@@ -278,6 +278,9 @@
           bankAccountNo: '',
           bankCardNo: '',
           postalCode: '',
+          province: '',
+          city: '',
+          area: '',
         },
         applicantIdMap: {},
         isDisabled: false,
@@ -354,6 +357,10 @@
           bankName: '',
           bankAccountNo: '',
           bankCardNo: '',
+          province: '',
+          city: '',
+          area: '',
+          postalCode: '',
         }
         if (this.$refs['enterpriseInfo']) {
           this.$refs['enterpriseInfo'].clearValidate();

@@ -663,9 +663,9 @@
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" ></batch-export-dia>
     <consult-edit-dia :show-visible="showConsultEditDia" :id-str="idStr" :batch-no="batchNo" @closeDialog="closeDialog" @updateSuccess="refreshConsultList"></consult-edit-dia>
 
-    <el-dialog :visible.sync="consRecEntryShow" class="consRecEntryShow" width="1200px" height="860px" title="录入咨询记录" :show-close="true"
+    <el-dialog :visible.sync="consRecEntryShow" class="consRecEntryShow" width="1200px" title="录入咨询记录" :show-close="true"
       :append-to-body="false" :close-on-click-modal="true">
-      <consRec-entry v-if="consRecEntryShow" @closeDialog="closeDialog"></consRec-entry>
+      <consRec-entry v-if="consRecEntryShow" @closeDialog="closeDialog" @updateSuccess="refreshConsultList"></consRec-entry>
     </el-dialog>
   </div>
 </template>
@@ -2623,7 +2623,7 @@ export default {
 .el-tooltip__popper .popper__arrow{
   border-width: 0 !important;
 }
-.el-dialog__body {
+.consRecEntryShow .el-dialog__body {
   padding: 0;
 }
 .consRecEntryShow .el-dialog{

@@ -823,8 +823,7 @@ export default {
     this.getDepartmentList();
     this.checkedConditionObj.businessId = this.warehouseLoginInfoOffice.userId
     this.getSalesmanList();
-    // TODO 
-    // this.getDgjTotal();
+    this.getDgjTotal();
     this.getAllList();
     this.$nextTick(()=>{
       this.setTableHeight('init');

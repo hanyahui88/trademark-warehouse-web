@@ -5,89 +5,89 @@
         <div class="section-title" style="float: left;line-height: 34px;padding-right: 35px;">账号性质</div>
         <el-radio-group class="groupBox" style="float: left;" v-model="accountType" @change="onChangeAccountType"
           :disabled="radioDisabled">
-          <el-radio-button label="enterprise">企业账号</el-radio-button>
-          <el-radio-button label="personal">个人账号</el-radio-button>
+          <el-radio-button label="1">企业账号</el-radio-button>
+          <el-radio-button label="2">个人账号</el-radio-button>
         </el-radio-group>
       </div>
-      <div class="section" v-if="accountType == 'enterprise'">
+      <div class="section" v-if="accountType == '1'">
         <div class="section-title">企业信息</div>
         <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="企业名称" prop="aaaaaa">
-                <el-input v-model="enterpriseForm.companyName" placeholder="请输入，50字以内" maxlength="50"></el-input>
+              <el-form-item label="企业名称" prop="name">
+                <el-input v-model="enterpriseForm.name" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="标签" prop="bbbbbb">
-                <el-input v-model="enterpriseForm.tag" placeholder="请输入，50字以内" maxlength="50"></el-input>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <el-form-item label="税号" prop="cccccc">
-                <el-input v-model="enterpriseForm.taxNumber" placeholder="请输入15或18位的身份证号" maxlength="18"></el-input>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="企业地址" prop="dddddd">
-                <el-input v-model="enterpriseForm.companyAddress" placeholder="请输入，50字以内" maxlength="50"></el-input>
+              <el-form-item label="标签" prop="bankName">
+                <el-input v-model="enterpriseForm.bankName" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="联系人" prop="eeeeee">
-                <el-input v-model="enterpriseForm.contactPerson" placeholder="请输入，15字以内" maxlength="15"></el-input>
+              <el-form-item label="税号" prop="idNumber">
+                <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的身份证号" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="联系人电话" prop="ffffff">
+              <el-form-item label="企业地址" prop="address">
+                <el-input v-model="enterpriseForm.address" placeholder="请输入，50字以内" maxlength="50"></el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="联系人" prop="contactName">
+                <el-input v-model="enterpriseForm.contactName" placeholder="请输入，15字以内" maxlength="15"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="联系人电话" prop="contactPhone">
                 <el-input v-model="enterpriseForm.contactPhone" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="联系人邮箱" prop="gggggg">
-                <el-input v-model="enterpriseForm.contactEmail" placeholder="请输入"></el-input>
+              <el-form-item label="联系人邮箱" prop="email">
+                <el-input v-model="enterpriseForm.email" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
         </el-form>
       </div>
-      <div class="section" v-if="accountType == 'personal'">
+      <div class="section" v-if="accountType == '2'">
         <div class="section-title">个人信息</div>
-        <el-form :model="enterpriseForm" ref="personalInfo" :rules="rules" label-width="100px">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="姓名" prop="hhhhhh">
-                <el-input v-model="enterpriseForm.companyName" placeholder="请输入，50字以内" maxlength="50"></el-input>
+              <el-form-item label="姓名" prop="name">
+                <el-input v-model="enterpriseForm.name" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="地址" prop="iiiiii">
-                <el-input v-model="enterpriseForm.tag" placeholder="请输入，50字以内" maxlength="50"></el-input>
+              <el-form-item label="地址" prop="address">
+                <el-input v-model="enterpriseForm.address" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="身份证号" prop="jjjjjj">
-                <el-input v-model="enterpriseForm.taxNumber" placeholder="请输入15或18位的身份证号" maxlength="18"></el-input>
+              <el-form-item label="身份证号" prop="idNumber">
+                <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的身份证号" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="联系人电话" prop="kkkkkk">
-                <el-input v-model="enterpriseForm.companyAddress" placeholder="请输入"></el-input>
+              <el-form-item label="联系人电话" prop="contactPhone">
+                <el-input v-model="enterpriseForm.contactPhone" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="邮箱" prop="llllll">
-                <el-input v-model="enterpriseForm.contactPerson" placeholder="请输入"></el-input>
+              <el-form-item label="邮箱" prop="email">
+                <el-input v-model="enterpriseForm.email" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -99,20 +99,20 @@
           <el-form ref="accountInfo" :model="enterpriseForm" :rules="rules" label-width="100px">
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item label="开户银行" :key="1" prop="mmmmmm">
+                <el-form-item label="开户银行" :key="1" prop="bankName">
                   <el-input v-model="enterpriseForm.bankName" placeholder="请输入，50字以内" maxlength="50"></el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item label="银行户号" :key="2" prop="nnnnnn">
-                  <el-input v-model="enterpriseForm.bankAccount" placeholder="请输入,15字以内" maxlength="15"></el-input>
+                <el-form-item label="银行户号" :key="2" prop="bankAccountNo">
+                  <el-input v-model="enterpriseForm.bankAccountNo" placeholder="请输入,15字以内" maxlength="15"></el-input>
                 </el-form-item>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item label="银行卡号" :key="3" prop="oooooo">
-                  <el-input v-model="enterpriseForm.cardNumber" placeholder="请输入，50字以内" maxlength="50"></el-input>
+                <el-form-item label="银行卡号" :key="3" prop="bankCardNo">
+                  <el-input v-model="enterpriseForm.bankCardNo" placeholder="请输入，50字以内" maxlength="50"></el-input>
                 </el-form-item>
               </el-col>
             </el-row>
@@ -128,83 +128,72 @@
 </template>
 
 <script>
+  import {
+    addSaleCustomer,
+    updateSaleCustomer
+  } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
     components: {},
+    props: {
+      checkRow: {
+        type: Object,
+        default: null
+      },
+    },
     data() {
       return {
-        accountType: 'enterprise',
+        accountType: '1',
         enterpriseForm: {
-          companyName: '',
-          tag: '',
-          taxNumber: '',
-          companyAddress: '',
-          contactPerson: '',
+          name: '',
+          idNumber: '',
+          address: '',
+          contactName: '',
           contactPhone: '',
-          contactEmail: '',
+          email: '',
           bankName: '',
-          bankAccount: '',
-          cardNumber: ''
+          bankAccountNo: '',
+          bankCardNo: '',
         },
         radioDisabled: false,
         isDisabled: false,
         rules: {
-          aaaaaa: [{
+          name: [{
             required: true,
-            message: '请输入企业名称',
+            message: '请输入名称',
             trigger: 'blur'
           }],
-          cccccc: [{
+          idNumber: [{
             required: true,
-            message: '请输入税号',
+            message: '请输入税号/身份证号',
             trigger: 'blur'
           }],
-          dddddd: [{
-            required: true,
-            message: '请输入企业地址',
-            trigger: 'blur'
-          }],
-          eeeeee: [{
-            required: true,
-            message: '请输入联系人',
-            trigger: 'blur'
-          }],
-          ffffffff: [{
-            required: true,
-            message: '请输入联系人电话',
-            trigger: 'blur'
-          }],
-          hhhhhh: [{
-            required: true,
-            message: '请输入姓名',
-            trigger: 'blur'
-          }],
-          iiiiii: [{
+          address: [{
             required: true,
             message: '请输入地址',
             trigger: 'blur'
           }],
-          jjjjjj: [{
+          contactName: [{
             required: true,
-            message: '请输入身份证号',
+            message: '请输入联系人',
             trigger: 'blur'
           }],
-          kkkkkk: [{
+          contactPhone: [{
             required: true,
-            message: '请输入邮编',
+            message: '请输入联系人电话',
             trigger: 'blur'
           }],
-          mmmmmm: [{
+          bankName: [{
             required: true,
             message: '请输入开户银行',
             trigger: 'blur'
           }],
-          nnnnnn: [{
+          bankAccountNo: [{
             required: true,
             message: '请输入银行户号',
             trigger: 'blur'
           }],
-          oooooo: [{
+          bankCardNo: [{
             required: true,
             message: '请输入银行卡号',
             trigger: 'blur'
@@ -214,17 +203,28 @@
     },
     computed: {},
     watch: {},
-    created() {
-      console.log(this.$route.path.indexOf('Edit'));
-      console.log(this.$route.path.indexOf('Edit') > -1);
-      if (this.$route.path.indexOf('Edit') > -1) {
+    created() {},
+    mounted() {
+      if (this.checkRow) {
         this.radioDisabled = true
+        this.enterpriseForm = this.checkRow
+        this.accountType = String(this.checkRow.type)
       }
     },
-    mounted() {},
 
     methods: {
       onChangeAccountType() {
+        this.enterpriseForm = {
+          name: '',
+          idNumber: '',
+          address: '',
+          contactName: '',
+          contactPhone: '',
+          email: '',
+          bankName: '',
+          bankAccountNo: '',
+          bankCardNo: '',
+        }
         if (this.$refs['enterpriseInfo']) {
           this.$refs['enterpriseInfo'].clearValidate();
         }
@@ -236,10 +236,48 @@
         }
       },
       windowClose() {
-        window.close()
+        this.$emit('closeDialog')
       },
       save() {
-        this.windowClose()
+        this.$refs['enterpriseInfo'].validate(async (valid) => {
+          if (valid) {
+            this.$refs['accountInfo'].validate(async (valid) => {
+              if (valid) {
+                if (this.radioDisabled) {
+                  this.updateSaleCustomer()
+                } else {
+                  this.addSaleCustomer()
+                }
+              } else {
+                return false;
+              }
+            });
+          } else {
+            return false;
+          }
+        });
+      },
+      async updateSaleCustomer() {
+        await updateSaleCustomer({
+          ...this.enterpriseForm,
+          type: this.accountType,
+        }).then(res => {
+          if (res.success) {
+            this.$message.success('操作成功');
+            this.windowClose()
+          }
+        })
+      },
+      async addSaleCustomer() {
+        await addSaleCustomer({
+          ...this.enterpriseForm,
+          type: this.accountType
+        }).then(res => {
+          if (res.success) {
+            this.$message.success('操作成功');
+            this.windowClose()
+          }
+        })
       },
     },
   }
@@ -320,7 +358,7 @@
     }
 
     .bottom {
-      position: fixed;
+      position: absolute;
       bottom: 0;
       right: 0;
       text-align: right;

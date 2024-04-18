@@ -2,15 +2,16 @@
   <div id="applicantMag">
     <div class="top-section">
       <div class="input-wrapper">
-        <el-input class="name" size="small" placeholder="标签/公司名称/地址/税号/联系人/等信息查询" v-model="input1">
-          <i slot="suffix" class="search"></i>
+        <el-input @change="getSaleApplicantPage" class="name" size="small" placeholder="标签/公司名称/地址/税号/联系人/等信息查询"
+          v-model="input1">
+          <i slot="suffix" class="search" @change="getSaleApplicantPage"></i>
         </el-input>
         <div class="prependSelect">
           <span class="label">性质</span>
-          <el-select v-model="nature" placeholder="请选择" size="small" class="selectWra">
-            <el-option label="全部" value="all"></el-option>
-            <el-option label="企业" value="company"></el-option>
-            <el-option label="个人" value="individual"></el-option>
+          <el-select @change="getSaleApplicantPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-option label="全部" value=""></el-option>
+            <el-option label="企业" value="1"></el-option>
+            <el-option label="个人" value="2"></el-option>
           </el-select>
         </div>
       </div>
@@ -21,61 +22,61 @@
         <div class="right-btn">
           <el-button type="primary" @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
         </div>
-        <el-table :data="tableData" style="width: 100%;" height="600">
-          <el-table-column label="申请人名称" width="220" show-overflow-tooltip="true">
-            <template>
+        <el-table :data="tableData" style="width: 100%;" height="600" empty-text="暂无信息">
+          <el-table-column label="申请人名称" width="220" :show-overflow-tooltip="true">
+            <template slot-scope="scope">
               <div class="applicantBox">
-                <div class="companyNameTag">企业</div>
-                <div class="companyName">中圆国际科技有限公司中圆国际科技有限公司</div>
+                <div class="companyNameTag">{{ scope.row.type == '1' ? '企业' : '个人' }}</div>
+                <div class="companyName">{{ scope.row.name }}</div>
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="地址">Address</el-table-column>
-          <el-table-column label="邮编">Address</el-table-column>
+          <el-table-column label="地址">
+            <template slot-scope="scope">
+              {{ scope.row.address }}
+            </template>
+          </el-table-column>
+          <el-table-column label="邮编">
+            <template slot-scope="scope">
+              {{ scope.row.postalCode }}
+            </template>
+          </el-table-column>
           <el-table-column label="税号">
-            <template>
-              <div class="custom-div">Custom Content</div>
+            <template slot-scope="scope">
+              <div class="custom-div">{{ scope.row.idNumber }}</div>
             </template>
           </el-table-column>
           <el-table-column label="证照信息" width="220">
-            <template>
+            <template slot-scope="scope">
               <div style="display: flex;">
-                <div @click="imgShow=true" class="imgbox">
-                  <img src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
-                </div>
-                <div @click="imgShow=true" class="imgbox">
-                  <img src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
-                </div>
-                <div @click="imgShow=true" class="imgbox">
-                  <img src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
-                </div>
-                <div @click="imgShow=true" class="imgbox">
-                  <img src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
+                <div v-for="(item, index) in scope.row.attachmentList" :key="index" @click="watchThis(item.url)"
+                  class="imgbox">
+                  <img :src="item.url" alt="" />
                 </div>
               </div>
             </template>
           </el-table-column>
           <el-table-column label="联系人">
-            <template>
+            <template slot-scope="scope">
               <el-tooltip class="item" effect="light" placement="right">
                 <div slot="content">
                   <div class="contactsInfo">
                     <div class="infoLine">
                       <div class="contactsInfo-title">联系人：</div>
-                      <div class="contactsInfo-content">张小雨</div>
+                      <div class="contactsInfo-content">{{ scope.row.contactName?scope.row.contactName:scope.row.name }}</div>
                     </div>
                     <div class="infoLine">
-                      <div class="contactsInfo-title">微信号：</div>
-                      <div class="contactsInfo-content">18843990099</div>
+                      <div class="contactsInfo-title">电话：</div>
+                      <div class="contactsInfo-content">{{ scope.row.contactPhone }}</div>
                     </div>
                     <div class="infoLine">
-                      <div class="contactsInfo-title">咨询内容：</div>
-                      <div class="contactsInfo-content">内容内容内容内容内容内容内容内容内容内容内容内容内容</div>
+                      <div class="contactsInfo-title">邮箱：</div>
+                      <div class="contactsInfo-content">{{ scope.row.email }}</div>
                     </div>
                   </div>
                 </div>
-                <div class="custom-div" style="display: inline-block;text-decoration: underline;cursor: pointer;">Custom
-                  Content</div>
+                <div class="custom-div" style="display: inline-block;text-decoration: underline;cursor: pointer;">
+                  {{ scope.row.contactName?scope.row.contactName:scope.row.name }}</div>
               </el-tooltip>
             </template>
           </el-table-column>
@@ -89,61 +90,90 @@
       <div class="pagination">
         <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="currentPage"
           :page-sizes="[10, 20, 30, 40]" :page-size="pageSize" layout="total, sizes, prev, pager, next, jumper"
-          :total="1000"></el-pagination>
+          :total="pageTotal"></el-pagination>
       </div>
     </div>
     <el-dialog :visible.sync="imgShow" width="550px" top="25vh" :show-close="false" :append-to-body="false"
       :close-on-click-modal="true" class="imgShowDialog">
       <div class="imgCon">
-        <img src="@/assets/images/trademarkWarehouse/img-no-data.png" alt="" />
+        <img :src="watchUrl" alt="" />
       </div>
+    </el-dialog>
+    <el-dialog :visible.sync="applicantWindowShow" width="1000px" height="635px" :title="dialogTitle" :show-close="true"
+      :append-to-body="false" :close-on-click-modal="true">
+      <applicant-window v-if="applicantWindowShow" :checkRow="checkRow" @closeDialog="closeDialog"></applicant-window>
     </el-dialog>
   </div>
 </template>
 
 <script>
   import base from '@/utils/js/base';
-  import store from "@/store/index";
+  import applicantWindow from './applicantWindow.vue';
+  import {
+    getSaleApplicantPage
+  } from '@/apis/trademarkSales/consultMag';
   export default {
     data() {
       return {
         input1: '',
-        nature: "all",
-        tableData: [
-          1, 2, 3, 4, 5, 6, 7, 8, 9
-        ], // Your table data here
+        nature: "",
+        applicantWindowShow: false,
+        tableData: [],
+        watchUrl: '',
         currentPage: 1,
         pageSize: 10,
+        dialogTitle: '',
         imgShow: false,
+        checkRow: null,
+        pageTotal:0,
       };
     },
+    mounted() {
+      this.getSaleApplicantPage()
+    },
+    components: {
+      applicantWindow
+    },
     methods: {
+      async getSaleApplicantPage() {
+        await getSaleApplicantPage({
+          pageNo: this.currentPage,
+          pageSize: this.pageSize,
+          type: this.nature,
+          variable: this.input1,
+        }).then(res => {
+          if (res.success) {
+            this.pageTotal = res.data.total
+            this.tableData = res.data.records;
+          }
+        })
+      },
       handleSizeChange(val) {
         this.pageSize = val;
+        this.getSaleApplicantPage()
       },
       handleCurrentChange(val) {
         this.currentPage = val;
+        this.getSaleApplicantPage()
       },
       edit(row) {
-        console.log(row);
-        let path = ''
+        this.checkRow = null
         if (row) {
-          path = '/applicantMagWindowEdit'
+          this.dialogTitle = '编辑申请人'
+          this.checkRow = row
         } else {
-          path = '/applicantMagWindowAdd'
+          this.dialogTitle = '新增申请人'
         }
-        const {
-          href
-        } = this.$router.resolve({
-          path: path,
-          query: {
-            qdsToken: base.localStorageGet('whTokenValue'),
-            satoken: localStorage.getItem('storageWhSaToken'),
-          }
-        });
-        window.open(href, "_blank",
-          "width=1000,height=635,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes");
-      }
+        this.applicantWindowShow = true;
+      },
+      watchThis(url) {
+        this.watchUrl = url
+        this.imgShow = true
+      },
+      closeDialog() {
+        this.applicantWindowShow = false;
+        this.getSaleApplicantPage()
+      },
     }
   };
 </script>
@@ -423,10 +453,14 @@
 
   /* 更改箭头颜色 */
   .el-tooltip__popper[x-placement^=top] .popper__arrow::after {
-    border-top-color: #fff!important;
+    border-top-color: #fff !important;
   }
 
   .el-tooltip__popper[x-placement^=top] .popper__arrow {
-    border-top-color: #fff!important;
+    border-top-color: #fff !important;
+  }
+
+  .el-dialog__body {
+    padding: 0;
   }
 </style>

@@ -1819,6 +1819,13 @@ export default {
       text-align: left;
       display: flex;
       align-items: center;
+      width: 100%;
+      &:hover .consultPlanMore{
+        background-image: url('@/assets/images/tradeMarkSales/icon-more-act.png'); /* 替换为自定义图标的路径 */
+        background-size: 12px 18px;
+        background-repeat: no-repeat;
+        background-position: center;
+      }
       .pl{
         max-width: 85%;
       }
@@ -2006,7 +2013,7 @@ export default {
                 color: #222222;
                 line-height: 16px;
                 .tmName{
-                  max-width: 115px;
+                  max-width: 100px;
                   white-space: nowrap;
                   overflow: hidden;
                   text-overflow: ellipsis;

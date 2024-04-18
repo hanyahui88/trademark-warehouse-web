@@ -20,7 +20,7 @@
             </el-col>
             <el-col :span="12">
               <el-form-item label="标签" prop="label">
-                <el-select v-model="enterpriseForm.label" multiple filterable remote reserve-keyword
+                <el-select v-model="enterpriseForm.label" filterable remote reserve-keyword
                   placeholder="请输入，50字以内" :remote-method="remoteMethod" :loading="labelLoading" maxlength="50">
                   <el-option v-for="(item, index) in labelOptions" :key="index" :label="item.label" :value="item.value">
                   </el-option>
@@ -296,16 +296,20 @@
           }).then(res => {
             if (res.success) {
               this.bankNameLoading = false;
-              this.bankNameOptions = res.data.map(item => {
+              this.labelOptions = res.data.map(item => {
                 return {
                   label: item.name,
                   value: item.name
                 }
               })
+              this.labelOptions.unshift({
+                label: query,
+                value: query
+              })
             }
           })
         } else {
-          this.bankNameOptions = [];
+          this.labelOptions = [];
         }
       }
     },

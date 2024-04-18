@@ -661,7 +661,7 @@
 
     <el-dialog :visible.sync="consRecEntryShow" class="consRecEntryShow" width="1200px" height="860px" title="录入咨询记录" :show-close="true"
       :append-to-body="false" :close-on-click-modal="true">
-      <consRec-entry v-if="consRecEntryShow" @closeDialog="closeDialog"></consRec-entry>
+      <consRec-entry v-if="consRecEntryShow" @closeDialog="closeDialog" @updateSuccess="refreshConsultList"></consRec-entry>
     </el-dialog>
   </div>
 </template>

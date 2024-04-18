@@ -11,7 +11,11 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="咨询公司" prop="consultCompany">
-              <el-input v-model="form.consultCompany" maxlength="30" placeholder="请输入，30字以内"></el-input>
+              <el-select v-model="form.consultCompany" filterable remote reserve-keyword placeholder="请输入，30字以内"
+                :remote-method="remoteMethod" :loading="labelLoading" maxlength="30">
+                <el-option v-for="(item, index) in labelOptions" :key="index" :label="item.label" :value="item.value">
+                </el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -59,7 +63,8 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="咨询时间" prop="consultTime">
-              <el-date-picker v-model="form.consultTime" type="date" placeholder="选择日期" value-format="yyyy-MM-dd hh:mm:ss" format="yyyy-MM-dd hh:mm:ss">
+              <el-date-picker v-model="form.consultTime" type="datetime" placeholder="选择日期"
+                value-format="yyyy-MM-dd hh:mm:ss" format="yyyy-MM-dd hh:mm:ss">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -70,10 +75,10 @@
       <div class="section-title">咨询商标</div>
       <div class="brandListTop">
         <span>
-          <div class="warTip tips" v-show="false">
+          <div class="errTip tips" v-show="tipsFlag">
             <i class="el-icon-warning"></i>
-            <span class="brand">09-数码宝贝、24-数码宝贝</span>
-            <span class="tipTxt">等商标已有相同咨询公司及咨询人的咨询记录，无法再次添加，您可添加相应的跟进反馈</span>
+            <span class="brand">{{tipsBrands}}</span>
+            <span class="tipTxt">{{tipsInfo}}</span>
           </div>
         </span>
         <el-popover :visible-arrow="false" effect="light" placement="bottom" v-model="tooltipVisible"
@@ -158,8 +163,8 @@
       <div class="section-title">跟进计划</div>
       <el-form :model="form" ref="followForm" :rules="rules" label-width="100px">
         <el-form-item label="跟进日期" prop="followTime">
-          <el-date-picker class="followUpDate" v-model="form.followTime" value-format="yyyy-MM-dd hh:mm:ss" format="yyyy-MM-dd hh:mm:ss" type="date"
-            placeholder="选择日期">
+          <el-date-picker class="followUpDate" v-model="form.followTime" value-format="yyyy-MM-dd" format="yyyy-MM-dd"
+            type="date" placeholder="选择日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="跟进内容" prop="followContent">
@@ -187,7 +192,8 @@
     getWarehousePageList,
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
   import {
-    addConsult
+    addConsult,
+    getSaleCustomerPage
   } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
@@ -213,6 +219,11 @@
         tooltipVisible: false,
         selectedBrand: [],
         isDisabled: false,
+        labelOptions: [],
+        labelLoading: false,
+        tipsFlag: false,
+        tipsBrands: '',
+        tipsInfo: '',
         brandSearchInfo: '',
         constStage: '',
         input: '',
@@ -242,6 +253,16 @@
           buyIdea: [{
             required: true,
             message: '请输入购买意愿',
+            trigger: 'blur'
+          }],
+          consultName: [{
+            required: true,
+            message: '请输入咨询人',
+            trigger: 'blur'
+          }],
+          contactMethod: [{
+            required: true,
+            message: '请输入联系方式',
             trigger: 'blur'
           }],
           followTime: [{
@@ -371,6 +392,34 @@
           }
         })
       },
+      async remoteMethod(query) {
+        if (query !== '') {
+          this.bankNameLoading = true;
+          await getSaleCustomerPage({
+            pageNo: 1,
+            pageSize: 50,
+            type: '',
+            variable: query,
+          }).then(res => {
+            this.bankNameLoading = false;
+            if (res.success) {
+              this.bankNameLoading = false;
+              this.labelOptions = res.data.records.map(item => {
+                return {
+                  label: item.name,
+                  value: item.name
+                }
+              })
+              this.labelOptions.unshift({
+                label: query,
+                value: query
+              })
+            }
+          })
+        } else {
+          this.labelOptions = [];
+        }
+      },
       async addConsult() {
         let brandList = []
         this.tableData.forEach(element => {
@@ -394,9 +443,14 @@
           brandList: brandList
         }
         await addConsult(params).then(res => {
-          if (res.code == '00000') {
+          if (res.data.status == '1') {
             this.$message.success('添加成功')
             this.windowClose()
+            this.$emit('refreshConsultList')
+          } else if (res.data.status == '0') {
+            this.tipsFlag = true
+            this.tipsBrands = res.data.tmName
+            this.tipsInfo = res.data.message
           }
         })
       },
@@ -582,6 +636,7 @@
     .brand {
       font-size: 12px;
       color: #FF4422;
+      margin-right: 10px;
     }
   }
 
@@ -597,6 +652,7 @@
     .brand {
       font-size: 12px;
       color: #FF7200;
+      margin-right: 10px;
     }
   }
 

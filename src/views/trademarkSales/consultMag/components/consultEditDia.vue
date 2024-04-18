@@ -343,6 +343,10 @@ export default {
         font-weight: 400;
         font-size: 13px;
         color: #666666;
+        ::v-deep .el-textarea__inner {
+          font-family: MicrosoftYaHei !important;
+          font-size: 13px !important;
+        }
       }
     }
     .brandWra{

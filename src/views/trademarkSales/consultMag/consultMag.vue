@@ -149,7 +149,9 @@
           </div>
           <div class="toolBarRight">
             <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_export')" size="small" class="plainBtn" @click="showBatchExportDia()">导出咨询</el-button>
-            <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_add')" size="small" class="mainBtn" @click="showConsultAddDia()"><img src="@/assets/images/tradeMarkSales/icon-add-fff.png" alt="" style="width: 12px;margin-right: 4px;" /> 录入咨询</el-button>
+            <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_add')" size="small" class="mainBtn" @click="showConsultAddDia()">
+              <span class="con"><img src="@/assets/images/tradeMarkSales/icon-add-fff.png" alt="" style="width: 12px;margin-right: 4px;" /> 录入咨询</span>
+            </el-button>
           </div>
         </div>
         <div class="tableContentWrapper" ref="tableContent">
@@ -355,7 +357,9 @@
         <div class="tabContentRight">
           <div class="toolBarRightWra">
             <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_export')" size="small" class="plainBtn" @click="showBatchExportDia()">导出咨询</el-button>
-            <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_add')" size="small" class="mainBtn" @click="showConsultAddDia()"><img src="@/assets/images/tradeMarkSales/icon-add-fff.png" alt="" style="width: 12px;margin-right: 4px;" /> 录入咨询</el-button>
+            <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_add')" size="small" class="mainBtn" @click="showConsultAddDia()">
+              <span class="con"><img src="@/assets/images/tradeMarkSales/icon-add-fff.png" alt="" style="width: 12px;margin-right: 4px;" /> 录入咨询</span>
+            </el-button>
           </div>
           <div class="tabTableContentWrapper" ref="tabTableContent">
             <el-table v-if="activeTab=='brand'" :data="tableData2" ref="tableDataRef2" width="100%" height="inherit" highlight-current-row
@@ -1386,6 +1390,9 @@ export default {
     padding: 10px !important;
     min-width: 80px;
     height: 32px;
+    .con{
+      display: flex;
+    }
     &:hover{
       color: #FFFFFF;
       border-color: #FF7200;

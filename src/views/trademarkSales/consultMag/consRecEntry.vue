@@ -1,80 +1,71 @@
 <template>
   <div id="consRecEntry">
-    <!-- 第一部分 -->
     <div class="section">
       <div class="section-title">咨询信息</div>
-      <el-form :model="form" :rules="rules" label-width="120px">
+      <el-form :model="form" ref="form" :rules="rules" label-width="120px">
         <el-row>
           <el-col :span="24">
-            <el-form-item label="咨询内容" prop="aaaaaa">
-              <el-input v-model="form.consultationContent" maxlength="50" placeholder="请输入，50字以内"></el-input>
+            <el-form-item label="咨询内容" prop="consultContent">
+              <el-input v-model="form.consultContent" maxlength="50" placeholder="请输入，50字以内"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="咨询公司" prop="bbbbbb">
-              <el-input v-model="form.consultingCompany" maxlength="30" placeholder="请输入，30字以内"></el-input>
+            <el-form-item label="咨询公司" prop="consultCompany">
+              <el-input v-model="form.consultCompany" maxlength="30" placeholder="请输入，30字以内"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="主体性质" prop="cccccc">
-              <el-select v-model="form.companyNature" placeholder="请选择">
-                <el-option label="知产同行" value="知产同行"></el-option>
-                <el-option label="终端客户" value="终端客户"></el-option>
-                <el-option label="企业服务" value="企业服务"></el-option>
-                <el-option label="其他机构" value="其他机构"></el-option>
+            <el-form-item label="主体性质" prop="property">
+              <el-select v-model="form.property" placeholder="请选择">
+                <el-option v-for="(item, index) in propertyList" :key="index" :label="item.dictLabel"
+                  :value="item.dictValue"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="来源" prop="dddddd">
+            <el-form-item label="来源" prop="source">
               <el-select v-model="form.source" placeholder="请选择">
-                <el-option label="微信" value="微信"></el-option>
-                <el-option label="电话" value="电话"></el-option>
-                <el-option label="QQ" value="QQ"></el-option>
-                <el-option label="线下" value="线下"></el-option>
-                <el-option label="环球网" value="环球网"></el-option>
+                <el-option v-for="(item, index) in sourceList" :key="index" :label="item.dictLabel"
+                  :value="item.dictValue"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="购买意愿" prop="eeeeee">
-              <el-select v-model="form.purchaseIntention" placeholder="请选择">
-                <el-option label="一般" value="一般"></el-option>
-                <el-option label="强烈" value="强烈"></el-option>
-                <el-option label="考虑中" value="考虑中"></el-option>
-                <el-option label="无意向" value="无意向"></el-option>
+            <el-form-item label="购买意愿" prop="buyIdea">
+              <el-select v-model="form.buyIdea" placeholder="请选择">
+                <el-option v-for="(item, index) in buyIdeaList" :key="index" :label="item.dictLabel"
+                  :value="item.dictValue"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="咨询人">
-              <el-input v-model="form.consultant" maxlength="15" placeholder="请输入，15字以内"></el-input>
+            <el-form-item label="咨询人" prop="consultName">
+              <el-input v-model="form.consultName" maxlength="15" placeholder="请输入，15字以内"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="联系方式">
-              <el-input v-model="form.contact" maxlength="30" placeholder="请输入，30字以内"></el-input>
+            <el-form-item label="联系方式" prop="contactMethod">
+              <el-input v-model="form.contactMethod" maxlength="30" placeholder="请输入，30字以内"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="销售员" prop="ffffffff">
-              王小二
+            <el-form-item label="销售员" prop="userName">
+              {{ form.userName }}
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="咨询时间">
-              <el-date-picker v-model="form.consultationTime" type="date" placeholder="选择日期"></el-date-picker>
+            <el-form-item label="咨询时间" prop="consultTime">
+              <el-date-picker v-model="form.consultTime" type="date" placeholder="选择日期" value-format="yyyy-MM-dd">
+              </el-date-picker>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
     </div>
-
-    <!-- 第二部分 -->
     <div class="section">
       <div class="section-title">咨询商标</div>
       <div class="brandListTop">
@@ -120,10 +111,10 @@
         <el-table-column align="center" prop="intClsName" label="商标类别"></el-table-column>
         <el-table-column align="center" prop="regNo" label="申请号"></el-table-column>
         <el-table-column align="center" prop="sellPrice" label="定价(元)"></el-table-column>
-        <el-table-column align="center" prop="offer" label="报价(元)">
+        <el-table-column align="center" prop="offerPrice" label="报价(元)">
           <template slot-scope="scope">
             <div class="tableInp">
-              <el-input v-model="scope.row.offer" placeholder="请输入" @input="cleanNumberWithTwoDecimals(scope.row)">
+              <el-input v-model="scope.row.offerPrice" placeholder="请输入" @input="cleanNumberWithTwoDecimals(scope.row)">
               </el-input>
               <span class="unit">元</span>
             </div>
@@ -136,17 +127,22 @@
         </el-table-column>
         <el-table-column align="center" prop="consultationStage" label="咨询阶段">
           <template slot-scope="scope">
-            <el-select v-model="scope.row.consultationStage" placeholder="请选择">
+            <el-select v-model="scope.row.consultationStage" @change="(val) => {
+              if (val == '1') {
+                scope.row.consultDay = ''
+              }else{
+                scope.row.consultDay = '2'
+              }
+            }" class="consultationStage" clearableplaceholder="请选择">
               <el-option label="询价" value="1"></el-option>
               <el-option label="预留" value="2"></el-option>
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column align="center" prop="days" label="天数">
+        <el-table-column align="center" prop="consultDay" label="天数">
           <template slot-scope="scope">
             <div class="tableInp">
-              <el-input v-model="scope.row.days" :disabled="scope.row.consultationStage == '1'" placeholder="请输入"
-                @input="scope.row.days=scope.row.days.replace(/[^\d.]/g,'')"></el-input>
+              <el-input v-model="scope.row.consultDay" :disabled="true"></el-input>
               <span class="unit">天</span>
             </div>
           </template>
@@ -158,17 +154,16 @@
         </el-table-column>
       </el-table>
     </div>
-
-    <!-- 第三部分 -->
     <div class="section">
       <div class="section-title">跟进计划</div>
-      <el-form :model="followUpForm" :rules="rules" label-width="100px">
-        <el-form-item label="跟进日期" prop="gggggg">
-          <el-date-picker class="followUpDate" v-model="followUpForm.followUpDate" type="date" placeholder="选择日期">
+      <el-form :model="form" ref="followForm" :rules="rules" label-width="100px">
+        <el-form-item label="跟进日期" prop="followTime">
+          <el-date-picker class="followUpDate" v-model="form.followTime" value-format="yyyy-MM-dd" type="date"
+            placeholder="选择日期">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="跟进内容">
-          <el-input type="textarea" class="followUpContent" v-model="followUpForm.followUpContent" maxlength="200"
+        <el-form-item label="跟进内容" prop="followContent">
+          <el-input type="textarea" class="followUpContent" v-model="form.followContent" maxlength="200"
             placeholder="请输入，200字以内" show-word-limit></el-input>
         </el-form-item>
       </el-form>
@@ -181,33 +176,40 @@
 </template>
 
 <script>
+  import store from "@/store/index";
   import {
     mapState
   } from 'vuex';
   import {
-    getWarehousePageList
+    sysDict,
+  } from '@/apis/common/common';
+  import {
+    getWarehousePageList,
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
+  import {
+    addConsult
+  } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
     components: {},
     data() {
       return {
         form: {
-          consultationContent: '',
-          consultingCompany: '',
-          companyNature: '',
+          consultContent: '',
+          consultCompany: '',
+          property: '',
           source: '',
-          purchaseIntention: '',
-          consultant: '',
-          contact: '',
-          salesperson: '王小二',
-          consultationTime: ''
+          buyIdea: '',
+          contactMethod: '',
+          userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
+          consultTime: '',
+          followTime: '',
+          followContent: '',
         },
         tableData: [], // 表格数据
-        followUpForm: {
-          followUpDate: '',
-          followUpContent: ''
-        },
+        propertyList: [],
+        sourceList: [],
+        buyIdeaList: [],
         tooltipVisible: false,
         selectedBrand: [],
         isDisabled: false,
@@ -217,37 +219,32 @@
         selectBrandList: [],
         checkDisabledArr: [],
         rules: {
-          aaaaaa: [{
+          consultContent: [{
             required: true,
             message: '请输入咨询内容',
             trigger: 'blur'
           }],
-          bbbbbb: [{
+          consultCompany: [{
             required: true,
             message: '请输入咨询公司',
             trigger: 'blur'
           }],
-          cccccc: [{
+          property: [{
             required: true,
             message: '请输入主体性质',
             trigger: 'blur'
           }],
-          dddddd: [{
+          source: [{
             required: true,
             message: '请输入来源',
             trigger: 'blur'
           }],
-          eeeeee: [{
+          buyIdea: [{
             required: true,
             message: '请输入购买意愿',
             trigger: 'blur'
           }],
-          ffffffff: [{
-            required: true,
-            message: '请输入销售员',
-            trigger: 'blur'
-          }],
-          gggggg: [{
+          followTime: [{
             required: true,
             message: '请输入跟进日期',
             trigger: 'blur'
@@ -262,8 +259,8 @@
       }),
       discount(row) {
         return (row) => {
-          if (row.offer && row.sellPrice) {
-            return ((row.offer / row.sellPrice) * 100).toFixed(2) + '折'
+          if (row.offerPrice && row.sellPrice) {
+            return ((row.offerPrice / row.sellPrice) * 100).toFixed(2) + '折'
           } else {
             return '--'
           }
@@ -271,23 +268,69 @@
       },
     },
     watch: {},
-    created() {},
+    created() {
+      this.querySearchCondition()
+    },
     methods: {
+      querySearchCondition() {
+        this.regYearOpts = [];
+        this.applicantTypeOpts = [];
+        this.brandStructOpts = [];
+        let promiseArr = [
+          sysDict({
+            dictType: "CONSULT_PROPERTY"
+          }), // 主体性质
+          sysDict({
+            dictType: "CONSULT_SOURCE"
+          }), // 来源
+          sysDict({
+            dictType: "CONSULT_IDEA"
+          }), // 购买意愿
+        ];
+        Promise.all(promiseArr).then((res) => {
+          this.propertyList = res[0].data;
+          this.sourceList = res[1].data;
+          this.buyIdeaList = res[2].data;
+        }, (err) => {
+          console.log('筛选条件查询失败');
+        });
+      },
       cleanNumberWithTwoDecimals(scope) {
-        let cleaned = scope.offer.replace(/[^\d.]/g, '');
+        let cleaned = scope.offerPrice.replace(/[^\d.]/g, '');
         let parts = cleaned.split('.');
         if (parts.length > 1) {
           parts[1] = parts[1].slice(0, 2);
         }
-        this.offer = parts.join('.');
+        this.offerPrice = parts.join('.');
       },
       delBrand(row) {
         this.tableData = this.tableData.filter(element => {
           return row.idStr !== element.idStr;
         });
       },
-      windowClose() {},
-      save() {},
+      windowClose() {
+        this.$emit('closeDialog')
+      },
+      save() {
+        this.$refs['form'].validate(async (valid) => {
+          if (valid) {
+            this.$refs['followForm'].validate(async (valid) => {
+              if (valid) {
+                if (this.tableData.length == 0) {
+                  this.$message.warning('请添加被咨询商标')
+                  return
+                } else {
+                  this.addConsult()
+                }
+              } else {
+                return false;
+              }
+            });
+          } else {
+            return false;
+          }
+        });
+      },
       async showTooltip() {
         await this.getList()
         this.selectedBrand = []
@@ -325,6 +368,35 @@
           this.homeLoading = false
           if (res.code == '00000') {
             this.selectBrandList = res.data.records
+          }
+        })
+      },
+      async addConsult() {
+        let brandList = []
+        this.tableData.forEach(element => {
+          brandList.push({
+            tmName: element.tmName,
+            consultStage: Number(element.consultationStage),
+            regNo: element.regNo,
+            intCls: element.intCls,
+            sellPrice: element.sellPrice,
+            offerPrice: element.offerPrice,
+            discount: element.offerPrice ? ((element.offerPrice / element.sellPrice) * 100).toFixed(2) : '',
+            consultDay: element.consultDay ? element.consultDay : '',
+          });
+        })
+        let params = {
+          ...this.form,
+          property: Number(this.form.property),
+          source: Number(this.form.source),
+          buyIdea: Number(this.form.buyIdea),
+          departmentId: this.$store.state.userInfo.roleDepartmentId,
+          brandList: brandList
+        }
+        await addConsult(params).then(res => {
+          if (res.code == '00000') {
+            this.$message.success('添加成功')
+            this.windowClose()
           }
         })
       },
@@ -426,11 +498,12 @@
   }
 
   .bottom {
-    position: fixed;
+    position: absolute;
     bottom: 0;
     right: 0;
     text-align: right;
     width: 100%;
+    box-sizing: border-box;
 
     ::v-deep .el-button--default {
       width: 160px;
@@ -623,6 +696,10 @@
 
   ::v-deep .el-checkbox:hover {
     background: #F7F8F9;
+  }
+
+  ::v-deep .consultationStage .el-input__icon {
+    line-height: 32px;
   }
 </style>
 <style lang='scss'>

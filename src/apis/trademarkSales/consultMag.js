@@ -34,6 +34,10 @@ export const getConsultByCustomerPageList = (params) => {
 export const getConsultById = (params) => {
   return request.post(prefix + '/consult/getConsultById', params);
 };
+// 录入咨询记录
+export const addConsult = (params) => {
+  return request.post(prefix + '/consult/addConsult', params);
+};
 // 跟进反馈
 export const followUpFeedback = (params) => {
   return request.post(prefix + '/consult/followUpFeedback', params);

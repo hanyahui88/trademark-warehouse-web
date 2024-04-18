@@ -94,7 +94,7 @@
         homeLoading:true,
       };
     },
-    created() {
+  created () {
       this.getConsultById()
     },
     computed: {
@@ -106,8 +106,8 @@
       async getConsultById () {
         this.homeLoading = true
         await getConsultById({
-          idStr: "2L",
-          batchNo: "ZX202404161715043d3d"
+          idStr: this.$route.query.idStr,
+          batchNo: this.$route.query.batchNo
         }).then(res => {
           this.homeLoading = false
           if (res.success) {
@@ -227,7 +227,7 @@
   .info {
     color: #666666;
     text-align: left;
-    width: calc(100% - 350px);
+    width: calc(100% - 550px);
   }
 
   .el-timeline-item__tail {

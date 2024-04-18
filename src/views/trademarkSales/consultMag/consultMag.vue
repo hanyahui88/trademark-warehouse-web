@@ -267,7 +267,7 @@
                     </div>
                   </el-tooltip>
                 </div>
-                
+
               </template>
             </el-table-column>
             <el-table-column label="操作" width="100" align="center">
@@ -316,7 +316,7 @@
                         <span v-else-if="brandInfo.sellStatus=='在售'" class="zsStatus">在售</span>
                         <span v-else class="oStatus">{{ brandInfo.sellStatus }}</span>
                       </template>
-                      
+
                     </div>
                   </div>
                   <div class="btmLine">
@@ -465,7 +465,7 @@
                       </div>
                     </el-tooltip>
                   </div>
-                  
+
                 </template>
               </el-table-column>
               <el-table-column label="操作" width="100" align="center">
@@ -602,7 +602,7 @@
                       </div>
                     </el-tooltip>
                   </div>
-                  
+
                 </template>
               </el-table-column>
               <el-table-column label="操作" width="100" align="center">
@@ -654,6 +654,11 @@
 
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" ></batch-export-dia>
     <consult-edit-dia :show-visible="showConsultEditDia" :id-str="idStr" :batch-no="batchNo" @closeDialog="closeDialog" @updateSuccess="refreshConsultList"></consult-edit-dia>
+
+    <el-dialog :visible.sync="consRecEntryShow" class="consRecEntryShow" width="1200px" height="860px" title="录入咨询记录" :show-close="true"
+      :append-to-body="false" :close-on-click-modal="true">
+      <consRec-entry v-if="consRecEntryShow" @closeDialog="closeDialog"></consRec-entry>
+    </el-dialog>
   </div>
 </template>
 <script>
@@ -661,6 +666,7 @@ import base from '@/utils/js/base';
 import GPagination from '@/components/g-pagination';
 import BatchExportDia from './components/batchExportDia';
 import ConsultEditDia from './components/consultEditDia';
+import consRecEntry from './consRecEntry';
 import { intClsList, groupsData } from '../../constant'
 import { mapState } from 'vuex';
 import { sysDict, addRedisData } from '@/apis/common/common';
@@ -669,7 +675,8 @@ export default {
   components: {
     GPagination,
     BatchExportDia,
-    ConsultEditDia
+    ConsultEditDia,
+    consRecEntry
   },
   computed: {
     ...mapState('userInfo', {
@@ -680,6 +687,7 @@ export default {
   },
   data() {
     return {
+      consRecEntryShow: false,
       homeLoading: false,
       homePagination: {
         pageSize: 20,
@@ -722,7 +730,7 @@ export default {
       iptType: '1',
       iptTypeOptions: [{ dictValue: '1', dictLabel: '咨询商标' },{ dictValue: '2', dictLabel: '咨询公司' },{ dictValue: '3', dictLabel: '咨询人' },{ dictValue: '4', dictLabel: '联系方式' }],
       vague: '',
-      
+
       consultDate: null,
       pickerOptions:{
         shortcuts: [
@@ -1088,7 +1096,7 @@ export default {
       this.$refs['departPopover'].doClose();
     },
 
-    
+
     getDgjTotal(){
       var that = this;
       let params = {
@@ -1242,38 +1250,38 @@ export default {
     },
 
     checkFollowDays(lastFollowDay, n=7){
-      if (lastFollowDay !== undefined) {  
-        if (lastFollowDay === null) {  
-          // 当lastFollowDay的值为null时返回暂无跟进记录  
-          return '暂无跟进记录';  
-        } else if (lastFollowDay === 0) {  
-          // 当lastFollowDay的值为0时返回今日已跟进  
-          return '今日已跟进';  
-        } else if (lastFollowDay <= n) {  
-          // 当lastFollowDay的值小于等于n时返回近n日有跟进  
-          return `近${lastFollowDay}日有跟进`;  
-        } else {  
-          // 当lastFollowDay的值大于n时返回n日前有跟进  
-          return `${lastFollowDay}日前有跟进`;  
-        }  
-      }  
+      if (lastFollowDay !== undefined) {
+        if (lastFollowDay === null) {
+          // 当lastFollowDay的值为null时返回暂无跟进记录
+          return '暂无跟进记录';
+        } else if (lastFollowDay === 0) {
+          // 当lastFollowDay的值为0时返回今日已跟进
+          return '今日已跟进';
+        } else if (lastFollowDay <= n) {
+          // 当lastFollowDay的值小于等于n时返回近n日有跟进
+          return `近${lastFollowDay}日有跟进`;
+        } else {
+          // 当lastFollowDay的值大于n时返回n日前有跟进
+          return `${lastFollowDay}日前有跟进`;
+        }
+      }
     },
-    formatTimestamp(timestamp) {  
-      const date = new Date(timestamp + 'Z'); // 添加'Z'表示UTC时间  
-      const now = new Date();  
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());  
-      // 比较输入的日期和当前日期是否相同  
-      if (date.toDateString() === today.toDateString()) {  
-        // 格式化时间部分  
-        const hours = String(date.getHours()).padStart(2, '0');  
-        const minutes = String(date.getMinutes()).padStart(2, '0');  
-        const seconds = String(date.getSeconds()).padStart(2, '0');  
-        // 返回"今天 HH:mm:ss"格式的字符串  
-        return `今天 ${hours}:${minutes}:${seconds}`;  
-      } else {  
-        // 如果不是当天，返回原始的时间戳  
-        return timestamp;  
-      }  
+    formatTimestamp(timestamp) {
+      const date = new Date(timestamp + 'Z'); // 添加'Z'表示UTC时间
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      // 比较输入的日期和当前日期是否相同
+      if (date.toDateString() === today.toDateString()) {
+        // 格式化时间部分
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+        // 返回"今天 HH:mm:ss"格式的字符串
+        return `今天 ${hours}:${minutes}:${seconds}`;
+      } else {
+        // 如果不是当天，返回原始的时间戳
+        return timestamp;
+      }
     },
     handleDgj(type){
       if(type==1){
@@ -1299,16 +1307,26 @@ export default {
     closeDialog(){
       this.showBatchExportDiaVisible = false;
       this.showConsultEditDia = false;
+      this.consRecEntryShow = false;
     },
 
-    showConsultAddDia(){},
+    showConsultAddDia () {
+      this.consRecEntryShow = true
+    },
     showFeedbackDia(row){
       this.showConsultEditDia = true;
       this.idStr = row.idStr;
       this.batchNo = row.batchNo;
     },
-    viewDetail(row){},
-
+    viewDetail (row) {
+      this.$router.push({
+        name: "consultDetail",
+        query: {
+          idStr: row.idStr,
+          batchNo: row.batchNo,
+        }
+      });
+    },
   },
 };
 </script>
@@ -1517,7 +1535,7 @@ export default {
         }
       }
     }
-    
+
     .slide{
       position: absolute;
       right: -35px;
@@ -1921,7 +1939,7 @@ export default {
             img{width: 100%}
           }
         }
-        
+
       }
     }
     .tabContentWrapper{
@@ -2309,7 +2327,7 @@ export default {
       }
     }
   }
-  
+
 }
 
 .nice-classify {
@@ -2456,7 +2474,7 @@ export default {
         width: 36px;
         height: 18px;
         line-height: 18px;
-        
+
       }
       .followTime{
         font-family: MicrosoftYaHei;
@@ -2496,7 +2514,7 @@ export default {
       }
     }
   }
-  
+
   .dgjDialog{
     &::v-deep .el-dialog__body, &::v-deep .el-dialog__header {
       padding: 0;
@@ -2510,7 +2528,7 @@ export default {
       height: 288px;
       position: relative;
       border-radius: 16px;
-      background-image: url('@/assets/images/tradeMarkSales/dgjBg.png'); 
+      background-image: url('@/assets/images/tradeMarkSales/dgjBg.png');
       background-size: 300px 288px;
       background-repeat: no-repeat;
       background-position: center;
@@ -2585,5 +2603,11 @@ export default {
 // tooltip黑箭头
 .el-tooltip__popper .popper__arrow{
   border-width: 0 !important;
+}
+.el-dialog__body {
+  padding: 0;
+}
+.consRecEntryShow .el-dialog{
+  margin-top: 5vh !important;
 }
 </style>

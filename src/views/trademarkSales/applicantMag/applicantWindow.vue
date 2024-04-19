@@ -497,7 +497,7 @@
           if (url.indexOf('.pdf') == -1) {
             window.open(url, "_blank");
           } else {
-            let httpsUrl = url.replace('http', 'https')
+            let httpsUrl = url.replace('http://', 'https://')
             fetch(httpsUrl)
               .then(response => response.blob())
               .then(blob => {

@@ -20,9 +20,10 @@
     <div class="bottom-section">
       <div class="table-wrapper">
         <div class="right-btn">
-          <el-button type="primary" @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
+          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
+            @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
         </div>
-        <el-table :data="tableData" style="width: 100%;" height="600" empty-text="暂无信息">
+        <el-table :data="tableData" style="width: 100%;" height="646" empty-text="暂无信息">
           <el-table-column label="公司名称" width="220" :show-overflow-tooltip="true">
             <template slot-scope="scope">
               <div class="applicantBox">
@@ -73,7 +74,7 @@
               </el-tooltip>
             </template>
           </el-table-column>
-          <el-table-column label="操作">
+          <el-table-column label="操作" width="100px" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')">
             <template slot-scope="scope">
               <div class="edit" @click="edit(scope.row)">编辑</div>
             </template>
@@ -99,6 +100,9 @@
   import {
     getSaleCustomerPage
   } from '@/apis/trademarkSales/consultMag';
+  import {
+    mapState
+  } from 'vuex';
   export default {
     data() {
       return {
@@ -119,6 +123,11 @@
     },
     components: {
       customerWindow
+    },
+    computed: {
+      ...mapState('userInfo', {
+        rolePermissionList: state => state.rolePermissionList,
+      }),
     },
     methods: {
       handleSizeChange(val) {
@@ -414,5 +423,19 @@
 
   .el-dialog__body {
     padding: 0;
+  }
+
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: #E5E5E5;
+    border-radius: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: #fefefe;
   }
 </style>

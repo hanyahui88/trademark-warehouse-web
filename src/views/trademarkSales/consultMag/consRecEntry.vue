@@ -202,8 +202,8 @@
   } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
-  components: {},
-    props:['loginUserName'],
+    components: {},
+    props: ['loginUserName'],
     data() {
       return {
         form: {
@@ -418,10 +418,15 @@
                   value: item.name
                 }
               })
-              this.labelOptions.unshift({
-                label: query,
-                value: query
+              let hasQuery = res.data.records.some(item => {
+                return item.name === query
               })
+              if (!hasQuery) {
+                this.labelOptions.unshift({
+                  label: query,
+                  value: query
+                })
+              }
             }
           })
         } else {
@@ -436,8 +441,8 @@
             consultStage: Number(element.consultationStage),
             regNo: element.regNo,
             intCls: element.intCls,
-            sellPrice: element.sellPrice*100,
-            offerPrice: element.offerPrice*100,
+            sellPrice: element.sellPrice * 100,
+            offerPrice: element.offerPrice * 100,
             discount: element.offerPrice ? ((element.offerPrice / (element.sellPrice)) * 10).toFixed(
               2) : '',
             consultDay: element.consultDay ? element.consultDay : '',

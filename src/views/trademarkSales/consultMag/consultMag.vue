@@ -822,7 +822,6 @@ export default {
     this.intClsListCy = intClsList;
     this.querySearchCondition();
     this.getDepartmentList();
-    this.checkedConditionObj.businessId = this.warehouseLoginInfoOffice.userId
     this.getSalesmanList();
     this.getDgjTotal();
     this.getAllList();
@@ -1009,6 +1008,7 @@ export default {
         })
         arr.unshift({ dictValue: null, dictLabel: '全部' });
         this.salesmanList = arr;
+        arr.length > 1 ?this.checkedConditionObj.businessId = this.warehouseLoginInfoOffice.userId : null;
       })
     },
     changeCondition(type){

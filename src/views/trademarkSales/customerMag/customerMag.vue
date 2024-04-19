@@ -2,7 +2,7 @@
   <div v-loading="homeLoading" id="customerMag">
     <div class="top-section">
       <div class="input-wrapper">
-        <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="标签/公司名称/地址/税号/联系人/等信息查询"
+        <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="标签/公司名称/地址/联系人等信息查询"
           v-model="input1">
           <i slot="suffix" class="search" @click="getSaleCustomerPage"></i>
         </el-input>

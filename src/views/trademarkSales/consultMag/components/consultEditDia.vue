@@ -387,8 +387,9 @@ export default {
           margin-right: 10px;
           position: relative;
           .suffixP{
-            position: relative;
-            top: 7px;
+            // position: relative;
+            // top: -2px;
+            line-height: 28px;
             font-size: 11px
           }
         }

@@ -984,8 +984,12 @@ export default {
     },
     getDepartmentList(){
       this.departmentList = [];
+      this.checkedConditionObj.belongDepartmentIds = [];
       getDepartmentTreeByUserId({}).then(res => {
         this.departmentList = res.data || [];
+        this.departmentList.forEach(item=>{
+          this.checkedConditionObj.belongDepartmentIds.push(item.idStr);
+        })
       })
     },
     handleDepartChange(data, checked, indeterminate){

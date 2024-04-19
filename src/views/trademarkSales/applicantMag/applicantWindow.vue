@@ -439,32 +439,28 @@
                 break;
             }
             if (this.enterpriseForm.attachmentList) {
-              let pushFlag = 0
-              this.enterpriseForm.attachmentList.forEach(element => {
-                if (element.type == params.type) {
-                  element.url = params.url;
-                  element.type = params.type;
-                  delete element.idStr
-                } else {
-                  if (pushFlag == 0) {
-                    pushFlag++
-                    this.enterpriseForm.attachmentList.push(params)
-                  }
-                }
+              const hasMatchingType = this.enterpriseForm.attachmentList.some(element => {
+                return element.type === params.type;
               });
+              if (hasMatchingType) {
+                this.enterpriseForm.attachmentList.forEach(element => {
+                  if (element.type === params.type) {
+                    element.url = params.url;
+                    element.type = params.type;
+                    delete element.idStr;
+                  }
+                });
+              } else {
+                this.enterpriseForm.attachmentList.push(params);
+              }
             } else {
               this.enterpriseForm['attachmentList'] = [params];
             }
             this.imgKey++
-            // this.applicantData[name] = res.data;
           }
         } else {
           self.$message.warning(res.subMessage);
         }
-        setTimeout(() => {
-          // this.getOperateLoglist();
-        }, 5000);
-        // self.$refs[name].clearFiles();
       },
       async onUploadChange(file, fileList, name) {
         console.log(name);
@@ -512,43 +508,6 @@
         } else {
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }
-      },
-      // 删除
-      downLoadFile(type) {
-        let filename = ''
-        let url =
-          this.applicantData[type].indexOf("http://") > -1 ||
-          this.applicantData[type].indexOf("https://") > -1 ?
-          this.applicantData[type] :
-          this.imgBaseUrl + this.applicantData[type];
-        switch (type) {
-          case 'eCert':
-            filename = '电子版注册证';
-            break;
-          case 'pCert':
-            filename = '纸质版注册证';
-            break;
-          case 'designSketch':
-            filename = '图样效果图';
-            break;
-          case 'appEffect':
-            filename = '应用效果图';
-            break;
-          default:
-            break;
-        }
-        fetch(url)
-          .then(response => response.blob()) // 获取Blob对象
-          .then(blob => {
-            const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
-            const link = document.createElement('a'); // 创建a标签
-            link.href = objectUrl;
-            link.download = filename; // 设置下载的文件名
-            document.body.appendChild(link); // 将a标签添加到DOM中
-            link.click(); // 触发点击事件，开始下载
-            document.body.removeChild(link); // 下载完成后移除a标签
-          })
-          .catch(error => console.error(error));
       },
       // 重新上传
       againUpload(name) {

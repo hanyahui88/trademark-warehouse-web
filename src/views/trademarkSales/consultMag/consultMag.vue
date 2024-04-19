@@ -665,7 +665,7 @@
 
     <el-dialog :visible.sync="consRecEntryShow" class="consRecEntryShow" width="1200px" title="录入咨询记录" :show-close="true"
       :append-to-body="false" :close-on-click-modal="true">
-      <consRec-entry v-if="consRecEntryShow" @closeDialog="closeDialog" @updateSuccess="refreshConsultList"></consRec-entry>
+      <consRec-entry v-if="consRecEntryShow" @closeDialog="closeDialog" @updateSuccess="refreshConsultList" :loginUserName="loginUserName"></consRec-entry>
     </el-dialog>
   </div>
 </template>
@@ -695,6 +695,7 @@ export default {
   },
   data() {
     return {
+      loginUserName:'',
       consRecEntryShow: false,
       homeLoading: false,
       homePagination: {
@@ -999,6 +1000,7 @@ export default {
           item.dictLabel = item.name;
           if(item.userIdStr == this.warehouseLoginInfoOffice.userId){
             item.dictLabel = item.name + '(当前业务员)'
+            this.loginUserName = item.name
           }
         })
         arr.unshift({ dictValue: null, dictLabel: '全部' });
@@ -1567,7 +1569,7 @@ export default {
       position: relative;
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       padding-top: 5px;
       .iptType{
         width: 120px;
@@ -1638,6 +1640,7 @@ export default {
           color: #999999;
           padding: 0 8px;
           line-height: 30px;
+          width: 60px;
         }
         .datePicker{
           height: 30px;

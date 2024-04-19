@@ -1281,7 +1281,7 @@ export default {
       }
     },
     formatTimestamp(timestamp) {
-      const date = new Date(timestamp + 'Z'); // 添加'Z'表示UTC时间
+      const date = new Date(timestamp); // 添加'Z'表示UTC时间
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       // 比较输入的日期和当前日期是否相同

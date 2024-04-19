@@ -32,7 +32,11 @@
             </el-col>
             <el-col :span="12">
               <el-form-item label="邮编" prop="postalCode">
-                <el-input v-model="enterpriseForm.postalCode" placeholder="请输入，50字以内" maxlength="50"></el-input>
+                <div class="box-postcode">
+                  <area-select :key="1" :default-area-value="getDefaultVal()" :hide-close-icon="true" @toggleShow="getChangArea">
+                  </area-select>
+                  <el-input v-model="enterpriseForm.postalCode" class="box-post-code"></el-input>
+                </div>
               </el-form-item>
             </el-col>
           </el-row>
@@ -81,7 +85,7 @@
             <el-col :span="12">
               <el-form-item label="邮编" prop="postalCode">
                 <div class="box-postcode">
-                  <area-select :default-area-value="getDefaultVal()" :hide-close-icon="true" @toggleShow="getChangArea">
+                  <area-select :key="2" :default-area-value="getDefaultVal()" :hide-close-icon="true" @toggleShow="getChangArea">
                   </area-select>
                   <el-input v-model="enterpriseForm.postalCode" class="box-post-code"></el-input>
                 </div>

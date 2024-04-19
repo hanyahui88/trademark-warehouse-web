@@ -189,7 +189,7 @@
           this.watchUrl = url
           this.imgShow = true
         } else {
-          let httpsUrl = url.replace('http', 'https')
+          let httpsUrl = url.replace('http://', 'https://')
           fetch(httpsUrl)
             .then(response => response.blob()) // 获取Blob对象
             .then(blob => {

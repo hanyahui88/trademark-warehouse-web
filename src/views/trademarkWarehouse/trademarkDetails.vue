@@ -624,7 +624,7 @@
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }
       },
-      // 删除
+      // 下载
       downLoadFile(type) {
         let filename = ''
         let url =
@@ -648,7 +648,8 @@
           default:
             break;
         }
-        fetch(url)
+        let httpsUrl = url.replace('http://', 'https://')
+        fetch(httpsUrl)
           .then(response => response.blob()) // 获取Blob对象
           .then(blob => {
             const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL

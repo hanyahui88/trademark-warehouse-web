@@ -139,7 +139,7 @@
           <div class="section-title">证照信息</div>
           <div class="fileItem">
             <div class="upload-box">
-              <el-upload v-if="!applicantIdMap['13']" ref="13" action=""
+              <el-upload v-show="!applicantIdMap['13']" ref="13" action=""
                 :on-change="(file, fileList) => onUploadChange(file, fileList, '身份证人像面')" :auto-upload="false"
                 :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
                 <div class="upload-item">
@@ -403,11 +403,11 @@
           .getHours() + date.getMinutes() +
           date.getSeconds();
         let fMap = new Map([
-          ['营业执照', '11'],
-          ['个体户执照', '12'],
-          ['身份证人像面', '13'],
-          ['身份证国徽面', '14'],
-          ['身份证正反面', '15'],
+          ['营业执照', 'business_license'],
+          ['个体户执照', 'individual_business_license'],
+          ['身份证人像面', 'id_card_opposite'],
+          ['身份证国徽面', 'id_card_front'],
+          ['身份证正反面', 'id_card_both'],
         ]);
         url = url + fMap.get(name) + '/' + batchNumber + "/" + file.name;
         return url;
@@ -469,7 +469,6 @@
         }
       },
       async onUploadChange(file, fileList, name) {
-        console.log(name);
         let fileUrl = this.handleFileUrl(file, name);
         let res = await this.uploadFile(file, fileUrl);
         this.handleAvatarSuccessPDF(res, file, name, {
@@ -499,15 +498,15 @@
             window.open(url, "_blank");
           } else {
             fetch(url)
-              .then(response => response.blob()) // 获取Blob对象
+              .then(response => response.blob())
               .then(blob => {
-                const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
-                const link = document.createElement('a'); // 创建a标签
+                const objectUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
                 link.href = objectUrl;
-                link.download = '证照信息'; // 设置下载的文件名
-                document.body.appendChild(link); // 将a标签添加到DOM中
-                link.click(); // 触发点击事件，开始下载
-                document.body.removeChild(link); // 下载完成后移除a标签
+                link.download = '证照信息';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
               })
               .catch(error => console.error(error));
           }

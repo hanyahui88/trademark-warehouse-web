@@ -260,14 +260,14 @@
                       <div class="pl">
                         <div class="line1">[计划]</div>
                         <div class="line1 ellipsis" :title="scope.row.followPlanList[0].followTime.split(' ')[0]">{{ scope.row.followPlanList[0].followTime.split(' ')[0] }}</div>
-                        <div class="line2 ellipsis" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
+                        <div class="line2 ellipsis" v-if="scope.row.followPlanList[0].followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
                       </div>
                       <div class="consultPlanMore"></div>
                     </div>
                     <div v-else-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0" class="custom-div consultPlan">
                       <div class="pr">
                         <div class="line1 ellipsis" :title="scope.row.followFeedbackList[0].followTime.split(' ')[0]">{{ scope.row.followFeedbackList[0].followTime.split(' ')[0] }}</div>
-                        <div class="line2 ellipsis" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent }}</div>
+                        <div class="line2 ellipsis" v-if="scope.row.followFeedbackList[0].followContent" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent }}</div>
                       </div>
                       <div class="consultPlanMore"></div>
                     </div>
@@ -460,14 +460,14 @@
                         <div class="pl">
                           <div class="line1">[计划]</div>
                           <div class="line1 ellipsis" :title="scope.row.followPlanList[0].followTime.split(' ')[0]">{{ scope.row.followPlanList[0].followTime.split(' ')[0] }}</div>
-                          <div class="line2 ellipsis" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
+                          <div class="line2 ellipsis" v-if="scope.row.followPlanList[0].followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
                         </div>
                         <div class="consultPlanMore"></div>
                       </div>
                       <div v-else-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0" class="custom-div consultPlan">
                         <div class="pr">
                           <div class="line1 ellipsis" :title="scope.row.followFeedbackList[0].followTime.split(' ')[0]">{{ scope.row.followFeedbackList[0].followTime.split(' ')[0] }}</div>
-                          <div class="line2 ellipsis" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent }}</div>
+                          <div class="line2 ellipsis" v-if="scope.row.followFeedbackList[0].followContent" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent }}</div>
                         </div>
                         <div class="consultPlanMore"></div>
                       </div>
@@ -597,14 +597,14 @@
                         <div class="pl">
                           <div class="line1">[计划]</div>
                           <div class="line1 ellipsis" :title="scope.row.followPlanList[0].followTime.split(' ')[0]">{{ scope.row.followPlanList[0].followTime.split(' ')[0] }}</div>
-                          <div class="line2 ellipsis" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
+                          <div class="line2 ellipsis" v-if="scope.row.followPlanList[0].followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
                         </div>
                         <div class="consultPlanMore"></div>
                       </div>
                       <div v-else-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0" class="custom-div consultPlan">
                         <div class="pr">
                           <div class="line1 ellipsis" :title="scope.row.followFeedbackList[0].followTime.split(' ')[0]">{{ scope.row.followFeedbackList[0].followTime.split(' ')[0] }}</div>
-                          <div class="line2 ellipsis" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent }}</div>
+                          <div class="line2 ellipsis" v-if="scope.row.followFeedbackList[0].followContent" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent }}</div>
                         </div>
                         <div class="consultPlanMore"></div>
                       </div>

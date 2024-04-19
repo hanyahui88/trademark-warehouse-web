@@ -635,6 +635,7 @@
   }
 
   .content {
+    width: calc(100% - 255px);
     flex: 1;
     padding: 20px;
     box-sizing: border-box;

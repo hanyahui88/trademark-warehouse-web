@@ -29,14 +29,14 @@
           style="display: inline-block;font-size: 14px;font-family: MicrosoftYaHei, MicrosoftYaHei;font-weight: bold;color: #333333;line-height: 18px;margin-bottom: 16px;">基本信息</span>
         <div style="height: calc(100% - 110px); width: 100%;">
           <p class="basicInfo">
-            <span class="title">员工姓名：</span>
-            <span class="info">{{ userCheckObj.name }}</span>
-            <span class="title">所属岗位：</span>
-            <span class="info">{{userCheckObj.roleName }}</span>
-            <span class="title">所属部门：</span>
-            <span class="info">{{userCheckObj.departmentName }}</span>
-            <span class="title">手机号：</span>
-            <span class="info">{{userCheckObj.phone }}</span>
+            <span class="basicInfoTitle">员工姓名：</span>
+            <span class="basicInfoVal">{{ userCheckObj.name }}</span>
+            <span class="basicInfoTitle">所属岗位：</span>
+            <span class="basicInfoVal">{{userCheckObj.roleName }}</span>
+            <span class="basicInfoTitle">所属部门：</span>
+            <span class="basicInfoVal">{{userCheckObj.departmentName }}</span>
+            <span class="basicInfoTitle">手机号：</span>
+            <span class="basicInfoVal">{{userCheckObj.phone }}</span>
           </p>
           <span
             style="display: inline-block;font-size: 14px;font-family: MicrosoftYaHei, MicrosoftYaHei;font-weight: bold;color: #333333;line-height: 18px;margin-bottom: 16px;">权限设置</span>
@@ -535,14 +535,14 @@
       .basicInfo {
         margin-bottom: 24px;
 
-        .title {
+        .basicInfoTitle {
           font-size: 14px;
           font-family: MicrosoftYaHei;
           color: #666666;
           line-height: 18px;
         }
 
-        .info {
+        .basicInfoVal {
           font-size: 14px;
           font-family: MicrosoftYaHei;
           color: #222222;

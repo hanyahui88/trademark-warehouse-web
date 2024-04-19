@@ -117,7 +117,7 @@
         <el-table-column align="center" prop="regNo" label="申请号"></el-table-column>
         <el-table-column align="center" prop="sellPrice" label="定价(元)">
           <template slot-scope="scope">
-            {{ scope.row.sellPrice ? (scope.row.sellPrice / 100).toFixed(2) + ' 元' : '--' }}
+            {{ scope.row.sellPrice ? scope.row.sellPrice + ' 元' : '--' }}
           </template>
         </el-table-column>
         <el-table-column align="center" prop="offerPrice" label="报价(元)">
@@ -286,7 +286,7 @@
       discount(row) {
         return (row) => {
           if (row.offerPrice && row.sellPrice) {
-            return ((row.offerPrice / (row.sellPrice / 100)) * 10).toFixed(2) + '折'
+            return ((row.offerPrice / (row.sellPrice)) * 10).toFixed(2) + '折'
           } else {
             return '--'
           }
@@ -435,9 +435,9 @@
             consultStage: Number(element.consultationStage),
             regNo: element.regNo,
             intCls: element.intCls,
-            sellPrice: element.sellPrice,
-            offerPrice: element.offerPrice * 100,
-            discount: element.offerPrice ? ((element.offerPrice / (element.sellPrice / 100)) * 10).toFixed(
+            sellPrice: element.sellPrice*100,
+            offerPrice: element.offerPrice*100,
+            discount: element.offerPrice ? ((element.offerPrice / (element.sellPrice)) * 10).toFixed(
               2) : '',
             consultDay: element.consultDay ? element.consultDay : '',
           });

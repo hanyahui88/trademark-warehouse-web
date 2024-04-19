@@ -34,12 +34,12 @@
         <el-table-column prop="regNo" label="注册号"></el-table-column>
         <el-table-column prop="sellPrice" label="定价(元)">
           <template slot-scope="scope">
-            {{ scope.row.sellPrice? (scope.row.sellPrice).toFixed(2) +' 元':'--'}}
+            {{ scope.row.sellPrice? scope.row.sellPrice +' 元':'--'}}
           </template>
         </el-table-column>
         <el-table-column prop="offerPrice" label="报价(元)">
           <template slot-scope="scope">
-            {{ scope.row.offerPrice ? (scope.row.offerPrice).toFixed(2) + ' 元' : '--' }}
+            {{ scope.row.offerPrice ? scope.row.offerPrice + ' 元' : '--' }}
           </template>
         </el-table-column>
         <el-table-column prop="discount" label="折扣">

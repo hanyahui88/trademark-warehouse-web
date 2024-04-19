@@ -176,7 +176,7 @@
                 <div class="consultInfo">
                   <div class="ellipsis" :title="scope.row.consultCompany">{{ scope.row.consultCompany }}</div>
                   <div class="tagInfo">
-                    <span v-if="scope.row.companyFlag" class="companyFlag">{{ scope.row.companyFlag }}</span>
+                    <span v-if="scope.row.companyFlag" class="companyFlag" :title="scope.row.companyFlag">{{ scope.row.companyFlag }}</span>
                     <el-tooltip class="item" effect="light" placement="right">
                       <div slot="content">
                         <div class="contactsInfo">
@@ -381,7 +381,7 @@
                   <div class="consultInfo">
                     <div class="ellipsis" :title="scope.row.consultCompany">{{ scope.row.consultCompany }}</div>
                     <div class="tagInfo">
-                      <span v-if="scope.row.companyFlag" class="companyFlag">{{ scope.row.companyFlag }}</span>
+                      <span v-if="scope.row.companyFlag" class="companyFlag" :title="scope.row.companyFlag">{{ scope.row.companyFlag }}</span>
                       <el-tooltip class="item" effect="light" placement="right">
                         <div slot="content">
                           <div class="contactsInfo">
@@ -518,7 +518,7 @@
                   <div class="consultInfo">
                     <div class="ellipsis" :title="scope.row.consultCompany">{{ scope.row.consultCompany }}</div>
                     <div class="tagInfo">
-                      <span v-if="scope.row.companyFlag" class="companyFlag">{{ scope.row.companyFlag }}</span>
+                      <span v-if="scope.row.companyFlag" class="companyFlag" :title="scope.row.companyFlag">{{ scope.row.companyFlag }}</span>
                       <el-tooltip class="item" effect="light" placement="right">
                         <div slot="content">
                           <div class="contactsInfo">
@@ -1835,6 +1835,10 @@ export default {
         text-align: center;
         font-style: normal;
         margin-right: 10px;
+        max-width: 75px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .consultName{
         font-family: MicrosoftYaHei;

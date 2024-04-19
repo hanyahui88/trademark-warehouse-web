@@ -2,7 +2,7 @@
   <div v-loading="homeLoading" id="customerMag">
     <div class="top-section">
       <div class="input-wrapper">
-        <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="标签/公司名称/地址/税号/联系人/等信息查询"
+        <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="标签/公司名称/地址/联系人等信息查询"
           v-model="input1">
           <i slot="suffix" class="search" @click="getSaleCustomerPage"></i>
         </el-input>
@@ -20,13 +20,16 @@
     <div class="bottom-section">
       <div class="table-wrapper">
         <div class="right-btn">
-          <el-button type="primary" @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
+          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
+            @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
         </div>
-        <el-table :data="tableData" style="width: 100%;" height="600" empty-text="暂无信息">
-          <el-table-column label="申请人名称" width="220" :show-overflow-tooltip="true">
+        <el-table :data="tableData" style="width: 100%;" height="646" empty-text="暂无信息">
+          <el-table-column label="公司名称" width="220" :show-overflow-tooltip="true">
             <template slot-scope="scope">
               <div class="applicantBox">
-                <div class="companyNameTag">{{ scope.row.type == '1' ? '企业' : '个人'}}</div>
+                <div class="companyNameTag"
+                  :class="scope.row.type == '1'?'companyNameTag-company':'companyNameTag-person'">
+                  {{ scope.row.type == '1' ? '企业' : '个人'}}</div>
                 <div class="companyName">{{ scope.row.name }}</div>
               </div>
             </template>
@@ -71,7 +74,8 @@
               </el-tooltip>
             </template>
           </el-table-column>
-          <el-table-column label="操作">
+          <el-table-column label="操作" width="100px"
+            v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')">
             <template slot-scope="scope">
               <div class="edit" @click="edit(scope.row)">编辑</div>
             </template>
@@ -97,6 +101,9 @@
   import {
     getSaleCustomerPage
   } from '@/apis/trademarkSales/consultMag';
+  import {
+    mapState
+  } from 'vuex';
   export default {
     data() {
       return {
@@ -117,6 +124,11 @@
     },
     components: {
       customerWindow
+    },
+    computed: {
+      ...mapState('userInfo', {
+        rolePermissionList: state => state.rolePermissionList,
+      }),
     },
     methods: {
       handleSizeChange(val) {
@@ -297,14 +309,22 @@
         }
 
         .companyNameTag {
-          background: rgba(0, 153, 255, 0.1);
           font-weight: 400;
           font-size: 12px;
-          color: #1C86FF;
           box-sizing: border-box;
           width: 34px;
           height: 18px;
           line-height: 14px;
+        }
+
+        .companyNameTag-company {
+          background: rgba(0, 153, 255, 0.1);
+          color: #1C86FF;
+        }
+
+        .companyNameTag-person {
+          background: rgba(255, 153, 0, 0.1);
+          color: #FF9900;
         }
 
         .companyName {

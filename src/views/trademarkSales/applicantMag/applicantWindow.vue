@@ -32,7 +32,12 @@
             </el-col>
             <el-col :span="12">
               <el-form-item label="邮编" prop="postalCode">
-                <el-input v-model="enterpriseForm.postalCode" placeholder="请输入，50字以内" maxlength="50"></el-input>
+                <div class="box-postcode">
+                  <area-select :key="1" :default-area-value="getDefaultVal()" :hide-close-icon="true"
+                    @toggleShow="getChangArea">
+                  </area-select>
+                  <el-input v-model="enterpriseForm.postalCode" class="box-post-code"></el-input>
+                </div>
               </el-form-item>
             </el-col>
           </el-row>
@@ -81,7 +86,8 @@
             <el-col :span="12">
               <el-form-item label="邮编" prop="postalCode">
                 <div class="box-postcode">
-                  <area-select :default-area-value="getDefaultVal()" :hide-close-icon="true" @toggleShow="getChangArea">
+                  <area-select :key="2" :default-area-value="getDefaultVal()" :hide-close-icon="true"
+                    @toggleShow="getChangArea">
                   </area-select>
                   <el-input v-model="enterpriseForm.postalCode" class="box-post-code"></el-input>
                 </div>
@@ -519,30 +525,38 @@
       },
       save() {
         if (this.accountType == '1') {
-          this.$refs['enterpriseInfo'].validate(async (valid) => {
-            if (valid) {
-              if (this.radioDisabled) {
-                this.updateSaleApplicant()
+          if (this.enterpriseForm.attachmentList && this.enterpriseForm.attachmentList.length === 1) {
+            this.$refs['enterpriseInfo'].validate(async (valid) => {
+              if (valid) {
+                if (this.radioDisabled) {
+                  this.updateSaleApplicant()
+                } else {
+                  this.addSaleApplicant()
+                }
               } else {
-                this.addSaleApplicant()
+                return false;
               }
-            } else {
-              return false;
-            }
-          });
+            });
+          } else {
+            this.$message.warning('请补充证照信息');
+          }
         }
         if (this.accountType == '2') {
-          this.$refs['personalInfo'].validate(async (valid) => {
-            if (valid) {
-              if (this.radioDisabled) {
-                this.updateSaleApplicant()
+          if (this.enterpriseForm.attachmentList && this.enterpriseForm.attachmentList.length === 4) {
+            this.$refs['personalInfo'].validate(async (valid) => {
+              if (valid) {
+                if (this.radioDisabled) {
+                  this.updateSaleApplicant()
+                } else {
+                  this.addSaleApplicant()
+                }
               } else {
-                this.addSaleApplicant()
+                return false;
               }
-            } else {
-              return false;
-            }
-          });
+            });
+          } else {
+            this.$message.warning('请补充证照信息');
+          }
         }
       },
       async updateSaleApplicant() {

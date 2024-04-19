@@ -385,6 +385,7 @@ export default {
           width: 80px;
           background: #F8F9F9;
           margin-right: 10px;
+          position: relative;
           .suffixP{
             position: relative;
             top: 7px;

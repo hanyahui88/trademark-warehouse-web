@@ -892,6 +892,7 @@ export default {
       this.regNoKeyword = '';
       this.intClsKeyword = '';
       this.companyKeyword = '';
+      this.idStrList = [];
 
       if(this.activeTab == 'all'){
         this.getAllList();
@@ -941,12 +942,14 @@ export default {
       }
     },
     handleSelectionChange1(val){
+      this.idStrList = [];
       this.multipleSelection1 = val;
       this.multipleSelection1.forEach(item=>{
         this.idStrList.push(item.idStr);
       })
     },
     handleSelectionChange2(val){
+      this.idStrList = [];
       this.multipleSelection2 = val;
       this.multipleSelection2.forEach(item=>{
         this.idStrList.push(item.idStr);
@@ -1141,6 +1144,7 @@ export default {
     },
 
     handleBrand(brandInfo){
+      this.idStrList = [];
       if(this.activeTab == 'brand'){
         this.actBrandItem = brandInfo.regNo + '_' + brandInfo.intCls;
         this.regNoKeyword = brandInfo.regNo;

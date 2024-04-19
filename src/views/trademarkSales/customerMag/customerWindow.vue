@@ -298,8 +298,8 @@
               this.bankNameLoading = false;
               this.labelOptions = res.data.map(item => {
                 return {
-                  label: item.name,
-                  value: item.name
+                  label: item.label,
+                  value: item.label
                 }
               })
               this.labelOptions.unshift({

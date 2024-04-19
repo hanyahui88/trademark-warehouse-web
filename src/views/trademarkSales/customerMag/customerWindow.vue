@@ -20,8 +20,8 @@
             </el-col>
             <el-col :span="12">
               <el-form-item label="标签" prop="label">
-                <el-select v-model="enterpriseForm.label" filterable remote reserve-keyword
-                  placeholder="请输入，50字以内" :remote-method="remoteMethod" :loading="labelLoading" maxlength="50">
+                <el-select v-model="enterpriseForm.label" filterable remote reserve-keyword placeholder="请输入，50字以内"
+                  :remote-method="remoteMethod" :loading="labelLoading">
                   <el-option v-for="(item, index) in labelOptions" :key="index" :label="item.label" :value="item.value">
                   </el-option>
                 </el-select>
@@ -156,7 +156,7 @@
           contactName: '',
           contactPhone: '',
           email: '',
-          label: [],
+          label: '',
           bankName: '',
           bankAccountNo: '',
           bankCardNo: '',
@@ -204,6 +204,14 @@
             message: '请输入银行卡号',
             trigger: 'blur'
           }],
+          label: [
+            {
+              min: 0,
+              max: 50,
+              message: '标签长度不能超过50个字符',
+              trigger: 'change'
+            }
+          ],
         },
         labelLoading: false,
         labelOptions: [],
@@ -229,7 +237,7 @@
           contactName: '',
           contactPhone: '',
           email: '',
-          label: [],
+          label: '',
           bankName: '',
           bankAccountNo: '',
           bankCardNo: '',
@@ -298,14 +306,19 @@
               this.bankNameLoading = false;
               this.labelOptions = res.data.map(item => {
                 return {
-                  label: item.name,
-                  value: item.name
+                  label: item.label,
+                  value: item.label
                 }
               })
-              this.labelOptions.unshift({
-                label: query,
-                value: query
+              let hasQuery = res.data.some(item => {
+                return item.label === query
               })
+              if (!hasQuery) {
+                this.labelOptions.unshift({
+                  label: query,
+                  value: query
+                })
+              }
             }
           })
         } else {

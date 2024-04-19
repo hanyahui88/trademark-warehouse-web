@@ -104,18 +104,18 @@ export default {
 
       pickerOptions: {
         iconClass: 'custom-calendar-icon',
-        disabledDate(time) {
-          // 获取今天的日期
-          let today = new Date();
-          today.setHours(0, 0, 0, 0); // 将时分秒毫秒设为0
+        // disabledDate(time) {
+        //   // 获取今天的日期
+        //   let today = new Date();
+        //   today.setHours(0, 0, 0, 0); // 将时分秒毫秒设为0
 
-          // 将时间戳转换为日期对象
-          let date = new Date(time);
-          date.setHours(0, 0, 0, 0); // 将时分秒毫秒设为0
+        //   // 将时间戳转换为日期对象
+        //   let date = new Date(time);
+        //   date.setHours(0, 0, 0, 0); // 将时分秒毫秒设为0
 
-          // 设置最小日期为今天
-          return date < today;
-        }
+        //   // 设置最小日期为今天
+        //   return date < today;
+        // }
       },
 
       followTime: null,

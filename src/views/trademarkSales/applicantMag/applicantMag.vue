@@ -189,7 +189,8 @@
           this.watchUrl = url
           this.imgShow = true
         } else {
-          fetch(url)
+          let httpsUrl = url.replace('http', 'https')
+          fetch(httpsUrl)
             .then(response => response.blob()) // 获取Blob对象
             .then(blob => {
               const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
@@ -434,8 +435,8 @@
 
   .imgShowDialog {
 
-    &::v-deep .el-dialog__body,
-    &::v-deep .el-dialog__header {
+    .el-dialog__body,
+    .el-dialog__header {
       padding: 0;
     }
 

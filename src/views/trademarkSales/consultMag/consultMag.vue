@@ -1567,7 +1567,7 @@ export default {
       position: relative;
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       padding-top: 5px;
       .iptType{
         width: 120px;
@@ -1638,6 +1638,7 @@ export default {
           color: #999999;
           padding: 0 8px;
           line-height: 30px;
+          width: 60px;
         }
         .datePicker{
           height: 30px;

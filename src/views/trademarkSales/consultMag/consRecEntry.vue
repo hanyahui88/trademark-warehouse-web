@@ -202,7 +202,8 @@
   } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
-    components: {},
+  components: {},
+    props:['loginUserName'],
     data() {
       return {
         form: {
@@ -212,7 +213,7 @@
           source: '',
           buyIdea: '',
           contactMethod: '',
-          userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
+          userName: this.loginUserName,
           consultTime: '',
           followTime: '',
           followContent: '',

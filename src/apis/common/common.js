@@ -74,5 +74,5 @@ export const getRedisDataNoStore = (params) => {
 };
 // 获取中国省市区 https://apre-phoenix.quandashi.com/
 export function getRegion(params) {
-  return request.post(bsPreFix + "common/queryRegionsMills", params);
+  return request.post('https://apre-phoenix.quandashi.com/common/queryRegionsMills', params);
 }

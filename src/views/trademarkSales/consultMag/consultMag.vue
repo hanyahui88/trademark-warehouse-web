@@ -986,10 +986,23 @@ export default {
       this.checkedConditionObj.belongDepartmentIds = [];
       getDepartmentTreeByUserId({}).then(res => {
         this.departmentList = res.data || [];
-        this.departmentList.forEach(item=>{
-          this.checkedConditionObj.belongDepartmentIds.push(item.idStr);
-        })
+        const keys = this.getAllNodeKeys(this.departmentList);
+        this.$refs.departTree.setCheckedKeys(keys);
+        this.checkedConditionObj.belongDepartmentIds = keys;
+        // this.departmentList.forEach(item=>{
+        //   this.checkedConditionObj.belongDepartmentIds.push(item.idStr);
+        // })
       })
+    },
+    getAllNodeKeys(nodes) {
+      let keys = [];
+      nodes.forEach(node => {
+        keys.push(node.idStr);
+        if (node.children) {
+          keys = keys.concat(this.getAllNodeKeys(node.children));
+        }
+      });
+      return keys;
     },
     handleDepartChange(data, checked, indeterminate){
       // console.log(data, checked, indeterminate);
@@ -1702,6 +1715,7 @@ export default {
         .selectWra{
           width: 90px;
           border: none !important;
+          padding-top: 1px;
           &::v-deep .el-input__inner{
             border: none !important;
             height: 28px;
@@ -1765,6 +1779,7 @@ export default {
           padding-right: 15px;
           position: relative;
           cursor: pointer;
+          padding-top: 1px;
           .icon-down{
             position: absolute;
             right: 4px;

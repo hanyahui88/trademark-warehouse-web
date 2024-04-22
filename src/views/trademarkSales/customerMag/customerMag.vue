@@ -39,17 +39,17 @@
               <div v-if="scope.row.label" class="Tag">{{ scope.row.label }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="地址" width="220" :show-overflow-tooltip="true">
+          <el-table-column label="地址" :show-overflow-tooltip="true">
             <template slot-scope="scope">
               {{ scope.row.address }}
             </template>
           </el-table-column>
-          <el-table-column label="税号" width="220" :show-overflow-tooltip="true">
+          <el-table-column label="税号" :show-overflow-tooltip="true">
             <template slot-scope="scope">
               <div class="custom-div">{{ scope.row.idNumber }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="联系人" :show-overflow-tooltip="true">
+          <el-table-column label="联系人">
             <template slot-scope="scope">
               <el-tooltip class="item" effect="light" placement="right">
                 <div slot="content">

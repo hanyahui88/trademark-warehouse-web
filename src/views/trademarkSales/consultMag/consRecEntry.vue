@@ -64,7 +64,7 @@
           <el-col :span="12">
             <el-form-item label="咨询时间" prop="consultTime">
               <el-date-picker v-model="form.consultTime" type="datetime" placeholder="选择日期"
-                value-format="yyyy-MM-dd hh:mm:ss" format="yyyy-MM-dd HH:mm:ss">
+                value-format="yyyy-MM-dd HH:mm:ss" format="yyyy-MM-dd HH:mm:ss">
               </el-date-picker>
             </el-form-item>
           </el-col>

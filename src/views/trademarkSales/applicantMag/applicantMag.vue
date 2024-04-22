@@ -34,7 +34,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="地址">
+          <el-table-column label="地址" :show-overflow-tooltip="true">
             <template slot-scope="scope">
               {{ scope.row.address }}
             </template>
@@ -44,7 +44,7 @@
               {{ scope.row.postalCode }}
             </template>
           </el-table-column>
-          <el-table-column label="税号">
+          <el-table-column label="税号" :show-overflow-tooltip="true">
             <template slot-scope="scope">
               <div class="custom-div">{{ scope.row.idNumber }}</div>
             </template>
@@ -60,7 +60,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="联系人">
+          <el-table-column label="联系人" :show-overflow-tooltip="true">
             <template slot-scope="scope">
               <el-tooltip class="item" effect="light" placement="right">
                 <div slot="content">
@@ -80,7 +80,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="custom-div" style="display: inline-block;text-decoration: underline;cursor: pointer;">
+                <div class="custom-div" style="display: inline-block;text-decoration: underline;cursor: pointer;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;width: 100%;">
                   {{ scope.row.contactName?scope.row.contactName:scope.row.name }}</div>
               </el-tooltip>
             </template>
@@ -131,7 +131,7 @@
         tableData: [],
         watchUrl: '',
         currentPage: 1,
-        pageSize: 10,
+        pageSize: 20,
         dialogTitle: '',
         imgShow: false,
         checkRow: null,

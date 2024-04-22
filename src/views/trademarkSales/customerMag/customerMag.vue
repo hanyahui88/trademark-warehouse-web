@@ -34,22 +34,22 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="标签">
+          <el-table-column label="标签" width="120" :show-overflow-tooltip="true">
             <template slot-scope="scope">
               <div v-if="scope.row.label" class="Tag">{{ scope.row.label }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="地址">
+          <el-table-column label="地址" width="220" :show-overflow-tooltip="true">
             <template slot-scope="scope">
               {{ scope.row.address }}
             </template>
           </el-table-column>
-          <el-table-column label="税号">
+          <el-table-column label="税号" width="220" :show-overflow-tooltip="true">
             <template slot-scope="scope">
               <div class="custom-div">{{ scope.row.idNumber }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="联系人">
+          <el-table-column label="联系人" :show-overflow-tooltip="true">
             <template slot-scope="scope">
               <el-tooltip class="item" effect="light" placement="right">
                 <div slot="content">
@@ -69,7 +69,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="custom-div" style="display: inline-block;text-decoration: underline;cursor: pointer;">
+                <div class="custom-div" style="display: inline-block;text-decoration: underline;cursor: pointer;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;width: 100%;">
                   {{ scope.row.contactName?scope.row.contactName:scope.row.name }}</div>
               </el-tooltip>
             </template>
@@ -112,7 +112,7 @@
         customerWindowShow: false,
         tableData: [],
         currentPage: 1,
-        pageSize: 10,
+        pageSize: 20,
         dialogTitle: '',
         checkRow: null,
         pageTotal: 0,
@@ -339,6 +339,7 @@
         }
 
         .Tag {
+          max-width: 100%;
           display: inline-block;
           font-size: 12px;
           color: #FF7200;
@@ -346,6 +347,9 @@
           background: rgba(255, 114, 0, 0.1);
           padding: 2px 4px;
           box-sizing: border-box;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .edit {

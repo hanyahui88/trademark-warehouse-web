@@ -433,6 +433,9 @@
           }
           if (this.saveData.dataList) {
             this.saveData.dataList.forEach(element => {
+              if (!element.userList) {
+                element['userList'] = []
+              }
               element.userList.push(this.roleIdStr)
               element.userList = [...new Set(element.userList)]
               element.userList.filter(item => item != 'null' && item != '' && item != undefined)
@@ -461,7 +464,8 @@
           } else {
             if (this.saveData.dataList) {
               this.saveData.dataList = this.saveData.dataList.filter(elem => {
-                return !(elem.userList.length === 1);
+                return !(elem.userList.length === 1 && elem.userList[0] == store.state.userInfo
+                .warehouseLoginInfoOffice.userId);
               });
             }
           }

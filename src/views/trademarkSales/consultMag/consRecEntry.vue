@@ -276,6 +276,14 @@
             message: '请输入跟进日期',
             trigger: 'blur'
           }],
+          consultCompany: [
+            {
+              min: 0,
+              max: 30,
+              message: '标签长度不能超过30个字符',
+              trigger: 'change'
+            }
+          ],
         },
         homeLoading: false,
         pickerOptions: {

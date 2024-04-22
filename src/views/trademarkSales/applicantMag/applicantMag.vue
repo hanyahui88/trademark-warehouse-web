@@ -60,7 +60,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="联系人" :show-overflow-tooltip="true">
+          <el-table-column label="联系人">
             <template slot-scope="scope">
               <el-tooltip class="item" effect="light" placement="right">
                 <div slot="content">

@@ -412,7 +412,7 @@
             pageNo: 1,
             pageSize: 50,
             type: '',
-            variable: query,
+            name: query,
           }).then(res => {
             this.bankNameLoading = false;
             if (res.success) {

@@ -64,7 +64,7 @@
           <el-col :span="12">
             <el-form-item label="咨询时间" prop="consultTime">
               <el-date-picker v-model="form.consultTime" type="datetime" placeholder="选择日期"
-                value-format="yyyy-MM-dd hh:mm:ss" format="yyyy-MM-dd hh:mm:ss">
+                value-format="yyyy-MM-dd hh:mm:ss" format="yyyy-MM-dd HH:mm:ss">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -168,7 +168,7 @@
       <el-form :model="form" ref="followForm" :rules="rules" label-width="100px">
         <el-form-item label="跟进日期" prop="followTime">
           <el-date-picker class="followUpDate" v-model="form.followTime" value-format="yyyy-MM-dd" format="yyyy-MM-dd"
-            type="date" placeholder="选择日期">
+            :picker-options="pickerOptions" type="date" placeholder="选择日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="跟进内容" prop="followContent">
@@ -207,14 +207,14 @@
     data() {
       return {
         form: {
-          consultContent: '',
+          consultContent: '询价',
           consultCompany: '',
-          property: '',
-          source: '',
-          buyIdea: '',
+          property: '1',
+          source: '1',
+          buyIdea: '1',
           contactMethod: '',
           userName: this.loginUserName,
-          consultTime: '',
+          consultTime: new Date(),
           followTime: '',
           followContent: '',
         },
@@ -278,6 +278,11 @@
           }],
         },
         homeLoading: false,
+        pickerOptions: {
+          disabledDate(time) {
+            return time.getTime() < new Date().getTime() - 86400000;
+          },
+        }
       };
     },
     computed: {

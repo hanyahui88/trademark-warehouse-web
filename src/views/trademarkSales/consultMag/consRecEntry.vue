@@ -245,6 +245,11 @@
             required: true,
             message: '请输入咨询公司',
             trigger: 'blur'
+          },{
+            min: 0,
+            max: 30,
+            message: '标签长度不能超过30个字符',
+            trigger: 'change'
           }],
           property: [{
             required: true,
@@ -276,14 +281,6 @@
             message: '请输入跟进日期',
             trigger: 'blur'
           }],
-          consultCompany: [
-            {
-              min: 0,
-              max: 30,
-              message: '标签长度不能超过30个字符',
-              trigger: 'change'
-            }
-          ],
         },
         homeLoading: false,
         pickerOptions: {
@@ -335,13 +332,8 @@
           console.log('筛选条件查询失败');
         });
       },
-      cleanNumberWithTwoDecimals(scope) {
-        let cleaned = scope.offerPrice.replace(/[^\d.]/g, '');
-        let parts = cleaned.split('.');
-        if (parts.length > 1) {
-          parts[1] = parts[1].slice(0, 2);
-        }
-        this.offerPrice = parts.join('.');
+      cleanNumberWithTwoDecimals(row) {
+        row.offerPrice = row.offerPrice.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
       },
       delBrand(row) {
         this.tableData = this.tableData.filter(element => {
@@ -448,6 +440,12 @@
       },
       async addConsult() {
         let brandList = []
+        for (let index = 0; index < this.tableData.length; index++) {
+          if (!this.tableData[index].offerPrice) {
+            this.$message.warning('报价不能为空')
+            return
+          }
+        }
         this.tableData.forEach(element => {
           brandList.push({
             tmName: element.tmName,

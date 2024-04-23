@@ -1022,6 +1022,7 @@ export default {
         arr.unshift({ dictValue: null, dictLabel: '全部' });
         this.salesmanList = arr;
         arr.length > 1 ?this.checkedConditionObj.businessId = this.warehouseLoginInfoOffice.userId : null;
+        this.getDgjTotal();
       })
     },
     changeCondition(type){

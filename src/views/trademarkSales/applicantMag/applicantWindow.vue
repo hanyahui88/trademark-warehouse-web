@@ -11,7 +11,7 @@
       </div>
       <div class="section" v-if="accountType == '1'">
         <div class="section-title">企业信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-position="left" label-width="100px">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="企业名称" prop="name">
@@ -590,6 +590,7 @@
     .container {
       background: #F7F7F8;
       padding: 10px;
+      padding-top: 0;
       box-sizing: border-box;
     }
 
@@ -602,10 +603,6 @@
       padding: 16px 30px;
       margin-top: 10px;
       box-sizing: border-box;
-    }
-
-    .section:nth-of-type(1) {
-      margin-top: 0;
     }
 
     .section-title {

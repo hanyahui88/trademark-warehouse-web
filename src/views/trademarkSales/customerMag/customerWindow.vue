@@ -334,6 +334,7 @@
     .container {
       background: #F7F7F8;
       padding: 10px;
+      padding-top: 0;
       box-sizing: border-box;
     }
 
@@ -346,10 +347,6 @@
       padding: 16px 30px;
       margin-top: 10px;
       box-sizing: border-box;
-    }
-
-    .section:nth-of-type(1) {
-      margin-top: 0;
     }
 
     .section-title {

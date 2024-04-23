@@ -26,7 +26,7 @@
             <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
               @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
           </div>
-          <el-table :data="tableData" style="width: 100%;" height="646" empty-text="暂无信息">
+          <el-table :data="tableData" style="width: 100%;" height="626" empty-text="暂无信息">
             <el-table-column label="公司名称" width="280" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="applicantBox">
@@ -186,7 +186,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 50px;
+      padding: 10px;
       background-color: #fafafa;
 
       .input-wrapper {

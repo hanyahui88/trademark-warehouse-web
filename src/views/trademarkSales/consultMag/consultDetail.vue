@@ -129,7 +129,6 @@
           if (this.detailData.consultBrandList) {
             for (let index = 0; index < this.detailData.consultBrandList.length; index++) {
               const element = this.detailData.consultBrandList[index];
-              console.log("🚀 ~ cancelReseInfoFlag ~ element.consultStage:", element.consultStage)
               if (element.consultStage == 2) {
                 return true
               }

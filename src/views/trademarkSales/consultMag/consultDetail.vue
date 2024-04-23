@@ -59,10 +59,11 @@
       <el-timeline>
         <el-timeline-item v-for="item in detailData.followFeedbackList" :key="item.time">
           <div class="time">{{ item.feedbackTime }}</div>
+          <div class="name">{{ item.userName }}</div>
+          <div class="info" style="width: auto;margin-right: 10px;" v-if="item.type == 1">修改</div>
           <div class="name" v-if="item.type == 1">{{ item.tmName }}
             {{ item.intClsName? '【'+item.intClsName+'】': item.intClsName }}</div>
-          <div class="name" v-if="item.type == 2">{{ item.userName }}</div>
-          <div class="info" v-if="item.type == 1">修改咨询阶段为{{ item.consultStageName }}</div>
+          <div class="info" v-if="item.type == 1">咨询阶段为{{ item.consultStageName }}</div>
           <div class="info" v-if="item.type == 2">添加跟进内容：{{ item.followContent }}</div>
         </el-timeline-item>
       </el-timeline>
@@ -70,8 +71,7 @@
 
     <div class="section bottom">
       <el-button @click="windowClose">返回</el-button>
-      <el-button class="cancelReseBut" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_cancel')"
-        @click="cancelReseInfo()">取消预留</el-button>
+      <el-button class="cancelReseBut" v-if="cancelReseInfoFlag" @click="cancelReseInfo()">取消预留</el-button>
     </div>
 
     <!-- 删除员工 -->
@@ -124,6 +124,21 @@
       ...mapState('userInfo', {
         rolePermissionList: state => state.rolePermissionList,
       }),
+      cancelReseInfoFlag() {
+        if (this.rolePermissionList.some(obj => obj.code == 'brand_sell_consult_cancel')) {
+          if (this.detailData.consultBrandList) {
+            for (let index = 0; index < this.detailData.consultBrandList.length; index++) {
+              const element = this.detailData.consultBrandList[index];
+              if (element.consultStage == 2) {
+                return true
+              }
+            }
+          }
+          return false
+        } else {
+          return false
+        }
+      },
     },
     methods: {
       querySearchCondition() {

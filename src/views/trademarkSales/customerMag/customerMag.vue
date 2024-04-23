@@ -1,92 +1,98 @@
 <template>
   <div v-loading="homeLoading" id="customerMag">
-    <div class="top-section">
-      <div class="input-wrapper">
-        <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="标签/公司名称/地址/联系人等信息查询"
-          v-model="input1">
-          <i slot="suffix" class="search" @click="getSaleCustomerPage"></i>
-        </el-input>
-        <div class="prependSelect">
-          <span class="label">性质</span>
-          <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
-            <el-option label="全部" value=""></el-option>
-            <el-option label="企业" value="1"></el-option>
-            <el-option label="个人" value="2"></el-option>
-          </el-select>
+    <div style="display: inline-block;box-sizing: border-box;padding: 10px 50px;background-color: #fff;width: 100%;">
+      <div class="top-section">
+        <div class="input-wrapper">
+          <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="标签/公司名称/地址/联系人等信息查询"
+            v-model="input1">
+            <i slot="suffix" class="search" @click="getSaleCustomerPage"></i>
+          </el-input>
+          <div class="prependSelect">
+            <span class="label">性质</span>
+            <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+              <el-option label="全部" value=""></el-option>
+              <el-option label="企业" value="1"></el-option>
+              <el-option label="个人" value="2"></el-option>
+            </el-select>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="bottom-section">
-      <div class="table-wrapper">
-        <div class="right-btn">
-          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
-            @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
-        </div>
-        <el-table :data="tableData" style="width: 100%;" height="646" empty-text="暂无信息">
-          <el-table-column label="公司名称" width="220" :show-overflow-tooltip="true">
-            <template slot-scope="scope">
-              <div class="applicantBox">
-                <div class="companyNameTag"
-                  :class="scope.row.type == '1'?'companyNameTag-company':'companyNameTag-person'">
-                  {{ scope.row.type == '1' ? '企业' : '个人'}}</div>
-                <div class="companyName">{{ scope.row.name }}</div>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="标签" width="120" :show-overflow-tooltip="true">
-            <template slot-scope="scope">
-              <div v-if="scope.row.label" class="Tag">{{ scope.row.label }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column label="地址" :show-overflow-tooltip="true">
-            <template slot-scope="scope">
-              {{ scope.row.address }}
-            </template>
-          </el-table-column>
-          <el-table-column label="税号" :show-overflow-tooltip="true">
-            <template slot-scope="scope">
-              <div class="custom-div">{{ scope.row.idNumber }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column label="联系人">
-            <template slot-scope="scope">
-              <el-tooltip class="item" effect="light" placement="right">
-                <div slot="content">
-                  <div class="contactsInfo">
-                    <div class="infoLine">
-                      <div class="contactsInfo-title">联系人：</div>
-                      <div class="contactsInfo-content">{{ scope.row.contactName?scope.row.contactName:scope.row.name }}
+      <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);">
+        <div class="table-wrapper">
+          <div class="right-btn">
+            <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
+              @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
+          </div>
+          <el-table :data="tableData" style="width: 100%;" height="646" empty-text="暂无信息">
+            <el-table-column label="公司名称" width="280" :show-overflow-tooltip="true">
+              <template slot-scope="scope">
+                <div class="applicantBox">
+                  <div class="companyNameTag"
+                    :class="scope.row.type == '1'?'companyNameTag-company':'companyNameTag-person'">
+                    {{ scope.row.type == '1' ? '企业' : '个人'}}</div>
+                  <div class="companyName">{{ scope.row.name }}</div>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="标签" width="180" :show-overflow-tooltip="true">
+              <template slot-scope="scope">
+                <div v-if="scope.row.label" class="Tag">{{ scope.row.label }}</div>
+              </template>
+            </el-table-column>
+            <el-table-column label="地址" :show-overflow-tooltip="true">
+              <template slot-scope="scope">
+                {{ scope.row.address }}
+              </template>
+            </el-table-column>
+            <el-table-column label="税号" width="220" :show-overflow-tooltip="true">
+              <template slot-scope="scope">
+                <div class="custom-div">{{ scope.row.idNumber }}</div>
+              </template>
+            </el-table-column>
+            <el-table-column label="联系人" width="180">
+              <template slot-scope="scope">
+                <el-tooltip class="item" effect="light" placement="right">
+                  <div slot="content">
+                    <div class="contactsInfo">
+                      <div class="infoLine">
+                        <div class="contactsInfo-title">联系人：</div>
+                        <div class="contactsInfo-content">
+                          {{ scope.row.contactName?scope.row.contactName:scope.row.name }}
+                        </div>
+                      </div>
+                      <div class="infoLine">
+                        <div class="contactsInfo-title">电话：</div>
+                        <div class="contactsInfo-content">{{ scope.row.contactPhone }}</div>
+                      </div>
+                      <div class="infoLine">
+                        <div class="contactsInfo-title">邮箱：</div>
+                        <div class="contactsInfo-content">{{ scope.row.email }}</div>
                       </div>
                     </div>
-                    <div class="infoLine">
-                      <div class="contactsInfo-title">电话：</div>
-                      <div class="contactsInfo-content">{{ scope.row.contactPhone }}</div>
-                    </div>
-                    <div class="infoLine">
-                      <div class="contactsInfo-title">邮箱：</div>
-                      <div class="contactsInfo-content">{{ scope.row.email }}</div>
-                    </div>
                   </div>
-                </div>
-                <div class="custom-div" style="display: inline-block;text-decoration: underline;cursor: pointer;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;width: 100%;">
-                  {{ scope.row.contactName?scope.row.contactName:scope.row.name }}</div>
-              </el-tooltip>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="100px"
-            v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')">
-            <template slot-scope="scope">
-              <div class="edit" @click="edit(scope.row)">编辑</div>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-      <div class="pagination">
-        <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="currentPage"
-          :page-sizes="[10, 20, 30, 40]" :page-size="pageSize" layout="total, sizes, prev, pager, next, jumper"
-          :total="pageTotal"></el-pagination>
-      </div>
+                  <div class="custom-div"
+                    style="display: inline-block;text-decoration: underline;cursor: pointer;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;width: 100%;">
+                    {{ scope.row.contactName?scope.row.contactName:scope.row.name }}</div>
+                </el-tooltip>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="100px"
+              v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')">
+              <template slot-scope="scope">
+                <div class="edit" @click="edit(scope.row)">编辑</div>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+        <div class="pagination">
+          <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange"
+            :current-page="currentPage" :page-sizes="[10, 20, 30, 40]" :page-size="pageSize"
+            layout="total, sizes, prev, pager, next, jumper" :total="pageTotal"></el-pagination>
+        </div>
+      </span>
     </div>
     <el-dialog :visible.sync="customerWindowShow" width="1000px" height="562px" :title="dialogTitle" :show-close="true"
       :append-to-body="false" :close-on-click-modal="true">
@@ -181,7 +187,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 50px;
-      background-color: #fff;
+      background-color: #fafafa;
 
       .input-wrapper {
         display: flex;

@@ -823,7 +823,6 @@ export default {
     this.querySearchCondition();
     this.getDepartmentList();
     this.getSalesmanList();
-    this.getDgjTotal();
     this.getAllList();
     this.$nextTick(()=>{
       this.setTableHeight('init');

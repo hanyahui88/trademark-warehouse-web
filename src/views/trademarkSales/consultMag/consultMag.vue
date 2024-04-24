@@ -824,6 +824,8 @@ export default {
     this.getDepartmentList();
     this.getSalesmanList();
     this.getAllList();
+    this.checkedConditionObj.businessId = this.warehouseLoginInfoOffice.userId;
+    this.getDgjTotal();
     this.$nextTick(()=>{
       this.setTableHeight('init');
       this.setTabTableHeight('init');
@@ -1020,8 +1022,6 @@ export default {
         })
         arr.unshift({ dictValue: null, dictLabel: '全部' });
         this.salesmanList = arr;
-        arr.length > 1 ?this.checkedConditionObj.businessId = this.warehouseLoginInfoOffice.userId : null;
-        this.getDgjTotal();
       })
     },
     changeCondition(type){

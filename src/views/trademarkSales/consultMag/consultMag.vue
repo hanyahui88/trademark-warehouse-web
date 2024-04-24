@@ -820,11 +820,11 @@ export default {
   created() {},
   mounted() {
     this.intClsListCy = intClsList;
+    this.checkedConditionObj.businessId = this.warehouseLoginInfoOffice.userId;
     this.querySearchCondition();
     this.getDepartmentList();
     this.getSalesmanList();
     this.getAllList();
-    this.checkedConditionObj.businessId = this.warehouseLoginInfoOffice.userId;
     this.getDgjTotal();
     this.$nextTick(()=>{
       this.setTableHeight('init');

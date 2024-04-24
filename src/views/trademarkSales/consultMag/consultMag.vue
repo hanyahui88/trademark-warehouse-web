@@ -185,7 +185,7 @@
                             <div class="contactsInfo-content">{{scope.row.consultName}}</div>
                           </div>
                           <div class="infoLine">
-                            <div class="contactsInfo-title">联系方式：</div>
+                            <div class="contactsInfo-title">{{ scope.row.sourceName }}：</div>
                             <div class="contactsInfo-content">{{ scope.row.contactMethod }}</div>
                           </div>
                           <div class="infoLine">
@@ -390,7 +390,7 @@
                               <div class="contactsInfo-content">{{scope.row.consultName}}</div>
                             </div>
                             <div class="infoLine">
-                              <div class="contactsInfo-title">联系方式：</div>
+                              <div class="contactsInfo-title">{{ scope.row.sourceName }}：</div>
                               <div class="contactsInfo-content">{{ scope.row.contactMethod }}</div>
                             </div>
                             <div class="infoLine">
@@ -527,7 +527,7 @@
                               <div class="contactsInfo-content">{{scope.row.consultName}}</div>
                             </div>
                             <div class="infoLine">
-                              <div class="contactsInfo-title">联系方式：</div>
+                              <div class="contactsInfo-title">{{ scope.row.sourceName }}：</div>
                               <div class="contactsInfo-content">{{ scope.row.contactMethod }}</div>
                             </div>
                             <div class="infoLine">

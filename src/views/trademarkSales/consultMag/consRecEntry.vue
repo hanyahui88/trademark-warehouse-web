@@ -214,7 +214,7 @@
           buyIdea: '1',
           contactMethod: '',
           userName: this.loginUserName,
-          consultTime: new Date(),
+          consultTime: this.getCurrentTime(),
           followTime: '',
           followContent: '',
         },
@@ -245,7 +245,7 @@
             required: true,
             message: '请输入咨询公司',
             trigger: 'blur'
-          },{
+          }, {
             min: 0,
             max: 30,
             message: '标签长度不能超过30个字符',
@@ -309,6 +309,30 @@
       this.querySearchCondition()
     },
     methods: {
+      getCurrentTime() {
+        let curYear = new Date().getFullYear().toString();
+        let curMonth =
+          new Date().getMonth() + 1 < 10 ?
+          "0" + (new Date().getMonth() + 1).toString() :
+          (new Date().getMonth() + 1).toString();
+        let curDate =
+          new Date().getDate() < 10 ?
+          "0" + new Date().getDate().toString() :
+          new Date().getDate().toString();
+        let curHour =
+          new Date().getHours() < 10 ?
+          "0" + new Date().getHours().toString() :
+          new Date().getHours().toString();
+        let curMin =
+          new Date().getMinutes() < 10 ?
+          "0" + new Date().getMinutes().toString() :
+          new Date().getMinutes().toString();
+        let curSec =
+          new Date().getSeconds() < 10 ?
+          "0" + new Date().getSeconds().toString() :
+          new Date().getSeconds().toString();
+        return curYear + '-' + curMonth + '-' + curDate + ' ' + curHour + ':' + curMin + ':' + curSec;
+      },
       querySearchCondition() {
         this.regYearOpts = [];
         this.applicantTypeOpts = [];

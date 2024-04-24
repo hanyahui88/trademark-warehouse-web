@@ -401,7 +401,6 @@
         this.tooltipVisible = false;
       },
       addBrand() {
-        this.tableData = []
         this.selectedBrand.forEach(element => {
           this.selectBrandList.forEach(elem => {
             if (element == elem.idStr) {

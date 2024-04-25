@@ -415,8 +415,9 @@
         var that = this;
         this.homeLoading = true
         let params = {
-          hasBrandName: this.brandSearchInfo,
+          regNoOrBrandName: this.brandSearchInfo,
           sellStatus: ['在售', '预留', '已定'],
+          upOrDown: 1,
           departmentId: that.roleDepartmentId || this.$store.state.userInfo.roleDepartmentId,
           pageNo: 1,
           pageSize: 50

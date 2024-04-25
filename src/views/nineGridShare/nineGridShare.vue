@@ -302,7 +302,7 @@
           <el-button v-show="!isCheckAll" class="newBut" size="small" :disabled="disableFilter" @click="filterClasses()">
             <span> {{ ifFiltered ? '取消过滤同名多类' : '过滤同名多类' }} </span>
           </el-button>
-          <el-button v-show="!isCheckAll" class="newBut" size="small" @click="copyBrandName()">
+          <el-button v-show="!isCheckAll" class="newBut" size="small" @click="showCopyBrandNameDia()">
             <span>复制商标名</span>
           </el-button>
           <el-button v-show="!isCheckAll" class="normalBtn" type="primary" size="small"
@@ -319,6 +319,27 @@
         </div>
       </div>
     </div>
+
+    <el-dialog
+      :visible.sync="copyBrandNameDiaVisible"
+      width="500px"
+      top="25vh"
+      title="复制商标名"
+      :show-close="true"
+      :close-on-click-modal="false"
+      class="dialogWrapper"
+      @close="handleCloseDialog"
+    >
+      <div class="lineItem">
+        <div class="con">
+          <el-input v-model="copyBrandInfo" type="textarea" rows="8" placeholder="请输入自定义商标信息" resize="none"></el-input>
+        </div>
+      </div>
+      <div class="footer">
+        <el-button class="btn" size="small" type="plain" @click="handleCloseDialog()">取消</el-button>
+        <el-button class="btn" size="small" type="primary" @click="handleCopy()">确认</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -453,7 +474,7 @@
           headerBgImgList: [],
           bodyBgColor: "#f1f1f1",
           imgBgColor: "",
-          isOriginImg: true,
+          isOriginImg: false,
           sortType: "default"
         },
         sortOptions: [{
@@ -488,7 +509,10 @@
 
         disableFilter: false, // 过滤同名多类按钮是否禁用
         ifFiltered: false, // 是否过滤同名多类
-        batchBrandList: [] // 全部图片列表
+        batchBrandList: [], // 全部图片列表
+
+        copyBrandNameDiaVisible: false,
+        copyBrandInfo: '', //复制商标名
       }
     },
     computed: {
@@ -648,6 +672,15 @@
         handler(val) {
           if (val) {
             this.picShareParams.imgBgColor = "";
+            this.multiBrand.forEach(async item => {
+              item.qdsLogoImgUrl = await this.changeImageColor(
+                item.qdsLogoUrlOrigin,
+                this.picShareParams.imgBgColor,
+                imgData => {
+                }
+              );
+            });
+            this.handleBrandList();
           }
         },
         immediate: true
@@ -1483,6 +1516,44 @@
         this.pageNo = 1;
         this.handleBrandList();
       },
+      showCopyBrandNameDia(){
+        this.copyBrandNameDiaVisible = true;
+        this.copyBrandInfo = '';
+
+        const groupedData = {};
+        this.multiBrand.forEach(item => {
+          if (!groupedData[item.tmName]) {
+            groupedData[item.tmName] = [];
+          }
+          groupedData[item.tmName].push(item.intCls);
+        });
+
+        // 构建格式化字符串
+        const formattedStrings = Object.keys(groupedData).map(tmName => {
+          const intClsList = groupedData[tmName];
+          return `${intClsList.join('、')}类 ${tmName}`;
+        });
+
+        // 将格式化后的字符串合并为一个字符串
+        const result = formattedStrings.join('，');
+
+        console.log(result);
+        this.copyBrandInfo = `买商标找${this.users} ${this.phoneNo} ==>` + result;
+      },
+      handleCloseDialog(){
+        this.copyBrandNameDiaVisible = false;
+        this.copyBrandInfo = '';
+      },
+      handleCopy(){
+        const textarea = document.createElement('textarea');
+        textarea.value = this.copyBrandInfo;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        this.$message.success("复制成功");
+        this.handleCloseDialog();
+      },
       copyBrandName() {
         let text = '';
         this.multiBrand.forEach(element => {
@@ -2060,6 +2131,46 @@
         img {
           width: 12px;
         }
+      }
+    }
+  }
+
+  .dialogWrapper {
+    color: #222;
+    font-family: MicrosoftYaHei !important;
+    ::v-deep .el-dialog__title {
+      font-weight: bold;
+      font-size: $font-size-medium-x;
+    }
+    ::v-deep .el-dialog__body {
+      padding-top: 10px;
+    }
+    
+    .lineItem{
+      display: flex;
+      align-items: center;
+      line-height: 32px;
+      margin-bottom: 10px;
+      .con{
+        flex: 1 ;
+        font-size: 12px;
+        font-weight: 400;
+        color: #222222;
+        ::v-deep .el-textarea__inner{
+          font-size: 12px;
+          font-weight: 400;
+          color: #666666;
+          font-family: MicrosoftYaHei;
+        }
+      }
+      
+    }
+    .footer{
+      text-align: right;
+      margin-top: 15px;
+      .btn{
+        width: 80px;
+        font-size: 14px;
       }
     }
   }

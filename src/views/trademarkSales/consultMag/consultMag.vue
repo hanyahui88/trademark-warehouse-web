@@ -824,30 +824,20 @@ export default {
     this.querySearchCondition();
     this.getDepartmentList();
     this.getSalesmanList();
-    this.getAllList();
-    this.getDgjTotal();
-    this.$nextTick(()=>{
-      this.setTableHeight('init');
-      this.setTabTableHeight('init');
-    })
+    // this.getAllList();
 
-    if (this.$route.query.activeTab) {
-      this.activeTab = this.$route.query.activeTab
-      if (this.activeTab != 'all') {
-        this.$nextTick(() => {
-          if (this.isOpen) {
-            this.setTabTableHeight('init');
-          } else {
-            this.setTabTableHeight();
-          }
-        })
-      } else {
-        this.$nextTick(() => {
-          this.setTableHeight('init');
-        })
-      }
-      this.refreshConsultList();
+    this.activeTab = this.$route.query.activeTab || 'all';
+    if (this.activeTab != 'all') {
+      this.$nextTick(() => {
+        this.setTabTableHeight('init');
+      })
+    } else {
+      this.getDgjTotal();
+      this.$nextTick(() => {
+        this.setTableHeight('init');
+      })
     }
+    this.refreshConsultList();
   },
   methods: {
     toggleOpen(){

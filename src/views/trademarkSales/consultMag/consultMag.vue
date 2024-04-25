@@ -830,6 +830,24 @@ export default {
       this.setTableHeight('init');
       this.setTabTableHeight('init');
     })
+
+    if (this.$route.query.activeTab) {
+      this.activeTab = this.$route.query.activeTab
+      if (this.activeTab != 'all') {
+        this.$nextTick(() => {
+          if (this.isOpen) {
+            this.setTabTableHeight('init');
+          } else {
+            this.setTabTableHeight();
+          }
+        })
+      } else {
+        this.$nextTick(() => {
+          this.setTableHeight('init');
+        })
+      }
+      this.refreshConsultList();
+    }
   },
   methods: {
     toggleOpen(){
@@ -1355,6 +1373,7 @@ export default {
         query: {
           idStr: row.idStr,
           batchNo: row.batchNo,
+          activeTab: this.activeTab
         }
       });
     },

@@ -184,7 +184,12 @@
         })
       },
       windowClose() {
-        this.$router.go(-1)
+        this.$router.push({
+          name: "consultMag",
+          query: {
+            activeTab: this.$route.query.activeTab
+          }
+        });
       },
       cancelReseInfo() {
         this.removeTagFlag = true

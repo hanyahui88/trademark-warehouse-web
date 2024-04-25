@@ -77,18 +77,6 @@
                 <i v-else class="el-icon-caret-bottom"></i>
               </div>
             </el-popover>
-            <!-- <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" popper-class="dropdownTen" @change="changeSelCondition" filterable placeholder="我保存的筛选">
-              <el-option
-                v-for="(item, index) in historyConditionOptions"
-                :key="index"
-                :label="item.conditionName"
-                :value="item.id"
-                :title="item.conditionName"
-                class="historyConditionOpt"
-                style="width: 150px;"
-              >
-              </el-option>
-            </el-select> -->
           </div>
           <div class="slide">
             <el-tooltip class="item" effect="dark" :content="isOpen?'收起':'展开'" placement="bottom">
@@ -548,39 +536,6 @@
                   </span>
                 </el-popover>
               </div>
-              <!-- <div v-else-if="column.prop == 'statusName'">
-                <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderCountSel($event,column)">
-                  <el-option
-                    v-for="item in statusNameOpts"
-                    :key="item.dictValue"
-                    :label="item.dictLabel== '法律状态' ? item.dictLabel : item.dictLabel+'('+item.count+')'"
-                    :value="item.dictValue"
-                  >
-                  </el-option>
-                </el-select>
-              </div>
-              <div v-else-if="column.prop == 'sellStatus'">
-                <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderCountSel($event,column)">
-                  <el-option
-                    v-for="item in sellStatusOpts"
-                    :key="item.dictValue"
-                    :label="item.dictLabel== '销售状态' ? item.dictLabel : item.dictLabel+'('+item.count+')'"
-                    :value="item.dictValue"
-                  >
-                  </el-option>
-                </el-select>
-              </div>
-              <div v-else-if="column.prop == 'storeName'">
-                <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderCountSel($event,column)">
-                  <el-option
-                    v-for="item in storeNameOpts"
-                    :key="item.dictValue"
-                    :label="item.dictLabel== '所属仓库' ? item.dictLabel : item.dictLabel+'('+item.count+')'"
-                    :value="item.dictValue"
-                  >
-                  </el-option>
-                </el-select>
-              </div> -->
               <div v-else style="display: inline-block;">{{ column.label }}</div>
             </template>
 
@@ -2121,14 +2076,6 @@ let CHECKED_CON_MAP = new Map();
             this.handleCloseCon('statusName', 1);
           }
 
-          // this.checkedConditionObj.statusName = evt;
-          // if(evt == null){
-          //   this.handleCloseCon('statusName', 1);
-          // } else {
-          //   let str = this.statusNameOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
-            // let obj = {dictLabel: `法律状态: ${str}`, dictValue: column.curSelect}
-            // this.setSearchCondition('statusName', obj, false, 1);
-          // }
         } else if(column.prop == 'sellStatus'){
           let arr1 = [];
           if(this.checkedConditionArr.length > 0){
@@ -2149,15 +2096,6 @@ let CHECKED_CON_MAP = new Map();
             this.handleCloseCon('sellStatus', 1);
           }
 
-          // this.checkedConditionObj.sellStatus = arr1;
-          // this.checkedConditionObj.sellStatus = evt;
-          // if(evt == null){
-          //   this.handleCloseCon('sellStatus', 1);
-          // } else {
-          //   let str = this.sellStatusOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
-          //   let obj = {dictLabel: `销售状态: ${str}`, dictValue: column.curSelect}
-          //   this.setSearchCondition('sellStatus', obj, false, 1);
-          // }
         } else if(column.prop == 'storeName'){
           let arr1 = [];
           let arr2 = [];
@@ -2712,7 +2650,9 @@ let CHECKED_CON_MAP = new Map();
         }
         let checkedBrandArr = [];
         this.multipleSelection1.forEach(item=>{
-          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: item.logoOriginalUrl.indexOf('http') > -1 ? item.logoOriginalUrl : this.imgPrefix + item.logoOriginalUrl, tmName: item.tmName, price: item.sellPrice * 100, intCls: item.intCls, regNo: item.regNo})
+          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: item.brandDrawImage && item.brandDrawImage.indexOf('http') > -1 ? item.brandDrawImage : this.toBaseUrl + item.brandDrawImage,
+           qdsHbLogoImgUrl: item.logoOriginalUrl.indexOf('http') > -1 ? item.logoOriginalUrl : this.imgPrefix + item.logoOriginalUrl,
+          tmName: item.tmName, price: item.sellPrice * 100, intCls: item.intCls, regNo: item.regNo})
         })
         addRedisData({type: 'girdShareData', content: JSON.stringify(checkedBrandArr)}).then(res=>{
           if(res.code=='00000'){

@@ -1172,6 +1172,7 @@ export default {
 
     handleBrand(brandInfo){
       this.idStrList = [];
+      this.homePagination.pageNo = 1;
       if(this.activeTab == 'brand'){
         this.actBrandItem = brandInfo.regNo + '_' + brandInfo.intCls;
         this.regNoKeyword = brandInfo.regNo;

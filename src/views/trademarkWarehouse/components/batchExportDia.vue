@@ -229,8 +229,17 @@ import draggable from 'vuedraggable';
       font-weight: bold;
       font-size: $font-size-medium-x;
     }
+    ::v-deep .el-dialog__header {
+      box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
+      border-radius: 2px 2px 0px 0px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #222222;
+      line-height: 20px;
+      padding: 12px 20px 12px;
+    }
     ::v-deep .el-dialog__body {
-      padding-top: 20px;
+      padding-top: 15px;
     }
     .content{
       display: flex;

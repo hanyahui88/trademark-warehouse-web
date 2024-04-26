@@ -681,6 +681,18 @@
               );
             });
             this.handleBrandList();
+          } else {
+            this.picShareParams.imgBgColor = "";
+            this.multiBrand.forEach(async item => {
+              // item.qdsLogoImgUrl = await this.changeImageColor(
+              //   item.qdsLogoUrlOrigin,
+              //   this.picShareParams.imgBgColor,
+              //   imgData => {
+              //   }
+              // );
+              item.qdsLogoImgUrl = item.qdsLogoUrlOrigin;
+            });
+            this.handleBrandList();
           }
         },
         immediate: true

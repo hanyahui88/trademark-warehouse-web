@@ -97,7 +97,7 @@
           </el-row>
         </el-form>
       </div>
-      <div style="padding-bottom: 64px;">
+      <div style="padding-bottom: 34px;">
         <div class="section">
           <div class="section-title">账号信息</div>
           <el-form label-position="left" ref="accountInfo" :model="enterpriseForm" :rules="rules" label-width="100px">

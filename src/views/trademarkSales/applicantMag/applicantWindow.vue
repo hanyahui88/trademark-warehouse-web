@@ -662,6 +662,7 @@
       position: relative;
 
       .box-post-code {
+        flex: 1;
         width: 170px;
         height: 30px;
         line-height: 30px;

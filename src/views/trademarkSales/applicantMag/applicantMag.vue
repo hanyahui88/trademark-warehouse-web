@@ -111,7 +111,7 @@
         <img :src="watchUrl" alt="" />
       </div>
     </el-dialog>
-    <el-dialog :visible.sync="applicantWindowShow" width="1000px" height="635px" :title="dialogTitle" :show-close="true"
+    <el-dialog class="applicantWindow" :visible.sync="applicantWindowShow" top="9vh" width="1000px" height="635px" :title="dialogTitle" :show-close="true"
       :append-to-body="false" :close-on-click-modal="true">
       <applicant-window v-if="applicantWindowShow" :checkRow="checkRow" @closeDialog="closeDialog"></applicant-window>
     </el-dialog>
@@ -285,7 +285,7 @@
         .label {
           width: 24px;
           font-size: 12px;
-          font-family: PingFangSC, PingFang SC;
+          font-family: MicrosoftYaHei;
           font-weight: 400;
           color: #999999;
           padding: 0 8px;
@@ -508,7 +508,7 @@
     border-top-color: #fff !important;
   }
 
-  .el-dialog__body {
+  ::v-deep .applicantWindow .el-dialog__body {
     padding: 0;
   }
 </style>

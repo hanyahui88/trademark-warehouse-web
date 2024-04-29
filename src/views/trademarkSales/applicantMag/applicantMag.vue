@@ -508,7 +508,8 @@
     border-top-color: #fff !important;
   }
 
-  ::v-deep .applicantWindow .el-dialog__body {
+  ::v-deep .applicantWindow .el-dialog__body,
+  ::v-deep .imgShowDialog .el-dialog__body {
     padding: 0;
   }
 </style>

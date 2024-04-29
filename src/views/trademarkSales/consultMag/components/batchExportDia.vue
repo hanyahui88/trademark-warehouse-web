@@ -281,6 +281,7 @@ import draggable from 'vuedraggable';
               height: 34px;
               line-height: 34px;
               background: #fff;
+              font-size: 13px;
             }
           }
           .list-wra{

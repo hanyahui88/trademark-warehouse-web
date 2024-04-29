@@ -537,7 +537,8 @@
     }
 
     .cell {
-      font-size: 14px;
+      font-size: 12px;
+      color: #333;
     }
     .el-table__row{
       height: 50px;
@@ -608,7 +609,7 @@
   }
 
   ::v-deep .el-form-item {
-    margin-bottom: 6px;
+    margin-bottom: 16px;
   }
 
   ::v-deep .el-form-item__error {

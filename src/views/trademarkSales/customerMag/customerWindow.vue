@@ -360,7 +360,7 @@
     }
 
     ::v-deep .el-form-item {
-      margin-bottom: 6px;
+      margin-bottom: 16px;
     }
 
     ::v-deep .el-form-item__error {

@@ -55,7 +55,7 @@
               </div>
               <span slot="reference" class="brandType" @click="intClsPopoverVisible = true, checkedSmallType = checkedConditionObj.intCls " :title="checkedConditionObj.intCls.length ? checkedConditionObj.intCls.join(',') : ''">
                 {{ checkedConditionObj.intCls.length ? checkedConditionObj.intCls.join(',') : '请选择' }}
-                <i :class="checkedConditionObj.intCls.length ? 'el-icon-arrow-down' : ''" class="icon-down" ></i>
+                <i :class="checkedConditionObj.intCls.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'" class="icon-down" ></i>
               </span>
             </el-popover>
           </div>
@@ -65,7 +65,7 @@
           </div>
 
           <div class="slide">
-            <el-tooltip class="item" effect="dark" :content="isOpen?'收起':'展开'" placement="bottom">
+            <el-tooltip class="item" effect="light" :content="isOpen?'收起':'展开'" placement="bottom">
               <img style="width: 15px;cursor: pointer;" @click="toggleOpen()" :src="isOpen ? require('@/assets/images/trademarkWarehouse/icon-shouqi.png') : require('@/assets/images/trademarkWarehouse/icon-zhankai.png')" alt="" />
             </el-tooltip>
           </div>
@@ -120,7 +120,7 @@
               </div>
               <span slot="reference" class="brandType" @click="departPopoverVisible = true, checkedDepart = checkedConditionObj.belongDepartmentIds">
                 {{ checkedConditionObj.belongDepartmentIds.length ? `已选 ${checkedConditionObj.belongDepartmentIds.length} 个` : '请选择' }}
-                <i :class="checkedConditionObj.belongDepartmentIds.length ? 'el-icon-arrow-down' : ''" class="icon-down" ></i>
+                <i :class="checkedConditionObj.belongDepartmentIds.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'" class="icon-down" ></i>
               </span>
             </el-popover>
           </div>
@@ -241,7 +241,7 @@
                             <div class="cir"></div>
                             <div class="vLine"></div>
                           </div>
-                          <div class="followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
+                          <div class="followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent || '--' }}</div>
                         </div>
                         <template v-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0">
                           <div class="consultPlanItem" v-for="(item, index) in scope.row.followFeedbackList.slice(0, 3)" :key="index">
@@ -251,7 +251,7 @@
                               <div class="cir"></div>
                               <div class="vLine"></div>
                             </div>
-                            <div class="followContent" :title="item.followContent">{{ item.followContent }}</div>
+                            <div class="followContent" :title="item.followContent">{{ item.followContent || '--' }}</div>
                           </div>
                         </template>
                       </div>
@@ -260,14 +260,14 @@
                       <div class="pl">
                         <div class="line1">[计划]</div>
                         <div class="line1 ellipsis" :title="scope.row.followPlanList[0].followTime.split(' ')[0]">{{ scope.row.followPlanList[0].followTime.split(' ')[0] }}</div>
-                        <div class="line2 ellipsis" v-if="scope.row.followPlanList[0].followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
+                        <div class="line2 ellipsis" v-if="scope.row.followPlanList[0].followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent || '--' }}</div>
                       </div>
                       <div class="consultPlanMore"></div>
                     </div>
                     <div v-else-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0" class="custom-div consultPlan">
                       <div class="pr">
                         <div class="line1 ellipsis" :title="scope.row.followFeedbackList[0].followTime.split(' ')[0]">{{ scope.row.followFeedbackList[0].followTime.split(' ')[0] }}</div>
-                        <div class="line2 ellipsis" v-if="scope.row.followFeedbackList[0].followContent" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent }}</div>
+                        <div class="line2 ellipsis" v-if="scope.row.followFeedbackList[0].followContent" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent || '--' }}</div>
                       </div>
                       <div class="consultPlanMore"></div>
                     </div>
@@ -441,7 +441,7 @@
                               <div class="cir"></div>
                               <div class="vLine"></div>
                             </div>
-                            <div class="followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
+                            <div class="followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent || '--' }}</div>
                           </div>
                           <template v-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0">
                             <div class="consultPlanItem" v-for="(item, index) in scope.row.followFeedbackList.slice(0, 3)" :key="index">
@@ -451,7 +451,7 @@
                                 <div class="cir"></div>
                                 <div class="vLine"></div>
                               </div>
-                              <div class="followContent" :title="item.followContent">{{ item.followContent }}</div>
+                              <div class="followContent" :title="item.followContent">{{ item.followContent || '--' }}</div>
                             </div>
                           </template>
                         </div>
@@ -460,14 +460,14 @@
                         <div class="pl">
                           <div class="line1">[计划]</div>
                           <div class="line1 ellipsis" :title="scope.row.followPlanList[0].followTime.split(' ')[0]">{{ scope.row.followPlanList[0].followTime.split(' ')[0] }}</div>
-                          <div class="line2 ellipsis" v-if="scope.row.followPlanList[0].followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
+                          <div class="line2 ellipsis" v-if="scope.row.followPlanList[0].followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent || '--' }}</div>
                         </div>
                         <div class="consultPlanMore"></div>
                       </div>
                       <div v-else-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0" class="custom-div consultPlan">
                         <div class="pr">
                           <div class="line1 ellipsis" :title="scope.row.followFeedbackList[0].followTime.split(' ')[0]">{{ scope.row.followFeedbackList[0].followTime.split(' ')[0] }}</div>
-                          <div class="line2 ellipsis" v-if="scope.row.followFeedbackList[0].followContent" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent }}</div>
+                          <div class="line2 ellipsis" v-if="scope.row.followFeedbackList[0].followContent" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent || '--' }}</div>
                         </div>
                         <div class="consultPlanMore"></div>
                       </div>
@@ -578,7 +578,7 @@
                               <div class="cir"></div>
                               <div class="vLine"></div>
                             </div>
-                            <div class="followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
+                            <div class="followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent || '--' }}</div>
                           </div>
                           <template v-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0">
                             <div class="consultPlanItem" v-for="(item, index) in scope.row.followFeedbackList.slice(0, 3)" :key="index">
@@ -588,7 +588,7 @@
                                 <div class="cir"></div>
                                 <div class="vLine"></div>
                               </div>
-                              <div class="followContent" :title="item.followContent">{{ item.followContent }}</div>
+                              <div class="followContent" :title="item.followContent">{{ item.followContent || '--' }}</div>
                             </div>
                           </template>
                         </div>
@@ -597,14 +597,14 @@
                         <div class="pl">
                           <div class="line1">[计划]</div>
                           <div class="line1 ellipsis" :title="scope.row.followPlanList[0].followTime.split(' ')[0]">{{ scope.row.followPlanList[0].followTime.split(' ')[0] }}</div>
-                          <div class="line2 ellipsis" v-if="scope.row.followPlanList[0].followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent }}</div>
+                          <div class="line2 ellipsis" v-if="scope.row.followPlanList[0].followContent" :title="scope.row.followPlanList[0].followContent">{{ scope.row.followPlanList[0].followContent || '--' }}</div>
                         </div>
                         <div class="consultPlanMore"></div>
                       </div>
                       <div v-else-if="scope.row.followFeedbackList && scope.row.followFeedbackList.length > 0" class="custom-div consultPlan">
                         <div class="pr">
                           <div class="line1 ellipsis" :title="scope.row.followFeedbackList[0].followTime.split(' ')[0]">{{ scope.row.followFeedbackList[0].followTime.split(' ')[0] }}</div>
-                          <div class="line2 ellipsis" v-if="scope.row.followFeedbackList[0].followContent" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent }}</div>
+                          <div class="line2 ellipsis" v-if="scope.row.followFeedbackList[0].followContent" :title="scope.row.followFeedbackList[0].followContent">{{ scope.row.followFeedbackList[0].followContent || '--' }}</div>
                         </div>
                         <div class="consultPlanMore"></div>
                       </div>
@@ -849,7 +849,7 @@ export default {
       } else {
         this.setTableHeight();
         this.setTabTableHeight();
-        this.setSearchContentHeight(70);
+        this.setSearchContentHeight(56);
       }
     },
     setSearchContentHeight(height) {
@@ -857,7 +857,7 @@ export default {
       let searchDomWra = this.$refs.conWrapper;
       if (searchDom) {
         searchDom.style.height = height ? `${height}px` : 'auto';
-        searchDomWra.style.height = height ? `${height - 20}px` : 'auto';
+        searchDomWra.style.height = height ? `${height - 14}px` : 'auto';
         // searchDomWra.style.overflow = height ? 'hidden' : 'auto';
       }
     },
@@ -865,9 +865,9 @@ export default {
       let tableDom = this.$refs.tableContent;
       if (tableDom) {
         if(type == 'init'){
-          tableDom.style.height = 'calc(100vh - 303px)';
+          tableDom.style.height = 'calc(100vh - 283px)';
         } else {
-          tableDom.style.height = 'calc(100vh - 243px)';
+          tableDom.style.height = 'calc(100vh - 223px)';
         }
       }
     },
@@ -876,16 +876,16 @@ export default {
       let tabTableContent = this.$refs.tabTableContent;
       if (tabContentMiddle) {
         if(type == 'init'){
-          tabContentMiddle.style.height = 'calc(100vh - 306px)';
+          tabContentMiddle.style.height = 'calc(100vh - 288px)';
         } else {
-          tabContentMiddle.style.height = 'calc(100vh - 245px)';
+          tabContentMiddle.style.height = 'calc(100vh - 230px)';
         }
       }
       if (tabTableContent) {
         if(type == 'init'){
-          tabTableContent.style.height = 'calc(100vh - 313px)';
+          tabTableContent.style.height = 'calc(100vh - 293px)';
         } else {
-          tabTableContent.style.height = 'calc(100vh - 253px)';
+          tabTableContent.style.height = 'calc(100vh - 233px)';
         }
       }
     },
@@ -1373,6 +1373,7 @@ export default {
 </script>
 <style lang="scss" scoped>
 @import '@/assets/scss/elementSelf.scss';
+
 .consultMag{
   background: #fff;
   font-family: MicrosoftYaHei !important;
@@ -1483,6 +1484,7 @@ export default {
     background: #fff;
     box-sizing: border-box;
     overflow: hidden;
+    box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);
   }
   .condition-wrapper{
     background: #fafafa;
@@ -1549,7 +1551,7 @@ export default {
           }
           .checked-group-del {
             font-size: 12px;
-            font-family: PingFangSC, PingFang SC;
+            font-family: MicrosoftYaHei;
             font-weight: 400;
             color: #FF7200;
             cursor: pointer;
@@ -1570,7 +1572,7 @@ export default {
         padding-left: 10px;
         .checked-group-del {
           font-size: 12px;
-          font-family: PingFangSC, PingFang SC;
+          font-family: MicrosoftYaHei;
           font-weight: 400;
           color: #FF7200;
           cursor: pointer;
@@ -1597,7 +1599,7 @@ export default {
       display: flex;
       align-items: center;
       flex-wrap: nowrap;
-      padding-top: 5px;
+      // padding-top: 5px;
       .iptType{
         width: 120px;
         &::v-deep .el-select__caret {
@@ -1612,8 +1614,8 @@ export default {
       }
       .vagueIpt{
         width: 471px;
-        margin-right: 10px;
-        margin-bottom: 10px;
+        margin-right: 6px;
+        margin-bottom: 6px;
       }
       .mixIpt{
         height: 30px;
@@ -1656,13 +1658,13 @@ export default {
       }
       .consultDateWra{
         display: flex;
-        margin-right: 10px;
+        margin-right: 6px;
         height: 30px;
         line-height: 30px;
-        margin-bottom: 10px;
+        margin-bottom: 6px;
         .label{
           font-size: 12px;
-          font-family: PingFangSC, PingFang SC;
+          font-family: MicrosoftYaHei;
           font-weight: 400;
           color: #999999;
           padding: 0 8px;
@@ -1678,43 +1680,49 @@ export default {
             background-repeat: no-repeat;
             background-position: center;
           }
-           &::v-deep .el-range__icon::before {
+          &::v-deep .el-range__icon::before {
             content: '替';
             font-size: 16px;
             visibility: hidden;
           }
+          
         }
+      }
+      &::v-deep .el-range-editor--small .el-range-separator{
+        font-size: 12px !important;
       }
       .checkboxWra{
         display: flex;
-        margin-right: 10px;
+        margin-right: 6px;
         height: 30px;
         line-height: 30px;
-        margin-bottom: 10px;
+        margin-bottom: 6px;
         .followCheck{
           &::v-deep .el-checkbox__label{
-            font-family: PingFangSC, PingFang SC;
+            font-family: MicrosoftYaHei;
             font-weight: 400;
             font-size: 12px;
             color: #333333;
+            padding-left: 6px !important;
           }
         }
       }
       .prependSelect{
         display: flex;
-        margin-right: 10px;
+        align-items: center;
+        margin-right: 6px;
         border: 1px solid #DDDDDD;
         border-radius: 2px;
         height: 30px;
         line-height: 28px;
         background: #fff;
-        margin-bottom: 10px;
+        margin-bottom: 6px;
         &:hover{
           border: 1px solid #ff7200;
         }
         .label{
           font-size: 12px;
-          font-family: PingFangSC, PingFang SC;
+          font-family: MicrosoftYaHei;
           font-weight: 400;
           color: #999999;
           padding: 0 8px;
@@ -1754,8 +1762,12 @@ export default {
         }
       }
       .intClsWra{
+        &::v-deep .el-popover__reference-wrapper{
+          position: relative;
+          top: 3px;
+        }
         .brandType {
-          font-family: PingFangSC, PingFang SC;
+          font-family: MicrosoftYaHei;
           font-weight: 400;
           font-size: 12px;
           color: #333333;
@@ -1767,17 +1779,22 @@ export default {
           padding-right: 15px;
           position: relative;
           cursor: pointer;
+          // margin-top: 6px;
           .icon-down{
             position: absolute;
-            right: 0;
+            right: 8px;
             top: 50%;
             transform: translateY(-50%);
           }
         }
       }
       .departWra{
+        &::v-deep .el-popover__reference-wrapper{
+          position: relative;
+          top: 3px;
+        }
         .brandType {
-          font-family: PingFangSC, PingFang SC;
+          font-family: MicrosoftYaHei;
           font-weight: 400;
           font-size: 12px;
           color: #333333;
@@ -1790,13 +1807,31 @@ export default {
           position: relative;
           cursor: pointer;
           padding-top: 1px;
+          // margin-top: 6px;
           .icon-down{
             position: absolute;
-            right: 4px;
+            right: 8px;
             top: 50%;
             transform: translateY(-50%);
           }
         }
+      }
+
+      ::v-deep .el-icon-arrow-upIcon{
+        &::before {
+          content: '';
+        }
+
+        background-image: url('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png');
+        /* 替换为自定义图标的路径 */
+        background-size: 10px;
+        background-repeat: no-repeat;
+        background-position: center;
+      }
+      ::v-deep .el-icon-arrow-upIcon {
+        width: 10px;
+        height: 10px;
+        transform: rotate(180deg);
       }
 
       .popoverText{
@@ -1824,6 +1859,7 @@ export default {
   .contentWrapper{
     background: #f6f6f6;
     padding: 10px;
+    box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);
     box-sizing: border-box;
 
     .dgjStatus{
@@ -1889,6 +1925,7 @@ export default {
       display: flex;
       align-items: center;
       width: 100%;
+      cursor: pointer;
       &:hover .consultPlanMore{
         background-image: url('@/assets/images/tradeMarkSales/icon-more-act.png'); /* 替换为自定义图标的路径 */
         background-size: 12px 18px;
@@ -1896,13 +1933,18 @@ export default {
         background-position: center;
       }
       .pl{
-        max-width: 85%;
+        // max-width: 85%;
+        margin-right: 8px;
       }
       .line1{
         color: #666666;
+        width: auto;
+        display: block;
       }
       .line2{
         color: #222222;
+        width: auto;
+        display: block;
       }
     }
     .consultPlanMore{
@@ -1967,6 +2009,9 @@ export default {
           font-size: $font-size-small;
           thead th{
             background-color: #ffffff;
+          }
+          .cell {
+            line-height: normal;
           }
           .el-table__body-wrapper::-webkit-scrollbar {
             width: 5px;
@@ -2055,7 +2100,7 @@ export default {
           }
           .brandItem{
             box-sizing: border-box;
-            padding: 8px 12px;
+            padding: 10px 12px;
             cursor: pointer;
             .gen{
               display: inline-block;
@@ -2065,7 +2110,7 @@ export default {
               line-height: 18px;
               background: #FFEBE8;
               border-radius: 2px;
-              font-family: SourceHanSansSC, SourceHanSansSC;
+              font-family: MicrosoftYaHei;
               font-weight: 400;
               font-size: 12px;
               color: #FF4422;
@@ -2075,17 +2120,18 @@ export default {
               display: flex;
               justify-content: space-between;
               align-items: center;
-              margin-bottom: 12px;
+              margin-bottom: 8px;
               .topLineL{
                 font-family: MicrosoftYaHei;
                 font-size: 12px;
                 color: #222222;
                 line-height: 16px;
                 .tmName{
-                  max-width: 100px;
+                  max-width: 94px;
                   white-space: nowrap;
                   overflow: hidden;
                   text-overflow: ellipsis;
+                  font-size: 13px;
                 }
               }
               .ell{
@@ -2105,7 +2151,7 @@ export default {
                   height: 18px;
                   line-height: 18px;
                   border-radius: 2px;
-                  font-family: SourceHanSansSC, SourceHanSansSC;
+                  font-family: MicrosoftYaHei;
                   font-weight: 400;
                   font-size: 12px;
                   color: #1C86FF;
@@ -2119,7 +2165,7 @@ export default {
                   height: 18px;
                   line-height: 18px;
                   border-radius: 2px;
-                  font-family: SourceHanSansSC, SourceHanSansSC;
+                  font-family: MicrosoftYaHei;
                   font-weight: 400;
                   font-size: 12px;
                   color: #16C000;
@@ -2133,7 +2179,7 @@ export default {
                   height: 18px;
                   line-height: 18px;
                   border-radius: 2px;
-                  font-family: SourceHanSansSC, SourceHanSansSC;
+                  font-family: MicrosoftYaHei;
                   font-weight: 400;
                   font-size: 12px;
                   color: #F2A93B;
@@ -2147,7 +2193,7 @@ export default {
                   height: 18px;
                   line-height: 18px;
                   border-radius: 2px;
-                  font-family: SourceHanSansSC, SourceHanSansSC;
+                  font-family: MicrosoftYaHei;
                   font-weight: 400;
                   font-size: 12px;
                   color: #999;
@@ -2193,7 +2239,7 @@ export default {
                 line-height: 18px;
                 height: 18px;
                 border-radius: 2px;
-                font-family: SourceHanSansSC, SourceHanSansSC;
+                font-family: MicrosoftYaHei;
                 font-weight: 400;
                 font-size: 12px;
                 color: #1C86FF;
@@ -2207,7 +2253,7 @@ export default {
                 line-height: 18px;
                 height: 18px;
                 border-radius: 2px;
-                font-family: SourceHanSansSC, SourceHanSansSC;
+                font-family: MicrosoftYaHei;
                 font-weight: 400;
                 font-size: 12px;
                 color: #FF9900;
@@ -2221,7 +2267,7 @@ export default {
                 height: 18px;
                 line-height: 18px;
                 border-radius: 2px;
-                font-family: SourceHanSansSC, SourceHanSansSC;
+                font-family: MicrosoftYaHei;
                 font-weight: 400;
                 font-size: 12px;
                 color: #666666;
@@ -2391,19 +2437,31 @@ export default {
     li {
       float: left;
       cursor: pointer;
-      margin: 4px;
 
       span {
         width: 96px;
         height: 32px;
-        box-sizing: border-box;
         line-height: 32px;
-        padding-left: 8px;
-        border: 1px solid #e4e4e4;
-        margin-left: -1px;
-        margin-top: -1px;
+        border: 1px solid #E4E4E4;
+        margin-left: -2px;
+        margin-top: -2px;
         display: block;
-        text-align: left;
+        text-align: center;
+        font-size: 12px;
+        font-family: MicrosoftYaHei;
+        color: #666666;
+        margin-right: 4px;
+        margin-bottom: 4px;
+        border-radius: 4px;
+        &:hover {
+          border: 1px solid #FF7200;
+        }
+        &:nth-child(-n+9){
+          margin-top: 0;
+        }
+        &:nth-child(9n+1){
+          margin-left: 0;
+        }
       }
     }
 
@@ -2431,6 +2489,9 @@ export default {
     .departWra{
       height: 300px;
       overflow: auto;
+    }
+    .nodeLabel{
+      font-size: 12px;
     }
     .departFoot{
       margin-top: 21px;
@@ -2493,7 +2554,7 @@ export default {
   }
 
   .consultPlanWra{
-    width: 428px;
+    width: 398px;
     background: #FFFFFF;
     border-radius: 2px;
     box-sizing: border-box;
@@ -2623,6 +2684,7 @@ export default {
           font-size: 38px;
           color: #FF6655;
           line-height: 50px;
+          margin-right: 5px;
         }
       }
       .line2{
@@ -2640,7 +2702,7 @@ export default {
         border-radius: 2px;
         text-align: center;
         cursor: pointer;
-        font-family: SourceHanSansSC, SourceHanSansSC;
+        font-family: MicrosoftYaHei;
         font-weight: 500;
         font-size: 14px;
         color: #FFFFFF;
@@ -2648,7 +2710,7 @@ export default {
       }
       .wdzs{
         cursor: pointer;
-        font-family: SourceHanSansSC, SourceHanSansSC;
+        font-family: MicrosoftYaHei;
         font-weight: 400;
         font-size: 14px;
         color: #666666;
@@ -2667,5 +2729,8 @@ export default {
 }
 .consRecEntryShow .el-dialog{
   margin-top: 5vh !important;
+}
+.el-select-dropdown__item{
+  font-size: 12px !important;
 }
 </style>

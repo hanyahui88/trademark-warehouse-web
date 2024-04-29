@@ -2916,7 +2916,7 @@ let CHECKED_CON_MAP = new Map();
             }
             .checked-group-del {
               font-size: 12px;
-              font-family: PingFangSC, PingFang SC;
+              font-family: MicrosoftYaHei;
               font-weight: 400;
               color: #FF7200;
               cursor: pointer;
@@ -2937,7 +2937,7 @@ let CHECKED_CON_MAP = new Map();
           padding-left: 10px;
           .checked-group-del {
             font-size: 12px;
-            font-family: PingFangSC, PingFang SC;
+            font-family: MicrosoftYaHei;
             font-weight: 400;
             color: #FF7200;
             cursor: pointer;
@@ -3112,7 +3112,7 @@ let CHECKED_CON_MAP = new Map();
             }
             .label{
               font-size: 12px;
-              font-family: PingFangSC, PingFang SC;
+              font-family: MicrosoftYaHei;
               font-weight: 400;
               color: #999999;
               padding: 0 8px;
@@ -3884,7 +3884,7 @@ let CHECKED_CON_MAP = new Map();
       margin-bottom: 8px;
       text-align: center;
       font-size: 12px;
-      font-family: PingFangSC, PingFang SC;
+      font-family: MicrosoftYaHei;
       font-weight: 400;
       color: #FF7200;
 

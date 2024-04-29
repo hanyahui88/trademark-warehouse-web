@@ -67,7 +67,7 @@
       <div class="footer">
         <div>
           <el-button class="btn" size="small" type="plain" @click="handleCloseDialog()">取消</el-button>
-          <el-button class="btn" size="small" type="primary" @click="handleSave()">确认</el-button>
+          <el-button class="btn" size="small" type="primary" @click="handleSave()">保存</el-button>
         </div>
       </div>
     </div>
@@ -268,7 +268,7 @@ export default {
   }
   ::v-deep .el-dialog__body {
     padding: 0;
-    border-top: 1px solid rgba(12, 27, 50, 0.1);
+    box-shadow: 0px 0px 4px 0px rgba(12,27,50,0.1);
   }
   ::v-deep .el-dialog__header{
     padding: 16px 20px 12px;
@@ -291,7 +291,10 @@ export default {
     }
     .required::before {
       content: "*";
-      color: red;
+      color: #FF4422;
+      font-size: 13px;
+      margin-right: 3px;
+      vertical-align: middle;
     }
     .lineItem{
       display: flex;
@@ -386,6 +389,9 @@ export default {
           background: #F8F9F9;
           margin-right: 10px;
           position: relative;
+          &::v-deep .el-input__inner{
+            box-shadow: none !important;
+          }
           .suffixP{
             position: relative;
             top: -2px;

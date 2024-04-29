@@ -285,7 +285,7 @@
         .label {
           width: 24px;
           font-size: 12px;
-          font-family: PingFangSC, PingFang SC;
+          font-family: MicrosoftYaHei;
           font-weight: 400;
           color: #999999;
           padding: 0 8px;

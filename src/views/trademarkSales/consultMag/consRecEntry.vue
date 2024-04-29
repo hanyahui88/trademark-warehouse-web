@@ -2,15 +2,15 @@
   <div id="consRecEntry">
     <div class="section">
       <div class="section-title">咨询信息</div>
-      <el-form :model="form" ref="form" :rules="rules" label-width="120px">
+      <el-form label-position="left" :model="form" ref="form" :rules="rules" label-width="90px">
         <el-row>
           <el-col :span="24">
-            <el-form-item label="咨询内容" prop="consultContent">
+            <el-form-item label="咨询内容：" prop="consultContent">
               <el-input v-model="form.consultContent" maxlength="50" placeholder="请输入，50字以内"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="咨询公司" prop="consultCompany">
+            <el-form-item label="咨询公司：" prop="consultCompany">
               <el-select v-model="form.consultCompany" filterable remote reserve-keyword placeholder="请输入，30字以内"
                 :remote-method="remoteMethod" :loading="labelLoading" maxlength="30">
                 <el-option v-for="(item, index) in labelOptions" :key="index" :label="item.label" :value="item.value">
@@ -19,7 +19,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="主体性质" prop="property">
+            <el-form-item label="主体性质：" prop="property">
               <el-select v-model="form.property" placeholder="请选择">
                 <el-option v-for="(item, index) in propertyList" :key="index" :label="item.dictLabel"
                   :value="item.dictValue"></el-option>
@@ -29,7 +29,7 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="来源" prop="source">
+            <el-form-item label="来源：" prop="source">
               <el-select v-model="form.source" placeholder="请选择">
                 <el-option v-for="(item, index) in sourceList" :key="index" :label="item.dictLabel"
                   :value="item.dictValue"></el-option>
@@ -37,7 +37,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="购买意愿" prop="buyIdea">
+            <el-form-item label="购买意愿：" prop="buyIdea">
               <el-select v-model="form.buyIdea" placeholder="请选择">
                 <el-option v-for="(item, index) in buyIdeaList" :key="index" :label="item.dictLabel"
                   :value="item.dictValue"></el-option>
@@ -45,24 +45,24 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="咨询人" prop="consultName">
+            <el-form-item label="咨询人：" prop="consultName">
               <el-input v-model="form.consultName" maxlength="15" placeholder="请输入，15字以内"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="联系方式" prop="contactMethod">
+            <el-form-item label="联系方式：" prop="contactMethod">
               <el-input v-model="form.contactMethod" maxlength="30" placeholder="请输入，30字以内"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="销售员" prop="userName">
+            <el-form-item label="销售员：" prop="userName">
               <span style="font-size: 13px;">{{ form.userName }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="咨询时间" prop="consultTime">
+            <el-form-item label="咨询时间：" prop="consultTime">
               <el-date-picker v-model="form.consultTime" type="datetime" placeholder="选择日期"
                 value-format="yyyy-MM-dd HH:mm:ss" format="yyyy-MM-dd HH:mm:ss">
               </el-date-picker>
@@ -86,7 +86,7 @@
           <div slot="reference" class="addBrand" @click="showTooltip"><i></i>添加商标</div>
           <div class="tooltip-content">
             <div class="tooltip-section">
-              <el-input placeholder="请输入商标名称/申请号搜索" @input="getList" v-model="brandSearchInfo"
+              <el-input placeholder="请输入商标名称/申请号搜索" @input="getList" v-model="brandSearchInfo" style="font-size: 12px;"
                 suffix-icon="el-icon-search"></el-input>
             </div>
             <div class="tooltip-section">
@@ -111,7 +111,7 @@
           </div>
         </el-popover>
       </div>
-      <el-table :data="tableData" empty-text="暂无商标信息" max-height="300">
+      <el-table class="consultTrademarks" :data="tableData" empty-text="暂无商标信息" max-height="300">
         <el-table-column align="left" prop="tmName" label="商标名称"></el-table-column>
         <el-table-column align="center" prop="intClsName" label="商标类别"></el-table-column>
         <el-table-column align="center" prop="regNo" label="申请号"></el-table-column>
@@ -165,13 +165,13 @@
     </div>
     <div class="section">
       <div class="section-title">跟进计划</div>
-      <el-form :model="form" ref="followForm" :rules="rules" label-width="100px">
-        <el-form-item label="跟进日期" prop="followTime">
+      <el-form label-position="left" :model="form" ref="followForm" :rules="rules" label-width="100px">
+        <el-form-item label="跟进日期：" prop="followTime">
           <el-date-picker class="followUpDate" v-model="form.followTime" value-format="yyyy-MM-dd" format="yyyy-MM-dd"
             :picker-options="pickerOptions" type="date" placeholder="选择日期">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="跟进内容" prop="followContent">
+        <el-form-item label="跟进内容：" prop="followContent">
           <el-input type="textarea" class="followUpContent" v-model="form.followContent" maxlength="200"
             placeholder="请输入，200字以内" show-word-limit></el-input>
         </el-form-item>
@@ -409,6 +409,12 @@
             }
           });
         });
+
+        this.tableData = this.tableData.filter((obj, index, self) =>
+          index === self.findIndex((t) => (
+            t.tmName === obj.tmName && t.idStr === obj.idStr
+          ))
+        );
         this.tooltipVisible = false;
       },
       getList() {
@@ -514,6 +520,27 @@
     overflow-y: auto;
   }
 
+  ::v-deep .consultTrademarks {
+    border: 1px solid #E4E4E4;
+
+    .el-table__header th {
+      background-color: #f5f5f5 !important;
+    }
+
+    td {
+      border-color: #e4e4e4 !important;
+    }
+
+    .el-input__inner {
+      width: 100px;
+      height: 28px;
+    }
+
+    .cell {
+      font-size: 14px;
+    }
+  }
+
   .section {
     background-color: #fff;
     box-shadow: 0px 2px 6px 0px rgba(12, 27, 50, 0.06);
@@ -522,6 +549,12 @@
 
     ::v-deep .el-table__cell {
       padding: 4px 0;
+    }
+
+    .el-col-12,
+    .el-col-24 {
+      box-sizing: border-box;
+      padding: 0 50px 0 0;
     }
   }
 
@@ -536,6 +569,7 @@
       position: absolute;
       right: 10px;
       top: 4px;
+      line-height: 18px;
     }
   }
 
@@ -570,7 +604,7 @@
   }
 
   ::v-deep .el-form-item {
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   ::v-deep .el-form-item__error {
@@ -580,7 +614,7 @@
   ::v-deep .el-form-item__label {
     font-weight: 400;
     font-size: 13px;
-    color: #333333;
+    color: #666;
   }
 
   ::v-deep .el-input__inner {
@@ -610,16 +644,18 @@
     box-sizing: border-box;
 
     ::v-deep .el-button--default {
-      width: 160px;
+      width: 100px;
       height: 32px;
+      font-size: 14px;
       border-radius: 2px;
       border: 1px solid #CCCCCC;
       padding: 8px 20px;
     }
 
     ::v-deep .el-button--primary {
-      width: 160px;
+      width: 100px;
       height: 32px;
+      font-size: 14px;
       border-radius: 2px;
       padding: 8px 20px;
     }
@@ -730,6 +766,7 @@
     width: 100%;
     padding: 16px;
     display: inline-block;
+    font-family: MicrosoftYaHei;
 
     ::v-deep .el-input__inner {
       border: 1px solid #FF7200 !important;

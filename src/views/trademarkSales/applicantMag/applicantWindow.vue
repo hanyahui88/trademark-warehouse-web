@@ -832,7 +832,7 @@
       text-align: right;
 
       ::v-deep .el-button--default {
-        width: 160px;
+        width: 100px;
         height: 32px;
         border-radius: 2px;
         border: 1px solid #CCCCCC;
@@ -840,7 +840,7 @@
       }
 
       ::v-deep .el-button--primary {
-        width: 160px;
+        width: 100px;
         height: 32px;
         border-radius: 2px;
         padding: 8px 20px;

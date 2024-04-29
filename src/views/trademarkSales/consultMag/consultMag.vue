@@ -1,6 +1,6 @@
 <template>
   <div v-loading="homeLoading" class="consultMag">
-    <div class="searchCondition" ref="searchContent">
+    <div v-if="isOpen" class="searchCondition openSc" ref="searchContent">
       <div class="condition-wrapper" ref="conWrapper">
         <div class="mainCondition">
           <el-input size="small" placeholder="请输入关键内容，多个请用逗号分隔，回车即可搜索" v-model="vague" class="vagueIpt mixIpt" @keyup.enter.native="changeCondition('vague')">
@@ -27,7 +27,7 @@
             </el-date-picker>
           </div>
 
-          <div class="prependSelect intClsWra">
+          <div class="prependSelect intClsWra" style="margin-bottom: 6px;">
             <span class="label">商标类别</span>
             <el-popover
               ref="intClsPopover"
@@ -137,6 +137,78 @@
             <el-select v-model="checkedConditionObj.businessId" @change="changeCondition('businessId')" placeholder="请选择" size="small" style="width: 130px;" class="selectWra">
               <el-option v-for="item in salesmanList" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
             </el-select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div v-else class="searchCondition clsSc" ref="searchContent">
+      <div class="condition-wrapper" ref="conWrapper">
+        <div class="mainCondition">
+          <el-input size="small" placeholder="请输入关键内容，多个请用逗号分隔，回车即可搜索" v-model="vague" class="vagueIpt mixIpt" @keyup.enter.native="changeCondition('vague')">
+            <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
+              <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel" :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
+            </el-select>
+            <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt="" @click="changeCondition('vague')" />
+          </el-input>
+
+          <div class="consultDateWra">
+            <span class="label">咨询时间：</span>
+            <el-date-picker
+              v-model="consultDate"
+              class="datePicker"
+              type="daterange"
+              :picker-options="pickerOptions"
+              size="small"
+              range-separator="至"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              value-format="yyyy-MM-dd"
+              @change="changeCondition('consultDate')"
+            >
+            </el-date-picker>
+          </div>
+
+          <div class="prependSelect intClsWra">
+            <span class="label">商标类别</span>
+            <el-popover
+              ref="intClsPopover"
+              placement="bottom"
+              width="200"
+              content=""
+              :visible.sync="intClsPopoverVisible"
+              @show="showClsPopoverVisible"
+              @hide="hideClsPopoverVisible">
+              <div class="popoverWrapper">
+                <div>
+                  <div class="form-info">
+                    <ul class="nice-classify">
+                      <li v-for="(item, index) in intClsListCy" :key="item.id" :class="{ 'active': item.active }"
+                        @click.stop="clickActive(item, index)">
+                        <span>{{ item.fullName }}</span>
+                      </li>
+                    </ul>
+                    <div class="btn-wrapper">
+                      <div style="margin-bottom: 20px;" class="btn cancel" @click="resetCls()">重 置</div>
+                      <div style="margin-bottom: 20px;margin-right: 20px;" class="btn" @click="changeCondition('intCls')">确 认</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span slot="reference" class="brandType" @click="intClsPopoverVisible = true, checkedSmallType = checkedConditionObj.intCls " :title="checkedConditionObj.intCls.length ? checkedConditionObj.intCls.join(',') : ''">
+                {{ checkedConditionObj.intCls.length ? checkedConditionObj.intCls.join(',') : '请选择' }}
+                <i :class="checkedConditionObj.intCls.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'" class="icon-down" ></i>
+              </span>
+            </el-popover>
+          </div>
+
+          <div class="checkboxWra">
+            <el-checkbox v-model="checkedConditionObj.isFollow" class="followCheck" @change="changeCondition('isFollow')">今日待跟进</el-checkbox>
+          </div>
+
+          <div class="slide">
+            <el-tooltip class="item" effect="light" :content="isOpen?'收起':'展开'" placement="bottom">
+              <img style="width: 15px;cursor: pointer;" @click="toggleOpen()" :src="isOpen ? require('@/assets/images/trademarkWarehouse/icon-shouqi.png') : require('@/assets/images/trademarkWarehouse/icon-zhankai.png')" alt="" />
+            </el-tooltip>
           </div>
         </div>
       </div>
@@ -845,11 +917,11 @@ export default {
       if(this.isOpen){
         this.setTableHeight('init');
         this.setTabTableHeight('init');
-        this.setSearchContentHeight(130);
+        // this.setSearchContentHeight(107);
       } else {
         this.setTableHeight();
         this.setTabTableHeight();
-        this.setSearchContentHeight(56);
+        // this.setSearchContentHeight(56);
       }
     },
     setSearchContentHeight(height) {
@@ -857,7 +929,7 @@ export default {
       let searchDomWra = this.$refs.conWrapper;
       if (searchDom) {
         searchDom.style.height = height ? `${height}px` : 'auto';
-        searchDomWra.style.height = height ? `${height - 14}px` : 'auto';
+        searchDomWra.style.height = height ? `${height - 20}px` : 'auto';
         // searchDomWra.style.overflow = height ? 'hidden' : 'auto';
       }
     },
@@ -865,9 +937,9 @@ export default {
       let tableDom = this.$refs.tableContent;
       if (tableDom) {
         if(type == 'init'){
-          tableDom.style.height = 'calc(100vh - 283px)';
+          tableDom.style.height = 'calc(100vh - 275px)';
         } else {
-          tableDom.style.height = 'calc(100vh - 223px)';
+          tableDom.style.height = 'calc(100vh - 235px)';
         }
       }
     },
@@ -876,16 +948,16 @@ export default {
       let tabTableContent = this.$refs.tabTableContent;
       if (tabContentMiddle) {
         if(type == 'init'){
-          tabContentMiddle.style.height = 'calc(100vh - 288px)';
+          tabContentMiddle.style.height = 'calc(100vh - 285px)';
         } else {
-          tabContentMiddle.style.height = 'calc(100vh - 230px)';
+          tabContentMiddle.style.height = 'calc(100vh - 245px)';
         }
       }
       if (tabTableContent) {
         if(type == 'init'){
-          tabTableContent.style.height = 'calc(100vh - 293px)';
+          tabTableContent.style.height = 'calc(100vh - 285px)';
         } else {
-          tabTableContent.style.height = 'calc(100vh - 233px)';
+          tabTableContent.style.height = 'calc(100vh - 250px)';
         }
       }
     },
@@ -1486,6 +1558,11 @@ export default {
     overflow: hidden;
     box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);
   }
+  .clsSc{
+    .consultDateWra, .prependSelect, .vagueIpt, .checkboxWra{
+      margin-bottom: 0 !important;
+    }
+  }
   .condition-wrapper{
     background: #fafafa;
     width: 100%;
@@ -1716,7 +1793,7 @@ export default {
         height: 30px;
         line-height: 28px;
         background: #fff;
-        margin-bottom: 6px;
+        // margin-bottom: 6px;
         &:hover{
           border: 1px solid #ff7200;
         }

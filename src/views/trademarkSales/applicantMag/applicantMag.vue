@@ -218,7 +218,7 @@
   };
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
   #applicantMag {
     .top-section {
       display: flex;
@@ -227,7 +227,7 @@
       padding: 10px;
       background-color: #fafafa;
 
-      .input-wrapper {
+      ::v-deep .input-wrapper {
         display: flex;
         align-items: center;
 
@@ -269,7 +269,7 @@
         }
       }
 
-      .prependSelect {
+      ::v-deep .prependSelect {
         display: flex;
         margin-right: 6px;
         border: 1px solid #DDDDDD;
@@ -337,7 +337,7 @@
         }
       }
 
-      .table-wrapper {
+      ::v-deep .table-wrapper {
         padding: 15px 30px 0;
         background: #fff;
         /* Set your desired height */

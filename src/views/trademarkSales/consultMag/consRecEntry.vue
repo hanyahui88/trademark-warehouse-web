@@ -539,6 +539,10 @@
     .cell {
       font-size: 14px;
     }
+    .el-table__row{
+      height: 50px;
+      line-height: 50px;
+    }
   }
 
   .section {

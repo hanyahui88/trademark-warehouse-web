@@ -11,15 +11,15 @@
       </div>
       <div class="section" v-if="accountType == '1'">
         <div class="section-title">企业信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
+        <el-form label-position="left" :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="企业名称" prop="name">
+              <el-form-item label="企业名称：" prop="name">
                 <el-input v-model="enterpriseForm.name" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="标签" prop="label">
+              <el-form-item label="标签：" prop="label">
                 <el-select v-model="enterpriseForm.label" filterable remote reserve-keyword placeholder="请输入，50字以内"
                   :remote-method="remoteMethod" :loading="labelLoading">
                   <el-option v-for="(item, index) in labelOptions" :key="index" :label="item.label" :value="item.value">
@@ -30,31 +30,31 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="税号" prop="idNumber">
+              <el-form-item label="税号：" prop="idNumber">
                 <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的企业税号" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="企业地址" prop="address">
+              <el-form-item label="企业地址：" prop="address">
                 <el-input v-model="enterpriseForm.address" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="联系人" prop="contactName">
+              <el-form-item label="联系人：" prop="contactName">
                 <el-input v-model="enterpriseForm.contactName" placeholder="请输入，15字以内" maxlength="15"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="联系人电话" prop="contactPhone">
+              <el-form-item label="联系人电话：" prop="contactPhone">
                 <el-input v-model="enterpriseForm.contactPhone" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="联系人邮箱" prop="email">
+              <el-form-item label="联系人邮箱：" prop="email">
                 <el-input v-model="enterpriseForm.email" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
@@ -63,59 +63,59 @@
       </div>
       <div class="section" v-if="accountType == '2'">
         <div class="section-title">个人信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
+        <el-form label-position="left" :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="姓名" prop="name">
+              <el-form-item label="姓名：" prop="name">
                 <el-input v-model="enterpriseForm.name" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="地址" prop="address">
+              <el-form-item label="地址：" prop="address">
                 <el-input v-model="enterpriseForm.address" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="身份证号" prop="idNumber">
+              <el-form-item label="身份证号：" prop="idNumber">
                 <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的身份证号" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="联系人电话" prop="contactPhone">
+              <el-form-item label="联系人电话：" prop="contactPhone">
                 <el-input v-model="enterpriseForm.contactPhone" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="邮箱" prop="email">
+              <el-form-item label="邮箱：" prop="email">
                 <el-input v-model="enterpriseForm.email" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
         </el-form>
       </div>
-      <div style="padding-bottom: 64px;">
+      <div style="padding-bottom: 34px;">
         <div class="section">
           <div class="section-title">账号信息</div>
-          <el-form ref="accountInfo" :model="enterpriseForm" :rules="rules" label-width="100px">
+          <el-form label-position="left" ref="accountInfo" :model="enterpriseForm" :rules="rules" label-width="100px">
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item label="开户银行" :key="1" prop="bankName">
+                <el-form-item label="开户银行：" :key="1" prop="bankName">
                   <el-input v-model="enterpriseForm.bankName" placeholder="请输入，50字以内" maxlength="50"></el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item label="银行户号" :key="2" prop="bankAccountNo">
+                <el-form-item label="银行户号：" :key="2" prop="bankAccountNo">
                   <el-input v-model="enterpriseForm.bankAccountNo" placeholder="请输入,15字以内" maxlength="15"></el-input>
                 </el-form-item>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item label="银行卡号" :key="3" prop="bankCardNo">
+                <el-form-item label="银行卡号：" :key="3" prop="bankCardNo">
                   <el-input v-model="enterpriseForm.bankCardNo" placeholder="请输入，50字以内" maxlength="50"></el-input>
                 </el-form-item>
               </el-col>
@@ -204,14 +204,12 @@
             message: '请输入银行卡号',
             trigger: 'blur'
           }],
-          label: [
-            {
-              min: 0,
-              max: 50,
-              message: '标签长度不能超过50个字符',
-              trigger: 'change'
-            }
-          ],
+          label: [{
+            min: 0,
+            max: 50,
+            message: '标签长度不能超过50个字符',
+            trigger: 'change'
+          }],
         },
         labelLoading: false,
         labelOptions: [],
@@ -362,7 +360,7 @@
     }
 
     ::v-deep .el-form-item {
-      margin-bottom: 8px;
+      margin-bottom: 16px;
     }
 
     ::v-deep .el-form-item__error {
@@ -372,7 +370,7 @@
     ::v-deep .el-form-item__label {
       font-weight: 400;
       font-size: 13px;
-      color: #333333;
+      color: #666;
     }
 
     ::v-deep .el-input__inner {
@@ -407,7 +405,7 @@
       text-align: right;
 
       ::v-deep .el-button--default {
-        width: 160px;
+        width: 100px;
         height: 32px;
         border-radius: 2px;
         border: 1px solid #CCCCCC;
@@ -415,7 +413,7 @@
       }
 
       ::v-deep .el-button--primary {
-        width: 160px;
+        width: 100px;
         height: 32px;
         border-radius: 2px;
         padding: 8px 20px;

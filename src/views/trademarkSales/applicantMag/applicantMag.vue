@@ -111,7 +111,7 @@
         <img :src="watchUrl" alt="" />
       </div>
     </el-dialog>
-    <el-dialog :visible.sync="applicantWindowShow" width="1000px" height="635px" :title="dialogTitle" :show-close="true"
+    <el-dialog class="applicantWindow" :visible.sync="applicantWindowShow" top="9vh" width="1000px" height="635px" :title="dialogTitle" :show-close="true"
       :append-to-body="false" :close-on-click-modal="true">
       <applicant-window v-if="applicantWindowShow" :checkRow="checkRow" @closeDialog="closeDialog"></applicant-window>
     </el-dialog>
@@ -218,7 +218,7 @@
   };
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
   #applicantMag {
     .top-section {
       display: flex;
@@ -227,7 +227,7 @@
       padding: 10px;
       background-color: #fafafa;
 
-      .input-wrapper {
+      ::v-deep .input-wrapper {
         display: flex;
         align-items: center;
 
@@ -269,7 +269,7 @@
         }
       }
 
-      .prependSelect {
+      ::v-deep .prependSelect {
         display: flex;
         margin-right: 6px;
         border: 1px solid #DDDDDD;
@@ -337,7 +337,7 @@
         }
       }
 
-      .table-wrapper {
+      ::v-deep .table-wrapper {
         padding: 15px 30px 0;
         background: #fff;
         /* Set your desired height */
@@ -508,7 +508,8 @@
     border-top-color: #fff !important;
   }
 
-  .el-dialog__body {
+  ::v-deep .applicantWindow .el-dialog__body,
+  ::v-deep .imgShowDialog .el-dialog__body {
     padding: 0;
   }
 </style>

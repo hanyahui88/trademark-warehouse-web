@@ -94,7 +94,7 @@
         </div>
       </span>
     </div>
-    <el-dialog :visible.sync="customerWindowShow" width="1000px" height="562px" :title="dialogTitle" :show-close="true"
+    <el-dialog class="customerWindow" :visible.sync="customerWindowShow" width="1000px" height="562px" :title="dialogTitle" :show-close="true"
       :append-to-body="false" :close-on-click-modal="true">
       <customer-window v-if="customerWindowShow" :checkRow="checkRow" @closeDialog="closeDialog"></customer-window>
     </el-dialog>
@@ -180,7 +180,7 @@
   };
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
   #customerMag {
     .top-section {
       display: flex;
@@ -189,7 +189,7 @@
       padding: 10px;
       background-color: #fafafa;
 
-      .input-wrapper {
+      ::v-deep .input-wrapper {
         display: flex;
         align-items: center;
 
@@ -231,7 +231,7 @@
         }
       }
 
-      .prependSelect {
+      ::v-deep .prependSelect {
         display: flex;
         margin-right: 6px;
         border: 1px solid #DDDDDD;
@@ -247,7 +247,7 @@
         .label {
           width: 24px;
           font-size: 12px;
-          font-family: PingFangSC, PingFang SC;
+          font-family: MicrosoftYaHei;
           font-weight: 400;
           color: #999999;
           padding: 0 8px;
@@ -299,7 +299,7 @@
         }
       }
 
-      .table-wrapper {
+      ::v-deep .table-wrapper {
         padding: 15px 30px 0;
         background: #fff;
         /* Set your desired height */
@@ -432,7 +432,7 @@
     border-top-color: #fff !important;
   }
 
-  .el-dialog__body {
+  ::v-deep .customerWindow .el-dialog__body {
     padding: 0;
   }
 </style>

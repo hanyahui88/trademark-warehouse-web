@@ -414,7 +414,7 @@ export default {
 .areaSelectInput {
   line-height: 32px;
   margin-top: 3px;
-  width: 210px;
+  width: 175px;
   border: 1px solid #dcdfe6;
   border-radius: 2px;
   padding: 0 14px;

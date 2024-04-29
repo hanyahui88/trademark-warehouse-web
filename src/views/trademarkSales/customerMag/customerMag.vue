@@ -94,7 +94,7 @@
         </div>
       </span>
     </div>
-    <el-dialog :visible.sync="customerWindowShow" width="1000px" height="562px" :title="dialogTitle" :show-close="true"
+    <el-dialog class="customerWindow" :visible.sync="customerWindowShow" width="1000px" height="562px" :title="dialogTitle" :show-close="true"
       :append-to-body="false" :close-on-click-modal="true">
       <customer-window v-if="customerWindowShow" :checkRow="checkRow" @closeDialog="closeDialog"></customer-window>
     </el-dialog>
@@ -247,7 +247,7 @@
         .label {
           width: 24px;
           font-size: 12px;
-          font-family: PingFangSC, PingFang SC;
+          font-family: MicrosoftYaHei;
           font-weight: 400;
           color: #999999;
           padding: 0 8px;
@@ -432,7 +432,7 @@
     border-top-color: #fff !important;
   }
 
-  .el-dialog__body {
+  ::v-deep .customerWindow .el-dialog__body {
     padding: 0;
   }
 </style>

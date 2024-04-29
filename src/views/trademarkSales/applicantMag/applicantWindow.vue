@@ -108,7 +108,7 @@
           </el-row>
         </el-form>
       </div>
-      <div style="padding-bottom: 64px;">
+      <div style="padding-bottom: 34px;">
         <div class="section" :key="imgKey" v-if="accountType == '1'">
           <div class="section-title">营业执照</div>
           <div style="width: 112px;">

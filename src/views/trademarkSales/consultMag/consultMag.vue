@@ -1077,7 +1077,7 @@ export default {
     },
     getAllNodeKeys(nodes) {
       let keys = [];
-      nodes.forEach(node => {
+      nodes && nodes.length > 0 && nodes.forEach(node => {
         keys.push(node.idStr);
         if (node.children) {
           keys = keys.concat(this.getAllNodeKeys(node.children));

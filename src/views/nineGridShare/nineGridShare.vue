@@ -1539,7 +1539,7 @@
           if (!groupedData[item.tmName]) {
             groupedData[item.tmName] = [];
           }
-          groupedData[item.tmName].push(item.intCls);
+          groupedData[item.tmName].push(item.intCls < 10 ? `0${item.intCls}` : item.intCls);
         });
 
         // 构建格式化字符串

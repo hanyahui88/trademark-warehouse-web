@@ -272,6 +272,7 @@ export default {
   }
   ::v-deep .el-dialog__header{
     padding: 16px 20px 12px;
+    box-shadow: 0px 0px 4px 0px rgba(12,27,50,0.1);
   }
   .dialogContent{
     padding: 24px 30px;
@@ -303,7 +304,7 @@ export default {
         flex: 1;
         width: 85px;
         margin-right: 10px;
-        font-family: SourceHanSansSC, SourceHanSansSC;
+        font-family: MicrosoftYaHei;
         font-weight: 400;
         font-size: 13px;
         color: #666666;
@@ -330,19 +331,19 @@ export default {
     .lineItemFull{
       display: flex;
       // align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 24px;
       .label{
         flex: 1;
         width: 85px;
         margin-right: 10px;
-        font-family: SourceHanSansSC, SourceHanSansSC;
+        font-family: MicrosoftYaHei;
         font-weight: 400;
         font-size: 13px;
         color: #666666;
       }
       .mulIpt{
         width: 705px;
-        font-family: SourceHanSansSC, SourceHanSansSC;
+        font-family: MicrosoftYaHei;
         font-weight: 400;
         font-size: 13px;
         color: #666666;
@@ -357,7 +358,7 @@ export default {
       flex-wrap: wrap;
       max-height: 126px;
       overflow: auto;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       &::-webkit-scrollbar {
         width: 5px;
         height: 5px;
@@ -408,7 +409,7 @@ export default {
       .label{
         width: 85px;
         margin-right: 10px;
-        font-family: SourceHanSansSC, SourceHanSansSC;
+        font-family: MicrosoftYaHei;
         font-weight: 400;
         font-size: 13px;
         color: #666666;
@@ -435,7 +436,7 @@ export default {
       text-align: right;
       margin-top: 50px;
       .btn {
-        width: 120px;
+        width: 100px;
         font-size: 14px;
       }
     }

@@ -1,6 +1,6 @@
 <template>
   <div v-loading="homeLoading" id="customerMag">
-    <div style="display: inline-block;box-sizing: border-box;padding: 10px 40px;background-color: #fff;width: 100%;">
+    <div style="display: inline-block;box-sizing: border-box;padding: 10px 40px;background-color: #fff;width: 100%;box-shadow: 0 2px 8px -4px rgba(12, 27, 50, 0.1);">
       <div class="top-section">
         <div class="input-wrapper">
           <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="标签/公司名称/地址/联系人等信息查询"

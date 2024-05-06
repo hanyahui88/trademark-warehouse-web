@@ -212,6 +212,7 @@
           property: '1',
           source: '1',
           buyIdea: '1',
+          consultName: '',
           contactMethod: '',
           userName: this.loginUserName,
           consultTime: this.getCurrentTime(),

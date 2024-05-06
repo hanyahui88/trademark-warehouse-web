@@ -465,7 +465,7 @@
             if (this.saveData.dataList) {
               this.saveData.dataList = this.saveData.dataList.filter(elem => {
                 return !(elem.userList.length === 1 && elem.userList[0] == store.state.userInfo
-                .warehouseLoginInfoOffice.userId);
+                  .warehouseLoginInfoOffice.userId);
               });
             }
           }
@@ -572,6 +572,7 @@
 
     .content {
       flex: 1;
+      width: calc(100% - 255px);
       padding: 20px;
       box-sizing: border-box;
       background-color: #fff;

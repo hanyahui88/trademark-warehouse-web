@@ -1555,7 +1555,7 @@ export default {
     display: flex;
   }
   .scw{
-    box-shadow: 0px 12px 8px 0px rgba(12,27,50,0.1);
+    box-shadow: 0 2px 8px -4px rgba(12, 27, 50, 0.1);
     display: inline-block;
     width: 100%;
   }

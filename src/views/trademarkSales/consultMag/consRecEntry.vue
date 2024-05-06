@@ -12,7 +12,7 @@
           <el-col :span="12">
             <el-form-item label="咨询公司：" prop="consultCompany">
               <el-select v-model="form.consultCompany" filterable remote reserve-keyword placeholder="请输入，30字以内"
-                :remote-method="remoteMethod" :loading="labelLoading" maxlength="30">
+                :remote-method="remoteMethod" :loading="labelLoading" maxlength="30" @change="consultCompanyChange">
                 <el-option v-for="(item, index) in labelOptions" :key="index" :label="item.label" :value="item.value">
                 </el-option>
               </el-select>
@@ -235,6 +235,7 @@
         input: '',
         selectBrandList: [],
         checkDisabledArr: [],
+        contactMap: {},
         rules: {
           consultContent: [{
             required: true,
@@ -435,6 +436,15 @@
           }
         })
       },
+      consultCompanyChange() {
+        if (this.contactMap[this.form.consultCompany]) {
+          this.form.consultName = this.contactMap[this.form.consultCompany].contactName
+          this.form.contactMethod = this.contactMap[this.form.consultCompany].contactPhone
+        } else {
+          this.form.consultName = ''
+          this.form.contactMethod = ''
+        }
+      },
       async remoteMethod(query) {
         if (query !== '') {
           this.bankNameLoading = true;
@@ -447,6 +457,12 @@
             this.bankNameLoading = false;
             if (res.success) {
               this.bankNameLoading = false;
+              res.data.records.forEach(element => {
+                this.contactMap[element.name] = {
+                  contactName: element.contactName,
+                  contactPhone: element.contactPhone,
+                }
+              });
               this.labelOptions = res.data.records.map(item => {
                 return {
                   label: item.name,
@@ -540,7 +556,8 @@
       font-size: 12px;
       color: #333;
     }
-    .el-table__row{
+
+    .el-table__row {
       height: 50px;
       line-height: 50px;
     }

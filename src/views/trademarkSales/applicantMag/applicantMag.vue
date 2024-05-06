@@ -17,7 +17,7 @@
           </div>
         </div>
       </div>
-      </div>
+    </div>
 
     <div class="bottom-section">
       <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);">
@@ -26,7 +26,7 @@
             <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_applicant_add')"
               @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
           </div>
-          <el-table :data="tableData" style="width: 100%;" height="626" empty-text="暂无信息">
+          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="626" empty-text="暂无信息">
             <el-table-column label="申请人名称" width="220" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="applicantBox">
@@ -111,8 +111,8 @@
         <img :src="watchUrl" alt="" />
       </div>
     </el-dialog>
-    <el-dialog class="applicantWindow" :visible.sync="applicantWindowShow" top="9vh" width="1000px" height="635px" :title="dialogTitle" :show-close="true"
-      :append-to-body="false" :close-on-click-modal="true">
+    <el-dialog class="applicantWindow" :visible.sync="applicantWindowShow" top="9vh" width="1000px" height="635px"
+      :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <applicant-window v-if="applicantWindowShow" :checkRow="checkRow" @closeDialog="closeDialog"></applicant-window>
     </el-dialog>
   </div>
@@ -437,6 +437,10 @@
       padding: 10px 30px;
       background-color: #fff;
     }
+  }
+
+  ::v-deep .el-table td.el-table__cell {
+    font-size: 12px;
   }
 
   .imgShowDialog {

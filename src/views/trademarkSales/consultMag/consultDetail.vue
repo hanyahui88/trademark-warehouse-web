@@ -28,7 +28,7 @@
     </div>
     <div class="section">
       <div class="section-title">咨询商标</div>
-      <el-table :data="detailData.consultBrandList" border empty-text="暂无商标信息">
+      <el-table :data="detailData.consultBrandList" empty-text="暂无商标信息">
         <el-table-column prop="tmName" label="商标名称"></el-table-column>
         <el-table-column prop="intClsName" label="商标类别"></el-table-column>
         <el-table-column prop="regNo" label="注册号"></el-table-column>
@@ -55,7 +55,7 @@
       </el-table>
     </div>
     <div class="section">
-      <div class="section-title">跟进反馈</div>
+      <div class="section-title" style="margin-bottom: 16px;">跟进反馈</div>
       <el-timeline>
         <el-timeline-item v-for="item in detailData.followFeedbackList" :key="item.time">
           <div class="time">{{ item.feedbackTime }}</div>
@@ -241,9 +241,39 @@
     font-size: 13px;
   }
 
-  .el-table td.el-table__cell {
+  ::v-deep .el-table {
+    border: 1px solid #e4e4e4;
+    border-bottom: none;
+  }
+
+  ::v-deep .el-table th.el-table__cell.is-leaf,
+  ::v-deep .el-table td.el-table__cell {
+    border-color: #e4e4e4;
+  }
+
+  .el-table--group::after,
+  .el-table--border::after,
+  .el-table::before {
+    background-color: #e4e4e4;
+  }
+
+  ::v-deep .el-table td.el-table__cell {
     padding: 13px 0;
     font-size: 12px;
+
+    .cell {
+      color: #333;
+      font-size: 12px;
+    }
+  }
+
+  ::v-deep .el-table th.el-table__cell {
+    background-color: #F5F5F5;
+
+    .cell {
+      font-weight: normal;
+      color: #222222;
+    }
   }
 
   .section:nth-of-type(3) {
@@ -266,20 +296,22 @@
     box-sizing: border-box;
     padding-right: 200px;
 
-    .el-descriptions__body {
+    ::v-deep .el-descriptions__body {
       background-color: #FAFAFA;
+      font-size: 12px;
     }
 
-    .el-descriptions-item__label {
+    ::v-deep .el-descriptions-item__label {
       font-weight: 400;
       font-size: 12px;
       color: #666666;
       line-height: 14px;
       text-align: left;
       font-style: normal;
+      width: 54px;
     }
 
-    .el-descriptions-item__content {
+    ::v-deep .el-descriptions-item__content {
       font-weight: 400;
       font-size: 12px;
       color: #222222;
@@ -341,6 +373,10 @@
       border-radius: 2px;
       border: 1px solid #CCCCCC;
       padding: 8px 20px;
+    }
+
+    .el-button--default:hover {
+      border-color: #ffdcc0;
     }
 
     .cancelReseBut {

@@ -26,7 +26,7 @@
             <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
               @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
           </div>
-          <el-table :data="tableData" style="width: 100%;" height="626" empty-text="暂无信息">
+          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="626" empty-text="暂无信息">
             <el-table-column label="公司名称" width="280" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="applicantBox">
@@ -94,8 +94,8 @@
         </div>
       </span>
     </div>
-    <el-dialog class="customerWindow" :visible.sync="customerWindowShow" width="1000px" height="562px" :title="dialogTitle" :show-close="true"
-      :append-to-body="false" :close-on-click-modal="true">
+    <el-dialog class="customerWindow" :visible.sync="customerWindowShow" width="1000px" height="562px"
+      :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <customer-window v-if="customerWindowShow" :checkRow="checkRow" @closeDialog="closeDialog"></customer-window>
     </el-dialog>
   </div>
@@ -377,6 +377,10 @@
       .custom-div {
         /* Custom styling for custom div */
       }
+    }
+
+    ::v-deep .el-table td.el-table__cell {
+      font-size: 12px;
     }
 
     .pagination {

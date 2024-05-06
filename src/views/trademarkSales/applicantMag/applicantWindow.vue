@@ -1,8 +1,9 @@
 <template>
   <div id="customerWindow">
+    <div class="shadow"></div>
     <div class="container">
       <div class="section">
-        <div class="section-title" style="float: left;line-height: 34px;padding-right: 35px;">账号性质</div>
+        <div class="section-title" style="float: left;line-height: 34px;padding-right: 35px;padding-bottom: 0;">账号性质</div>
         <el-radio-group class="groupBox" style="float: left;" @change="onChangeAccountType" v-model="accountType"
           :disabled="radioDisabled">
           <el-radio-button label="1">企业账号</el-radio-button>
@@ -11,7 +12,7 @@
       </div>
       <div class="section" v-if="accountType == '1'">
         <div class="section-title">企业信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-position="left" label-width="100px">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="企业名称：" prop="name">
@@ -64,7 +65,7 @@
       </div>
       <div class="section" v-if="accountType == '2'">
         <div class="section-title">个人信息</div>
-        <el-form label-position="left" :model="enterpriseForm" ref="personalInfo" :rules="rules" label-width="100px">
+        <el-form :model="enterpriseForm" ref="personalInfo" :rules="rules" label-width="100px">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="姓名：" prop="name">
@@ -108,7 +109,7 @@
           </el-row>
         </el-form>
       </div>
-      <div style="padding-bottom: 34px;">
+      <div style="padding-bottom: 65px;">
         <div class="section" :key="imgKey" v-if="accountType == '1'">
           <div class="section-title">营业执照</div>
           <div style="width: 112px;">
@@ -587,6 +588,16 @@
 
 <style lang='scss' scoped>
   #customerWindow {
+    .shadow {
+      width: 100%;
+      height: 1px;
+      display: inline-block;
+      box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
+      position: absolute;
+      top: 54px;
+      left: 0;
+    }
+
     .container {
       background: #F7F7F8;
       padding: 10px;
@@ -611,10 +622,6 @@
       color: #222222;
       line-height: 20px;
       padding-bottom: 16px;
-    }
-
-    .section-title:nth-of-type(1) {
-      padding-bottom: 0;
     }
 
     ::v-deep .el-form-item {
@@ -650,7 +657,6 @@
         ::v-deep .el-radio-button__inner {
           background: #FFF0E5;
           border-radius: 2px 0px 0px 2px;
-          border: 1px solid #FF7200;
           color: #FF7200;
         }
       }

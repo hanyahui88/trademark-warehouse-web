@@ -1,8 +1,9 @@
 <template>
   <div id="consRecEntry">
     <div class="section">
+      <div class="shadow"></div>
       <div class="section-title">咨询信息</div>
-      <el-form label-position="left" :model="form" ref="form" :rules="rules" label-width="90px">
+      <el-form :model="form" ref="form" :rules="rules" label-width="90px">
         <el-row>
           <el-col :span="24">
             <el-form-item label="咨询内容：" prop="consultContent">
@@ -165,7 +166,7 @@
     </div>
     <div class="section">
       <div class="section-title">跟进计划</div>
-      <el-form label-position="left" :model="form" ref="followForm" :rules="rules" label-width="100px">
+      <el-form :model="form" ref="followForm" :rules="rules" label-width="100px">
         <el-form-item label="跟进日期：" prop="followTime">
           <el-date-picker class="followUpDate" v-model="form.followTime" value-format="yyyy-MM-dd" format="yyyy-MM-dd"
             :picker-options="pickerOptions" type="date" placeholder="选择日期">
@@ -562,6 +563,16 @@
       height: 50px;
       line-height: 50px;
     }
+  }
+
+  .shadow {
+    width: 100%;
+    height: 1px;
+    display: inline-block;
+    box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
+    position: absolute;
+    top: 54px;
+    left: 0;
   }
 
   .section {

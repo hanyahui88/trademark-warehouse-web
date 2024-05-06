@@ -9088,17 +9088,17 @@
       height: 36px;
       line-height: 36px;
       padding: 0 10px;
-      color: #333 !important; }
+      color: #333; }
     .el-menu--horizontal .el-menu .el-menu-item.is-active,
     .el-menu--horizontal .el-menu .el-submenu.is-active > .el-submenu__title {
-      color: #333; }
+      color: #303133; }
     .el-menu--horizontal .el-menu-item:not(.is-disabled):hover,
     .el-menu--horizontal .el-menu-item:not(.is-disabled):focus {
       outline: none;
       color: #333; }
     .el-menu--horizontal > .el-menu-item.is-active {
       border-bottom: 2px solid #ff7200;
-      color: #333; }
+      color: #303133; }
   .el-menu--collapse {
     width: 64px; }
     .el-menu--collapse > .el-menu-item [class^="el-icon-"],

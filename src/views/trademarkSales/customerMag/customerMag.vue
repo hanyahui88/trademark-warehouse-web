@@ -20,13 +20,13 @@
     </div>
 
     <div class="bottom-section">
-      <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);">
+      <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;">
         <div class="table-wrapper">
           <div class="right-btn">
             <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
               @click="edit(false)"><i class="addA"></i> 新增</el-button>
           </div>
-          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="626" empty-text="暂无信息">
+          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="inherit" empty-text="暂无信息">
             <el-table-column label="公司名称" width="280" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="applicantBox">
@@ -194,13 +194,14 @@
         align-items: center;
 
         .name {
-          line-height: 28px;
+          height: 29px;
+
           .el-input__inner {
             box-sizing: border-box;
             padding: 5px;
             border: 1px solid #ccc;
             width: 355px;
-            height: 28px;
+            height: 29px;
             font-size: 12px;
             margin-right: 10px;
             padding-right: 30px;
@@ -284,7 +285,7 @@
     }
 
     .bottom-section {
-      height: calc(100% - 100px);
+      height: calc(100vh - 118px);
       box-sizing: border-box;
       padding: 13px;
 
@@ -298,7 +299,8 @@
           width: 100px;
           height: 32px;
           padding: 8px;
-          .addA{
+
+          .addA {
             display: inline-block;
             width: 12px;
             height: 12px;
@@ -312,7 +314,7 @@
       ::v-deep .table-wrapper {
         padding: 15px 30px 0;
         background: #fff;
-        /* Set your desired height */
+        height: calc(100% - 68px);
         overflow-y: auto;
 
         .companyNameTag,

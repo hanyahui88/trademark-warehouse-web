@@ -1,5 +1,6 @@
 <template>
   <div v-loading="homeLoading" class="consultMag">
+    <div class="scw">
     <div v-if="isOpen" class="searchCondition openSc" ref="searchContent">
       <div class="condition-wrapper" ref="conWrapper">
         <div class="mainCondition">
@@ -212,6 +213,7 @@
           </div>
         </div>
       </div>
+    </div>
     </div>
     <div class="contentWrapper">
       <div v-if="activeTab=='all'" class="allContentWrapper">
@@ -1552,12 +1554,17 @@ export default {
   .flex{
     display: flex;
   }
+  .scw{
+    box-shadow: 0px 12px 8px 0px rgba(12,27,50,0.1);
+    display: inline-block;
+    width: 100%;
+  }
   .searchCondition{
     padding: 1px 40px 10px;
     background: #fff;
     box-sizing: border-box;
     overflow: hidden;
-    box-shadow: 0px 12px 8px 0px rgba(12,27,50,0.1);
+    // box-shadow: 0px 12px 8px 0px rgba(12,27,50,0.1);
   }
   .clsSc{
     .consultDateWra, .prependSelect, .vagueIpt, .checkboxWra{

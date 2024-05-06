@@ -1,6 +1,6 @@
 <template>
   <div v-loading="homeLoading" id="customerMag">
-    <div style="display: inline-block;box-sizing: border-box;padding: 10px 50px;background-color: #fff;width: 100%;">
+    <div style="display: inline-block;box-sizing: border-box;padding: 10px 40px;background-color: #fff;width: 100%;">
       <div class="top-section">
         <div class="input-wrapper">
           <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="标签/公司名称/地址/联系人等信息查询"
@@ -24,7 +24,7 @@
         <div class="table-wrapper">
           <div class="right-btn">
             <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
-              @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
+              @click="edit(false)"><i class="addA"></i> 新增</el-button>
           </div>
           <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="626" empty-text="暂无信息">
             <el-table-column label="公司名称" width="280" :show-overflow-tooltip="true">
@@ -194,6 +194,7 @@
         align-items: center;
 
         .name {
+          line-height: 28px;
           .el-input__inner {
             box-sizing: border-box;
             padding: 5px;
@@ -292,10 +293,19 @@
 
         button {
           background-color: #ff7200;
+          font-size: 13px;
           color: #fff;
           width: 100px;
           height: 32px;
           padding: 8px;
+          .addA{
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: url(@/assets/images/common/addA.png);
+            background-size: 100% 100%;
+            vertical-align: top;
+          }
         }
       }
 

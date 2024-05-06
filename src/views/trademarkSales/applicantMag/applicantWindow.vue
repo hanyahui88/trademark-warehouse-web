@@ -111,7 +111,7 @@
       </div>
       <div style="padding-bottom: 65px;">
         <div class="section" :key="imgKey" v-if="accountType == '1'">
-          <div class="section-title">营业执照</div>
+          <div class="section-title" style="padding: 0;">营业执照</div>
           <div style="width: 112px;">
             <div class="upload-box">
               <el-upload v-show="!applicantIdMap['11']" ref="11" action=""
@@ -137,7 +137,7 @@
           </div>
         </div>
         <div class="section" v-if="imgKey&&accountType == '2'">
-          <div class="section-title">证照信息</div>
+          <div class="section-title" style="padding: 0;">证照信息</div>
           <div class="fileItem">
             <div class="upload-box">
               <el-upload v-show="!applicantIdMap['13']" ref="13" action=""

@@ -1450,6 +1450,7 @@ export default {
   background: #fff;
   font-family: MicrosoftYaHei !important;
   min-height: calc(100vh - 100px);
+  padding-top: 12px;
   .defaultBtn{
     color: #333;
     border-color: #CCCCCC;
@@ -1556,7 +1557,7 @@ export default {
     background: #fff;
     box-sizing: border-box;
     overflow: hidden;
-    box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);
+    box-shadow: 0px 12px 8px 0px rgba(12,27,50,0.1);
   }
   .clsSc{
     .consultDateWra, .prependSelect, .vagueIpt, .checkboxWra{
@@ -1950,6 +1951,8 @@ export default {
       text-align: center;
       font-style: normal;
       margin-right: 10px;
+      display: inline-block;
+      margin-top: 3px;
     }
     .ygjStatus{
       background: #22CC88;
@@ -1962,6 +1965,8 @@ export default {
       text-align: center;
       font-style: normal;
       margin-right: 10px;
+      display: inline-block;
+      margin-top: 3px;
     }
     .tagInfo{
       display: flex;
@@ -2544,9 +2549,12 @@ export default {
 
     .active span {
       position: relative;
-      background: rgba(255, 114, 0, 0.1);
-      border-radius: 1px 0px 0px 0px;
-      color: #FF7200;
+      background: #ffe4ce !important;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: MicrosoftYaHei;
+      color: #ff7200;
+      border: 1px solid #ff7200 !important;
     }
 
     .haveData {

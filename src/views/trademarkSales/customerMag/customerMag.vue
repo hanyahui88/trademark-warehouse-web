@@ -194,6 +194,7 @@
         align-items: center;
 
         .name {
+          height: 29px;
           .el-input__inner {
             box-sizing: border-box;
             padding: 5px;

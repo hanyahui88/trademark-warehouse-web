@@ -1,6 +1,7 @@
 <template>
   <div id="applicantMag" v-loading="homeLoading">
-    <div style="display: inline-block;box-sizing: border-box;padding: 10px 40px;background-color: #fff;width: 100%;box-shadow: 0 2px 8px -4px rgba(12, 27, 50, 0.1);">
+    <div
+      style="display: inline-block;box-sizing: border-box;padding: 10px 40px;background-color: #fff;width: 100%;box-shadow: 0 2px 8px -4px rgba(12, 27, 50, 0.1);">
       <div class="top-section">
         <div class="input-wrapper">
           <el-input @change="getSaleApplicantPage" class="name" size="small" placeholder="申请人名称/地址/联系人等信息查询"
@@ -99,9 +100,7 @@
           </el-table>
         </div>
         <div class="pagination">
-          <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange"
-            :current-page="currentPage" :page-sizes="[10, 20, 30, 40]" :page-size="pageSize"
-            layout="total, sizes, prev, pager, next, jumper" :total="pageTotal"></el-pagination>
+          <g-pagination :query-params="labelPagination" @handlePaginationChange="handlePaginationChange"></g-pagination>
         </div>
       </span>
     </div>
@@ -119,6 +118,7 @@
 </template>
 
 <script>
+  import GPagination from '@/components/g-pagination';
   import pdf from "@/assets/images/common/icon-pdf.png";
   import applicantWindow from './applicantWindow.vue';
   import {
@@ -136,12 +136,14 @@
         applicantWindowShow: false,
         tableData: [],
         watchUrl: '',
-        currentPage: 1,
-        pageSize: 20,
         dialogTitle: '',
         imgShow: false,
         checkRow: null,
-        pageTotal: 0,
+        labelPagination: {
+          pageSize: 20,
+          pageNo: 1,
+          total: 0
+        },
         homeLoading: false,
       };
     },
@@ -149,6 +151,7 @@
       this.getSaleApplicantPage()
     },
     components: {
+      GPagination,
       applicantWindow
     },
     computed: {
@@ -160,24 +163,19 @@
       async getSaleApplicantPage() {
         this.homeLoading = true
         await getSaleApplicantPage({
-          pageNo: this.currentPage,
-          pageSize: this.pageSize,
+          pageNo: this.labelPagination.pageNo,
+          pageSize: this.labelPagination.pageSize,
           type: this.nature,
           variable: this.input1,
         }).then(res => {
           this.homeLoading = false
           if (res.success) {
-            this.pageTotal = res.data.total
+            this.labelPagination.total = res.data.total
             this.tableData = res.data.records;
           }
         })
       },
-      handleSizeChange(val) {
-        this.pageSize = val;
-        this.getSaleApplicantPage()
-      },
-      handleCurrentChange(val) {
-        this.currentPage = val;
+      handlePaginationChange() {
         this.getSaleApplicantPage()
       },
       edit(row) {
@@ -233,6 +231,7 @@
 
         .name {
           height: 29px;
+
           .el-input__inner {
             box-sizing: border-box;
             padding: 5px;
@@ -336,7 +335,8 @@
           width: 100px;
           height: 32px;
           padding: 8px;
-          .addA{
+
+          .addA {
             display: inline-block;
             width: 12px;
             height: 12px;

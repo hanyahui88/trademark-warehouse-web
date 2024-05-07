@@ -61,16 +61,16 @@ const trademarkWarehouse = [
       name: '合同管理',
       breadCrumbName: '合同管理'
     }
-},
-{
-    path: '/contractGenerate',
-    name: 'contractGenerate',
-    component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/contractMag/contractGenerate'),
-    meta: {
-      name: '生成合同',
-      breadCrumbName: '生成合同'
-    }
-},
+  },
+  {
+      path: '/contractGenerate',
+      name: 'contractGenerate',
+      component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/contractMag/contractGenerate'),
+      meta: {
+        name: '生成合同',
+        breadCrumbName: '生成合同'
+      }
+  },
 ];
 
 export default trademarkWarehouse

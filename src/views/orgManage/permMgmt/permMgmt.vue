@@ -39,7 +39,8 @@
           <el-table-column prop="menuPermission" label="菜单权限" fixed width="120">
             <template slot-scope="scope">
               <div class="flex-container">
-                <el-checkbox v-model="tree" :label="scope.row.idStr" @change="tableClick">
+                <el-checkbox v-model="tree" :label="scope.row.idStr"
+                  @change="{ tableClick(), anceCheck(scope.row.idStr) }">
                   {{ scope.row.name }}
                 </el-checkbox>
               </div>
@@ -192,6 +193,7 @@
         otherDataId: '',
         departmentList: [],
         menuTreeData: '',
+        anceCheckList: [],
       };
     },
     computed: {
@@ -366,6 +368,17 @@
         this.$emit('treeChangeFn', true)
         this.saveData['menuIdList'] = this.tree
       },
+      anceCheck(row) {
+        let idMap = {}
+        this.tableData.forEach(element => {
+          idMap[element.idStr] = element.code
+        });
+        if (this.tree.indexOf(row) > -1) {
+          this.anceCheckList.push(idMap[row])
+        } else {
+          this.anceCheckList.splice(this.anceCheckList.indexOf(idMap[row]), 1)
+        }
+      },
       addPosition() {
         this.addPositionFlag = true;
         this.dialogAdd = true
@@ -535,6 +548,34 @@
               element.userList.filter(item => item != 'null' && item != '' && item != undefined)
             });
           }
+          if (this.anceCheckList.length > 0) {
+            this.anceCheckList.forEach(element => {
+              if (this.saveData.dataList && this.saveData.dataList.length > 0) {
+                let hasAnceCode = this.saveData.dataList.some(item => {
+                  return item.code == element
+                })
+                if (!hasAnceCode) {
+                  this.saveData.dataList.push({
+                    code: element,
+                    userList: [store.state.userInfo.warehouseLoginInfoOffice.userId]
+                  })
+                }
+              } else {
+                this.saveData['dataList'] = []
+                this.saveData.dataList.push({
+                  code: element,
+                  userList: [store.state.userInfo.warehouseLoginInfoOffice.userId]
+                })
+              }
+            });
+          } else {
+            if (this.saveData.dataList) {
+              this.saveData.dataList = this.saveData.dataList.filter(elem => {
+                return !(elem.userList.length === 1 && elem.userList[0] == store.state.userInfo
+                  .warehouseLoginInfoOffice.userId);
+              });
+            }
+          }
           await updateRoleMenuAndData(this.saveData).then(res => {
             this.getRoleMenuAndData()
             this.$emit('changeLoading', false)
@@ -635,6 +676,7 @@
   }
 
   .content {
+    width: calc(100% - 255px);
     flex: 1;
     padding: 20px;
     box-sizing: border-box;

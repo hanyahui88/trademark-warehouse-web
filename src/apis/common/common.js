@@ -72,3 +72,7 @@ export const addRedisDataNoStore = (params) => {
 export const getRedisDataNoStore = (params) => {
   return request.postNoStore(prefix + '/common/getRedisData',params)
 };
+// 获取中国省市区 https://apre-phoenix.quandashi.com/
+export function getRegion(params) {
+  return request.post('https://apre-phoenix.quandashi.com/common/queryRegionsMills', params);
+}

@@ -77,18 +77,6 @@
                 <i v-else class="el-icon-caret-bottom"></i>
               </div>
             </el-popover>
-            <!-- <el-select v-model="selectedHistoryCondition" size="small" class="hisSel" popper-class="dropdownTen" @change="changeSelCondition" filterable placeholder="我保存的筛选">
-              <el-option
-                v-for="(item, index) in historyConditionOptions"
-                :key="index"
-                :label="item.conditionName"
-                :value="item.id"
-                :title="item.conditionName"
-                class="historyConditionOpt"
-                style="width: 150px;"
-              >
-              </el-option>
-            </el-select> -->
           </div>
           <div class="slide">
             <el-tooltip class="item" effect="dark" :content="isOpen?'收起':'展开'" placement="bottom">
@@ -319,7 +307,33 @@
                 </el-popover>
               </div>
               <div v-else-if="column.prop == 'structName'" :title="column.label">
-                <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,column)">
+                <el-popover
+                  :ref="'diyPopover' + column.prop"
+                  placement="bottom"
+                  width="200"
+                  :visible.sync="column.showDiyFilter"
+                  @show="() => showDiyFilterPop(column)"
+                  @hide="() => hideDiyFilterPop(column)">
+                  <div class="diyMulPopoverWrapper">
+                    <div v-if="brandStructOpts.length > 0" class="diyMulCon">
+                      <div v-for="(mul) in brandStructOpts" :key="mul.dictValue" class="mulDictLabel"
+                      :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}</div>
+                    </div>
+                    <div v-else class="diyMulCon">
+                      <div class="nd">暂无数据</div>
+                    </div>
+                    <div class="footer">
+                      <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
+                      <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
+                    </div>
+                  </div>
+                  <span slot="reference" class="colHeadPpText" @click.stop="showDiyFilterPop(column)">
+                    {{ column.label }}
+                    <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
+                  </span>
+                </el-popover>
+
+                <!-- <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,column)">
                   <el-option
                     v-for="item in brandStructOpts"
                     :key="item.dictValue"
@@ -327,7 +341,7 @@
                     :value="item.dictValue"
                   >
                   </el-option>
-                </el-select>
+                </el-select> -->
               </div>
               <div v-else-if="column.prop == 'saleStatusName'">
                 <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,column)">
@@ -341,7 +355,33 @@
                 </el-select>
               </div>
               <div v-else-if="column.prop == 'attrName'">
-                <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,column)">
+                <el-popover
+                  :ref="'diyPopover' + column.prop"
+                  placement="bottom"
+                  width="200"
+                  :visible.sync="column.showDiyFilter"
+                  @show="() => showDiyFilterPop(column)"
+                  @hide="() => hideDiyFilterPop(column)">
+                  <div class="diyMulPopoverWrapper">
+                    <div v-if="attrNameOpts.length > 0" class="diyMulCon">
+                      <div v-for="(mul) in attrNameOpts" :key="mul.dictValue" class="mulDictLabel"
+                      :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}</div>
+                    </div>
+                    <div v-else class="diyMulCon">
+                      <div class="nd">暂无数据</div>
+                    </div>
+                    <div class="footer">
+                      <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
+                      <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
+                    </div>
+                  </div>
+                  <span slot="reference" class="colHeadPpText" @click.stop="showDiyFilterPop(column)">
+                    {{ column.label }}
+                    <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
+                  </span>
+                </el-popover>
+
+                <!-- <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,column)">
                   <el-option
                     v-for="item in attrNameOpts"
                     :key="item.dictValue"
@@ -349,7 +389,7 @@
                     :value="item.dictValue"
                   >
                   </el-option>
-                </el-select>
+                </el-select> -->
               </div>
               <div v-else-if="column.prop == 'tmName'">
                 <el-popover
@@ -488,7 +528,7 @@
                       <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
                     </div>
                   </div>
-                  <span slot="reference" class="colHeadPriceText" @click.stop="showDiyFilterPop(column)">
+                  <span slot="reference" class="colHeadPpText" @click.stop="showDiyFilterPop(column)">
                     {{ column.label }}
                     <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
@@ -548,39 +588,6 @@
                   </span>
                 </el-popover>
               </div>
-              <!-- <div v-else-if="column.prop == 'statusName'">
-                <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderCountSel($event,column)">
-                  <el-option
-                    v-for="item in statusNameOpts"
-                    :key="item.dictValue"
-                    :label="item.dictLabel== '法律状态' ? item.dictLabel : item.dictLabel+'('+item.count+')'"
-                    :value="item.dictValue"
-                  >
-                  </el-option>
-                </el-select>
-              </div>
-              <div v-else-if="column.prop == 'sellStatus'">
-                <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderCountSel($event,column)">
-                  <el-option
-                    v-for="item in sellStatusOpts"
-                    :key="item.dictValue"
-                    :label="item.dictLabel== '销售状态' ? item.dictLabel : item.dictLabel+'('+item.count+')'"
-                    :value="item.dictValue"
-                  >
-                  </el-option>
-                </el-select>
-              </div>
-              <div v-else-if="column.prop == 'storeName'">
-                <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderCountSel($event,column)">
-                  <el-option
-                    v-for="item in storeNameOpts"
-                    :key="item.dictValue"
-                    :label="item.dictLabel== '所属仓库' ? item.dictLabel : item.dictLabel+'('+item.count+')'"
-                    :value="item.dictValue"
-                  >
-                  </el-option>
-                </el-select>
-              </div> -->
               <div v-else style="display: inline-block;">{{ column.label }}</div>
             </template>
 
@@ -764,9 +771,9 @@ let CHECKED_CON_MAP = new Map();
           scope: null,
           remark: null,
 
-          struct: null,
+          struct: [],
           upOrDown: null,
-          relateAttrId: null,
+          relateAttrId: [],
 
           brandChineseNumType: [],
           brandEnglishNumType: [],
@@ -865,13 +872,13 @@ let CHECKED_CON_MAP = new Map();
         colData1: [
           {label: '商标类别',prop: 'intClsName',width: "120",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
           {label: '申请号',prop: 'regNo',width: "120",isFixed:false,sortable: false, align:'left',show: false,showDiyFilter: false},
-          {label: '商标形式',prop: 'structName', curSelect: null, width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '商标形式',prop: 'structName', width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '商标名称',prop: 'tmName',width: "150",isFixed:false,sortable: false, align:'left',show: false,showDiyFilter: false},
           {label: '图样效果图',prop: 'brandDrawImage',width: "130",isFixed:false,sortable: false, align:'left',show: false},
           {label: '法律状态',prop: 'statusName', width: "110",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '销售状态',prop: 'sellStatus', width: "110",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '销售价格',prop: 'sellPrice',width: "120",isFixed:false,sortable: 'custom', align:'left',show: false, showDiyFilter: false},
-          {label: '挂售状态',prop: 'saleStatusName', curSelect: null, width: "100",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '挂售状态',prop: 'saleStatusName', curSelect: null, width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '申请日期',prop: 'appDate',width: "110",isFixed:false,sortable: false, align:'left',show: false},
           {label: '初审日期',prop: 'announcementDate',width: "110",isFixed:false,sortable: false, align:'left',show: false},
           {label: '注册日期',prop: 'regDate',width: "110",isFixed:false,sortable: false, align:'left',show: false},
@@ -883,7 +890,7 @@ let CHECKED_CON_MAP = new Map();
           {label: '适用范围',prop: 'scope',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '所属群组',prop: 'goodCode',width: "180",isFixed:false,sortable: false, align:'left',show: false},
           {label: '所属标签',prop: 'labelNames',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
-          {label: '商标属性',prop: 'attrName', curSelect: null, width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '商标属性',prop: 'attrName', width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '所属仓库',prop: 'storeName', width: "120",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '申请人名',prop: 'applicantName',width: "150",isFixed:false,sortable: false, align:'left',show: false},
           {label: '来源方式',prop: 'source',width: "100",isFixed:false,sortable: false, align:'left',show: false},
@@ -1237,9 +1244,6 @@ let CHECKED_CON_MAP = new Map();
             that.homePagination.total = res.data.total;
           }
         })
-        setTimeout(() => {
-          this.homeLoading = false;
-        }, 1000);
       },
       getWarehouseFieldCountFn(){
         var that = this;
@@ -1316,7 +1320,7 @@ let CHECKED_CON_MAP = new Map();
                 })
               }
             })
-            that.attrNameOpts.unshift({ dictValue: null, dictLabel: '商标属性' })
+            // that.attrNameOpts.unshift({ dictValue: null, dictLabel: '商标属性' })
           }
         })
       },
@@ -1361,7 +1365,7 @@ let CHECKED_CON_MAP = new Map();
             this.cgList = res[6].data;
             this.regYearOpts.unshift({ dictValue: null, dictLabel: '全部' });
             this.applicantTypeOpts.unshift({ dictValue: null, dictLabel: '全部' });
-            this.brandStructOpts.unshift({ dictValue: null, dictLabel: '商标形式' });
+            // this.brandStructOpts.unshift({ dictValue: null, dictLabel: '商标形式' });
           }
         }, (err) => {
           console.log('筛选条件查询失败');
@@ -1481,12 +1485,17 @@ let CHECKED_CON_MAP = new Map();
         }
 
         if(type=='structName'){
-          this.checkedConditionObj.struct = null;
-          this.colData1.forEach(col=>{
-            if(col.prop == type){
-              this.$set(col,'curSelect',null);
-            }
+          this.checkedConditionObj.struct = [];
+          this.brandStructOpts.forEach(item=>{
+            this.$set(item,'active',false);
           })
+
+          // this.checkedConditionObj.struct = null;
+          // this.colData1.forEach(col=>{
+          //   if(col.prop == type){
+          //     this.$set(col,'curSelect',null);
+          //   }
+          // })
         }
         if(type=='saleStatusName'){
           this.checkedConditionObj.upOrDown = null;
@@ -1497,12 +1506,17 @@ let CHECKED_CON_MAP = new Map();
           })
         }
         if(type=='attrName'){
-          this.checkedConditionObj.relateAttrId = null;
-          this.colData1.forEach(col=>{
-            if(col.prop == type){
-              this.$set(col,'curSelect',null);
-            }
+          this.checkedConditionObj.relateAttrId = [];
+          this.attrNameOpts.forEach(item=>{
+            this.$set(item,'active',false);
           })
+
+          // this.checkedConditionObj.relateAttrId = null;
+          // this.colData1.forEach(col=>{
+          //   if(col.prop == type){
+          //     this.$set(col,'curSelect',null);
+          //   }
+          // })
         }
 
         if(type=='statusName'){
@@ -1728,18 +1742,20 @@ let CHECKED_CON_MAP = new Map();
         this.diyRemarkIpt = null;
         this.checkedConditionObj.remark = null;
 
-        this.checkedConditionObj.struct = null;
-        this.colData1.forEach(col=>{
-          this.$set(col,'curSelect',null);
+        this.checkedConditionObj.struct = [];
+        this.brandStructOpts.forEach(item=>{
+          this.$set(item,'active',false);
         })
+        
         this.checkedConditionObj.upOrDown = null;
         this.colData1.forEach(col=>{
           this.$set(col,'curSelect',null);
         })
-        this.checkedConditionObj.relateAttrId = null;
-        this.colData1.forEach(col=>{
-          this.$set(col,'curSelect',null);
+        this.checkedConditionObj.relateAttrId = [];
+        this.attrNameOpts.forEach(item=>{
+          this.$set(item,'active',false);
         })
+        
 
         this.checkedConditionObj.relateAttrId = null;
         this.colData1.forEach(col=>{
@@ -2071,17 +2087,7 @@ let CHECKED_CON_MAP = new Map();
         }
       },
       changeHeaderSel(evt, column){
-        if(column.prop == 'structName'){
-          this.checkedConditionObj.struct = evt;
-          if(evt == null){
-            this.handleCloseCon('structName');
-          } else {
-            let str = this.brandStructOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
-            let obj = {dictLabel: `商标形式: ${str}`, dictValue: column.curSelect}
-            console.log(obj);
-            this.setSearchCondition('structName', obj);
-          }
-        } else if(column.prop == 'saleStatusName'){
+        if(column.prop == 'saleStatusName'){
           this.checkedConditionObj.upOrDown = evt;
           if(evt == null){
             this.handleCloseCon('saleStatusName');
@@ -2091,17 +2097,7 @@ let CHECKED_CON_MAP = new Map();
             this.setSearchCondition('saleStatusName', obj);
 
           }
-        } else if(column.prop == 'attrName'){
-          this.checkedConditionObj.relateAttrId = evt;
-          if(evt == null){
-            this.handleCloseCon('attrName');
-          } else {
-            let str = this.attrNameOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
-            let obj = {dictLabel: `商标属性: ${str}`, dictValue: column.curSelect}
-            this.setSearchCondition('attrName', obj);
-          }
         }
-
       },
       confirmDiyMulPop(column){
         if(column.prop == 'statusName'){
@@ -2124,14 +2120,6 @@ let CHECKED_CON_MAP = new Map();
             this.handleCloseCon('statusName', 1);
           }
 
-          // this.checkedConditionObj.statusName = evt;
-          // if(evt == null){
-          //   this.handleCloseCon('statusName', 1);
-          // } else {
-          //   let str = this.statusNameOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
-            // let obj = {dictLabel: `法律状态: ${str}`, dictValue: column.curSelect}
-            // this.setSearchCondition('statusName', obj, false, 1);
-          // }
         } else if(column.prop == 'sellStatus'){
           let arr1 = [];
           if(this.checkedConditionArr.length > 0){
@@ -2152,15 +2140,6 @@ let CHECKED_CON_MAP = new Map();
             this.handleCloseCon('sellStatus', 1);
           }
 
-          // this.checkedConditionObj.sellStatus = arr1;
-          // this.checkedConditionObj.sellStatus = evt;
-          // if(evt == null){
-          //   this.handleCloseCon('sellStatus', 1);
-          // } else {
-          //   let str = this.sellStatusOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
-          //   let obj = {dictLabel: `销售状态: ${str}`, dictValue: column.curSelect}
-          //   this.setSearchCondition('sellStatus', obj, false, 1);
-          // }
         } else if(column.prop == 'storeName'){
           let arr1 = [];
           let arr2 = [];
@@ -2181,15 +2160,64 @@ let CHECKED_CON_MAP = new Map();
           } else {
             this.handleCloseCon('storeName', 1);
           }
+        } else if(column.prop == 'structName'){
+          let arr1 = [];
+          let arr2 = [];
+          if(this.checkedConditionArr.length > 0){
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'structName');
+          }
+          this.brandStructOpts.forEach(item=>{
+            if(item.active && item.active == true){
+              arr1.push(item.dictValue);
+              arr2.push(item.dictLabel);
+            }
+          })
 
-          // this.checkedConditionObj.relateStoreId = arr1;
-          // this.checkedConditionObj.relateStoreId = evt;
+          this.checkedConditionObj.struct = arr1;
+          if(arr1 && arr1.length > 0){
+            let obj = {dictLabel: `商标形式: ${arr2.join('、')}`, dictValue: arr1.join('、')}
+            this.setSearchCondition('structName', obj, false, 1);
+          } else {
+            this.handleCloseCon('structName', 1);
+          }
+
+          // this.checkedConditionObj.struct = evt;
           // if(evt == null){
-          //   this.handleCloseCon('storeName', 1);
+          //   this.handleCloseCon('structName');
           // } else {
-          //   let str = this.storeNameOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
-          //   let obj = {dictLabel: `所属仓库: ${str}`, dictValue: column.curSelect}
-          //   this.setSearchCondition('storeName', obj, false, 1);
+          //   let str = this.brandStructOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
+          //   let obj = {dictLabel: `商标形式: ${str}`, dictValue: column.curSelect}
+          //   console.log(obj);
+          //   this.setSearchCondition('structName', obj);
+          // }
+        } else if(column.prop == 'attrName'){
+          let arr1 = [];
+          let arr2 = [];
+          if(this.checkedConditionArr.length > 0){
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'attrName');
+          }
+          this.attrNameOpts.forEach(item=>{
+            if(item.active && item.active == true){
+              arr1.push(item.dictValue);
+              arr2.push(item.dictLabel);
+            }
+          })
+
+          this.checkedConditionObj.relateAttrId = arr1;
+          if(arr1 && arr1.length > 0){
+            let obj = {dictLabel: `商标属性: ${arr2.join('、')}`, dictValue: arr1.join('、')}
+            this.setSearchCondition('attrName', obj, false, 1);
+          } else {
+            this.handleCloseCon('attrName', 1);
+          }
+
+          // this.checkedConditionObj.relateAttrId = evt;
+          // if(evt == null){
+          //   this.handleCloseCon('attrName');
+          // } else {
+          //   let str = this.attrNameOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
+          //   let obj = {dictLabel: `商标属性: ${str}`, dictValue: column.curSelect}
+          //   this.setSearchCondition('attrName', obj);
           // }
         }
         this.$nextTick(()=>{
@@ -2566,14 +2594,20 @@ let CHECKED_CON_MAP = new Map();
             this.diyRemarkIpt = item.dictValue;
             this.checkedConditionObj.remark = item.dictValue;
           } else if(item.type=='structName'){
-            this.checkedConditionObj.struct = item.dictValue;
-            this.colData1.forEach(col=>{
-              if(col.prop == item.type){
-                this.$set(col,'curSelect',item.dictValue);
+            this.checkedConditionObj.struct = item.dictValue.split('、');
+            for(let i = 0; i < this.brandStructOpts.length; i++){
+              if(item.dictValue.indexOf(this.brandStructOpts[i].dictValue) > -1){
+                this.$set(this.brandStructOpts[i],'active',true);
               }
-            })
+            }
+
+            // this.checkedConditionObj.struct = item.dictValue;
+            // this.colData1.forEach(col=>{
+            //   if(col.prop == item.type){
+            //     this.$set(col,'curSelect',item.dictValue);
+            //   }
+            // })
           } else if(item.type=='saleStatusName'){
-            // TODO
             this.checkedConditionObj.upOrDown = item.dictValue;
             this.colData1.forEach(col=>{
               if(col.prop == item.type){
@@ -2581,13 +2615,20 @@ let CHECKED_CON_MAP = new Map();
               }
             })
           } else if(item.type=='attrName'){
-            let ss = this.attrNameOpts.find(it => it.dictValue === item.dictValue) ? item.dictValue : null;
-            this.checkedConditionObj.relateAttrId = ss;
-            this.colData1.forEach(col=>{
-              if(col.prop == item.type){
-                this.$set(col,'curSelect',ss);
+            this.checkedConditionObj.relateAttrId = item.dictValue.split('、');
+            for(let i = 0; i < this.attrNameOpts.length; i++){
+              if(item.dictValue.indexOf(this.attrNameOpts[i].dictValue) > -1){
+                this.$set(this.attrNameOpts[i],'active',true);
               }
-            })
+            }
+
+            // let ss = this.attrNameOpts.find(it => it.dictValue === item.dictValue) ? item.dictValue : null;
+            // this.checkedConditionObj.relateAttrId = ss;
+            // this.colData1.forEach(col=>{
+            //   if(col.prop == item.type){
+            //     this.$set(col,'curSelect',ss);
+            //   }
+            // })
           } else if(item.type=='statusName'){
             this.checkedConditionObj.statusName = item.dictValue.split('、');
             for(let i = 0; i < this.statusNameOpts.length; i++){
@@ -2715,7 +2756,9 @@ let CHECKED_CON_MAP = new Map();
         }
         let checkedBrandArr = [];
         this.multipleSelection1.forEach(item=>{
-          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: item.logoOriginalUrl.indexOf('http') > -1 ? item.logoOriginalUrl : this.imgPrefix + item.logoOriginalUrl, tmName: item.tmName, price: item.sellPrice * 100, intCls: item.intCls, regNo: item.regNo})
+          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: item.brandDrawImage && item.brandDrawImage.indexOf('http') > -1 ? item.brandDrawImage : this.toBaseUrl + item.brandDrawImage,
+           qdsHbLogoImgUrl: item.logoOriginalUrl.indexOf('http') > -1 ? item.logoOriginalUrl : this.imgPrefix + item.logoOriginalUrl,
+          tmName: item.tmName, price: item.sellPrice * 100, intCls: item.intCls, regNo: item.regNo})
         })
         addRedisData({type: 'girdShareData', content: JSON.stringify(checkedBrandArr)}).then(res=>{
           if(res.code=='00000'){
@@ -2873,7 +2916,7 @@ let CHECKED_CON_MAP = new Map();
             }
             .checked-group-del {
               font-size: 12px;
-              font-family: PingFangSC, PingFang SC;
+              font-family: MicrosoftYaHei;
               font-weight: 400;
               color: #FF7200;
               cursor: pointer;
@@ -2894,7 +2937,7 @@ let CHECKED_CON_MAP = new Map();
           padding-left: 10px;
           .checked-group-del {
             font-size: 12px;
-            font-family: PingFangSC, PingFang SC;
+            font-family: MicrosoftYaHei;
             font-weight: 400;
             color: #FF7200;
             cursor: pointer;
@@ -3069,7 +3112,7 @@ let CHECKED_CON_MAP = new Map();
             }
             .label{
               font-size: 12px;
-              font-family: PingFangSC, PingFang SC;
+              font-family: MicrosoftYaHei;
               font-weight: 400;
               color: #999999;
               padding: 0 8px;
@@ -3307,8 +3350,17 @@ let CHECKED_CON_MAP = new Map();
       font-weight: bold;
       font-size: $font-size-medium-x;
     }
+    ::v-deep .el-dialog__header {
+      box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
+      border-radius: 2px 2px 0px 0px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #222222;
+      line-height: 20px;
+      padding: 12px 20px 12px;
+    }
     ::v-deep .el-dialog__body {
-      padding-top: 10px;
+      padding-top: 15px;
     }
 
     .lineItem{
@@ -3674,7 +3726,7 @@ let CHECKED_CON_MAP = new Map();
 .diyMulPopoverWrapper{
   width: 24 0px;
   .diyMulCon{
-    padding: 20px 0;
+    padding: 10px 0;
     max-height: 240px;
     overflow: auto;
     &::-webkit-scrollbar {
@@ -3832,7 +3884,7 @@ let CHECKED_CON_MAP = new Map();
       margin-bottom: 8px;
       text-align: center;
       font-size: 12px;
-      font-family: PingFangSC, PingFang SC;
+      font-family: MicrosoftYaHei;
       font-weight: 400;
       color: #FF7200;
 

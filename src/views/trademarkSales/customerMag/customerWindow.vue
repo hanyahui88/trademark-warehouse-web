@@ -1,0 +1,438 @@
+<template>
+  <div id="customerWindow">
+    <div class="shadow"></div>
+    <div class="container">
+      <div class="section">
+        <div class="section-title" style="float: left;line-height: 34px;padding-right: 35px;padding-bottom: 0;">账号性质</div>
+        <el-radio-group class="groupBox" style="float: left;" v-model="accountType" @change="onChangeAccountType"
+          :disabled="radioDisabled">
+          <el-radio-button label="1">企业账号</el-radio-button>
+          <el-radio-button label="2">个人账号</el-radio-button>
+        </el-radio-group>
+      </div>
+      <div class="section" v-if="accountType == '1'">
+        <div class="section-title">企业信息</div>
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="企业名称：" prop="name">
+                <el-input v-model="enterpriseForm.name" placeholder="请输入，50字以内" maxlength="50"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="标签：" prop="label">
+                <el-select v-model="enterpriseForm.label" filterable remote reserve-keyword placeholder="请输入，50字以内"
+                  :remote-method="remoteMethod" :loading="labelLoading">
+                  <el-option v-for="(item, index) in labelOptions" :key="index" :label="item.label" :value="item.value">
+                  </el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="税号：" prop="idNumber">
+                <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的企业税号" maxlength="18"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="企业地址：" prop="address">
+                <el-input v-model="enterpriseForm.address" placeholder="请输入，50字以内" maxlength="50"></el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="联系人：" prop="contactName">
+                <el-input v-model="enterpriseForm.contactName" placeholder="请输入，15字以内" maxlength="15"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="联系人电话：" prop="contactPhone">
+                <el-input v-model="enterpriseForm.contactPhone" placeholder="请输入"></el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="联系人邮箱：" prop="email">
+                <el-input v-model="enterpriseForm.email" placeholder="请输入"></el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+      </div>
+      <div class="section" v-if="accountType == '2'">
+        <div class="section-title">个人信息</div>
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="姓名：" prop="name">
+                <el-input v-model="enterpriseForm.name" placeholder="请输入，50字以内" maxlength="50"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="地址：" prop="address">
+                <el-input v-model="enterpriseForm.address" placeholder="请输入，50字以内" maxlength="50"></el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="身份证号：" prop="idNumber">
+                <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的身份证号" maxlength="18"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="联系人电话：" prop="contactPhone">
+                <el-input v-model="enterpriseForm.contactPhone" placeholder="请输入"></el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="邮箱：" prop="email">
+                <el-input v-model="enterpriseForm.email" placeholder="请输入"></el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+      </div>
+      <div style="padding-bottom: 65px;">
+        <div class="section">
+          <div class="section-title">账号信息</div>
+          <el-form ref="accountInfo" :model="enterpriseForm" :rules="rules" label-width="100px">
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="开户银行：" :key="1" prop="bankName">
+                  <el-input v-model="enterpriseForm.bankName" placeholder="请输入，50字以内" maxlength="50"></el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="银行户号：" :key="2" prop="bankAccountNo">
+                  <el-input v-model="enterpriseForm.bankAccountNo" placeholder="请输入,15字以内" maxlength="15"></el-input>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="银行卡号：" :key="3" prop="bankCardNo">
+                  <el-input v-model="enterpriseForm.bankCardNo" placeholder="请输入，50字以内" maxlength="50"></el-input>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-form>
+        </div>
+      </div>
+      <div class="section bottom">
+        <el-button @click="windowClose">取消</el-button>
+        <el-button type="primary" @click="save" :disabled="isDisabled">保存</el-button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  import {
+    addSaleCustomer,
+    updateSaleCustomer,
+    getLabelListByName
+  } from '@/apis/trademarkSales/consultMag';
+  export default {
+    name: '',
+    components: {},
+    props: {
+      checkRow: {
+        type: Object,
+        default: null
+      },
+    },
+    data() {
+      return {
+        accountType: '1',
+        enterpriseForm: {
+          name: '',
+          idNumber: '',
+          address: '',
+          contactName: '',
+          contactPhone: '',
+          email: '',
+          label: '',
+          bankName: '',
+          bankAccountNo: '',
+          bankCardNo: '',
+        },
+        radioDisabled: false,
+        isDisabled: false,
+        rules: {
+          name: [{
+            required: true,
+            message: '请输入名称',
+            trigger: 'blur'
+          }],
+          idNumber: [{
+            required: true,
+            message: '请输入税号/身份证号',
+            trigger: 'blur'
+          }],
+          address: [{
+            required: true,
+            message: '请输入地址',
+            trigger: 'blur'
+          }],
+          contactName: [{
+            required: true,
+            message: '请输入联系人',
+            trigger: 'blur'
+          }],
+          contactPhone: [{
+            required: true,
+            message: '请输入联系人电话',
+            trigger: 'blur'
+          }],
+          bankName: [{
+            required: true,
+            message: '请输入开户银行',
+            trigger: 'blur'
+          }],
+          bankAccountNo: [{
+            required: true,
+            message: '请输入银行户号',
+            trigger: 'blur'
+          }],
+          bankCardNo: [{
+            required: true,
+            message: '请输入银行卡号',
+            trigger: 'blur'
+          }],
+          label: [{
+            min: 0,
+            max: 50,
+            message: '标签长度不能超过50个字符',
+            trigger: 'change'
+          }],
+        },
+        labelLoading: false,
+        labelOptions: [],
+      };
+    },
+    computed: {},
+    watch: {},
+    created() {},
+    mounted() {
+      if (this.checkRow) {
+        this.radioDisabled = true
+        this.enterpriseForm = this.checkRow
+        this.accountType = String(this.checkRow.type)
+      }
+    },
+
+    methods: {
+      onChangeAccountType() {
+        this.enterpriseForm = {
+          name: '',
+          idNumber: '',
+          address: '',
+          contactName: '',
+          contactPhone: '',
+          email: '',
+          label: '',
+          bankName: '',
+          bankAccountNo: '',
+          bankCardNo: '',
+        }
+        if (this.$refs['enterpriseInfo']) {
+          this.$refs['enterpriseInfo'].clearValidate();
+        }
+        if (this.$refs['personalInfo']) {
+          this.$refs['personalInfo'].clearValidate();
+        }
+        if (this.$refs['accountInfo']) {
+          this.$refs['accountInfo'].clearValidate();
+        }
+      },
+      windowClose() {
+        this.$emit('closeDialog')
+      },
+      save() {
+        this.$refs['enterpriseInfo'].validate(async (valid) => {
+          if (valid) {
+            this.$refs['accountInfo'].validate(async (valid) => {
+              if (valid) {
+                if (this.radioDisabled) {
+                  this.updateSaleCustomer()
+                } else {
+                  this.addSaleCustomer()
+                }
+              } else {
+                return false;
+              }
+            });
+          } else {
+            return false;
+          }
+        });
+      },
+      async updateSaleCustomer() {
+        await updateSaleCustomer({
+          ...this.enterpriseForm,
+          type: this.accountType,
+        }).then(res => {
+          if (res.success) {
+            this.$message.success('操作成功');
+            this.windowClose()
+          }
+        })
+      },
+      async addSaleCustomer() {
+        await addSaleCustomer({
+          ...this.enterpriseForm,
+          type: this.accountType
+        }).then(res => {
+          if (res.success) {
+            this.$message.success('操作成功');
+            this.windowClose()
+          }
+        })
+      },
+      async remoteMethod(query) {
+        if (query !== '') {
+          this.bankNameLoading = true;
+          await getLabelListByName({
+            name: query
+          }).then(res => {
+            if (res.success) {
+              this.bankNameLoading = false;
+              this.labelOptions = res.data.map(item => {
+                return {
+                  label: item.label,
+                  value: item.label
+                }
+              })
+              let hasQuery = res.data.some(item => {
+                return item.label === query
+              })
+              if (!hasQuery) {
+                this.labelOptions.unshift({
+                  label: query,
+                  value: query
+                })
+              }
+            }
+          })
+        } else {
+          this.labelOptions = [];
+        }
+      }
+    },
+  }
+</script>
+
+<style lang='scss' scoped>
+  #customerWindow {
+    .shadow {
+      width: 100%;
+      height: 1px;
+      display: inline-block;
+      box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
+      position: absolute;
+      top: 54px;
+      left: 0;
+    }
+
+    .container {
+      background: #F7F7F8;
+      padding: 10px;
+      padding-top: 0;
+      box-sizing: border-box;
+    }
+
+    .section {
+      display: inline-block;
+      width: 100%;
+      min-height: 34px;
+      background-color: #fff;
+      box-shadow: 0px 2px 6px 0px rgba(12, 27, 50, 0.06);
+      padding: 16px 30px;
+      margin-top: 10px;
+      box-sizing: border-box;
+    }
+
+    .section-title {
+      font-weight: bold;
+      font-size: 14px;
+      color: #222222;
+      line-height: 20px;
+      padding-bottom: 16px;
+    }
+
+    ::v-deep .el-form-item {
+      margin-bottom: 16px;
+    }
+
+    ::v-deep .el-form-item__error {
+      position: relative;
+    }
+
+    ::v-deep .el-form-item__label {
+      font-weight: 400;
+      font-size: 13px;
+      color: #666;
+    }
+
+    ::v-deep .el-input__inner {
+      width: 320px;
+      height: 32px;
+      background: #FFFFFF;
+      border-radius: 2px;
+      border: 1px solid #E5E5E5;
+    }
+
+    .groupBox {
+      ::v-deep .el-radio-button__inner {
+        width: 160px;
+        height: 34px;
+        padding: 8px 20px;
+      }
+
+      .is-active {
+        ::v-deep .el-radio-button__inner {
+          background: #FFF0E5;
+          border-radius: 2px 0px 0px 2px;
+          color: #FF7200;
+        }
+      }
+    }
+
+    .bottom {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      text-align: right;
+
+      ::v-deep .el-button--default {
+        width: 100px;
+        height: 32px;
+        border-radius: 2px;
+        border: 1px solid #CCCCCC;
+        padding: 8px 20px;
+      }
+
+      ::v-deep .el-button--primary {
+        width: 100px;
+        height: 32px;
+        border-radius: 2px;
+        padding: 8px 20px;
+      }
+    }
+  }
+</style>
+<style>
+  #app {
+    overflow-x: hidden;
+  }
+
+  .render-payload {
+    min-width: 1000px !important;
+  }
+</style>

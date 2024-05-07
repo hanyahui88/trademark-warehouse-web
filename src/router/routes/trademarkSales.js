@@ -44,6 +44,15 @@ const trademarkWarehouse = [
         breadCrumbName: '申请人管理'
       }
   },
+  {
+      path: '/receiveAccountMag',
+      name: 'receiveAccountMag',
+      component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/receiveAccountMag/receiveAccountMag'),
+      meta: {
+        name: '收款账号管理',
+        breadCrumbName: '收款账号管理'
+      }
+  },
 ];
 
 export default trademarkWarehouse

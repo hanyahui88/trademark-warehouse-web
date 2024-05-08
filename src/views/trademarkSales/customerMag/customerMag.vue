@@ -27,7 +27,7 @@
             <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
               @click="edit(false)"><i class="addA"></i> 新增</el-button>
           </div>
-          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="inherit" empty-text="暂无信息">
+          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="calc(100% - 32px)" empty-text="暂无信息">
             <el-table-column label="公司名称" width="280" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="applicantBox">

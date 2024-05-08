@@ -71,6 +71,15 @@ const trademarkWarehouse = [
         breadCrumbName: '生成合同'
       }
   },
+  {
+    path: '/orderApprovalMag',
+    name: 'orderApprovalMag',
+    component: () => import(/* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/orderApprovalMag/orderApprovalMag'),
+    meta: {
+      name: '订单核款',
+      breadCrumbName: '订单核款'
+    }
+  },
 ];
 
 export default trademarkWarehouse

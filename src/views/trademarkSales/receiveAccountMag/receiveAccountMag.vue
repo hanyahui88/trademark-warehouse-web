@@ -34,7 +34,7 @@
             <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
               @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
           </div>
-          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="inherit" empty-text="暂无信息">
+          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="calc(100% - 32px)" empty-text="暂无信息">
             <el-table-column label="公司名称" width="170" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="applicantBox">
@@ -261,6 +261,39 @@
         } else {
           this.disableReceAccountFlag = true
         }
+      },
+      copy(row) {
+        let accountInfo = ''
+        if (row.type == 1) { //企业
+          accountInfo = `公司名称：${row.companyName}\n` +
+            `地址：${row.address}\n` +
+            `税号：${row.taxNumber}\n` +
+            `联系人：${row.contactName}\n` +
+            `电话：${row.contactPhone}\n` +
+            `邮箱：${row.contactEmail}\n` +
+            `开户银行：${row.bankName}\n` +
+            `银行户号：${row.bankAccount}\n` +
+            `银行卡号：${row.bankCardNumber}`
+        } else { //个人
+          accountInfo = `姓名：${row.contactName}\n` +
+            `地址：${row.address}\n` +
+            `身份证号：${row.idCard}\n` +
+            `电话：${row.contactPhone}\n` +
+            `邮箱：${row.contactEmail}\n` +
+            `开户银行：${row.bankName}\n` +
+            `银行户号：${row.bankAccount}\n` +
+            `银行卡号：${row.bankCardNumber}`
+        }
+        this.handleCopy(accountInfo)
+      },
+      handleCopy(value) {
+        const textarea = document.createElement('textarea');
+        textarea.value = value;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        this.$message.success("复制成功");
       },
       disableReceAccoun() {},
     }

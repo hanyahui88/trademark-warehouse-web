@@ -1534,25 +1534,33 @@
         this.copyBrandNameDiaVisible = true;
         this.copyBrandInfo = '';
 
-        const groupedData = {};
-        this.multiBrand.forEach(item => {
-          if (!groupedData[item.tmName]) {
-            groupedData[item.tmName] = [];
-          }
-          groupedData[item.tmName].push(item.intCls < 10 ? `0${item.intCls}` : item.intCls);
-        });
+        // const groupedData = {};
+        // this.multiBrand.forEach(item => {
+        //   if (!groupedData[item.tmName]) {
+        //     groupedData[item.tmName] = [];
+        //   }
+        //   groupedData[item.tmName].push(item.intCls < 10 ? `0${item.intCls}` : item.intCls);
+        // });
 
-        // 构建格式化字符串
-        const formattedStrings = Object.keys(groupedData).map(tmName => {
-          const intClsList = groupedData[tmName];
-          return `${intClsList.join('、')}类 ${tmName}`;
-        });
+        // // 构建格式化字符串
+        // const formattedStrings = Object.keys(groupedData).map(tmName => {
+        //   const intClsList = groupedData[tmName];
+        //   return `${intClsList.join('、')}类 ${tmName}`;
+        // });
 
         // 将格式化后的字符串合并为一个字符串
-        const result = formattedStrings.join('，');
+        // const result = formattedStrings.join('，');
 
-        console.log(result);
-        this.copyBrandInfo = `买商标找${this.users} ${this.phoneNo} ==>` + result;
+        // 提取去重的商标名集合
+        const uniqueTmNames = [...new Set(this.multiBrand.map(item => item.tmName))];
+
+        // 提取去重排序的大类集合并补0
+        const uniqueIntCls = [...new Set(this.multiBrand.map(item => item.intCls))]
+            .map(cls => cls < 10 ? `0${cls}` : cls)
+            .sort((a, b) => a - b);
+
+        // console.log(result);
+        this.copyBrandInfo = `买商标找${this.users} ${this.phoneNo} ==> {${uniqueIntCls.join('、')}}类 ${uniqueTmNames.join('，')}` ;
       },
       handleCloseDialog(){
         this.copyBrandNameDiaVisible = false;

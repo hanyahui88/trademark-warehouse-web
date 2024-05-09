@@ -17,14 +17,18 @@
             <span class="label">订单状态</span>
             <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
-              <el-option label="企业" value="1"></el-option>
-              <el-option label="个人" value="2"></el-option>
+              <el-option label="协议签署" value="10"></el-option>
+              <el-option label="转让付款" value="20"></el-option>
+              <el-option label="公证办理" value="30"></el-option>
+              <el-option label="转让交官" value="40"></el-option>
+              <el-option label="交官完成" value="50"></el-option>
+              <el-option label="已取消" value="70"></el-option>
             </el-select>
           </div>
           <div class="prependSelect">
             <span class="label">下单时间</span>
             <el-date-picker v-model="consultDate" class="datePicker" type="daterange" :picker-options="pickerOptions"
-              size="small" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd"
+              size="small" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd"
               @change="changeCondition('consultDate')">
             </el-date-picker>
           </div>
@@ -32,16 +36,16 @@
             <span class="label">付款状态</span>
             <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
-              <el-option label="企业" value="1"></el-option>
-              <el-option label="个人" value="2"></el-option>
+              <el-option label="已支付" value="1"></el-option>
+              <el-option label="未支付" value="2"></el-option>
             </el-select>
           </div>
           <div class="prependSelect">
             <span class="label">付款形式</span>
             <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
-              <el-option label="企业" value="1"></el-option>
-              <el-option label="个人" value="2"></el-option>
+              <el-option label="全款" value="1"></el-option>
+              <el-option label="首尾款" value="2"></el-option>
             </el-select>
           </div>
         </div>
@@ -168,483 +172,493 @@
 </template>
 
 <script>
-import GPagination from '@/components/g-pagination';
-import base from '@/utils/js/base';
-import {
-  getSaleCustomerPage
-} from '@/apis/trademarkSales/consultMag';
-import {
-  mapState
-} from 'vuex';
-export default {
-  data () {
-    return {
-      iptType: '',
-      iptTypeOptions: [],
-      input1: '',
-      nature: "",
-      pickerOptions: '',
-      consultDate: '',
-      confirmReceiptFlag: false,
-      tableData: [],
-      dialogTitle: '',
-      labelPagination: {
-        pageSize: 20,
-        pageNo: 1,
-        total: 0
-      },
-      homeLoading: true,
-      uploadType: 2,
-    };
-  },
-  mounted () {
-    this.getSaleCustomerPage()
-  },
-  components: {
-    GPagination,
-  },
-  computed: {
-    ...mapState('userInfo', {
-      rolePermissionList: state => state.rolePermissionList,
-    }),
-  },
-  methods: {
-    handlePaginationChange () {
+  import GPagination from '@/components/g-pagination';
+  import base from '@/utils/js/base';
+  import {
+    getSaleCustomerPage
+  } from '@/apis/trademarkSales/consultMag';
+  import {
+    mapState
+  } from 'vuex';
+  export default {
+    data() {
+      return {
+        iptType: '1',
+        iptTypeOptions: [{
+          dictValue: '1',
+          dictLabel: '交易商标'
+        }, {
+          dictValue: '2',
+          dictLabel: '订单编号'
+        }, {
+          dictValue: '3',
+          dictLabel: '买方'
+        }],
+        input1: '',
+        nature: "",
+        pickerOptions: '',
+        consultDate: '',
+        confirmReceiptFlag: false,
+        tableData: [],
+        dialogTitle: '',
+        labelPagination: {
+          pageSize: 20,
+          pageNo: 1,
+          total: 0
+        },
+        homeLoading: true,
+        uploadType: 2,
+      };
+    },
+    mounted() {
       this.getSaleCustomerPage()
     },
-    async getSaleCustomerPage () {
-      this.homeLoading = true
-      await getSaleCustomerPage({
-        pageNo: this.labelPagination.pageNo,
-        pageSize: this.labelPagination.pageSize,
-        type: this.nature,
-        variable: this.input1,
-      }).then(res => {
-        this.homeLoading = false
-        if (res.success) {
-          this.tableData = res.data.records;
-          this.labelPagination.total = res.data.total
-        }
-      })
+    components: {
+      GPagination,
     },
-    recorded () {
-      this.confirmReceiptFlag = true
+    computed: {
+      ...mapState('userInfo', {
+        rolePermissionList: state => state.rolePermissionList,
+      }),
     },
-    confirmReceipt () { },
-  }
-};
+    methods: {
+      handlePaginationChange() {
+        this.getSaleCustomerPage()
+      },
+      async getSaleCustomerPage() {
+        this.homeLoading = true
+        await getSaleCustomerPage({
+          pageNo: this.labelPagination.pageNo,
+          pageSize: this.labelPagination.pageSize,
+          type: this.nature,
+          variable: this.input1,
+        }).then(res => {
+          this.homeLoading = false
+          if (res.success) {
+            this.tableData = res.data.records;
+            this.labelPagination.total = res.data.total
+          }
+        })
+      },
+      recorded() {
+        this.confirmReceiptFlag = true
+      },
+      confirmReceipt() {},
+    }
+  };
 </script>
 
 <style lang="scss" scoped>
-@import '@/assets/scss/elementSelf.scss';
+  @import '@/assets/scss/elementSelf.scss';
 
-#orderMag {
-  .vagueIpt {
-    width: 310px;
-    margin-right: 6px;
-  }
-
-  .mixIpt {
-    height: 30px;
-    line-height: 30px;
-    border: 1px solid #DDDDDD;
-
-    &::v-deep .el-input-group__prepend {
-      background-color: #fff;
-      border: none !important;
-    }
-
-    &::v-deep .el-input-group__prepend div.el-select .el-input__inner,
-    &::v-deep .el-input-group__prepend div.el-select:hover .el-input__inner {
-      border: none !important;
-      font-size: 12px !important;
-      height: 30px !important;
-      line-height: 30px !important;
-    }
-
-    &::v-deep .el-input-group__append {
-      background-color: #fff;
-      border: none !important;
-    }
-
-    &::v-deep .el-input__inner {
-      border: none !important;
-      font-size: 12px;
-      padding-right: 0;
-      height: 30px !important;
-      line-height: 30px !important;
-    }
-
-    &::v-deep .el-input-group__append,
-    &::v-deep .el-input-group__prepend {
-      border-radius: 2px !important;
-      border: 1px solid #DDDDDD;
-    }
-
-    &:hover {
-      border: 1px solid #ff7200 !important;
-    }
-
-    .searchBtn {
-      width: 14px;
-      height: 14px;
-      cursor: pointer;
-    }
-  }
-
-  .top-section {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px;
-    background-color: #fafafa;
-
-    ::v-deep .input-wrapper {
-      display: flex;
-      align-items: center;
-
-      .iptType {
-        width: 80px;
-      }
-
-      .el-date-editor {
-        border: none !important;
-        height: 30px;
-      }
-
-      .name {
-        height: 29px;
-
-        .el-input__inner {
-          box-sizing: border-box;
-          padding: 5px;
-          border: 1px solid #ccc;
-          width: 355px;
-          height: 29px;
-          font-size: 12px;
-          margin-right: 10px;
-          padding-right: 30px;
-        }
-
-        .search {
-          width: 30px;
-          text-align: center;
-          height: 28px;
-          line-height: 28px;
-          cursor: pointer;
-          position: absolute;
-          right: 5px;
-          top: 0;
-          cursor: pointer;
-          background: url(@/assets/images/trademarkWarehouse/icon-search-active.png) no-repeat center;
-          background-size: 16px;
-        }
-      }
-
-      .search-btn {
-        background-color: #ff7200;
-        color: #fff;
-        padding: 5px;
-
-        i {
-          font-size: 16px;
-        }
-      }
-    }
-
-    ::v-deep .prependSelect {
-      display: flex;
+  #orderMag {
+    .vagueIpt {
+      width: 310px;
       margin-right: 6px;
-      border: 1px solid #DDDDDD;
-      border-radius: 2px;
+    }
+
+    .mixIpt {
       height: 30px;
-      line-height: 26px;
-      background: #fff;
+      line-height: 30px;
+      border: 1px solid #DDDDDD;
+
+      &::v-deep .el-input-group__prepend {
+        background-color: #fff;
+        border: none !important;
+      }
+
+      &::v-deep .el-input-group__prepend div.el-select .el-input__inner,
+      &::v-deep .el-input-group__prepend div.el-select:hover .el-input__inner {
+        border: none !important;
+        font-size: 12px !important;
+        height: 30px !important;
+        line-height: 30px !important;
+      }
+
+      &::v-deep .el-input-group__append {
+        background-color: #fff;
+        border: none !important;
+      }
+
+      &::v-deep .el-input__inner {
+        border: none !important;
+        font-size: 12px;
+        padding-right: 0;
+        height: 30px !important;
+        line-height: 30px !important;
+      }
+
+      &::v-deep .el-input-group__append,
+      &::v-deep .el-input-group__prepend {
+        border-radius: 2px !important;
+        border: 1px solid #DDDDDD;
+      }
 
       &:hover {
-        border: 1px solid #ff7200;
+        border: 1px solid #ff7200 !important;
       }
 
-      .label {
-        width: 48px;
-        font-size: 12px;
-        font-family: MicrosoftYaHei;
-        font-weight: 400;
-        color: #999999;
-        padding: 0 8px;
-        line-height: 28px;
+      .searchBtn {
+        width: 14px;
+        height: 14px;
+        cursor: pointer;
       }
+    }
 
-      .selectWra {
-        width: 90px;
-        border: none !important;
+    .top-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      background-color: #fafafa;
 
-        .el-input__inner {
-          border: none !important;
-          height: 26px;
-          line-height: 28px;
-          font-size: 12px !important;
-          padding-left: 10px;
+      ::v-deep .input-wrapper {
+        display: flex;
+        align-items: center;
+
+        .iptType {
+          width: 90px;
         }
 
-        .el-select__caret {
-          &::before {
-            content: '';
+        .el-date-editor {
+          border: none !important;
+          height: 30px;
+          width: 230px;
+        }
+
+        .name {
+          height: 29px;
+
+          .el-input__inner {
+            box-sizing: border-box;
+            padding: 5px;
+            border: 1px solid #ccc;
+            width: 355px;
+            height: 29px;
+            font-size: 12px;
+            margin-right: 10px;
+            padding-right: 30px;
           }
 
-          background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png');
-          /* 替换为自定义图标的路径 */
-          background-size: 10px;
-          background-repeat: no-repeat;
-          background-position: center;
+          .search {
+            width: 30px;
+            text-align: center;
+            height: 28px;
+            line-height: 28px;
+            cursor: pointer;
+            position: absolute;
+            right: 5px;
+            top: 0;
+            cursor: pointer;
+            background: url(@/assets/images/trademarkWarehouse/icon-search-active.png) no-repeat center;
+            background-size: 16px;
+          }
+        }
+
+        .search-btn {
+          background-color: #ff7200;
+          color: #fff;
+          padding: 5px;
+
+          i {
+            font-size: 16px;
+          }
         }
       }
-    }
 
-  }
-
-  .bottom-section {
-    height: calc(100vh - 120px);
-    box-sizing: border-box;
-    padding: 13px;
-
-    .right-btn {
-      text-align: right;
-
-      button {
-        background-color: #ff7200;
-        font-size: 13px;
-        color: #fff;
-        width: 100px;
-        height: 32px;
-        padding: 8px;
-
-        .addA {
-          display: inline-block;
-          width: 12px;
-          height: 12px;
-          background: url(@/assets/images/common/addA.png);
-          background-size: 100% 100%;
-          vertical-align: top;
-        }
-      }
-    }
-
-    ::v-deep .table-wrapper {
-      padding: 15px 30px 0;
-      background: #fff;
-      height: calc(100% - 68px);
-      overflow-y: auto;
-
-      .companyNameTag,
-      .companyName {
-        float: left;
-        font-size: 12px;
-        color: #222222;
-        padding: 2px 5px;
-        line-height: 16px;
-      }
-
-      .companyNameTag {
-        font-weight: 400;
-        font-size: 12px;
-        box-sizing: border-box;
-        width: 34px;
-        height: 18px;
-        line-height: 14px;
-      }
-
-      .companyNameTag-company {
-        background: rgba(0, 153, 255, 0.1);
-        color: #1C86FF;
-      }
-
-      .companyNameTag-person {
-        background: rgba(255, 153, 0, 0.1);
-        color: #FF9900;
-      }
-
-      .companyName {
-        flex: 1;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .applicantBox {
+      ::v-deep .prependSelect {
         display: flex;
-      }
+        margin-right: 6px;
+        border: 1px solid #DDDDDD;
+        border-radius: 2px;
+        height: 30px;
+        line-height: 26px;
+        background: #fff;
 
-      .Tag {
-        max-width: 100%;
-        display: inline-block;
-        font-size: 12px;
-        color: #FF7200;
-        line-height: 16px;
-        background: rgba(255, 114, 0, 0.1);
-        padding: 2px 4px;
-        box-sizing: border-box;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
+        &:hover {
+          border: 1px solid #ff7200;
+        }
 
-      .uploadFile {
-        display: inline-block;
-        font-size: 12px;
-        color: #FF7200;
-        line-height: 16px;
-        text-align: left;
-        font-style: normal;
-        text-decoration-line: underline;
-        cursor: pointer;
-      }
+        .label {
+          width: 48px;
+          font-size: 12px;
+          font-family: MicrosoftYaHei;
+          font-weight: 400;
+          color: #999999;
+          padding: 0 8px;
+          line-height: 28px;
+        }
 
-      .el-table th.el-table__cell {
-        background-color: #fff !important;
-      }
-    }
+        .selectWra {
+          width: 90px;
+          border: none !important;
 
-    .custom-div {
-      /* Custom styling for custom div */
-    }
+          .el-input__inner {
+            border: none !important;
+            height: 26px;
+            line-height: 28px;
+            font-size: 12px !important;
+            padding-left: 10px;
+          }
 
-    .towRow {
-      p {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-    }
+          .el-select__caret {
+            &::before {
+              content: '';
+            }
 
-    .paymentStatus {
-
-      .uploadFile,
-      .reloadFile {
-        cursor: pointer;
-        text-decoration: underline;
-        color: #1C86FF;
-        margin-left: 10px;
-
-        img {
-          display: inline-block;
-          width: 14px;
-          height: 14px;
-          margin-right: 4px;
-          vertical-align: sub;
+            background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png');
+            /* 替换为自定义图标的路径 */
+            background-size: 10px;
+            background-repeat: no-repeat;
+            background-position: center;
+          }
         }
       }
 
-      .reloadFile {
-        color: #999;
+    }
+
+    .bottom-section {
+      height: calc(100vh - 120px);
+      box-sizing: border-box;
+      padding: 13px;
+
+      .right-btn {
+        text-align: right;
+
+        button {
+          background-color: #ff7200;
+          font-size: 13px;
+          color: #fff;
+          width: 100px;
+          height: 32px;
+          padding: 8px;
+
+          .addA {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: url(@/assets/images/common/addA.png);
+            background-size: 100% 100%;
+            vertical-align: top;
+          }
+        }
       }
 
+      ::v-deep .table-wrapper {
+        padding: 15px 30px 0;
+        background: #fff;
+        height: calc(100% - 68px);
+        overflow-y: auto;
+
+        .companyNameTag,
+        .companyName {
+          float: left;
+          font-size: 12px;
+          color: #222222;
+          padding: 2px 5px;
+          line-height: 16px;
+        }
+
+        .companyNameTag {
+          font-weight: 400;
+          font-size: 12px;
+          box-sizing: border-box;
+          width: 34px;
+          height: 18px;
+          line-height: 14px;
+        }
+
+        .companyNameTag-company {
+          background: rgba(0, 153, 255, 0.1);
+          color: #1C86FF;
+        }
+
+        .companyNameTag-person {
+          background: rgba(255, 153, 0, 0.1);
+          color: #FF9900;
+        }
+
+        .companyName {
+          flex: 1;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .applicantBox {
+          display: flex;
+        }
+
+        .Tag {
+          max-width: 100%;
+          display: inline-block;
+          font-size: 12px;
+          color: #FF7200;
+          line-height: 16px;
+          background: rgba(255, 114, 0, 0.1);
+          padding: 2px 4px;
+          box-sizing: border-box;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .uploadFile {
+          display: inline-block;
+          font-size: 12px;
+          color: #FF7200;
+          line-height: 16px;
+          text-align: left;
+          font-style: normal;
+          text-decoration-line: underline;
+          cursor: pointer;
+        }
+
+        .el-table th.el-table__cell {
+          background-color: #fff !important;
+        }
+      }
+
+      .custom-div {
+        /* Custom styling for custom div */
+      }
+
+      .towRow {
+        p {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+
+      .paymentStatus {
+
+        .uploadFile,
+        .reloadFile {
+          cursor: pointer;
+          text-decoration: underline;
+          color: #1C86FF;
+          margin-left: 10px;
+
+          img {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            margin-right: 4px;
+            vertical-align: sub;
+          }
+        }
+
+        .reloadFile {
+          color: #999;
+        }
+
+      }
+
+      .recorded {
+        display: inline-block;
+        width: 68px;
+        height: 24px;
+        line-height: 24px;
+        background: rgba(34, 204, 136, 0.05);
+        border-radius: 2px;
+        border: 1px solid #22CC88;
+        color: #22CC88;
+        cursor: pointer;
+      }
+
+      .recorded:hover {
+        background: #22CC88;
+        color: #fff;
+      }
     }
 
-    .recorded {
-      display: inline-block;
-      width: 68px;
-      height: 24px;
-      line-height: 24px;
-      background: rgba(34, 204, 136, 0.05);
-      border-radius: 2px;
-      border: 1px solid #22CC88;
-      color: #22CC88;
-      cursor: pointer;
+    ::v-deep .el-table td.el-table__cell {
+      font-size: 12px;
     }
 
-    .recorded:hover {
-      background: #22CC88;
-      color: #fff;
+    .pagination {
+      display: flex;
+      justify-content: flex-end;
+      padding: 10px 30px;
+      background-color: #fff;
     }
   }
 
-  ::v-deep .el-table td.el-table__cell {
+  ::v-deep .el-table .cell {
     font-size: 12px;
   }
 
-  .pagination {
-    display: flex;
-    justify-content: flex-end;
-    padding: 10px 30px;
-    background-color: #fff;
-  }
-}
+  .contactsInfo {
+    width: 300px;
+    box-sizing: border-box;
+    padding: 10px;
 
-::v-deep .el-table .cell {
-  font-size: 12px;
-}
+    .infoLine {
+      display: flex;
+      font-size: 12px;
+      line-height: 22px;
+      text-align: left;
+      font-style: normal;
 
-.contactsInfo {
-  width: 300px;
-  box-sizing: border-box;
-  padding: 10px;
+      .contactsInfo-title {
+        width: 60px;
+        color: #666666;
+      }
 
-  .infoLine {
-    display: flex;
-    font-size: 12px;
-    line-height: 22px;
-    text-align: left;
-    font-style: normal;
-
-    .contactsInfo-title {
-      width: 60px;
-      color: #666666;
-    }
-
-    .contactsInfo-content {
-      flex: 1;
-      color: #333333;
+      .contactsInfo-content {
+        flex: 1;
+        color: #333333;
+      }
     }
   }
-}
 
-.confirmDialog {
-  ::v-deep .el-dialog {
-    margin-top: 15vh !important;
-  }
+  .confirmDialog {
+    ::v-deep .el-dialog {
+      margin-top: 15vh !important;
+    }
 
-  ::v-deep .el-dialog__body {
-    padding: 40px 40px 20px !important;
+    ::v-deep .el-dialog__body {
+      padding: 40px 40px 20px !important;
+    }
+
+    ::v-deep .el-dialog__header {
+      padding: 0;
+      height: 16px;
+      box-shadow: none;
+    }
+
+    .btn:nth-of-type(2) {
+      background: #FF6655;
+    }
+
+    .btn:nth-of-type(2):hover {
+      opacity: 0.8;
+    }
   }
 
   ::v-deep .el-dialog__header {
-    padding: 0;
-    height: 16px;
-    box-shadow: none;
+    box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
   }
 
-  .btn:nth-of-type(2) {
-    background: #FF6655;
+  // tooltip黑箭头
+  .el-tooltip__popper .popper__arrow {
+    border-width: 0 !important;
   }
 
-  .btn:nth-of-type(2):hover {
-    opacity: 0.8;
+  /* 更改背景色 */
+  .el-tooltip__popper.is-dark {
+    background: #fff !important;
+    color: #000;
+    box-shadow: 0px 2px 6px 0px rgba(12, 27, 50, 0.3);
   }
-}
 
-::v-deep .el-dialog__header {
-  box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
-}
+  /* 更改箭头颜色 */
+  .el-tooltip__popper[x-placement^=top] .popper__arrow::after {
+    border-top-color: #fff !important;
+  }
 
-// tooltip黑箭头
-.el-tooltip__popper .popper__arrow {
-  border-width: 0 !important;
-}
-
-/* 更改背景色 */
-.el-tooltip__popper.is-dark {
-  background: #fff !important;
-  color: #000;
-  box-shadow: 0px 2px 6px 0px rgba(12, 27, 50, 0.3);
-}
-
-/* 更改箭头颜色 */
-.el-tooltip__popper[x-placement^=top] .popper__arrow::after {
-  border-top-color: #fff !important;
-}
-
-.el-tooltip__popper[x-placement^=top] .popper__arrow {
-  border-top-color: #fff !important;
-}
+  .el-tooltip__popper[x-placement^=top] .popper__arrow {
+    border-top-color: #fff !important;
+  }
 </style>

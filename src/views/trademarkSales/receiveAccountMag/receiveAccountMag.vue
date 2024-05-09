@@ -192,7 +192,7 @@
         nature: "",
         status: '',
         disableReceAccountFlag: false,
-        receiveAccountWindowShow: false,
+        receiveAccountWindowShow: true,
         modifyBalanceShow: false,
         tableData: [],
         dialogTitle: '',
@@ -316,12 +316,13 @@
         align-items: center;
 
         .name {
+          height: 29px;
           .el-input__inner {
             box-sizing: border-box;
             padding: 5px;
             border: 1px solid #ccc;
             width: 355px;
-            height: 28px;
+            height: 29px;
             font-size: 12px;
             margin-right: 10px;
             padding-right: 30px;

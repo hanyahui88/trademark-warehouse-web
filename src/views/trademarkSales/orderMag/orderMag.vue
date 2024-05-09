@@ -17,14 +17,18 @@
             <span class="label">订单状态</span>
             <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
-              <el-option label="企业" value="1"></el-option>
-              <el-option label="个人" value="2"></el-option>
+              <el-option label="协议签署" value="10"></el-option>
+              <el-option label="转让付款" value="20"></el-option>
+              <el-option label="公证办理" value="30"></el-option>
+              <el-option label="转让交官" value="40"></el-option>
+              <el-option label="交官完成" value="50"></el-option>
+              <el-option label="已取消" value="70"></el-option>
             </el-select>
           </div>
           <div class="prependSelect">
             <span class="label">下单时间</span>
             <el-date-picker v-model="consultDate" class="datePicker" type="daterange" :picker-options="pickerOptions"
-              size="small" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd"
+              size="small" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd"
               @change="changeCondition('consultDate')">
             </el-date-picker>
           </div>
@@ -32,16 +36,16 @@
             <span class="label">付款状态</span>
             <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
-              <el-option label="企业" value="1"></el-option>
-              <el-option label="个人" value="2"></el-option>
+              <el-option label="已支付" value="1"></el-option>
+              <el-option label="未支付" value="2"></el-option>
             </el-select>
           </div>
           <div class="prependSelect">
             <span class="label">付款形式</span>
             <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
-              <el-option label="企业" value="1"></el-option>
-              <el-option label="个人" value="2"></el-option>
+              <el-option label="全款" value="1"></el-option>
+              <el-option label="首尾款" value="2"></el-option>
             </el-select>
           </div>
         </div>
@@ -173,13 +177,22 @@
   export default {
     data() {
       return {
-        iptType: '',
-        iptTypeOptions: [],
+        iptType: '1',
+        iptTypeOptions: [{
+          dictValue: '1',
+          dictLabel: '交易商标'
+        }, {
+          dictValue: '2',
+          dictLabel: '订单编号'
+        }, {
+          dictValue: '3',
+          dictLabel: '买方'
+        }],
         input1: '',
         nature: "",
         pickerOptions: '',
         consultDate: '',
-        uploadOrderfileShow: true,
+        uploadOrderfileShow: false,
         tableData: [],
         dialogTitle: '',
         labelPagination: {
@@ -313,12 +326,13 @@
         align-items: center;
 
         .iptType {
-          width: 80px;
+          width: 90px;
         }
 
         .el-date-editor {
           border: none !important;
           height: 30px;
+          width: 230px;
         }
 
         .name {

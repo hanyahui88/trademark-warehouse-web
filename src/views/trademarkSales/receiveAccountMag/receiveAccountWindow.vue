@@ -33,7 +33,7 @@
             </el-col>
             <el-col :span="12">
               <el-form-item label="联系人：" prop="contactPhone">
-                <el-input v-model="enterpriseForm.contactPhone" placeholder="请输入"></el-input>
+                <el-input v-model="enterpriseForm.contactPhone" placeholder="请输入，15字以内" maxlength="15"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -130,10 +130,11 @@
                 @input="cleanNumberWithTwoDecimals(enterpriseForm.bankAccountNo,'bankAccountNo')"></el-input>
               <span class="inputText">%</span>
             </el-form-item>
-            <el-form-item label="适用部门：" :key="3" prop="bankCardNo">
-              <el-select v-model="enterpriseForm.consultCompany" filterable remote reserve-keyword
+            <el-form-item label="适用部门：" :key="3" prop="appDep">
+              <el-select v-model="enterpriseForm.appDep" filterable remote reserve-keyword multiple
                 placeholder="请选择可使用该账号的部门" :remote-method="depRemoteMethod" :loading="labelLoading" maxlength="30">
                 <el-option v-for="(item, index) in depOptions" :key="index" :label="item.label" :value="item.value">
+                  {{item.label}}
                 </el-option>
               </el-select>
             </el-form-item>
@@ -177,6 +178,7 @@
           bankName: '',
           bankAccountNo: '',
           bankCardNo: '',
+          appDep: '',
         },
         radioDisabled: false,
         isDisabled: false,
@@ -184,11 +186,6 @@
           name: [{
             required: true,
             message: '请输入名称',
-            trigger: 'blur'
-          }],
-          idNumber: [{
-            required: true,
-            message: '请输入税号/身份证号',
             trigger: 'blur'
           }],
           address: [{
@@ -227,9 +224,17 @@
             message: '标签长度不能超过50个字符',
             trigger: 'change'
           }],
+          appDep: [{
+            required: true,
+            message: '请选择可使用该账号的部门',
+            trigger: 'change'
+          }],
         },
         labelLoading: false,
         depOptions: [],
+        showDiyFilter: false,
+        sellStatusOpts: [],
+        appDepList: [],
       };
     },
     computed: {},
@@ -247,43 +252,24 @@
         this.enterpriseForm[key] = row.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
       },
       async depRemoteMethod(query) {
-        if (query !== '') {
-          this.bankNameLoading = true;
-          await getSaleCustomerPage({
-            pageNo: 1,
-            pageSize: 50,
-            type: '',
-            name: query,
-          }).then(res => {
+        this.bankNameLoading = true;
+        await getSaleCustomerPage({
+          pageNo: 1,
+          pageSize: 50,
+          type: '',
+          name: query,
+        }).then(res => {
+          this.bankNameLoading = false;
+          if (res.success) {
             this.bankNameLoading = false;
-            if (res.success) {
-              this.bankNameLoading = false;
-              res.data.records.forEach(element => {
-                this.contactMap[element.name] = {
-                  contactName: element.contactName,
-                  contactPhone: element.contactPhone,
-                }
-              });
-              this.depOptions = res.data.records.map(item => {
-                return {
-                  label: item.name,
-                  value: item.name
-                }
-              })
-              let hasQuery = res.data.records.some(item => {
-                return item.name === query
-              })
-              if (!hasQuery) {
-                this.depOptions.unshift({
-                  label: query,
-                  value: query
-                })
+            this.depOptions = res.data.records.map(item => {
+              return {
+                label: item.name,
+                value: item.name
               }
-            }
-          })
-        } else {
-          this.depOptions = [];
-        }
+            })
+          }
+        })
       },
       onChangeAccountType() {
         this.enterpriseForm = {
@@ -423,6 +409,35 @@
         position: absolute;
         left: 177px;
         top: 1px;
+      }
+
+      /* 输入框超出隐藏，不换行*/
+      .el-select__tags {
+        flex-wrap: nowrap;
+        overflow: auto;
+      }
+
+      /* 输入框最大宽度*/
+      .el-select__tags-text {
+        max-width: 90px;
+      }
+
+      /* 底部滚动条的高度*/
+      .el-select__tags::-webkit-scrollbar {
+        height: 4px !important;
+      }
+
+      .el-select__tags::-webkit-scrollbar-thumb {
+        background-color: #E5E5E5;
+        border-radius: 5px;
+      }
+
+      .el-select__tags::-webkit-scrollbar-track {
+        background-color: #fefefe;
+      }
+      .el-select__input{
+        display: inline-block;
+        width: 50px !important;
       }
     }
 

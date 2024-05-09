@@ -72,6 +72,15 @@ const trademarkWarehouse = [
       }
   },
   {
+    path: '/orderMag',
+    name: 'orderMag',
+    component: () => import(/* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/orderMag/orderMag'),
+    meta: {
+      name: '订单管理',
+      breadCrumbName: '订单管理'
+    }
+  },
+  {
     path: '/orderApprovalMag',
     name: 'orderApprovalMag',
     component: () => import(/* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/orderApprovalMag/orderApprovalMag'),

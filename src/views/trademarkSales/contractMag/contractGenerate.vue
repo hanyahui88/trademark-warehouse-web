@@ -1,6 +1,41 @@
 <template>
   <div id="contractGenerate" v-loading="homeLoading">
-    生成合同
+    <div class="brandWra commonWrapper">
+      <div class="commonTitle">转让商标信息</div>
+      <div class="brandList">
+        <div class="brandItem" v-for="(dto, index) in showDtoList" :key="index">
+          <div class="tmNameWra">
+            <span class="tmName">{{dto.tmName}}</span>
+            <span class="applicant">{{dto.applicant}}</span>
+          </div>
+          <div class="brandInfo">
+            <div class="brandImg">
+              <img :src="dto.logo" alt="" />
+            </div>
+            <div class="brandDetail">
+              <div class="brandDetailItem" v-for="(item,idx) in dto.tmInfoList" :key="idx">
+                <div class="clsReg">
+                  <span class="intClsName">{{item.intClsName || '03类-日化用品'}}</span>
+                  <span class="statusName"> ( {{item.statusName}} - {{ item.regNo }} ) </span>
+                </div>
+                <div class="priceWra">
+                  <el-input size="mini" placeholder="请输入价格" class="offPriceInput" v-model="item.offerPrice"></el-input>
+                  <span class="unit">元</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="brandWra commonWrapper">
+      <div class="commonTitle">付款方式</div>
+    </div>
+
+
+    <div class="optFooter">
+      <span class="optBtn">{{ contractProperty==1 ? '保存并预览合同材料' : '保存合同' }}</span>
+    </div>
   </div>
 </template>
 
@@ -9,17 +44,18 @@
   import {
     getSaleApplicantPage
   } from '@/apis/trademarkSales/consultMag';
-  import {
-    mapState
-  } from 'vuex';
+  import { mapState } from 'vuex';
+  import showDtoList from '@/mock/contract/showDtoList';
   export default {
     data() {
       return {
         homeLoading: false,
+        showDtoList: [],
+        contractProperty: 1,
       };
     },
     mounted() {
-      
+      this.showDtoList = showDtoList;
     },
     components: {
       
@@ -37,228 +73,151 @@
 
 <style lang="scss" scoped>
   #contractGenerate {
-    .top-section {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px;
-      background-color: #fafafa;
-
-      ::v-deep .input-wrapper {
-        display: flex;
-        align-items: center;
-
-        .name {
-          height: 29px;
-          .el-input__inner {
-            box-sizing: border-box;
-            padding: 5px;
-            border: 1px solid #ccc;
-            width: 355px;
-            height: 29px;
-            font-size: 12px;
-            margin-right: 10px;
-            padding-right: 30px;
-          }
-
-          .search {
-            width: 30px;
-            text-align: center;
-            height: 28px;
-            line-height: 28px;
-            cursor: pointer;
-            position: absolute;
-            right: 5px;
-            top: 0;
-            cursor: pointer;
-            background: url(@/assets/images/trademarkWarehouse/icon-search-active.png) no-repeat center;
-            background-size: 16px;
-          }
-        }
-
-        .search-btn {
-          background-color: #ff7200;
-          color: #fff;
-          padding: 5px;
-
-          i {
-            font-size: 16px;
-          }
-        }
-      }
-
-      ::v-deep .prependSelect {
-        display: flex;
-        margin-right: 6px;
-        border: 1px solid #DDDDDD;
-        border-radius: 2px;
-        height: 27px;
-        line-height: 26px;
-        background: #fff;
-
-        &:hover {
-          border: 1px solid #ff7200;
-        }
-
-        .label {
-          width: 24px;
-          font-size: 12px;
-          font-family: MicrosoftYaHei;
-          font-weight: 400;
-          color: #999999;
-          padding: 0 8px;
-          line-height: 28px;
-        }
-
-        .selectWra {
-          width: 90px;
-          border: none !important;
-
-          .el-input__inner {
-            border: none !important;
-            height: 26px;
-            line-height: 28px;
-            font-size: 12px !important;
-            padding-left: 10px;
-          }
-
-          .el-select__caret {
-            &::before {
-              content: '';
-            }
-
-            background-image: url('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png');
-            /* 替换为自定义图标的路径 */
-            background-size: 10px;
-            background-repeat: no-repeat;
-            background-position: center;
-          }
-        }
-      }
-
-    }
-
-    .bottom-section {
-      height: calc(100vh - 118px);
+    background: #FAFAFA;
+    padding-bottom: 60px;
+    .commonWrapper{
+      margin: 10px;
+      background: #FFFFFF;
+      box-shadow: 0px 2px 11px 0px rgba(12,27,50,0.1);
+      border-radius: 4px;
+      font-family: MicrosoftYaHei;
+      padding: 15px 30px 30px;
       box-sizing: border-box;
-      padding: 13px;
-
-      .right-btn {
-        text-align: right;
-
-        button {
-          font-size: 13px;
-          background-color: #ff7200;
-          color: #fff;
-          width: 100px;
-          height: 32px;
-          padding: 8px;
-          .addA{
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            background: url(@/assets/images/common/addA.png);
-            background-size: 100% 100%;
-            vertical-align: top;
-          }
-        }
+      .commonTitle{
+        font-weight: bold;
+        font-size: 14px;
+        color: #222222;
+        line-height: 20px;
+        margin-bottom: 16px;
       }
-
-      ::v-deep .table-wrapper {
-        padding: 15px 30px 0;
-        background: #fff;
-        height: calc(100% - 68px);
-        overflow-y: auto;
-
-        .companyNameTag,
-        .companyName {
-          float: left;
-          font-size: 12px;
-          color: #222222;
-          padding: 2px 5px;
-          line-height: 16px;
-        }
-
-        .companyNameTag {
-          font-weight: 400;
-          font-size: 12px;
-          box-sizing: border-box;
-          width: 34px;
-          height: 18px;
-          line-height: 14px;
-        }
-
-        .companyNameTag-company {
-          background: rgba(0, 153, 255, 0.1);
-          color: #1C86FF;
-        }
-
-        .companyNameTag-person {
-          background: rgba(255, 153, 0, 0.1);
-          color: #FF9900;
-        }
-
-        .companyName {
-          flex: 1;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .contractBox {
+    }
+    .brandWra{
+      // .brandList{}
+      .brandItem{
+        margin-bottom: 10px;
+        .tmNameWra{
           display: flex;
-        }
-
-        .Tag {
-          display: inline-block;
-          font-size: 12px;
-          color: #FF7200;
-          line-height: 16px;
-          background: rgba(255, 114, 0, 0.1);
-          padding: 2px 4px;
-          box-sizing: border-box;
-        }
-
-        .edit {
-          display: inline-block;
-          font-size: 12px;
-          color: #FF7200;
-          line-height: 16px;
-          text-align: left;
-          font-style: normal;
-          text-decoration-line: underline;
-          cursor: pointer;
-        }
-
-        .imgbox {
-          display: flex;
-          width: 38px;
-          height: 54px;
-          background: #F8F9F9;
-          border-radius: 2px;
-          border: 1px solid #F0F0F0;
-          cursor: pointer;
-          margin: 0 2px;
-          justify-content: center;
           align-items: center;
-
-          img {
-            object-fit: contain;
-            width: 100%;
+          background: #F9F9F9;
+          height: 38px;
+          padding: 0 10px;
+          box-sizing: border-box;
+          margin-bottom: 10px;
+          .tmName{
+            font-weight: bold;
+            font-size: 13px;
+            color: #222222;
+            margin-right: 16px;
+          }
+          .applicant{
+            font-size: 13px;
+            color: #999999;
           }
         }
-
-        .el-table th.el-table__cell {
-          background-color: #fff !important;
+        .brandInfo{
+          display: flex;
+          align-items: center;
+          position: relative;
+          box-sizing: border-box;
+          .brandImg{
+            width: 80px;
+            height: 80px;
+            border: 1px solid #F5F5F5;
+            margin-right: 40px;
+            img{
+              width: 100%;
+              height: 100%;
+              object-fit: contain;
+            }
+          }
+          .brandDetail{
+            max-width: calc(100% - 125px);
+            overflow-x: auto;
+            display: flex;
+            position: relative;
+            padding: 2px 0;
+            &::-webkit-scrollbar {
+              width: 4px;
+              height: 6px;
+            }
+            &::-webkit-scrollbar-thumb {
+              background-color: #ccc;
+              border-radius: 5px;
+            }
+            &::-webkit-scrollbar-track {
+              background-color: #fefefe;
+            }
+            .brandDetailItem{
+              min-width: 220px;
+              margin-right: 20px;
+              .clsReg{
+                display: flex;
+                align-items: center;
+                margin-bottom: 10px;
+                .intClsName{
+                  font-size: 12px;
+                  color: #333333;
+                  line-height: 20px;
+                }
+                .statusName{
+                  font-size: 12px;
+                  color: #666666;
+                  line-height: 20px;
+                }
+              }
+              .priceWra{
+                display: flex;
+                align-items: center;
+                .offPriceInput{
+                  width: 110px;
+                  &::v-deep .el-input__inner{
+                    text-align: right;
+                    font-family: MicrosoftYaHei;
+                  }
+                  
+                }
+                .unit{
+                  margin-left: 4px;
+                  font-size: 12px;
+                  color: #222222;
+                }
+              }
+            }
+          }
         }
+        
+        
+        
       }
     }
 
-    .pagination {
+
+
+    .optFooter{
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 56px;
+      background: #fff;
+      box-shadow: 0px -2px 6px 0px rgba(12,27,50,0.1);
       display: flex;
+      align-items: center;
       justify-content: flex-end;
-      padding: 10px 30px;
-      background-color: #fff;
+      padding: 0 40px;
+      box-sizing: border-box;
+      .optBtn{
+        display: inline-block;
+        height: 32px;
+        line-height: 32px;
+        background: #FF7200;
+        border-radius: 2px;
+        padding: 0 15px;
+        font-family: MicrosoftYaHei, MicrosoftYaHei;
+        font-weight: bold;
+        font-size: 14px;
+        color: #FFFFFF;
+      }
     }
   }
 
@@ -290,53 +249,4 @@
 
   }
 
-  .contactsInfo {
-    width: 300px;
-    box-sizing: border-box;
-    padding: 10px;
-
-    .infoLine {
-      display: flex;
-      font-size: 12px;
-      line-height: 22px;
-      text-align: left;
-      font-style: normal;
-
-      .contactsInfo-title {
-        width: 60px;
-        color: #666666;
-      }
-
-      .contactsInfo-content {
-        flex: 1;
-        color: #333333;
-      }
-    }
-  }
-
-  // tooltip黑箭头
-  .el-tooltip__popper .popper__arrow {
-    border-width: 0 !important;
-  }
-
-  /* 更改背景色 */
-  .el-tooltip__popper.is-dark {
-    background: #fff !important;
-    color: #000;
-    box-shadow: 0px 2px 6px 0px rgba(12, 27, 50, 0.3);
-  }
-
-  /* 更改箭头颜色 */
-  .el-tooltip__popper[x-placement^=top] .popper__arrow::after {
-    border-top-color: #fff !important;
-  }
-
-  .el-tooltip__popper[x-placement^=top] .popper__arrow {
-    border-top-color: #fff !important;
-  }
-
-  ::v-deep .contractWindow .el-dialog__body,
-  ::v-deep .imgShowDialog .el-dialog__body {
-    padding: 0;
-  }
 </style>

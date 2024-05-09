@@ -8,3 +8,7 @@ let bsPreFix = '/bsapi';
 export const createContract = (params) => {
   return request.post(prefix + '/contract/createContract', params);
 };
+// 查询合同详情
+export const queryContractInfo = (params) => {
+  return request.post(prefix + '/contract/queryContractInfo', params);
+};

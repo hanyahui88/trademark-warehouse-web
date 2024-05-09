@@ -27,9 +27,178 @@
           </div>
         </div>
       </div>
+      <div class="brandTotal">
+        <el-checkbox v-model="noNotarization" class="noNotarization">不做公证</el-checkbox>
+        <span class="total">交易总额：<span class="totalPrice">￥ <span style="font-size: 20px;">{{totalPrice || 36900}}</span></span></span>
+      </div>
     </div>
-    <div class="brandWra commonWrapper">
-      <div class="commonTitle">付款方式</div>
+    <div class="payTypeWra commonWrapper">
+      <div class="commonTitle">
+        <span>付款方式</span>
+        <div class="editOpts">
+          <span v-show="!togglePayType" class="editPay" @click="togglePayType = true">
+            <img src="@/assets/images/tradeMarkSales/edit.png" alt="" /> 编辑
+          </span>
+          <span v-show="togglePayType" class="savePay" @click="savePayInfo()">保存</span>
+        </div>
+      </div>
+      <div class="payType">
+        <el-radio-group
+          v-model="payType"
+          :disabled="!canEdit"
+          size="small"
+          @change="handlePayChange"
+        >
+        <el-radio-button :label="1">
+          一次性全款
+        </el-radio-button>
+        <el-radio-button :label="2">
+          分批首尾款
+        </el-radio-button>
+        </el-radio-group>
+      </div>
+      <div class="pay-info-bottom">
+        <div class="pay-item">
+          <label>买方付款方式</label>
+          <div>
+            签订合同
+            <span v-if="!canEdit">
+              <strong>{{ buyerPayTypeInfo.buyerSignedDay }}</strong>
+            </span>
+            <span v-else>
+              <el-input
+                v-model="buyerPayTypeInfo.buyerSignedDay"
+                size="mini"
+                class="input-date"
+                oninput="value=value.replace(/[^\d]/g,'')"
+                :disabled="isDisabledFn=='disabled'"
+              ></el-input>
+            </span>
+            个工作日内，买方支付<span style="margin-right: 3px;">{{ payType==1?"全款":"首款" }}</span>
+            <span v-if="!canEdit">
+              <strong>{{ buyerPayTypeInfo.buyerFirstCharge }}</strong>
+            </span>
+            <span v-else>
+              <el-input
+                v-model="buyerPayTypeInfo.buyerFirstCharge"
+                size="mini"
+                class="input-pay"
+                :readonly="payType==1"
+                oninput="value=value.replace(/[^\d]/g,'')"
+                :disabled="isDisabledFn=='disabled'"
+              ></el-input>
+            </span>
+            元， 到款
+            <span v-if="!canEdit">
+              <strong>{{ buyerPayTypeInfo.buyerPaymentDay }}</strong>
+            </span>
+            <span v-else>
+              <el-input
+                v-model="buyerPayTypeInfo.buyerPaymentDay"
+                size="mini"
+                class="input-date"
+                oninput="value=value.replace(/[^\d]/g,'')"
+                :disabled="isDisabledFn=='disabled'"
+              ></el-input>
+            </span>
+            个工作日内，平台方提供材料
+            <span v-show="payType==2">,平台收取材料
+              <span v-if="!canEdit">
+                <strong>{{ buyerPayTypeInfo.buyerReceivedFileDay }}</strong>
+              </span>
+              <span v-else>
+                <el-input
+                  v-model="buyerPayTypeInfo.buyerReceivedFileDay"
+                  size="mini"
+                  class="input-date"
+                  oninput="value=value.replace(/[^\d]/g,'')"
+                  :disabled="isDisabledFn=='disabled'"
+                ></el-input>
+              </span>
+              个工作日内，支付尾款
+              <span v-if="!canEdit">
+                <strong>{{ buyerPayTypeInfo.buyerFinalCharge }}</strong>
+              </span>
+              <span v-else>
+                <el-input
+                  v-model="buyerPayTypeInfo.buyerFinalCharge"
+                  size="mini"
+                  class="input-pay"
+                  oninput="value=value.replace(/[^\d]/g,'')"
+                  :disabled="isDisabledFn=='disabled'"
+                ></el-input>
+              </span>
+              元
+            </span>
+          </div>
+        </div>
+        <div class="pay-item">
+          <label>卖方到款方式</label>
+          <div>
+            签订合同
+            <span v-if="!canEdit">
+              <strong>{{ sellerPayTypeInfo.sellerSignedDay }}</strong>
+            </span>
+            <span v-else>
+              <el-input
+                v-model="sellerPayTypeInfo.sellerSignedDay"
+                size="mini"
+                class="input-date"
+                oninput="value=value.replace(/[^\d]/g,'')"
+              ></el-input>
+            </span>
+            个工作日内，平台支付首款
+            <span v-if="!canEdit">
+              <strong>{{ sellerPayTypeInfo.sellerFirstCharge }}</strong>
+            </span>
+            <span v-else>
+              <el-input
+                v-model="sellerPayTypeInfo.sellerFirstCharge"
+                size="mini"
+                class="input-pay"
+                oninput="value=value.replace(/[^\d]/g,'')"
+              ></el-input>
+            </span>
+            元， 到款
+            <span v-if="!canEdit">
+              <strong>{{ sellerPayTypeInfo.sellerPaymentDay }}</strong>
+            </span>
+            <span v-else>
+              <el-input
+                v-model="sellerPayTypeInfo.sellerPaymentDay"
+                size="mini"
+                class="input-date"
+                oninput="value=value.replace(/[^\d]/g,'')"
+              ></el-input>
+            </span>
+            个工作日内，卖方提供材料, 平台收取材料
+            <span v-if="!canEdit">
+              <strong>{{ sellerPayTypeInfo.sellerReceivedFileDay }}</strong>
+            </span>
+            <span v-else>
+              <el-input
+                v-model="sellerPayTypeInfo.sellerReceivedFileDay"
+                size="mini"
+                class="input-date"
+                oninput="value=value.replace(/[^\d]/g,'')"
+              ></el-input>
+            </span>
+            个工作日内，支付尾款
+            <span v-if="!canEdit">
+              <strong>{{ sellerPayTypeInfo.sellerFinalCharge }}</strong>
+            </span>
+            <span v-else>
+              <el-input
+                v-model="sellerPayTypeInfo.sellerFinalCharge"
+                size="mini"
+                class="input-pay"
+                oninput="value=value.replace(/[^\d]/g,'')"
+              ></el-input>
+            </span>
+            元
+          </div>
+        </div>
+      </div>
     </div>
 
 
@@ -42,31 +211,94 @@
 <script>
   import pdf from "@/assets/images/common/icon-pdf.png";
   import {
-    getSaleApplicantPage
-  } from '@/apis/trademarkSales/consultMag';
+    queryContractInfo
+  } from '@/apis/trademarkSales/contractMag';
   import { mapState } from 'vuex';
   import showDtoList from '@/mock/contract/showDtoList';
   export default {
     data() {
       return {
         homeLoading: false,
+        contractNo: '',
+        optType: '',
+
         showDtoList: [],
         contractProperty: 1,
+
+        noNotarization: false,
+
+        togglePayType: false,
+        payType: '1',
+        isFirstTogglePay: false,
+        canEdit: true,
+        isEditPayment:true,//付款到款方式是否存在编辑按钮
+        isDisabledFn:"",
+        buyerPayTypeInfo: {
+          buyerSignedDay: 3,
+          buyerPaymentDay: 3,
+          buyerReceivedFileDay: 3,
+          buyerFirstCharge: 0,
+          buyerFinalCharge: 0,
+        },
+        sellerPayTypeInfo: {
+          sellerSignedDay: 7,
+          sellerPaymentDay: 2,
+          sellerReceivedFileDay: 10,
+          sellerFirstCharge: 0,
+          sellerFinalCharge: 0,
+        },
       };
     },
     mounted() {
-      this.showDtoList = showDtoList;
+      this.contractNo = this.$route.query.contractNo;
+      this.optType = this.$route.query.type;
+      this.getContractInfo();
     },
-    components: {
-      
-    },
+    
     computed: {
       ...mapState('userInfo', {
         rolePermissionList: state => state.rolePermissionList,
       }),
     },
     methods: {
-      
+      getContractInfo(){
+        this.showDtoList = showDtoList;
+        return
+        var that = this;
+        that.homeLoading = true;
+        queryContractInfo({contractNo: that.contractNo}).then(res=>{
+          that.homeLoading = false;
+          if(res.data=='00000'){
+            let data = res.data;
+            that.contractProperty = data.contract.contractProperty;
+            that.payType = data.contract.payType;
+            that.showDtoList = data.contract.showDtoList;
+          } else {
+            that.$message.error(res.msg);
+          }
+        })
+      },
+      handlePayChange(val){
+        if(this.isFirstTogglePay){
+          this.isFirstTogglePay = false;
+          if(val==1){
+            this.buyerPayTypeInfo.buyerFirstCharge = this.buyPrice;
+            this.buyerPayTypeInfo.buyerFinalCharge = 0;
+          } else {
+            this.buyerPayTypeInfo.buyerFirstCharge = this.buyPrice / 2;
+            this.buyerPayTypeInfo.buyerFinalCharge = this.buyPrice / 2;
+            sessionStorage.setItem('deepCloneFirstBuy',JSON.parse(JSON.stringify(this.buyerPayTypeInfo)).buyerFirstCharge)
+          }
+        } else {
+          if(val==1){
+            this.buyerPayTypeInfo.buyerFirstCharge = this.buyPrice;
+            this.buyerPayTypeInfo.buyerFinalCharge = 0;
+          } else {
+            this.buyerPayTypeInfo.buyerFirstCharge = sessionStorage.getItem('deepCloneFirstBuy');
+            this.buyerPayTypeInfo.buyerFinalCharge = this.buyPrice - this.buyerPayTypeInfo.buyerFirstCharge;
+          }
+        }
+      },
     }
   };
 </script>
@@ -89,6 +321,8 @@
         color: #222222;
         line-height: 20px;
         margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
       }
     }
     .brandWra{
@@ -188,6 +422,99 @@
         
         
         
+      }
+      .brandTotal{
+        margin-top: 6px;
+        display: flex;
+        align-items: baseline;
+        justify-content: flex-end;
+        .noNotarization{
+          margin-right: 24px;
+          &::v-deep .el-checkbox__label{
+            font-family: MicrosoftYaHei;
+            font-weight: 400;
+            font-size: 13px;
+            color: #333333;
+          }
+        }
+        .total{
+          font-family: MicrosoftYaHei;
+          font-size: 13px;
+          color: #262626;
+          .totalPrice{
+            font-family: MicrosoftYaHei, MicrosoftYaHei;
+            font-weight: bold;
+            font-size: 13px;
+            color: #FF6655;
+          }
+        }
+      }
+    }
+
+    .payTypeWra{
+      .editOpts{
+        .editPay{
+          display: flex;
+          align-items: center;
+          font-weight: 400;
+          font-size: 14px;
+          color: #FF7200;
+          cursor: pointer;
+          img{
+            width: 14px;
+            margin-right: 2px;
+          }
+        }
+        .savePay{
+          cursor: pointer;
+          display: inline-block;
+          width: 80px;
+          height: 28px;
+          line-height: 28px;
+          text-align: center;
+          background: #FF7200;
+          border-radius: 2px;
+          font-size: 14px;
+          color: #FFFFFF;
+        }
+      }
+
+      .pay-info-bottom{
+        font-size: 12px;
+        color: #222222;
+        padding-bottom: 35px;
+        border-bottom: 1px solid #E4E4E4;
+        position: relative;
+        .pay-item{
+          margin-bottom: 15px;
+          label{
+            font-weight: bolder;
+            display: block;
+            margin-bottom: 15px;
+          }
+          strong{
+            color: #ff7200;
+            margin: 0 3px;
+          }
+          .el-input{
+            display: inline-block;
+          }
+          ::v-deep .el-input__inner{
+            border-radius: 0;
+            padding: 0 5px;
+          }
+          ::v-deep .el-input.is-active .el-input__inner, ::v-deep .el-input__inner:focus{
+            border-color: #DCDFE6;
+          }
+          .input-date{
+            width: 40px;
+          }
+          .input-pay{
+            width: 80px;
+            ::v-deep .el-input__inner{color: #ff7200;}
+            ::v-deep .el-input__inner[readonly=readonly]{border: none;}
+          }
+        }
       }
     }
 

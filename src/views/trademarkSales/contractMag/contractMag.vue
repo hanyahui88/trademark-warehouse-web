@@ -97,7 +97,7 @@
             <el-table-column label="合同附件" min-width="10%" >
               <template slot-scope="scope">
                 <div v-if="scope.row.attachmentList.length > 0" class="attActBox">
-                  <span class="actBox" @click="viewAttachment(scope.row.url)"><img src="@/assets/images/tradeMarkSales/icon-ck.png" alt="" /> 查看</span>
+                  <span class="actBox" @click="viewFile(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-ck.png" alt="" /> 查看</span>
                   <span class="actBox" @click="reUpload(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-cc.png" alt="" /> 重传</span>
                 </div>
                 <div v-else class="attActBox">
@@ -164,6 +164,7 @@ import {
 export default {
   data() {
     return {
+      baseUrl: 'https://tm-other.oss-cn-beijing.aliyuncs.com/',
       pdf: pdf,
       vague: '',
       nature: "",
@@ -182,7 +183,7 @@ export default {
     };
   },
   mounted() {
-    this.getContractListData()
+    this.getContractListData();
   },
   components: {
     GPagination,
@@ -240,11 +241,16 @@ export default {
       this.currentInfo = row;
       this.showContractUploadDia = true;
     },
+    viewFile(obj){
+      let fileUrl = obj.fileUrl.indexOf("http://") > -1 || obj.fileUrl.indexOf("https://") > -1 ? obj.fileUrl : this.baseUrl + obj.fileUrl;
+      window.open(fileUrl, "_blank");
+    },
     handleContract(type,row){
 
     },
     refreshContractList(){
-
+      this.homePagination.pageNo = 1;
+      this.getContractListData();
     },
     closeDialog(){
       this.showContractUploadDia = false;

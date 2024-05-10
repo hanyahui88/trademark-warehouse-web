@@ -99,7 +99,8 @@
                 <span class="towRow paymentStatus">
                   <span v-if="scope.row.idNumber % 2 == 1">
                     <span v-if="false">无</span>
-                    <span v-if="true">待核款<span class="reloadFile">
+                    <span v-if="true">待核款<span class="reloadFile"
+                        @click="watchThis('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
                         <img src="@/assets/images/tradeMarkSales/icon-ck1.png" alt="" />付款凭证
                       </span>
                     </span>
@@ -112,7 +113,8 @@
                         无
                       </span>
                       <span v-if="false">
-                        待核款<span class="reloadFile">
+                        待核款<span class="reloadFile"
+                          @click="watchThis('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
                           <img src="@/assets/images/tradeMarkSales/icon-ck1.png" alt="" />付款凭证
                         </span>
                       </span>
@@ -123,7 +125,8 @@
                         无
                       </span>
                       <span v-if="true">
-                        待核款<span class="reloadFile">
+                        待核款<span class="reloadFile"
+                          @click="watchThis('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
                           <img src="@/assets/images/tradeMarkSales/icon-ck1.png" alt="" />付款凭证
                         </span>
                       </span>
@@ -168,6 +171,12 @@
         <div class="btn" @click="confirmReceipt()">确 认</div>
       </div>
     </el-dialog>
+    <el-dialog :visible.sync="imgShow" width="550px" top="25vh" :show-close="false" :append-to-body="false"
+      :close-on-click-modal="true" class="imgShowDialog">
+      <div class="imgCon">
+        <img :src="watchUrl" alt="" />
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -208,6 +217,8 @@
         },
         homeLoading: true,
         uploadType: 2,
+        imgShow: false,
+        watchUrl: '',
       };
     },
     mounted() {
@@ -244,6 +255,26 @@
         this.confirmReceiptFlag = true
       },
       confirmReceipt() {},
+      watchThis(url) {
+        if (url.indexOf('.pdf') == -1) {
+          this.watchUrl = url
+          this.imgShow = true
+        } else {
+          let httpsUrl = url.replace('http://', 'https://')
+          fetch(httpsUrl)
+            .then(response => response.blob()) // 获取Blob对象
+            .then(blob => {
+              const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
+              const link = document.createElement('a'); // 创建a标签
+              link.href = objectUrl;
+              link.download = '证照信息'; // 设置下载的文件名
+              document.body.appendChild(link); // 将a标签添加到DOM中
+              link.click(); // 触发点击事件，开始下载
+              document.body.removeChild(link); // 下载完成后移除a标签
+            })
+            .catch(error => console.error(error));
+        }
+      },
     }
   };
 </script>
@@ -660,5 +691,29 @@
 
   .el-tooltip__popper[x-placement^=top] .popper__arrow {
     border-top-color: #fff !important;
+  }
+
+  ::v-deep .imgShowDialog {
+
+    .el-dialog__body,
+    .el-dialog__header {
+      padding: 0;
+    }
+
+    .imgCon {
+      width: 550px;
+      height: 400px;
+      padding: 10px;
+      box-sizing: border-box;
+
+      img {
+        width: 100%;
+        height: 100%;
+        max-width: 550px;
+        max-height: 400px;
+        object-fit: contain;
+      }
+    }
+
   }
 </style>

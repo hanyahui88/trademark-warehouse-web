@@ -98,28 +98,39 @@
               <template slot-scope="scope">
                 <span class="towRow paymentStatus">
                   <span v-if="scope.row.idNumber % 2 == 1">
-                    <span>2023-01-01 13:33:55 线下支付</span>
+                    <span v-if="false">2023-01-01 13:33:55 线下支付</span>
+                    <span v-if="false" class="uploadFile" @click="uploadFile(scope.row, 4)">
+                      <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
+                    </span>
+                    <span v-if="true" class="reloadFile" @click="uploadFile(scope.row, 5)">
+                      <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
+                    </span>
                   </span>
                   <span v-if="scope.row.idNumber % 2 == 0">
                     <p>
                       <span style="margin-right: 6px;">首款</span>
                       <span v-if="true">2024-01-09 15:33:33</span>
                       <span v-if="false" style="color: #999;">
-                        无<span class="uploadFile">
+                        无<span class="uploadFile" @click="uploadFile(scope.row, 4)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
+                        </span>
+                      </span>
+                      <span v-if="false">
+                        待核款<span class="reloadFile" @click="uploadFile(scope.row, 5)">
+                          <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                         </span>
                       </span>
                     </p>
                     <p>
                       <span style="margin-right: 6px;">尾款</span>
                       <span v-if="false">2024-01-10 15:33:33</span>
-                      <span v-if="false" style="color: #999;">
-                        无<span class="uploadFile">
+                      <span v-if="true" style="color: #999;">
+                        无<span class="uploadFile" @click="uploadFile(scope.row, 4)" v-if="true">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
                       </span>
-                      <span v-if="true">
-                        待核款<span class="reloadFile">
+                      <span v-if="false">
+                        待核款<span class="reloadFile" @click="uploadFile(scope.row, 5)">
                           <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                         </span>
                       </span>
@@ -140,10 +151,10 @@
               v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')" align="center">
               <template slot-scope="scope">
                 <span v-if="true">
-                  <div class="uploadFile" @click="uploadFile(scope.row, 1)">上传受让方资料</div>
+                  <!-- <div class="uploadFile" @click="uploadFile(scope.row, 1)">上传受让方资料</div> -->
                   <div class="uploadFile" @click="uploadFile(scope.row, 2)">上传公证书</div>
                   <div class="uploadFile" @click="uploadFile(scope.row, 3)">上传申请回执</div>
-                  <div class="uploadFile" style="color: #999;" @click="uploadFile(scope.row)">下载公证材料</div>
+                  <div class="uploadFile" style="color: #999;" @click="downLoadFile('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">下载公证材料</div>
                 </span>
                 <span v-else>
                 </span>
@@ -158,7 +169,7 @@
     </div>
     <el-dialog class="uploadOrderfile" :visible.sync="uploadOrderfileShow" width="520px" height="562px"
       :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <upload-orderfile v-if="uploadOrderfileShow" :uploadType="uploadType" closeDialog="closeDialog">
+      <upload-orderfile v-if="uploadOrderfileShow" :uploadType="uploadType" @closeDialog="closeDialog">
       </upload-orderfile>
     </el-dialog>
   </div>
@@ -236,7 +247,6 @@
         })
       },
       uploadFile(row, key) {
-        console.log("🚀 ~ uploadFile ~ row, key:", row, key)
         this.uploadType = key
         if (key == 1) {
           this.dialogTitle = '上传受让方材料'
@@ -244,6 +254,10 @@
           this.dialogTitle = '上传公证书'
         } else if (key == 3) {
           this.dialogTitle = '上传申请回执'
+        } else if (key == 4) {
+          this.dialogTitle = '上传付款凭证'
+        } else if (key == 5) {
+          this.dialogTitle = '重新上传付款凭证'
         }
         this.uploadOrderfileShow = true;
       },
@@ -252,6 +266,21 @@
         setTimeout(() => {
           this.getSaleCustomerPage()
         }, 500);
+      },
+      downLoadFile(url) {
+        let httpsUrl = url.replace('http://', 'https://')
+        fetch(httpsUrl)
+          .then(response => response.blob()) // 获取Blob对象
+          .then(blob => {
+            const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
+            const link = document.createElement('a'); // 创建a标签
+            link.href = objectUrl;
+            link.download = '证照信息'; // 设置下载的文件名
+            document.body.appendChild(link); // 将a标签添加到DOM中
+            link.click(); // 触发点击事件，开始下载
+            document.body.removeChild(link); // 下载完成后移除a标签
+          })
+          .catch(error => console.error(error));
       },
     }
   };

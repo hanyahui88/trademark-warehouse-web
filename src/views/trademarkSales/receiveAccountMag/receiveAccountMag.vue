@@ -34,7 +34,8 @@
             <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
               @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
           </div>
-          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="calc(100% - 32px)" empty-text="暂无信息">
+          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="calc(100% - 32px)"
+            empty-text="暂无信息">
             <el-table-column label="公司名称" width="170" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="applicantBox">
@@ -47,15 +48,15 @@
             </el-table-column>
             <el-table-column label="开票额度(万元)" width="120" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.address }}
+                {{ scope.row.invoiceLimit }}
               </template>
             </el-table-column>
             <el-table-column label="当前余额(元)" width="150">
               <template slot-scope="scope">
-                <el-tooltip class="item" effect="light" :content="scope.row.address" placement="top-start">
+                <el-tooltip class="item" effect="light" :content="scope.row.balance" placement="top-start">
                   <span
                     style="display: inline-block;width: 100px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">
-                    {{ scope.row.address }}
+                    {{ scope.row.balance }}
                   </span>
                 </el-tooltip>
                 <span class="balance" @click="modifyBalanceShow = true"></span>
@@ -77,7 +78,7 @@
             </el-table-column>
             <el-table-column label="费率" width="80" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.address }}
+                {{ scope.row.taxRate }}
               </template>
             </el-table-column>
             <el-table-column label="联系人" width="100">
@@ -88,7 +89,7 @@
                       <div class="infoLine">
                         <div class="contactsInfo-title">联系人：</div>
                         <div class="contactsInfo-content">
-                          {{ scope.row.contactName ? scope.row.contactName : scope.row.name }}
+                          {{ scope.row.contactName }}
                         </div>
                       </div>
                       <div class="infoLine">
@@ -109,17 +110,17 @@
             </el-table-column>
             <el-table-column label="适用部门">
               <template slot-scope="scope">
-                <el-tooltip class="item" effect="light" :content="scope.row.address" placement="top-start">
+                <el-tooltip class="item" effect="light" :content="scope.row.applicableDepartments" placement="top-start">
                   <span class="towRow">
-                    {{ scope.row.address }}
+                    {{ scope.row.applicableDepartments }}
                   </span>
                 </el-tooltip>
               </template>
             </el-table-column>
             <el-table-column label="启用" width="60px" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <div v-if="scope.row.idNumber%2==0" @click="changeAble(1)" class="disable"></div>
-                <div v-if="scope.row.idNumber%2==1" @click="changeAble(0)" class="enable"></div>
+                <div v-if="scope.row.status==0" @click="changeAble(scope.row,1)" class="disable"></div>
+                <div v-if="scope.row.status==1" @click="changeAble(scope.row,0)" class="enable"></div>
               </template>
             </el-table-column>
             <el-table-column label="操作" width="100px"
@@ -180,7 +181,8 @@
   import base from '@/utils/js/base';
   import receiveaccountWindow from './receiveAccountWindow.vue';
   import {
-    getSaleCustomerPage
+    getSaleCustomerPage,
+    updateAccountStatus
   } from '@/apis/trademarkSales/consultMag';
   import {
     mapState
@@ -197,6 +199,8 @@
         tableData: [],
         dialogTitle: '',
         checkRow: null,
+        changeAbleRow: null,
+        changeAbleFlag: true,
         labelPagination: {
           pageSize: 20,
           pageNo: 1,
@@ -255,9 +259,11 @@
           this.getSaleCustomerPage()
         }, 500);
       },
-      changeAble(flag) {
+      changeAble(row, flag) {
+        this.changeAbleRow = row
+        this.changeAbleFlag = flag
         if (flag) {
-          this.$message.success('启用账号成功');
+          this.disableReceAccoun()
         } else {
           this.disableReceAccountFlag = true
         }
@@ -265,24 +271,24 @@
       copy(row) {
         let accountInfo = ''
         if (row.type == 1) { //企业
-          accountInfo = `公司名称：${row.companyName}\n` +
+          accountInfo = `公司名称：${row.name}\n` +
             `地址：${row.address}\n` +
-            `税号：${row.taxNumber}\n` +
+            `税号：${row.idNumber}\n` +
             `联系人：${row.contactName}\n` +
             `电话：${row.contactPhone}\n` +
-            `邮箱：${row.contactEmail}\n` +
+            `邮箱：${row.email}\n` +
             `开户银行：${row.bankName}\n` +
-            `银行户号：${row.bankAccount}\n` +
-            `银行卡号：${row.bankCardNumber}`
+            `银行户号：${row.bankAccountNo}\n` +
+            `银行卡号：${row.bankCardNo}`
         } else { //个人
-          accountInfo = `姓名：${row.contactName}\n` +
+          accountInfo = `姓名：${row.name}\n` +
             `地址：${row.address}\n` +
-            `身份证号：${row.idCard}\n` +
+            `身份证号：${row.idNumber}\n` +
             `电话：${row.contactPhone}\n` +
-            `邮箱：${row.contactEmail}\n` +
+            `邮箱：${row.email}\n` +
             `开户银行：${row.bankName}\n` +
-            `银行户号：${row.bankAccount}\n` +
-            `银行卡号：${row.bankCardNumber}`
+            `银行户号：${row.bankAccountNo}\n` +
+            `银行卡号：${row.bankCardNo}`
         }
         this.handleCopy(accountInfo)
       },
@@ -295,7 +301,22 @@
         document.body.removeChild(textarea);
         this.$message.success("复制成功");
       },
-      disableReceAccoun() {},
+      async disableReceAccoun() {
+        await updateAccountStatus({
+          idStr: this.changeAbleRow.id,
+          status: this.changeAbleFlag
+        }).then(res => {
+          if (res.success) {
+            this.getSaleCustomerPage()
+            if (this.changeAbleFlag == 1) {
+              this.$message.success('启用账号成功');
+            } else {
+              this.disableReceAccountFlag = false
+              this.$message.success('禁用账号成功');
+            }
+          }
+        })
+      },
     }
   };
 </script>
@@ -317,6 +338,7 @@
 
         .name {
           height: 29px;
+
           .el-input__inner {
             box-sizing: border-box;
             padding: 5px;

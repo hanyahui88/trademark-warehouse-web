@@ -93,3 +93,7 @@ export const addReceivingAccount = (params) => {
 export const updateReceivingAccount = (params) => {
   return request.post(prefix + '/receivingAccount/updateReceivingAccount', params);
 };
+//停用、启用账号
+export const updateAccountStatus = (params) => {
+  return request.post(prefix + '/receivingAccount/updateAccountStatus', params);
+};

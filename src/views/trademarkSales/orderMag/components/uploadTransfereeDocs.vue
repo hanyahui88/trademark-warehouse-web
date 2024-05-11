@@ -1,7 +1,7 @@
 <template>
   <div id="uploadTransfereeDocs">
     <div class="uploadWra" :class="limit==1?'uploadWra-one':''">
-      <el-upload ref="contract" action="" :on-change="(file, fileList) => onUploadChange(file, fileList, 'contract')"
+      <el-upload ref="contract" action="" :on-change="(file, fileList) => onUploadChange(file, fileList, 'contract')" :multiple="limit == 1 ? false : true"
         :auto-upload="false" :show-file-list="false" :limit="limit">
         <div class="upload-item">
           <div class="upload-item-no">

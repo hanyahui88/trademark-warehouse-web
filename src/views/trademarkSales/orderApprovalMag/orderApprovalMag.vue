@@ -29,7 +29,7 @@
             <span class="label">下单时间</span>
             <el-date-picker v-model="consultDate" class="datePicker" type="daterange" :picker-options="pickerOptions"
               size="small" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd"
-              @change="changeCondition('consultDate')">
+              @change="getSaleCustomerPage">
             </el-date-picker>
           </div>
           <div class="prependSelect">
@@ -139,14 +139,14 @@
               <template slot-scope="scope">
                 <span class="towRow">
                   <p>{{ scope.row.address }}</p>
-                  <p style="cursor: pointer;text-decoration: underline;">JY202402201436555</p>
+                  <p style="cursor: pointer;text-decoration: underline;" @click="checkDetail(scope.row)">JY202402201436555</p>
                 </span>
               </template>
             </el-table-column>
             <el-table-column label="操作" width="120"
               v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')" align="center">
               <template slot-scope="scope">
-                <span class="recorded" @click="recorded(scope.row)">已入账</span>
+                <span class="recorded" @click="recorded(scope.row)">核款</span>
               </template>
             </el-table-column>
           </el-table>
@@ -254,7 +254,15 @@
       recorded() {
         this.confirmReceiptFlag = true
       },
-      confirmReceipt() {},
+      confirmReceipt () { },
+      checkDetail (row) {
+        this.$router.push({
+          path: '/orderMagDetail',
+          query: {
+            // id: row.id
+          }
+        })
+      },
       watchThis(url) {
         if (url.indexOf('.pdf') == -1) {
           this.watchUrl = url

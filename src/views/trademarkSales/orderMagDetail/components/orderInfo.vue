@@ -100,6 +100,7 @@
 
   #orderInfo {
     .itemTitle {
+      width: 100%;
       .orderInfoTitleR {
         float: right;
 

@@ -192,7 +192,7 @@
         nature: "",
         status: '',
         disableReceAccountFlag: false,
-        receiveAccountWindowShow: false,
+        receiveAccountWindowShow: true,
         modifyBalanceShow: false,
         tableData: [],
         dialogTitle: '',

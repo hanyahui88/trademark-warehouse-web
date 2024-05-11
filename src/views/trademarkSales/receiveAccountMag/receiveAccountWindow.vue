@@ -32,8 +32,8 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="联系人：" prop="contactPhone">
-                <el-input v-model="enterpriseForm.contactPhone" placeholder="请输入，15字以内" maxlength="15"></el-input>
+              <el-form-item label="联系人：" prop="contactName">
+                <el-input v-model="enterpriseForm.contactName" placeholder="请输入，15字以内" maxlength="15"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -120,14 +120,14 @@
             <span>568738.00 元</span>
           </div>
           <el-form ref="accountInfo" class="invoSet" :model="enterpriseForm" :rules="rules" label-width="100px">
-            <el-form-item label="开票额度：" :key="1" prop="bankName">
-              <el-input v-model="enterpriseForm.bankName" placeholder="请输入，大于0的小数"
-                @input="cleanNumberWithTwoDecimals(enterpriseForm.bankName,'bankName')" maxlength="50"></el-input><span
-                class="inputText">元</span>
+            <el-form-item label="开票额度：" :key="1" prop="invoiceLimit">
+              <el-input v-model="enterpriseForm.invoiceLimit" placeholder="请输入，大于0的小数"
+                @input="cleanNumberWithTwoDecimals(enterpriseForm.invoiceLimit,'invoiceLimit')" maxlength="50">
+              </el-input><span class="inputText">元</span>
             </el-form-item>
-            <el-form-item label="税费：" :key="2" prop="bankAccountNo">
-              <el-input v-model="enterpriseForm.bankAccountNo" placeholder="大于0，最多支持两位小数"
-                @input="cleanNumberWithTwoDecimals(enterpriseForm.bankAccountNo,'bankAccountNo')"></el-input>
+            <el-form-item label="税费：" :key="2" prop="taxExpense">
+              <el-input v-model="enterpriseForm.taxExpense" placeholder="大于0，最多支持两位小数"
+                @input="cleanNumberWithTwoDecimals(enterpriseForm.taxExpense,'taxExpense')"></el-input>
               <span class="inputText">%</span>
             </el-form-item>
             <el-form-item label="适用部门：" :key="3" prop="appDep">
@@ -174,8 +174,9 @@
           contactName: '',
           contactPhone: '',
           email: '',
-          label: '',
           bankName: '',
+          invoiceLimit: '',
+          taxExpense: '',
           bankAccountNo: '',
           bankCardNo: '',
           appDep: '',
@@ -218,16 +219,20 @@
             message: '请输入银行卡号',
             trigger: 'blur'
           }],
-          label: [{
-            min: 0,
-            max: 50,
-            message: '标签长度不能超过50个字符',
-            trigger: 'change'
+          invoiceLimit: [{
+            required: true,
+            message: '请输入开票额度',
+            trigger: 'blur'
+          }],
+          taxExpense: [{
+            required: true,
+            message: '请输入税费',
+            trigger: 'blur'
           }],
           appDep: [{
             required: true,
             message: '请选择可使用该账号的部门',
-            trigger: 'change'
+            trigger: 'blur'
           }],
         },
         labelLoading: false,
@@ -279,7 +284,6 @@
           contactName: '',
           contactPhone: '',
           email: '',
-          label: '',
           bankName: '',
           bankAccountNo: '',
           bankCardNo: '',
@@ -317,26 +321,28 @@
         });
       },
       async updateSaleCustomer() {
-        await updateSaleCustomer({
-          ...this.enterpriseForm,
-          type: this.accountType,
-        }).then(res => {
-          if (res.success) {
-            this.$message.success('操作成功');
-            this.windowClose()
-          }
-        })
+        console.log(this.enterpriseForm);
+        // await updateSaleCustomer({
+        //   ...this.enterpriseForm,
+        //   type: this.accountType,
+        // }).then(res => {
+        //   if (res.success) {
+        //     this.$message.success('操作成功');
+        //     this.windowClose()
+        //   }
+        // })
       },
       async addSaleCustomer() {
-        await addSaleCustomer({
-          ...this.enterpriseForm,
-          type: this.accountType
-        }).then(res => {
-          if (res.success) {
-            this.$message.success('操作成功');
-            this.windowClose()
-          }
-        })
+        console.log(this.enterpriseForm);
+        // await addSaleCustomer({
+        //   ...this.enterpriseForm,
+        //   type: this.accountType
+        // }).then(res => {
+        //   if (res.success) {
+        //     this.$message.success('操作成功');
+        //     this.windowClose()
+        //   }
+        // })
       },
     },
   }
@@ -435,7 +441,8 @@
       .el-select__tags::-webkit-scrollbar-track {
         background-color: #fefefe;
       }
-      .el-select__input{
+
+      .el-select__input {
         display: inline-block;
         width: 50px !important;
       }

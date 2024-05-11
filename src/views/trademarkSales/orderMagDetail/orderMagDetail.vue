@@ -253,6 +253,9 @@
           background: #fff;
           margin-bottom: 10px;
         }
+        #tmNotaryData{
+          padding-bottom: 14px;
+        }
       }
     }
 

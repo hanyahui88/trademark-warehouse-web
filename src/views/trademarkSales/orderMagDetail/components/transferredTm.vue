@@ -188,18 +188,4 @@
       }
     }
   }
-
-  ::-webkit-scrollbar {
-    width: 2px;
-    height: 5px;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background-color: #ccc;
-    border-radius: 5px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background-color: #fefefe;
-  }
 </style>

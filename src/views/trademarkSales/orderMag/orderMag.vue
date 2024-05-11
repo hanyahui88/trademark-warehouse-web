@@ -29,7 +29,7 @@
             <span class="label">下单时间</span>
             <el-date-picker v-model="consultDate" class="datePicker" type="daterange" :picker-options="pickerOptions"
               size="small" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd"
-              @change="changeCondition('consultDate')">
+              @change="getSaleCustomerPage">
             </el-date-picker>
           </div>
           <div class="prependSelect">
@@ -143,7 +143,8 @@
               <template slot-scope="scope">
                 <span class="towRow">
                   <p>{{ scope.row.address }}</p>
-                  <p style="cursor: pointer;text-decoration: underline;">JY202402201436555</p>
+                  <p style="cursor: pointer;text-decoration: underline;" @click="checkDetail(scope.row)">
+                    JY202402201436555</p>
                 </span>
               </template>
             </el-table-column>
@@ -154,7 +155,9 @@
                   <!-- <div class="uploadFile" @click="uploadFile(scope.row, 1)">上传受让方资料</div> -->
                   <div class="uploadFile" @click="uploadFile(scope.row, 2)">上传公证书</div>
                   <div class="uploadFile" @click="uploadFile(scope.row, 3)">上传申请回执</div>
-                  <div class="uploadFile" style="color: #999;" @click="downLoadFile('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">下载公证材料</div>
+                  <div class="uploadFile" style="color: #999;"
+                    @click="downLoadFile('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
+                    下载公证材料</div>
                 </span>
                 <span v-else>
                 </span>
@@ -228,6 +231,14 @@
       }),
     },
     methods: {
+      checkDetail(row) {
+        this.$router.push({
+          path: '/orderMagDetail',
+          query: {
+            // id: row.id
+          }
+        })
+      },
       handlePaginationChange() {
         this.getSaleCustomerPage()
       },

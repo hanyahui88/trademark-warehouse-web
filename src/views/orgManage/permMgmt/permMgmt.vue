@@ -48,7 +48,7 @@
           </el-table-column>
           <el-table-column prop="operationPermission" label="操作权限">
             <template slot-scope="scope">
-              <div style="display: flex;">
+              <div style="display: flex;overflow: auto;">
                 <div style="padding: 0 10px;" v-for="(item, index) in scope.row.children" :key="index">
                   <el-checkbox v-model="tree" :label="item.idStr" @change="tableClick">
                     <span style=" color: #666666; line-height: 26px;">{{ item.name }}</span>
@@ -568,13 +568,6 @@
                 })
               }
             });
-          } else {
-            if (this.saveData.dataList) {
-              this.saveData.dataList = this.saveData.dataList.filter(elem => {
-                return !(elem.userList.length === 1 && elem.userList[0] == store.state.userInfo
-                  .warehouseLoginInfoOffice.userId);
-              });
-            }
           }
           await updateRoleMenuAndData(this.saveData).then(res => {
             this.getRoleMenuAndData()

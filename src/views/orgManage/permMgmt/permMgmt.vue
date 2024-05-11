@@ -48,7 +48,7 @@
           </el-table-column>
           <el-table-column prop="operationPermission" label="操作权限">
             <template slot-scope="scope">
-              <div style="display: flex;overflow: auto;">
+              <div class="operaPerm">
                 <div style="padding: 0 10px;" v-for="(item, index) in scope.row.children" :key="index">
                   <el-checkbox v-model="tree" :label="item.idStr" @change="tableClick">
                     <span style=" color: #666666; line-height: 26px;">{{ item.name }}</span>
@@ -674,6 +674,27 @@
     padding: 20px;
     box-sizing: border-box;
     background-color: #fff;
+
+
+      .operaPerm {
+        display: flex;
+        overflow: auto;
+      }
+
+      /*滑动条*/
+      .operaPerm::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+
+      .operaPerm::-webkit-scrollbar-track {
+        background-color: #fefefe;
+      }
+
+      .operaPerm::-webkit-scrollbar-thumb {
+        background-color: #EBECED;
+        border-radius: 4px;
+      }
   }
 
 

@@ -79,3 +79,17 @@ export const addSaleApplicant = (params) => {
 export const updateSaleApplicant = (params) => {
   return request.post(prefix + '/saleApplicant/updateSaleApplicant', params);
 };
+
+// 销售客户
+//查询客户列表-分页.
+export const getReceivingAccountPage = (params) => {
+  return request.post(prefix + '/receivingAccount/getReceivingAccountPage', params);
+};
+//新增客户
+export const addReceivingAccount = (params) => {
+  return request.post(prefix + '/receivingAccount/addReceivingAccount', params);
+};
+//修改客户
+export const updateReceivingAccount = (params) => {
+  return request.post(prefix + '/receivingAccount/updateReceivingAccount', params);
+};

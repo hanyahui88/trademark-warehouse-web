@@ -576,15 +576,15 @@
             location.hostname == "apre-wh.quandashi.com")
         ) {
           if (ref.indexOf('qianjianjihua') > -1) {
-            href = "https://apre-client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
+            href = "http://apre-client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
           } else {
-            href = "https://apre-client-v2.quandashi.com/search/searchdetail?id=" + encryptionKey
+            href = "http://apre-client-v2.quandashi.com/search/searchdetail?id=" + encryptionKey
           }
         } else {
           if (ref.indexOf('qianjianjihua') > -1) {
-            href = "https://client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
+            href = "http://client.qianjianjihua.com/search/searchdetail?id=" + encryptionKey
           } else {
-            href = "https://client-v2.quandashi.com/search/searchdetail?id=" + encryptionKey
+            href = "http://client-v2.quandashi.com/search/searchdetail?id=" + encryptionKey
           }
         }
         window.open(href, "_blank",

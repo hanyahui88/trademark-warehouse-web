@@ -1,8 +1,8 @@
 <template>
-  <!-- 商标转让协议 -->
+  <!-- 商标公证信息 -->
   <div id="tmNotaryData">
     <div class="itemTitle">
-      <span class="title">商标转让协议</span>
+      <span class="title">商标公证信息</span>
       <div class="tip tipStyC">
         <img src="@/assets/images/common/warning04.png" alt="" />
         请上传公证书

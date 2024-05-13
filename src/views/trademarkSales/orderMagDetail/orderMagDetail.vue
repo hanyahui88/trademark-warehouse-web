@@ -67,10 +67,11 @@
       </div>
     </div>
     <div class="bottomBox">
-      <!-- <el-button class="cancelOrder" @click="cancelOrder">取消订单</el-button> -->
+      <el-button class="cancelOrder" @click="cancelOrder">取消订单</el-button>
       <el-button class="modifyContractData" @click="modifyContractData">修改合同信息</el-button>
       <el-button class="nextStep" @click="nextStep">下一步</el-button>
     </div>
+    <cancel-order :cancelOrderChange="cancelOrderChange" :cancelOrderId="cancelOrderId"></cancel-order>
   </div>
 </template>
 
@@ -82,6 +83,7 @@
   import transferredTm from './components/transferredTm'
   import buyerSellerInfo from './components/buyerSellerInfo'
   import docsExhibition from './components/docsExhibition'
+  import cancelOrder from './components/cancelOrder.vue'
   export default {
     name: '',
     components: {
@@ -92,10 +94,12 @@
       transferredTm,
       buyerSellerInfo,
       docsExhibition,
+      cancelOrder,
     },
     data() {
       return {
-
+        cancelOrderChange: 0,
+        cancelOrderId: '',
       };
     },
     computed: {},
@@ -104,7 +108,10 @@
     mounted() {},
 
     methods: {
-      cancelOrder() {},
+      cancelOrder(row) {
+        this.cancelOrderChange++
+        this.cancelOrderId = '1111111111111111111'
+      },
       modifyContractData() {},
       nextStep() {},
     },
@@ -246,14 +253,15 @@
         }
       }
 
-      .content{
-        .contentItem{
+      .content {
+        .contentItem {
           box-sizing: border-box;
           padding: 16px 30px 24px;
           background: #fff;
           margin-bottom: 10px;
         }
-        #tmNotaryData{
+
+        #tmNotaryData {
           padding-bottom: 14px;
         }
       }

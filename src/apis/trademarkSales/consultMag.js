@@ -97,3 +97,25 @@ export const updateReceivingAccount = (params) => {
 export const updateAccountStatus = (params) => {
   return request.post(prefix + '/receivingAccount/updateAccountStatus', params);
 };
+
+// 订单管理
+//查询分页订单列表
+export const getOrderPageList = (params) => {
+  return request.post(prefix + '/order/getOrderPageList', params);
+};
+//查询订单详情
+export const getOrderDetail = (params) => {
+  return request.post(prefix + '/order/getOrderDetail', params);
+};
+//取消订单
+export const cancelOrder = (params) => {
+  return request.post(prefix + '/order/cancelOrder', params);
+};
+//入账
+export const verificationOrder = (params) => {
+  return request.post(prefix + '/order/verificationOrder', params);
+};
+//订单上传付款凭证
+export const savePayOrderFile = (params) => {
+  return request.post(prefix + '/order/savePayOrderFile', params);
+};

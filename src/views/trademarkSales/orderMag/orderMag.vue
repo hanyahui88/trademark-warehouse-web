@@ -4,18 +4,19 @@
       style="display: inline-block;box-sizing: border-box;padding: 10px 40px;background-color: #fff;width: 100%;box-shadow: 0 2px 8px -4px rgba(12, 27, 50, 0.1);">
       <div class="top-section">
         <div class="input-wrapper">
-          <el-input size="small" placeholder="请输入商标名/申请号/申请人" v-model="input1" class="vagueIpt mixIpt"
-            @keyup.enter.native="getSaleCustomerPage()">
+          <el-input size="small" :placeholder="iptTypeMap[iptType]" v-model="input1" class="vagueIpt mixIpt"
+            @keyup.enter.native="getOrderPageList()">
             <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
               <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel"
                 :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
             </el-select>
             <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt=""
-              @click="getSaleCustomerPage()" />
+              @click="getOrderPageList()" />
           </el-input>
           <div class="prependSelect">
             <span class="label">订单状态</span>
-            <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getOrderPageList" v-model="orderStatus" placeholder="请选择" size="small"
+              class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="协议签署" value="10"></el-option>
               <el-option label="转让付款" value="20"></el-option>
@@ -29,20 +30,22 @@
             <span class="label">下单时间</span>
             <el-date-picker v-model="consultDate" class="datePicker" type="daterange" :picker-options="pickerOptions"
               size="small" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd"
-              @change="getSaleCustomerPage">
+              @change="getOrderPageList">
             </el-date-picker>
           </div>
           <div class="prependSelect">
             <span class="label">付款状态</span>
-            <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getOrderPageList" v-model="payStatus" placeholder="请选择" size="small"
+              class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="已支付" value="1"></el-option>
-              <el-option label="未支付" value="2"></el-option>
+              <el-option label="未支付" value="0"></el-option>
+              <el-option label="待核款" value="2"></el-option>
             </el-select>
           </div>
           <div class="prependSelect">
             <span class="label">付款形式</span>
-            <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getOrderPageList" v-model="payType" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="全款" value="1"></el-option>
               <el-option label="首尾款" value="2"></el-option>
@@ -58,64 +61,92 @@
           <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="100%" empty-text="暂无信息">
             <el-table-column label="交易商标" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.address }}
+                <div class="scope.row.showNameList">
+                  <ul class="tm-info-cont"
+                    :class="{ 'tm-info-cont-only': scope.row.showNameList && scope.row.showNameList.length > 2 }">
+                    <li v-for="(item, index) in scope.row.showNameList" :key="index" :title="calculateTmInfo(item)">
+                      {{ calculateTmInfo(item) }}
+                    </li>
+                  </ul>
+                  <el-popover v-if="scope.row.showNameList && scope.row.showNameList.length > 2" placement="top-start"
+                    width="100" trigger="hover" class="trade-mark-cont">
+                    <div class="show-more-tm-info">
+                      <ul>
+                        <li v-for="(item, index) in scope.row.showNameList" :key="index" :title="calculateTmInfo(item)">
+                          {{ calculateTmInfo(item) }}
+                        </li>
+                      </ul>
+                    </div>
+                    <div slot="reference" class="show-all-record">
+                      . . .
+                    </div>
+                  </el-popover>
+                </div>
               </template>
             </el-table-column>
             <el-table-column label="交易双方">
               <template slot-scope="scope">
                 <span class="towRow">
-                  <el-tooltip class="item" effect="light" :content="scope.row.address" placement="top-start">
-                    <p>买 - 北京梦知网科技有</p>
+                  <el-tooltip class="item" effect="light" :content="scope.row.buyerName" placement="top-start">
+                    <p v-if="scope.row.buyerName&&scope.row.buyerName.length>0">买 - {{ scope.row.buyerName }}</p>
                   </el-tooltip>
-                  <el-tooltip class="item" effect="light" :content="scope.row.address" placement="top-start">
-                    <p>卖 - {{ scope.row.address }}</p>
+                  <el-tooltip class="item" effect="light" :content="scope.row.sellerName" placement="top-start">
+                    <p v-if="scope.row.sellerName&&scope.row.sellerName.length>0">卖 - {{ scope.row.sellerName }}</p>
                   </el-tooltip>
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="合同编号" width="100" :show-overflow-tooltip="true">
+            <el-table-column label="交易合同" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.address }}
+                <span class="uploadFile" style="color: #1C86FF;" @click="checkDetail(scope.row)"
+                  v-if="scope.row.contractNo&& scope.row.contractNo.length>0">查看</span>
               </template>
             </el-table-column>
             <el-table-column label="交易金额(元)" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <div class="custom-div">{{ scope.row.idNumber }}</div>
+                <div class="custom-div">{{ scope.row.buyerTotal }}</div>
               </template>
             </el-table-column>
             <el-table-column label="付款形式" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <span v-if="scope.row.idNumber % 2 == 1">全款</span>
-                <span v-if="scope.row.idNumber % 2 == 0">首尾款</span>
+                <span v-if="scope.row.payType == 1">全款</span>
+                <span v-if="scope.row.payType == 2">首尾款</span>
               </template>
             </el-table-column>
             <el-table-column label="下单时间" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.address }}
+                {{ scope.row.payTime }}
               </template>
             </el-table-column>
             <el-table-column label="付款状态" width="200" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <span class="towRow paymentStatus">
-                  <span v-if="scope.row.idNumber % 2 == 1">
-                    <span v-if="false">2023-01-01 13:33:55 线下支付</span>
-                    <span v-if="false" class="uploadFile" @click="uploadFile(scope.row, 4)">
+                  <!-- 全款 -->
+                  <span v-if="scope.row.payType == 1">
+                    <span
+                      v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 1">{{ scope.row.items[0]['payTime'] }}
+                      线下支付</span>
+                    <span v-if="scope.row.items[0]['payState'] == 0" class="uploadFile"
+                      @click="uploadFile(scope.row, 4)">
                       <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                     </span>
-                    <span v-if="true" class="reloadFile" @click="uploadFile(scope.row, 5)">
+                    <span v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 0"
+                      class="reloadFile" @click="uploadFile(scope.row, 5)">
                       <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                     </span>
                   </span>
-                  <span v-if="scope.row.idNumber % 2 == 0">
+                  <!-- 首尾款 -->
+                  <span v-if="scope.row.payType == 0">
                     <p>
                       <span style="margin-right: 6px;">首款</span>
-                      <span v-if="true">2024-01-09 15:33:33</span>
-                      <span v-if="false" style="color: #999;">
+                      <span
+                        v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 1">{{ scope.row.items[0]['payTime'] }}</span>
+                      <span v-if="scope.row.items[0]['payState'] == 0" style="color: #999;">
                         无<span class="uploadFile" @click="uploadFile(scope.row, 4)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
                       </span>
-                      <span v-if="false">
+                      <span v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 0">
                         待核款<span class="reloadFile" @click="uploadFile(scope.row, 5)">
                           <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                         </span>
@@ -123,13 +154,14 @@
                     </p>
                     <p>
                       <span style="margin-right: 6px;">尾款</span>
-                      <span v-if="false">2024-01-10 15:33:33</span>
-                      <span v-if="true" style="color: #999;">
+                      <span
+                        v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 1">{{ scope.row.items[0]['payTime'] }}</span>
+                      <span v-if="scope.row.items[0]['payState'] == 0" style="color: #999;">
                         无<span class="uploadFile" @click="uploadFile(scope.row, 4)" v-if="true">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
                       </span>
-                      <span v-if="false">
+                      <span v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 0">
                         待核款<span class="reloadFile" @click="uploadFile(scope.row, 5)">
                           <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                         </span>
@@ -142,9 +174,8 @@
             <el-table-column label="订单状态">
               <template slot-scope="scope">
                 <span class="towRow">
-                  <p>{{ scope.row.address }}</p>
-                  <p style="cursor: pointer;text-decoration: underline;" @click="checkDetail(scope.row)">
-                    JY202402201436555</p>
+                  <p>{{ scope.row.flow2StateName }}</p>
+                  <p style="color: #999;">{{ scope.row.orderNo }}</p>
                 </span>
               </template>
             </el-table-column>
@@ -152,12 +183,15 @@
               v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')" align="center">
               <template slot-scope="scope">
                 <span v-if="true">
-                  <!-- <div class="uploadFile" @click="uploadFile(scope.row, 1)">上传受让方资料</div> -->
+                  <!-- <div class="uploadFile" @click="uploadFile(scope.row, 1)">上传受让方资料</div>
                   <div class="uploadFile" @click="uploadFile(scope.row, 2)">上传公证书</div>
                   <div class="uploadFile" @click="uploadFile(scope.row, 3)">上传申请回执</div>
                   <div class="uploadFile" style="color: #999;"
                     @click="downLoadFile('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
-                    下载公证材料</div>
+                    下载公证材料</div> -->
+                  <div class="uploadFile" @click="uploadFile(scope.row, 1)">详情</div>
+                  <div class="uploadFile" style="color: #999;" @click="uploadFile(scope.row, 1)">取消订单</div>
+
                 </span>
                 <span v-else>
                 </span>
@@ -183,7 +217,7 @@
   import uploadOrderfile from './uploadOrderFile.vue'
   import base from '@/utils/js/base';
   import {
-    getSaleCustomerPage
+    getOrderPageList
   } from '@/apis/trademarkSales/consultMag';
   import {
     mapState
@@ -192,20 +226,28 @@
     data() {
       return {
         iptType: '1',
+        iptTypeMap: {
+          1: '请输入商标名/申请号/申请人',
+          2: '请输入订单编号',
+          3: '请输入买方名称',
+        },
         iptTypeOptions: [{
           dictValue: '1',
-          dictLabel: '交易商标'
+          dictLabel: '交易商标',
         }, {
           dictValue: '2',
-          dictLabel: '订单编号'
+          dictLabel: '订单编号',
         }, {
           dictValue: '3',
-          dictLabel: '买方'
+          dictLabel: '买方',
         }],
         input1: '',
         nature: "",
         pickerOptions: '',
         consultDate: '',
+        orderStatus: '',
+        payStatus: '',
+        payType: '',
         uploadOrderfileShow: false,
         tableData: [],
         dialogTitle: '',
@@ -219,7 +261,7 @@
       };
     },
     mounted() {
-      this.getSaleCustomerPage()
+      this.getOrderPageList()
     },
     components: {
       GPagination,
@@ -240,22 +282,36 @@
         })
       },
       handlePaginationChange() {
-        this.getSaleCustomerPage()
+        this.getOrderPageList()
       },
-      async getSaleCustomerPage() {
+      async getOrderPageList() {
         this.homeLoading = true
-        await getSaleCustomerPage({
+        let params = {
           pageNo: this.labelPagination.pageNo,
           pageSize: this.labelPagination.pageSize,
-          type: this.nature,
-          variable: this.input1,
-        }).then(res => {
+          orderStatus: this.orderStatus,
+          payStatus: this.payStatus,
+          payType: this.payType
+        }
+        if (this.iptType == 1) {
+          params['vague'] = this.input1
+        } else if (this.iptType == 2) {
+          params['orderNo'] = this.input1
+        } else if (this.iptType == 3) {
+          params['buyer'] = this.input1
+        }
+        params['createStartDate'] = this.consultDate[0]
+        params['createEndDate'] = this.consultDate[1]
+        await getOrderPageList(params).then(res => {
           this.homeLoading = false
           if (res.success) {
             this.tableData = res.data.records;
             this.labelPagination.total = res.data.total
           }
         })
+      },
+      calculateTmInfo(ele) {
+        return ele.name + '-' + ele.intCls + '类';
       },
       uploadFile(row, key) {
         this.uploadType = key
@@ -275,7 +331,7 @@
       closeDialog() {
         this.uploadOrderfileShow = false;
         setTimeout(() => {
-          this.getSaleCustomerPage()
+          this.getOrderPageList()
         }, 500);
       },
       downLoadFile(url) {
@@ -553,11 +609,11 @@
         }
 
         .uploadFile {
-          display: inline-block;
+          display: block;
           font-size: 12px;
           color: #FF7200;
-          line-height: 16px;
-          text-align: left;
+          line-height: 22px;
+          text-align: center;
           font-style: normal;
           text-decoration-line: underline;
           cursor: pointer;
@@ -565,6 +621,28 @@
 
         .el-table th.el-table__cell {
           background-color: #fff !important;
+        }
+
+        .tm-info-cont {
+          max-width: 300px;
+          @include no-wrap;
+          color: #666666;
+          line-height: 20px;
+
+          li {
+            @include no-wrap;
+            color: #666;
+            line-height: 30px;
+          }
+        }
+
+        .tm-info-cont-only {
+          height: 60px;
+        }
+
+        .show-all-record {
+          cursor: pointer;
+          text-decoration: none;
         }
       }
 
@@ -672,5 +750,41 @@
 
   ::v-deep .uploadOrderfile .el-dialog__body {
     padding: 0;
+  }
+
+  .show-more-tm-info {
+    display: inline-block;
+    color: #999;
+    cursor: pointer;
+    min-width: 145px;
+
+    ul {
+      max-width: 300px;
+      max-height: 300px;
+      overflow-y: scroll;
+      color: #666666;
+      line-height: 20px;
+      padding: 10px 20px;
+
+      &::-webkit-scrollbar {
+        width: 4px;
+        height: 10px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background-color: $color-background;
+        border-radius: 5px;
+      }
+
+      &::-webkit-scrollbar-track {
+        background-color: #fefefe;
+      }
+
+      li {
+        @include no-wrap;
+        color: #666;
+        line-height: 30px;
+      }
+    }
   }
 </style>

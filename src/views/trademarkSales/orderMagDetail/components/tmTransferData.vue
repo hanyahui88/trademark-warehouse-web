@@ -12,7 +12,8 @@
         <img src="@/assets/images/common/warning04.png" alt="" />
         请上传《商标转让申请受理通知书》
         <span class="tipStyA">上传文件 2M 以内，支持PNG、JPG、PDF格式</span>
-        <span class="tipStyB" style="text-decoration: underline;margin-left: 10px;cursor: pointer;">查看示例</span>
+        <span class="tipStyB" style="text-decoration: underline;margin-left: 10px;cursor: pointer;"
+          @click="watchZrslmb">查看示例</span>
       </div>
       <div class="tip tipStyC" style="margin-left: 10px;" v-if="false">
         《商标转让申请受理通知书》
@@ -223,6 +224,9 @@
           this.imgKey++
         }
         this.$refs[item][0].clearFiles();
+      },
+      watchZrslmb() {
+        window.open('https://files.quandashi.com/moban/2024/05/13/5a13e430-d46e-4f43-84b4-8bca6b3f2a24/zrslmb.png');
       },
     },
   }

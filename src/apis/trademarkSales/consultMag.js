@@ -97,6 +97,10 @@ export const updateReceivingAccount = (params) => {
 export const updateAccountStatus = (params) => {
   return request.post(prefix + '/receivingAccount/updateAccountStatus', params);
 };
+//修改当前余额
+export const updateAccountBalance = (params) => {
+  return request.post(prefix + '/receivingAccount/updateAccountBalance', params);
+};
 
 // 订单管理
 //查询分页订单列表

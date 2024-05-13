@@ -243,7 +243,7 @@
         pickerOptions: '',
         consultDate: '',
         orderStatus: '',
-        payStatus: '',
+        payStatus: '2',
         payType: '',
         verificationOrderNo:'',
         confirmReceiptFlag: false,

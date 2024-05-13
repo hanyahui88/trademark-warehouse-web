@@ -12,7 +12,7 @@
       </div>
       <div class="section" v-if="accountType == '1'">
         <div class="section-title">企业信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="140px">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="企业名称：" prop="name">
@@ -27,7 +27,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="税号：" prop="idNumber">
+              <el-form-item label="统一社会信用代码：" prop="idNumber">
                 <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的企业税号" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
@@ -194,6 +194,11 @@
             message: '请输入地址',
             trigger: 'blur'
           }],
+          idNumber: [{
+          required: true,
+          message: '请输入统一社会信用代码/身份证号',
+          trigger: 'blur'
+        }],
           contactName: [{
             required: true,
             message: '请输入联系人',

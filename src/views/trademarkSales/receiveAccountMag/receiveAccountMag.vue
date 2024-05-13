@@ -9,7 +9,8 @@
           </el-input>
           <div class="prependSelect">
             <span class="label">性质</span>
-            <el-select @change="getReceivingAccountPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getReceivingAccountPage" v-model="nature" placeholder="请选择" size="small"
+              class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="企业" value="1"></el-option>
               <el-option label="个人" value="2"></el-option>
@@ -17,7 +18,8 @@
           </div>
           <div class="prependSelect">
             <span class="label">状态</span>
-            <el-select @change="getReceivingAccountPage" v-model="status" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getReceivingAccountPage" v-model="status" placeholder="请选择" size="small"
+              class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="启用" value="1"></el-option>
               <el-option label="禁用" value="2"></el-option>
@@ -59,7 +61,7 @@
                     {{ scope.row.balance }}
                   </span>
                 </el-tooltip>
-                <span class="balance" @click="modifyBalanceShow = true"></span>
+                <span class="balance" @click="modifyBalance(scope.row)"></span>
               </template>
             </el-table-column>
             <el-table-column label="地址">
@@ -71,7 +73,7 @@
                 </el-tooltip>
               </template>
             </el-table-column>
-            <el-table-column label="税号" width="220" :show-overflow-tooltip="true">
+            <el-table-column label="统一社会信用代码" width="220" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="custom-div">{{ scope.row.idNumber }}</div>
               </template>
@@ -110,7 +112,8 @@
             </el-table-column>
             <el-table-column label="适用部门">
               <template slot-scope="scope">
-                <el-tooltip class="item" effect="light" :content="scope.row.applicableDepartments" placement="top-start">
+                <el-tooltip class="item" effect="light" :content="scope.row.applicableDepartments"
+                  placement="top-start">
                   <span class="towRow">
                     {{ scope.row.applicableDepartments }}
                   </span>
@@ -156,7 +159,7 @@
       </el-form>
       <span class="dialog-footer">
         <el-button @click="modifyBalanceShow = false">取 消</el-button>
-        <el-button type="primary" @click="modifyBalanceShow = false">确 定</el-button>
+        <el-button type="primary" @click="updateAccountBalance">确 定</el-button>
       </span>
     </el-dialog>
     <!-- 禁用收款账号 -->
@@ -182,7 +185,8 @@
   import receiveaccountWindow from './receiveAccountWindow.vue';
   import {
     getReceivingAccountPage,
-    updateAccountStatus
+    updateAccountStatus,
+    updateAccountBalance
   } from '@/apis/trademarkSales/consultMag';
   import {
     mapState
@@ -207,6 +211,7 @@
           total: 0
         },
         balance: {
+          id:'',
           num: ''
         },
         homeLoading: true,
@@ -317,6 +322,22 @@
           }
         })
       },
+      modifyBalance(row) {
+        this.balance.id = row.idStr
+        this.modifyBalanceShow = true
+      },
+      async updateAccountBalance() {
+        await updateAccountBalance({
+          idStr: this.balance.id,
+          Balance: this.balance.num
+        }).then(res => {
+          if (res.success) {
+            this.modifyBalanceShow = false
+            this.getReceivingAccountPage()
+            this.$message.success('提交成功');
+          }
+        })
+      }
     }
   };
 </script>

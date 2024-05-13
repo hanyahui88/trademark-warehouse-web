@@ -94,7 +94,7 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column label="合同附件" min-width="10%" >
+            <el-table-column label="合同附件" min-width="14%" >
               <template slot-scope="scope">
                 <div v-if="scope.row.attachmentList.length > 0" class="attActBox">
                   <span class="actBox" @click="viewFile(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-ck.png" alt="" /> 查看</span>
@@ -147,6 +147,21 @@
       </div>
     </el-dialog>
 
+    <!-- 删除 -->
+    <el-dialog :visible.sync="delDiaVisible" width="380px" center :show-close="false" top="25vh" :close-on-click-modal="false" class="confirmDialog">
+      <div class="content-wrapper">
+        <img src="@/assets/images/common/warning.png" alt="" />
+        <div>
+          <div class="title">操作提醒</div>
+          <div class="text">此操作将删除当前合同，删除后不可恢复，确认删除？</div>
+        </div>
+      </div>
+      <div class="btn-wrapper">
+        <div class="btn cancel" @click="delDiaVisible = false">取 消</div>
+        <div class="btn" @click="confirmDel()">确 认</div>
+      </div>
+    </el-dialog>
+
     <contract-upload-dia :show-visible="showContractUploadDia" :current-info="currentInfo" @closeDialog="closeDialog" @updateSuccess="refreshContractList"></contract-upload-dia>
   </div>
 </template>
@@ -180,6 +195,8 @@ export default {
 
       currentInfo: null,
       showContractUploadDia: false,
+
+      delDiaVisible: false,
     };
   },
   mounted() {
@@ -246,13 +263,32 @@ export default {
       window.open(fileUrl, "_blank");
     },
     handleContract(type,row){
-
+      if(type == 'edit'){
+        this.$router.push({
+          path: '/contractGenerate',
+          query: {
+            contractNo: row.contractNo || '123465789',
+            type: 'edit'
+          }
+        })
+      } else if(type == 'del'){
+        this.currentInfo = row;
+        this.delDiaVisible = true;
+      } else if(type=='audit'){
+        // TODO
+      }
+    },
+    confirmDel(){
+      // TODO
+      this.closeDialog();
     },
     refreshContractList(){
       this.homePagination.pageNo = 1;
       this.getContractListData();
     },
     closeDialog(){
+      this.currentInfo = null;
+      this.delDiaVisible = false;
       this.showContractUploadDia = false;
     },
   }
@@ -672,6 +708,7 @@ export default {
       }
     }
   }
+  
 
   // tooltip黑箭头
   .el-tooltip__popper .popper__arrow {
@@ -697,6 +734,101 @@ export default {
   ::v-deep .contractWindow .el-dialog__body,
   ::v-deep .imgShowDialog .el-dialog__body {
     padding: 0;
+  }
+
+  .confirmDialog {
+    ::v-deep .el-dialog__header {
+      padding: 0;
+      height: 0;
+    }
+
+    ::v-deep .el-dialog__body {
+      padding: 40px 20px 20px !important;
+    }
+
+    .content-wrapper {
+      display: flex;
+      height: calc(100% - 32px);
+      .el-dialog__header {
+        padding: 0;
+        height: 16px;
+        box-shadow: none;
+      }
+
+      .btn:nth-of-type(2) {
+        background: #FF6655;
+      }
+
+      .btn:nth-of-type(2):hover {
+        opacity: 0.8;
+      }
+
+      img {
+        width: 20px;
+        height: 20px;
+        margin-right: 12px;
+      }
+
+      .title {
+        font-size: 14px;
+        font-family: MicrosoftYaHei, MicrosoftYaHei;
+        font-weight: 600;
+        color: #222222;
+        margin-bottom: 8px;
+      }
+
+      .text {
+        font-size: 12px;
+        font-family: MicrosoftYaHei, MicrosoftYaHei;
+        font-weight: 400;
+        color: #666666;
+        line-height: 18px;
+      }
+
+      .warning {
+        color: #ff7200;
+        font-weight: bold;
+      }
+    }
+    .btn-wrapper {
+      margin-top: 21px;
+      display: flex;
+      justify-content: flex-end;
+
+      .btn {
+        width: 80px;
+        height: 32px;
+        line-height: 30px;
+        text-align: center;
+        background: #ff7200;
+        border-radius: 2px;
+        color: #ffffff;
+        font-size: 14px;
+        cursor: pointer;
+
+        &:hover {
+          background: rgba(255, 114, 0, 0.8);
+        }
+
+        &:last-child {
+          margin-left: 24px;
+        }
+
+      }
+
+      .cancel {
+        background: #ffffff;
+        border: 1px solid #cccccc;
+        color: #666666;
+
+        &:hover {
+          border: 1px solid #ffdcc0;
+          background: #fff7f1;
+          color: #ff7200;
+        }
+      }
+    }
+
   }
 </style>
 

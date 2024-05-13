@@ -12,3 +12,28 @@ export const createContract = (params) => {
 export const queryContractInfo = (params) => {
   return request.post(prefix + '/contract/queryContractInfo', params);
 };
+// 查询合同详情
+export const updatePayInfo = (params) => {
+  return request.post(prefix + '/contract/updatePayInfo', params);
+};
+// 查询历史搜索记录
+export const getHistoricalSearch = params => {
+  return request.post(prefix + '/client/getHistoricalSearch', params)
+}
+
+// 保存搜索记录
+export const saveHistoricalSearch = params => {
+  return request.post(prefix + '/client/saveHistoricalSearch', params)
+}
+//查询客户列表-分页
+export const getSaleCustomerPage = (params) => {
+  return request.post(prefix + '/saleCustomer/getSaleCustomerPage', params);
+};
+//查询客户列表-分页
+export const downMaterialZip = (params) => {
+  return request.post(prefix + '/attachment/downMaterial', params);
+};
+// 发送材料到邮箱
+export const sendFileMail = params => {
+  return request.post(prefix + '/attachment/sendFileMail',params);
+}

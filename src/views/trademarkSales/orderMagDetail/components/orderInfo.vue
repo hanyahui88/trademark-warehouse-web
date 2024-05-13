@@ -11,6 +11,7 @@
         <span>188****0907</span>
         <span>2023-09-09 15:34:56</span>
         <span>JY2020073019231010304X</span>
+        <span>取消订单</span>
       </div>
     </div>
     <div class="content">

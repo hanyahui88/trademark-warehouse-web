@@ -35,8 +35,7 @@
           </div>
           <div class="prependSelect">
             <span class="label">付款状态</span>
-            <el-select @change="getOrderPageList" v-model="payStatus" placeholder="请选择" size="small"
-              class="selectWra">
+            <el-select @change="getOrderPageList" v-model="payStatus" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="已支付" value="1"></el-option>
               <el-option label="未支付" value="0"></el-option>
@@ -189,9 +188,9 @@
                   <div class="uploadFile" style="color: #999;"
                     @click="downLoadFile('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
                     下载公证材料</div> -->
-                  <div class="uploadFile" @click="uploadFile(scope.row, 1)">详情</div>
-                  <div class="uploadFile" style="color: #999;" @click="uploadFile(scope.row, 1)">取消订单</div>
-
+                  <div class="uploadFile" @click="checkDetail(scope.row)">详情</div>
+                  <div class="uploadFile" style="color: #999;margin-top: 8px;" @click="cancelOrder(scope.row)">取消订单
+                  </div>
                 </span>
                 <span v-else>
                 </span>
@@ -348,6 +347,15 @@
             document.body.removeChild(link); // 下载完成后移除a标签
           })
           .catch(error => console.error(error));
+      },
+      async cancelOrder(row) {
+        await cancelOrder({
+          orderNo: row.orderNo
+        }).then(res => {
+          if (res.success) {
+            this.$message.success('取消成功');
+          }
+        })
       },
     }
   };
@@ -612,7 +620,7 @@
           display: block;
           font-size: 12px;
           color: #FF7200;
-          line-height: 22px;
+          line-height: 16px;
           text-align: center;
           font-style: normal;
           text-decoration-line: underline;

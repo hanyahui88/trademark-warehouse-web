@@ -3,13 +3,13 @@
     <div style="display: inline-block;box-sizing: border-box;padding: 10px 50px;background-color: #fff;width: 100%;">
       <div class="top-section">
         <div class="input-wrapper">
-          <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="公司名称/地址/联系人/费率等信息查询"
+          <el-input @change="getReceivingAccountPage" class="name" size="small" placeholder="公司名称/地址/联系人/费率等信息查询"
             v-model="input1">
-            <i slot="suffix" class="search" @click="getSaleCustomerPage"></i>
+            <i slot="suffix" class="search" @click="getReceivingAccountPage"></i>
           </el-input>
           <div class="prependSelect">
             <span class="label">性质</span>
-            <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getReceivingAccountPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="企业" value="1"></el-option>
               <el-option label="个人" value="2"></el-option>
@@ -17,7 +17,7 @@
           </div>
           <div class="prependSelect">
             <span class="label">状态</span>
-            <el-select @change="getSaleCustomerPage" v-model="status" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getReceivingAccountPage" v-model="status" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="启用" value="1"></el-option>
               <el-option label="禁用" value="2"></el-option>
@@ -181,7 +181,7 @@
   import base from '@/utils/js/base';
   import receiveaccountWindow from './receiveAccountWindow.vue';
   import {
-    getSaleCustomerPage,
+    getReceivingAccountPage,
     updateAccountStatus
   } from '@/apis/trademarkSales/consultMag';
   import {
@@ -213,7 +213,7 @@
       };
     },
     mounted() {
-      this.getSaleCustomerPage()
+      this.getReceivingAccountPage()
     },
     components: {
       GPagination,
@@ -226,11 +226,11 @@
     },
     methods: {
       handlePaginationChange() {
-        this.getSaleCustomerPage()
+        this.getReceivingAccountPage()
       },
-      async getSaleCustomerPage() {
+      async getReceivingAccountPage() {
         this.homeLoading = true
-        await getSaleCustomerPage({
+        await getReceivingAccountPage({
           pageNo: this.labelPagination.pageNo,
           pageSize: this.labelPagination.pageSize,
           type: this.nature,
@@ -256,7 +256,7 @@
       closeDialog() {
         this.receiveAccountWindowShow = false;
         setTimeout(() => {
-          this.getSaleCustomerPage()
+          this.getReceivingAccountPage()
         }, 500);
       },
       changeAble(row, flag) {
@@ -307,7 +307,7 @@
           status: this.changeAbleFlag
         }).then(res => {
           if (res.success) {
-            this.getSaleCustomerPage()
+            this.getReceivingAccountPage()
             if (this.changeAbleFlag == 1) {
               this.$message.success('启用账号成功');
             } else {

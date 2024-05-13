@@ -18,10 +18,11 @@
             <div class="contentInfo" v-for="(brandItem, index) in item.brandArr" :key="index">
               <div class="brandType">
                 {{ brandItem.brandType }}
-                <div class="brandStatus">
-                  (已注册-<div class="orderId">{{ brandItem.brandStatus }}</div>)</div>
               </div>
-              <div class="price">{{ brandItem.price }}</div>
+              <div class="brandStatus">
+                已注册-<div class="orderId">{{ brandItem.brandStatus }}</div>
+              </div>
+              <!-- <div class="price">{{ brandItem.price }}</div> -->
             </div>
           </div>
         </div>
@@ -167,16 +168,15 @@
             color: #333333;
             line-height: 20px;
             display: flex;
-            width: 200px;
+            width: 120px;
+          }
 
-            .brandStatus {
-              font-size: 12px;
-              color: #666666;
-              margin-left: 10px;
+          .brandStatus {
+            font-size: 12px;
+            color: #666666;
 
-              .orderId {
-                display: inline-block;
-              }
+            .orderId {
+              display: inline-block;
             }
           }
 

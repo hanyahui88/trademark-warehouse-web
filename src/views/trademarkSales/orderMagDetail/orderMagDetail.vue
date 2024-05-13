@@ -67,7 +67,7 @@
       </div>
     </div>
     <div class="bottomBox">
-      <el-button class="cancelOrder" @click="cancelOrder">取消订单</el-button>
+      <!-- <el-button class="cancelOrder" @click="cancelOrder">取消订单</el-button> -->
       <el-button class="modifyContractData" @click="modifyContractData">修改合同信息</el-button>
       <el-button class="nextStep" @click="nextStep">下一步</el-button>
     </div>

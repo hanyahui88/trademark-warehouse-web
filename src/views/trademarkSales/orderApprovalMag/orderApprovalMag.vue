@@ -5,17 +5,17 @@
       <div class="top-section">
         <div class="input-wrapper">
           <el-input size="small" :placeholder="iptTypeMap[iptType]" v-model="input1" class="vagueIpt mixIpt"
-            @keyup.enter.native="getOrderPageList()">
+            @keyup.enter.native="getSaleCustomerPage()">
             <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
               <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel"
                 :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
             </el-select>
             <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt=""
-              @click="getOrderPageList()" />
+              @click="getSaleCustomerPage()" />
           </el-input>
           <div class="prependSelect">
             <span class="label">订单状态</span>
-            <el-select @change="getOrderPageList" v-model="orderStatus" placeholder="请选择" size="small"
+            <el-select @change="getSaleCustomerPage" v-model="orderStatus" placeholder="请选择" size="small"
               class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="协议签署" value="10"></el-option>
@@ -30,12 +30,12 @@
             <span class="label">下单时间</span>
             <el-date-picker v-model="consultDate" class="datePicker" type="daterange" :picker-options="pickerOptions"
               size="small" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd"
-              @change="getOrderPageList">
+              @change="getSaleCustomerPage">
             </el-date-picker>
           </div>
           <div class="prependSelect">
             <span class="label">付款状态</span>
-            <el-select @change="getOrderPageList" v-model="payStatus" placeholder="请选择" size="small"
+            <el-select @change="getSaleCustomerPage" v-model="payStatus" placeholder="请选择" size="small"
               class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="已支付" value="1"></el-option>
@@ -45,7 +45,7 @@
           </div>
           <div class="prependSelect">
             <span class="label">付款形式</span>
-            <el-select @change="getOrderPageList" v-model="payType" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getSaleCustomerPage" v-model="payType" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="全款" value="1"></el-option>
               <el-option label="首尾款" value="2"></el-option>
@@ -175,7 +175,7 @@
               v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')" align="center">
               <template slot-scope="scope">
                 <span class="recorded" @click="recorded(scope.row)">核款</span>
-                <div class="uploadFile" @click="uploadFile(scope.row, 1)">详情</div>
+                <div class="uploadFile" style="margin-top: 8px;" @click="checkDetail(scope.row)">详情</div>
               </template>
             </el-table-column>
           </el-table>
@@ -213,7 +213,8 @@
   import GPagination from '@/components/g-pagination';
   import base from '@/utils/js/base';
   import {
-    getOrderPageList
+    getSaleCustomerPage,
+    verificationOrder
   } from '@/apis/trademarkSales/consultMag';
   import {
     mapState
@@ -244,6 +245,7 @@
         orderStatus: '',
         payStatus: '',
         payType: '',
+        verificationOrderNo:'',
         confirmReceiptFlag: false,
         tableData: [],
         dialogTitle: '',
@@ -259,7 +261,7 @@
       };
     },
     mounted() {
-      this.getOrderPageList()
+      this.getSaleCustomerPage()
     },
     components: {
       GPagination,
@@ -271,9 +273,13 @@
     },
     methods: {
       handlePaginationChange() {
-        this.getOrderPageList()
+        this.getSaleCustomerPage()
       },
-      async getOrderPageList() {
+      recorded (row) {
+        this.verificationOrderNo = row.orderNo
+        this.confirmReceiptFlag = true
+      },
+      async getSaleCustomerPage() {
         this.homeLoading = true
         let params = {
           pageNo: this.labelPagination.pageNo,
@@ -291,7 +297,7 @@
         }
         params['createStartDate'] = this.consultDate[0]
         params['createEndDate'] = this.consultDate[1]
-        await getOrderPageList(params).then(res => {
+        await getSaleCustomerPage(params).then(res => {
           this.homeLoading = false
           if (res.success) {
             this.tableData = res.data.records;
@@ -302,7 +308,15 @@
       calculateTmInfo(ele) {
         return ele.name + '-' + ele.intCls + '类';
       },
-      confirmReceipt() {},
+      async confirmReceipt() {
+        await verificationOrder({
+          orderNo: thiis.verificationOrderNo
+        }).then(res => {
+          if (res.success) {
+            this.$message.success('核款成功');
+          }
+        })
+      },
       checkDetail(row) {
         this.$router.push({
           path: '/orderMagDetail',
@@ -594,7 +608,7 @@
           display: block;
           font-size: 12px;
           color: #666;
-          line-height: 22px;
+          line-height: 16px;
           text-align: center;
           font-style: normal;
           text-decoration-line: underline;

@@ -64,6 +64,14 @@
     mapState
   } from 'vuex';
   export default {
+    props: {
+      detailInfo: {
+        type: Object,
+        default: () => {
+          return {}
+        }
+      }
+    },
     name: '',
     components: {},
     data() {

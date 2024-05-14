@@ -51,6 +51,14 @@
     mapState
   } from 'vuex';
   export default {
+    props: {
+      detailInfo: {
+        type: Object,
+        default: () => {
+          return {}
+        }
+      }
+    },
     name: '',
     components: {},
     data() {
@@ -134,7 +142,7 @@
         }
       },
       // 重新上传
-      againUpload (name) {
+      againUpload(name) {
         this.isUpload = true
         let self = this;
         self.$refs[name][0].$children[0].$refs.input.click();

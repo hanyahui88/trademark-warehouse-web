@@ -1,47 +1,58 @@
 <template>
   <!-- 买卖方信息 -->
   <div id="buyerSellerInfo">
-    <div class="BSItem">
+    <div class="BSItem" v-if="detailInfo.seller">
       <div class="itemTitle">
         买方
-        <div class="titleType">个人</div>
+        <div class="titleType" :class="detailInfo.seller.ownerType == 0?'titleTypeA':'titleTypeB'">
+          {{detailInfo.seller.ownerType == 0?'个人':'公司'}}
+        </div>
       </div>
       <div class="itemInfo">
-        <div class="infoTitle">
-          王大宝 - 432101196809101092
+        <div class="infoTitle" v-if="detailInfo.seller.ownerType == 0">
+          {{ detailInfo.seller.name }} - {{ detailInfo.seller.idCard }}
+        </div>
+        <div class="infoTitle" v-if="detailInfo.seller.ownerType == 1">
+          {{ detailInfo.seller.name }}
         </div>
         <div class="infoTel">
-          13399393040 - 王大宝
+          {{detailInfo.seller.contactTel}} - {{detailInfo.seller.contactName}}
         </div>
         <div class="address">
-          福建省邵武市解放西路382号
+          {{detailInfo.seller.address}}
         </div>
       </div>
     </div>
-    <div class="BSItem">
+    <div class="BSItem" v-if="detailInfo.buyer">
       <div class="itemTitle">
         卖方
-        <div class="titleType">企业</div>
+        <div class="titleType" :class="detailInfo.buyer.ownerType == 0?'titleTypeA':'titleTypeB'">
+          {{detailInfo.buyer.ownerType == 0?'个人':'公司'}}
+        </div>
       </div>
       <div class="itemInfo">
-        <div class="infoTitle">
-          天津权大师科技有限公司
+        <div class="infoTitle" v-if="detailInfo.seller.ownerType == 0">
+          {{ detailInfo.seller.name }} - {{ detailInfo.seller.idCard }}
+        </div>
+        <div class="infoTitle" v-if="detailInfo.seller.ownerType == 1">
+          {{ detailInfo.seller.name }}
         </div>
         <div class="infoTel">
-          13899831102 - 王明
+          {{detailInfo.buyer.contactTel}} - {{detailInfo.buyer.contactName}}
         </div>
         <div class="address">
-          广东省潮州市潮安区东凤镇东四村府长虹路中段雅嘉工广东省潮州市潮安区东凤镇东四村府长虹路中段雅嘉工
+          {{detailInfo.seller.address}}
         </div>
       </div>
     </div>
-    <div class="BSItem">
+    <div class="BSItem"
+      v-if="detailInfo.payOrder && detailInfo.payOrder.receiveName && detailInfo.payOrder.receiveName.length > 0">
       <div class="itemTitle">
         收款主体
       </div>
       <div class="itemInfo">
         <div class="infoTitle">
-          天津权大师科技有限公司
+          {{detailInfo.payOrder.receiveName[0] }}
         </div>
       </div>
     </div>
@@ -50,6 +61,14 @@
 
 <script>
   export default {
+    props: {
+      detailInfo: {
+        type: Object,
+        default: () => {
+          return {}
+        }
+      }
+    },
     name: '',
     components: {},
     data() {
@@ -72,11 +91,12 @@
   #buyerSellerInfo {
     display: flex;
     flex-direction: row;
-    justify-content: space-between;
+    justify-content: flex-start;
 
     .BSItem {
       display: inline-block;
       width: 32%;
+      margin-right: 14px;
 
       .itemTitle {
         font-weight: bold;
@@ -130,12 +150,12 @@
       }
     }
 
-    .BSItem:nth-of-type(1) .itemTitle .titleType {
+    .titleTypeA {
       color: #FF9900;
       background: rgba(255, 153, 0, 0.1);
     }
 
-    .BSItem:nth-of-type(2) .itemTitle .titleType {
+    .titleTypeB {
       color: #1C86FF;
       background: rgba(0, 153, 255, 0.1);
     }

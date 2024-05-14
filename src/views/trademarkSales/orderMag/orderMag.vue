@@ -99,12 +99,12 @@
             <el-table-column label="交易合同" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <span class="uploadFile" style="color: #1C86FF;" @click="checkDetail(scope.row)"
-                  v-if="scope.row.contractNo&& scope.row.contractNo.length>0">查看</span>
+                  >查看</span>
               </template>
             </el-table-column>
             <el-table-column label="交易金额(元)" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <div class="custom-div">{{ scope.row.buyerTotal }}</div>
+                <div class="custom-div">{{ scope.row.buyerTotal?scope.row.buyerTotal/100:'--' }}</div>
               </template>
             </el-table-column>
             <el-table-column label="付款形式" width="100" :show-overflow-tooltip="true">
@@ -284,7 +284,7 @@
         this.$router.push({
           path: '/orderMagDetail',
           query: {
-            // id: row.id
+            orderNo: row.orderNo
           }
         })
       },

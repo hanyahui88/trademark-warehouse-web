@@ -104,7 +104,7 @@
             </el-table-column>
             <el-table-column label="交易金额(元)" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <div class="custom-div">{{ scope.row.buyerTotal }}</div>
+                <div class="custom-div">{{ scope.row.buyerTotal ? scope.row.buyerTotal / 100 : '--' }}</div>
               </template>
             </el-table-column>
             <el-table-column label="付款形式" width="100" :show-overflow-tooltip="true">
@@ -380,11 +380,12 @@
       },
       cancelOrder() {
         if (this.Approp == '1') {
+          this.ruleForm.desc = ''
           cancelOrder({
             orderNo: this.cancelOrderId
           }).then(res => {
             if (res.success) {
-              this.$message.success('取消成功');
+              this.$message.success('提交成功');
             }
           })
         } else if (this.Approp == '2') {
@@ -394,7 +395,7 @@
                 orderNo: this.cancelOrderId
               }).then(res => {
                 if (res.success) {
-                  this.$message.success('取消成功');
+                  this.$message.success('提交成功');
                 }
               })
             }

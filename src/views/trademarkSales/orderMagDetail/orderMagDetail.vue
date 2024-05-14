@@ -1,74 +1,75 @@
 <template>
-  <div id="orderMagDetail">
+  <div id="orderMagDetail" v-loading="loading" v-if="detailInfo.order">
     <div class="steps">
-      <span class="stepsItem active">
+      <span class="stepsItem" :class="stepsNo<1?'':'active'">
         <span class="numIcon">1</span>
         <span class="steppsText">协议签署</span>
       </span>
       <span class="dashed"></span>
-      <span class="stepsItem">
+      <span class="stepsItem" :class="stepsNo<2?'':'active'">
         <span class="numIcon">2</span>
         <span class="steppsText">转让付款</span>
       </span>
       <span class="dashed"></span>
-      <span class="stepsItem">
+      <span class="stepsItem" :class="stepsNo<3?'':'active'">
         <span class="numIcon">3</span>
         <span class="steppsText">公证办理</span>
       </span>
       <span class="dashed"></span>
-      <span class="stepsItem">
+      <span class="stepsItem" :class="stepsNo<4?'':'active'">
         <span class="numIcon">4</span>
         <span class="steppsText">转让交官</span>
       </span>
       <span class="dashed"></span>
-      <span class="stepsItem">
+      <span class="stepsItem" :class="stepsNo<5?'':'active'">
         <span class="numIcon">5</span>
         <span class="steppsText">交官完成</span>
       </span>
     </div>
     <div class="main">
-      <div class="tips" v-if="false">
-        <div class="warning">
+      <div class="tips" v-if="true">
+        <div class="warning" v-if="stepsNo<5">
           <img src="@/assets/images/tradeMarkSales/icon-warn-st.png" alt="" />
           <span class="tipsText">
-            请发送<span class="info">商标转让协议</span>并通知买方完成协议签署
+            {{tipsTextInfoMap[stepsNo].textA}}<span
+              class="info">{{tipsTextInfoMap[stepsNo].textB}}</span>{{tipsTextInfoMap[stepsNo].textC}}
           </span>
         </div>
-        <div class="success">
+        <div class="success" v-if="stepsNo==5">
           <img src="@/assets/images/tradeMarkSales/icon-success-st.png" alt="" />
           <span class="tipsText">
             您已成功完成该笔交易
           </span>
         </div>
-        <div class="statusTips">
+        <div class="statusTips" v-if="stepsNo==5">
           <img src="@/assets/images/tradeMarkSales/success-large.png" alt="" />
           <span class="tipsText">恭喜，商标转让已完成！</span>
         </div>
-        <div class="statusTips">
+        <div class="statusTips" v-if="stepsNo==6">
           <img src="@/assets/images/tradeMarkSales/fail-large.png" alt="" />
           <span class="tipsText">订单已取消</span>
         </div>
       </div>
       <div class="content">
         <!-- 商标转让协议 -->
-        <tm-transfer-agmt class="contentItem"></tm-transfer-agmt>
+        <tm-transfer-agmt class="contentItem" :detailInfo="detailInfo"></tm-transfer-agmt>
         <!-- 商标公证信息 -->
-        <tm-notary-data class="contentItem"></tm-notary-data>
+        <tm-notary-data v-if="detailInfo.order.notarizationType != 0" class="contentItem" :detailInfo="detailInfo"></tm-notary-data>
         <!-- 商标转让信息 -->
-        <tm-transfer-data class="contentItem"></tm-transfer-data>
+        <tm-transfer-data class="contentItem" :detailInfo="detailInfo"></tm-transfer-data>
         <!-- 订单信息 -->
-        <order-info class="contentItem"></order-info>
+        <order-info class="contentItem" :detailInfo="detailInfo"></order-info>
         <!-- 转让商标信息 -->
-        <transferred-tm class="contentItem"></transferred-tm>
+        <transferred-tm class="contentItem" :detailInfo="detailInfo"></transferred-tm>
         <!-- 买卖方信息 -->
-        <buyer-seller-info class="contentItem"></buyer-seller-info>
+        <buyer-seller-info class="contentItem" :detailInfo="detailInfo"></buyer-seller-info>
         <!-- 相关文件展示 -->
-        <docs-exhibition class="contentItem"></docs-exhibition>
+        <docs-exhibition class="contentItem" :detailInfo="detailInfo"></docs-exhibition>
       </div>
     </div>
-    <div class="bottomBox">
+    <div class="bottomBox" v-if="stepsNo<5">
       <!-- <el-button class="cancelOrder" @click="cancelOrder">取消订单</el-button> -->
-      <el-button class="modifyContractData" @click="modifyContractData">修改合同信息</el-button>
+      <el-button class="modifyContractData" v-if="detailInfo.isEdit" @click="modifyContractData">修改合同信息</el-button>
       <el-button class="nextStep" @click="nextStep">下一步</el-button>
     </div>
     <cancel-order :cancelOrderChange="cancelOrderChange" :cancelOrderId="cancelOrderId"></cancel-order>
@@ -84,6 +85,9 @@
   import buyerSellerInfo from './components/buyerSellerInfo'
   import docsExhibition from './components/docsExhibition'
   import cancelOrder from './components/cancelOrder.vue'
+  import {
+    getOrderDetail
+  } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
     components: {
@@ -98,16 +102,272 @@
     },
     data() {
       return {
+        loading: false,
         cancelOrderChange: 0,
         cancelOrderId: '',
+        detailInfo: {},
+        stepsNo: 2,
+        stateMap: {
+          10: 1,
+          20: 2,
+          30: 3,
+          40: 4,
+          50: 5,
+          70: 6
+        },
+        tipsTextInfoMap: {
+          1: {
+            textA: '请发送',
+            textB: '商标转让协议',
+            textC: '并通知买方完成协议签署',
+          },
+          2: {
+            textA: '请发送',
+            textB: '商标转让付款单',
+            textC: '给买方尽快完成付款',
+          },
+          3: {
+            textA: '请尽快上传',
+            textB: '商标公证书',
+            textC: '，完成后发买方支付尾款',
+          },
+          4: {
+            textA: '请尽快上传',
+            textB: '商标转让申请受理通知书',
+            textC: '以便完成转让交官',
+          },
+        }
       };
     },
     computed: {},
     watch: {},
     created() {},
-    mounted() {},
+    mounted() {
+      this.getOrderDetail()
+    },
 
     methods: {
+      async getOrderDetail() {
+        // this.loading = true
+        // await getOrderDetail({
+        //   orderNo: this.$route.query.orderNo
+        // }).then(res => {
+        //   this.loading = false
+        //   if (res.success) {
+
+        //   }
+        // })
+
+
+
+
+
+        let res = {
+          "msg": "",
+          "code": "",
+          "data": {
+            "order": {
+              "contractNo": "123123",
+              "orderNo": "123123",
+              "total": 321321,
+              "agentIncome": 321321,
+              "sellerFirstCharge": 321321,
+              "sellerFinalCharge": 321321,
+              "payType": 2,
+              "flowState": 321321,
+              "flow2State": 20,
+              "flowStateName": "123123",
+              "flow2StateName": "123123",
+              "transferType": 321321,
+              "transferAgencyName": "123123",
+              "notarizationType": 1,
+              "createTime": "123123",
+              "finishTime": "123123",
+              "tmInfo": "123123",
+              "tmInfoList": [{
+                "tmName": "123123",
+                "regNo": "123123",
+                "intCls": "123123",
+                "intClsName": "123123",
+                "statusName": "123123",
+                "regDate": "123123",
+                "goods": "123123",
+                "goodsStr": "123123",
+                "privateDateStart": "123123",
+                "privateDateEnd": "123123",
+                "encryptionKey": "123123",
+                "announcemenIssue": "123123",
+                "announcemenIssueUrl": "123123",
+                "announcementDate": "123123",
+                "regIssue": "123123",
+                "regIssueUrl": "123123",
+                "appDate": "123123",
+                "sourceGoods": "123123",
+                "sourceGoodList": [{
+                  "code": "123123",
+                  "name": "123123",
+                  "status": "123123"
+                }],
+                "lastFlows": "123123",
+                "applicant": "123123",
+                "offerPrice": 321321
+              }],
+              "showDtoList": [{
+                "tmName": "123123",
+                "regNo": "123123",
+                "applicant": "123123",
+                "logo": "123123",
+                "tmInfoList": [{
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "123123",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }]
+              }],
+              "tmName": "123123",
+              "applicant": "123123",
+              "applicantShow": "123123",
+              "logoUrl": "123123",
+              "isAfterTransfer": 321321,
+              "isAfterOfferInvoice": 321321,
+              "isWithdrawFinalCharge": 321321,
+              "materialServiceCharge": 321321,
+              "isSellerInvoice": 321321,
+              "agencyId": 321321,
+              "agencyName": "123123",
+              "couponCharge": 321321,
+              "differenceCharge": 321321,
+              "regNos": [
+                "123123"
+              ],
+              "tmStr": "123123",
+              "regStr": "123123",
+              "regNum": 321321,
+              "receiveName": "123123"
+            },
+            "isEdit": 1,
+            "payOrder": [{
+              "orderNo": "123123",
+              "payType": 321321,
+              "payTime": "123123",
+              "payState": 0,
+              "total": 321321,
+              "invoiceCharge": 321321,
+              "otherCost": 321321,
+              "receiveId": 321321,
+              "receiveName": "123123",
+              "orderType": 321321,
+              "couponCharge": 321321,
+              "actualCharge": 321321
+            }, {
+              "orderNo": "123123",
+              "payType": 321321,
+              "payTime": "123123",
+              "payState": 0,
+              "total": 321321,
+              "invoiceCharge": 321321,
+              "otherCost": 321321,
+              "receiveId": 321321,
+              "receiveName": "123123",
+              "orderType": 321321,
+              "couponCharge": 321321,
+              "actualCharge": 321321
+            }],
+            "seller": {
+              "ownerType": 0,
+              "name": "123123",
+              "address": "123123",
+              "contactName": "123123",
+              "contactTel": "123123",
+              "contactEmail": "123123",
+              "idCard": "123123",
+              "unifiedSocialCreditCode": "123123",
+              "bank": "123123",
+              "bankName": "123123",
+              "bankUserName": "123123",
+              "bankCardNo": "123123",
+              "postcode": "123123",
+              "isProvideInvoice": 321321,
+              "updateInfos": "123123",
+              "legalPerson": "123123",
+              "provId": 321321,
+              "provName": "123123",
+              "cityId": 321321,
+              "cityName": "123123",
+              "areaId": 321321,
+              "areaName": "123123",
+              "bankReservedTel": "123123"
+            },
+            "buyer": {
+              "ownerType": 1,
+              "name": "123123",
+              "address": "123123",
+              "contactName": "123123",
+              "contactTel": "123123",
+              "contactEmail": "123123",
+              "idCard": "123123",
+              "unifiedSocialCreditCode": "123123",
+              "bank": "123123",
+              "bankName": "123123",
+              "bankUserName": "123123",
+              "bankCardNo": "123123",
+              "postcode": "123123",
+              "isProvideInvoice": 321321,
+              "updateInfos": "123123",
+              "legalPerson": "123123",
+              "provId": 321321,
+              "provName": "123123",
+              "cityId": 321321,
+              "cityName": "123123",
+              "areaId": 321321,
+              "areaName": "123123",
+              "bankReservedTel": "123123"
+            },
+            "orderFileList": [{
+              "id": "123123",
+              "contractNo": "123123",
+              "contractUrl": "123123",
+              "contractType": 321321,
+              "contractTypeName": "123123",
+              "regNo": "123123",
+              "orderNo": "123123"
+            }, {
+              "id": "123123",
+              "contractNo": "123123",
+              "contractUrl": "123123",
+              "contractType": 321321,
+              "contractTypeName": "123123",
+              "regNo": "123123",
+              "orderNo": "123123"
+            }]
+          }
+        }
+
+        this.detailInfo = res.data
+        this.stepsNo = this.stateMap[res.data.order.flow2State]
+      },
       cancelOrder(row) {
         this.cancelOrderChange++
         this.cancelOrderId = '1111111111111111111'
@@ -145,6 +405,7 @@
           background: #F4F4F4;
           border-radius: 50%;
           color: #CCCCCC;
+          font-size: 12px;
         }
 
         .steppsText {

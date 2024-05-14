@@ -1,12 +1,12 @@
 <template>
   <!-- 相关文件展示 -->
-  <div id="docsExhibition">
+  <div id="docsExhibition" v-if="detailInfo.order">
     <div class="content">
       <div style="width: 100%;display: flex;overflow: auto;box-sizing: border-box;">
-        <div class="upload-box" v-for="(item, index) in uploaderArr" :key="index">
+        <div class="upload-box" v-for="(item, index) in detailInfo.orderFileList" :key="index">
           <span v-if="imgKey">
-            <el-upload v-show="!applicantIdMap[item.brandNo]" :ref="item.brandNo" action=""
-              :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', item.brandNo)" :auto-upload="false"
+            <el-upload v-show="!applicantIdMap[item.id]" :ref="item.id" action=""
+              :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', item.id)" :auto-upload="false"
               :show-file-list="false" :limit="1">
               <div class="upload-item">
                 <div class="upload-item-no">
@@ -15,18 +15,29 @@
                 </div>
               </div>
             </el-upload>
-            <div class="upload-item upload-hover" v-show="applicantIdMap[item.brandNo]">
-              <img class="file-img" :src="applicantIdMap[item.brandNo]" alt=""
-                v-if="applicantIdMap[item.brandNo] && (applicantIdMap[item.brandNo].indexOf('.pdf') == -1)" />
+            <div class="upload-item upload-hover" v-show="applicantIdMap[item.id]">
+              <img class="file-img" :src="applicantIdMap[item.id]" alt=""
+                v-if="applicantIdMap[item.id] && (applicantIdMap[item.id].indexOf('.pdf') == -1)" />
               <img class="file-img" :src="pdf" alt="" v-else />
               <div class="upload-hove-loading">
-                <p @click="onPreview(item.brandNo)">查看大图</p>
-                <p @click="againUpload(item.brandNo)">重新上传</p>
+                <p @click="onPreview(item.id)">查看大图</p>
+                <p @click="againUpload(item.id)">重新上传</p>
               </div>
             </div>
           </span>
           <span class="applicantfileFoot">
-            <p>{{ item.brandName }}</p>
+            <p>{{ item.contractTypeName }}</p>
+          </span>
+        </div>
+
+        <div class="upload-box" v-if="detailInfo.order.notarizationType == 0">
+          <div class="upload-item">
+            <div class="upload-item-no">
+              <span>该订单不做公证</span>
+            </div>
+          </div>
+          <span class="applicantfileFoot">
+            <p>商标公证信息</p>
           </span>
         </div>
       </div>
@@ -44,6 +55,14 @@
     mapState
   } from 'vuex';
   export default {
+    props: {
+      detailInfo: {
+        type: Object,
+        default: () => {
+          return {}
+        }
+      }
+    },
     name: '',
     components: {},
     data() {
@@ -52,19 +71,6 @@
         pdf: pdf,
         applicantIdMap: {},
         attachmentList: [],
-        uploaderArr: [{
-          brandName: '美团 MEITUAN',
-          brandType: '03类 日化用品',
-          brandNo: '37033543',
-        }, {
-          brandName: '美团美团美团美团 MEITUAN',
-          brandType: '03类 日化用品',
-          brandNo: '37033543',
-        }, {
-          brandName: '美团 MEITUAN',
-          brandType: '03类 日化用品',
-          brandNo: '37033543',
-        }, ],
       };
     },
     computed: {
@@ -72,7 +78,13 @@
         userInfo: state => state.warehouseLoginInfoOffice,
       }),
     },
-    watch: {},
+    watch: {
+      detailInfo(val) {
+        val.orderFileList.forEach(element => {
+          this.applicantIdMap[element.id] = element.contractUrl
+        });
+      }
+    },
     created() {},
     mounted() {},
 

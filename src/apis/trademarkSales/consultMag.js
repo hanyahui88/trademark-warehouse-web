@@ -80,8 +80,8 @@ export const updateSaleApplicant = (params) => {
   return request.post(prefix + '/saleApplicant/updateSaleApplicant', params);
 };
 
-// 销售客户
-//查询客户列表-分页.
+// 收款账号管理
+//收款账号管理-分页.
 export const getReceivingAccountPage = (params) => {
   return request.post(prefix + '/receivingAccount/getReceivingAccountPage', params);
 };

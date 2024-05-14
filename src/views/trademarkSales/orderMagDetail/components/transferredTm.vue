@@ -33,6 +33,14 @@
 
 <script>
   export default {
+    props: {
+      detailInfo: {
+        type: Object,
+        default: () => {
+          return {}
+        }
+      }
+    },
     name: '',
     components: {},
     data() {
@@ -137,6 +145,7 @@
         height: 80px;
         display: flex;
         box-sizing: border-box;
+        margin-bottom: 10px;
 
         .icon {
           display: inline-block;

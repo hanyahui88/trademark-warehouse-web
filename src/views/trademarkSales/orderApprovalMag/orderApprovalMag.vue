@@ -175,7 +175,7 @@
               v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')" align="center">
               <template slot-scope="scope">
                 <span class="recorded" @click="recorded(scope.row)">核款</span>
-                <div class="uploadFile" style="margin-top: 8px;" @click="checkDetail(scope.row)">详情</div>
+                <div class="uploadFile checkDetail" @click="checkDetail(scope.row)">详情</div>
               </template>
             </el-table-column>
           </el-table>
@@ -185,20 +185,32 @@
         </div>
       </span>
     </div>
-    <!-- 禁用收款账号 -->
-    <el-dialog :visible.sync="confirmReceiptFlag" width="380px" center :show-close="false" class="confirmDialog">
-      <div class="content-wrapper">
-        <img src="@/assets/images/common/error01.png" alt="" />
-        <div>
-          <div class="title">确认已入账？</div>
-          <div class="text">是否确认该笔款项已入账？请仔细核对金额、商标、合同等一致。</div>
-          <div class="text" style="color: #FF6655;">确认后不可取消。</div>
+    <!-- 订单核款 -->
+    <el-dialog class="receiveAccountWindow" :visible.sync="confirmReceiptFlag" width="420px" title="取消订单"
+      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      <div class="tips">
+        <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
+        <span>请仔细核对交易订单金额、商标、合同信息一致，确认后不可修改！</span>
+      </div>
+      <div class="content">
+        <span
+          style="display: inline-block;font-weight: bold;font-size: 14px;color: #3F3F3F;margin-bottom: 16px;">请选择核款意见:</span>
+        <div class="butBox">
+          <div class="success" :class="Approp=='1'?'active':''" @click="changeApprOp('1')">核款成功</div>
+          <div class="fail" :class="Approp=='2'?'active':''" @click="changeApprOp('2')">核款失败</div>
         </div>
+        <el-form v-if="Approp=='2'" :model="ruleForm" :rules="rules" ref="ruleForm" label-width="80px"
+          class="demo-ruleForm">
+          <el-form-item label="失败原因" prop="desc">
+            <el-input type="textarea" placeholder="请输入原因，200字以内..." :autosize="{ minRows: 4, maxRows: 6 }"
+              v-model="ruleForm.desc"></el-input>
+          </el-form-item>
+        </el-form>
       </div>
-      <div class="btn-wrapper">
-        <div class="btn cancel" @click="confirmReceiptFlag = false">取 消</div>
-        <div class="btn" @click="confirmReceipt()">确 认</div>
-      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="confirmReceiptFlag = false">取 消</el-button>
+        <el-button type="primary" @click="cancelOrder()">确 定</el-button>
+      </span>
     </el-dialog>
     <el-dialog :visible.sync="imgShow" width="550px" top="25vh" :show-close="false" :append-to-body="false"
       :close-on-click-modal="true" class="imgShowDialog">
@@ -245,7 +257,7 @@
         orderStatus: '',
         payStatus: '2',
         payType: '',
-        verificationOrderNo:'',
+        verificationOrderNo: '',
         confirmReceiptFlag: false,
         tableData: [],
         dialogTitle: '',
@@ -258,6 +270,24 @@
         uploadType: 2,
         imgShow: false,
         watchUrl: '',
+        Approp: '',
+        ruleForm: {
+          desc: ''
+        },
+        rules: {
+          desc: [{
+              required: true,
+              message: '请填写取消原因',
+              trigger: 'blur'
+            },
+            {
+              min: 0,
+              max: 200,
+              message: '请输入200字以内',
+              trigger: 'blur'
+            }
+          ]
+        }
       };
     },
     mounted() {
@@ -275,7 +305,7 @@
       handlePaginationChange() {
         this.getSaleCustomerPage()
       },
-      recorded (row) {
+      recorded(row) {
         this.verificationOrderNo = row.orderNo
         this.confirmReceiptFlag = true
       },
@@ -343,6 +373,34 @@
               document.body.removeChild(link); // 下载完成后移除a标签
             })
             .catch(error => console.error(error));
+        }
+      },
+      changeApprOp(flag) {
+        this.Approp = flag
+      },
+      cancelOrder() {
+        if (this.Approp == '1') {
+          cancelOrder({
+            orderNo: this.cancelOrderId
+          }).then(res => {
+            if (res.success) {
+              this.$message.success('取消成功');
+            }
+          })
+        } else if (this.Approp == '2') {
+          this.$refs['ruleForm'].validate((valid) => {
+            if (valid) {
+              cancelOrder({
+                orderNo: this.cancelOrderId
+              }).then(res => {
+                if (res.success) {
+                  this.$message.success('取消成功');
+                }
+              })
+            }
+          });
+        } else {
+          this.$message.warning('请选择核款意见');
         }
       },
     }
@@ -605,7 +663,7 @@
         }
 
         .uploadFile {
-          display: block;
+          display: inline-block;
           font-size: 12px;
           color: #666;
           line-height: 16px;
@@ -613,6 +671,15 @@
           font-style: normal;
           text-decoration-line: underline;
           cursor: pointer;
+        }
+
+        .checkDetail {
+          margin-top: 8px;
+          display: block;
+        }
+
+        .checkDetail:hover {
+          color: #ff7200;
         }
 
         .el-table th.el-table__cell {
@@ -843,5 +910,100 @@
         line-height: 30px;
       }
     }
+  }
+
+  .tips {
+    position: absolute;
+    top: 56px;
+    left: 0px;
+    display: flex;
+    width: 100%;
+    height: 38px;
+    background: rgba(255, 102, 85, 0.1);
+    box-sizing: border-box;
+    padding: 10px 24px 10px 16px;
+
+    img {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      margin-right: 5px;
+      margin-top: 2px;
+    }
+
+    span {
+      font-weight: 400;
+      font-size: 12px;
+      color: #FF6655;
+      line-height: 18px;
+    }
+  }
+
+  .content {
+    margin-top: 24px;
+    padding: 0 10px;
+
+    .butBox {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+
+      .success,
+      .fail {
+        width: 172px;
+        height: 40px;
+        line-height: 40px;
+        text-align: center;
+        background: rgba(34, 204, 136, 0.06);
+        border-radius: 4px;
+        border: 1px solid #22CC88;
+        font-weight: 500;
+        font-size: 14px;
+        color: #22CC88;
+        cursor: pointer;
+        position: relative;
+      }
+
+      .fail {
+        background: rgba(255, 102, 85, 0.08);
+        border: 1px solid #FF6655;
+        color: #FF6655;
+      }
+
+      .success.active::after,
+      .fail.active::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 24px;
+        height: 18px;
+        background: url(@/assets/images/tradeMarkSales/subscript-success.png);
+        background-size: 100% 100%;
+        z-index: 1;
+      }
+
+      .fail.active::after {
+        background: url(@/assets/images/tradeMarkSales/subscript-fail.png);
+        background-size: 100% 100%;
+      }
+    }
+
+    .el-form-item {
+      margin-bottom: 0px;
+    }
+
+    ::v-deep .el-form-item__label,
+    ::v-deep .el-textarea__inner {
+      font-size: 12px;
+    }
+
+  }
+
+  ::v-deep .el-button {
+    width: 72px;
+    height: 32px;
+    padding: 5px 0;
   }
 </style>

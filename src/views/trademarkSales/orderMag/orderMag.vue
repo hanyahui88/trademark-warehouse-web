@@ -189,8 +189,8 @@
                   <div class="uploadFile" style="color: #999;"
                     @click="downLoadFile('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
                     下载公证材料</div> -->
-                  <div class="uploadFile" @click="checkDetail(scope.row)">详情</div>
-                  <div class="uploadFile" style="color: #999;margin-top: 8px;" @click="cancelOrder(scope.row)">取消订单
+                  <div class="uploadFile" style="display: block;" @click="checkDetail(scope.row)">详情</div>
+                  <div class="uploadFile checkDetail" @click="cancelOrder(scope.row)">取消订单
                   </div>
                 </span>
                 <span v-else>
@@ -207,7 +207,8 @@
     <cancel-order :cancelOrderChange="cancelOrderChange" :cancelOrderId="cancelOrderId"></cancel-order>
     <el-dialog class="uploadOrderfile" :visible.sync="uploadOrderfileShow" width="520px" height="562px"
       :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <upload-orderfile v-if="uploadOrderfileShow" :uploadType="uploadType" @closeDialog="closeDialog">
+      <upload-orderfile v-if="uploadOrderfileShow" :uploadRow="uploadRow" :uploadType="uploadType"
+        @closeDialog="closeDialog">
       </upload-orderfile>
     </el-dialog>
   </div>
@@ -243,6 +244,7 @@
           dictValue: '3',
           dictLabel: '买方',
         }],
+        uploadRow: {},
         input1: '',
         nature: "",
         pickerOptions: '',
@@ -261,7 +263,7 @@
         homeLoading: true,
         uploadType: 2,
         cancelOrderChange: 0,
-        cancelOrderId:'',
+        cancelOrderId: '',
       };
     },
     mounted() {
@@ -319,6 +321,7 @@
         return ele.name + '-' + ele.intCls + '类';
       },
       uploadFile(row, key) {
+        this.uploadRow = row
         this.uploadType = key
         if (key == 1) {
           this.dialogTitle = '上传受让方材料'
@@ -618,7 +621,7 @@
         }
 
         .uploadFile {
-          display: block;
+          display: inline-block;
           font-size: 12px;
           color: #FF7200;
           line-height: 16px;
@@ -626,6 +629,15 @@
           font-style: normal;
           text-decoration-line: underline;
           cursor: pointer;
+        }
+
+        .checkDetail{
+          margin-top: 8px;
+          display: block;
+          color: #999;
+        }
+        .checkDetail:hover{
+          color: #ff7200;
         }
 
         .el-table th.el-table__cell {

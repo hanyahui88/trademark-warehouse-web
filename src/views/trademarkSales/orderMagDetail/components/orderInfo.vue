@@ -20,13 +20,13 @@
             <div class="CLItitle">买方首款应付：</div>
             <div class="CLIinfo">
               <div class="CLIMoney">￥22500</div>
-              <div class="uploadFile" v-if="false">
+              <div class="uploadFile" @click="uploadFile({}, 4)" v-if="false">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
               <div class="reloadFile">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">2023-09-09 13:33:32 买方已付</span>
-                <span class="reload">重新上传</span>
+                <span @click="uploadFile({}, 5)" class="reload">重新上传</span>
               </div>
             </div>
           </div>
@@ -34,7 +34,7 @@
             <div class="CLItitle">买方尾款应付：</div>
             <div class="CLIinfo">
               <div class="CLIMoney">￥22500</div>
-              <div class="uploadFile">
+              <div @click="uploadFile({},4)" class="uploadFile">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
             </div>
@@ -45,13 +45,13 @@
             <div class="CLItitle">买方首款应付：</div>
             <div class="CLIinfo">
               <div class="CLIMoney">￥22500</div>
-              <div class="uploadFile" v-if="true">
+              <div @click="uploadFile({},4)" class="uploadFile" v-if="true">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
               <div class="reloadFile" v-if="false">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">2023-09-09 13:33:32 买方已付</span>
-                <span class="reload">重新上传</span>
+                <span @click="uploadFile({}, 5)" class="reload">重新上传</span>
               </div>
             </div>
           </div>
@@ -74,16 +74,26 @@
         </div>
       </div>
     </div>
+    <el-dialog class="uploadOrderfile" :visible.sync="uploadOrderfileShow" width="520px" height="562px"
+      :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      <upload-orderfile v-if="uploadOrderfileShow" :uploadRow="uploadRow" :uploadType="uploadType"
+        @closeDialog="closeDialog">
+      </upload-orderfile>
+    </el-dialog>
   </div>
 </template>
 
 <script>
+  import uploadOrderfile from '../../orderMag/uploadOrderFile.vue'
   export default {
     name: '',
-    components: {},
+    components: {
+      uploadOrderfile,
+    },
     data() {
       return {
-
+        uploadOrderfileShow: false,
+        dialogTitle: '',
       };
     },
     computed: {},
@@ -91,16 +101,38 @@
     created() {},
     mounted() {},
 
-    methods: {},
+    methods: {
+      uploadFile(row, key) {
+        this.uploadRow = row
+        this.uploadType = key
+        if (key == 4) {
+          this.dialogTitle = '上传付款凭证'
+        } else if (key == 5) {
+          this.dialogTitle = '重新上传付款凭证'
+        }
+        this.uploadOrderfileShow = true;
+      },
+      closeDialog() {
+        this.uploadOrderfileShow = false;
+        setTimeout(() => {
+          this.getSaleCustomerPage()
+        }, 500);
+      },
+    },
   }
 </script>
 
 <style lang='scss' scoped>
   @import './orderMagDetail.scss';
 
+  ::v-deep .uploadOrderfile .el-dialog__body {
+    padding: 0;
+  }
+
   #orderInfo {
     .itemTitle {
       width: 100%;
+
       .orderInfoTitleR {
         float: right;
 

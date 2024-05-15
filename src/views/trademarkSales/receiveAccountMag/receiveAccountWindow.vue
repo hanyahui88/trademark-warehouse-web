@@ -12,7 +12,7 @@
       </div>
       <div class="section" v-if="accountType == '1'">
         <div class="section-title">企业信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="140px">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="企业名称：" prop="name">
@@ -27,7 +27,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="税号：" prop="idNumber">
+              <el-form-item label="统一社会信用代码：" prop="idNumber">
                 <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的企业税号" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
@@ -114,10 +114,10 @@
       <div style="padding-bottom: 84px;">
         <div class="section" style="position: relative;">
           <div class="section-title">开票设置</div>
-          <div class="invoiceLimitTip">
+          <div class="invoiceLimitTip" v-if="balance.length>0">
             <img src="@/assets/images/common/warning02.png" alt="" />
             <span>开票额度不能低于当前已用额度： </span>
-            <span>568738.00 元</span>
+            <span>{{ (balance/100).toFixed(2) }} 元</span>
           </div>
           <el-form ref="accountInfo" class="invoSet" :model="enterpriseForm" :rules="rules" label-width="100px">
             <el-form-item label="开票额度：" :key="1" prop="invoiceLimit">
@@ -125,9 +125,9 @@
                 @input="cleanNumberWithTwoDecimals(enterpriseForm.invoiceLimit,'invoiceLimit')" maxlength="50">
               </el-input><span class="inputText">元</span>
             </el-form-item>
-            <el-form-item label="税费：" :key="2" prop="taxExpense">
-              <el-input v-model="enterpriseForm.taxExpense" placeholder="大于0，最多支持两位小数"
-                @input="cleanNumberWithTwoDecimals(enterpriseForm.taxExpense,'taxExpense')"></el-input>
+            <el-form-item label="税费：" :key="2" prop="taxRate">
+              <el-input v-model="enterpriseForm.taxRate" placeholder="大于0，最多支持两位小数"
+                @input="cleanNumberWithTwoDecimals(enterpriseForm.taxRate,'taxRate')"></el-input>
               <span class="inputText">%</span>
             </el-form-item>
             <el-form-item label="适用部门：" :key="3" prop="appDep">
@@ -151,8 +151,8 @@
 
 <script>
   import {
-    addSaleCustomer,
-    updateSaleCustomer,
+    addReceivingAccount,
+    updateReceivingAccount,
     getSaleCustomerPage
   } from '@/apis/trademarkSales/consultMag';
   export default {
@@ -176,7 +176,7 @@
           email: '',
           bankName: '',
           invoiceLimit: '',
-          taxExpense: '',
+          taxRate: '',
           bankAccountNo: '',
           bankCardNo: '',
           appDep: '',
@@ -192,6 +192,11 @@
           address: [{
             required: true,
             message: '请输入地址',
+            trigger: 'blur'
+          }],
+          idNumber: [{
+            required: true,
+            message: '请输入统一社会信用代码/身份证号',
             trigger: 'blur'
           }],
           contactName: [{
@@ -224,7 +229,7 @@
             message: '请输入开票额度',
             trigger: 'blur'
           }],
-          taxExpense: [{
+          taxRate: [{
             required: true,
             message: '请输入税费',
             trigger: 'blur'
@@ -240,16 +245,21 @@
         showDiyFilter: false,
         sellStatusOpts: [],
         appDepList: [],
+        balance: '',
       };
     },
     computed: {},
     watch: {},
     created() {},
     mounted() {
+      this.depRemoteMethod('')
       if (this.checkRow) {
         this.radioDisabled = true
         this.enterpriseForm = this.checkRow
         this.accountType = String(this.checkRow.type)
+        this.balance = this.checkRow.balance
+        console.log(this.checkRow.applicableDepartments);
+        console.log(this.checkRow.applicableDepartmentNames);
       }
     },
     methods: {
@@ -270,7 +280,7 @@
             this.depOptions = res.data.records.map(item => {
               return {
                 label: item.name,
-                value: item.name
+                value: item.idStr
               }
             })
           }
@@ -307,9 +317,9 @@
             this.$refs['accountInfo'].validate(async (valid) => {
               if (valid) {
                 if (this.radioDisabled) {
-                  this.updateSaleCustomer()
+                  this.updateReceivingAccount()
                 } else {
-                  this.addSaleCustomer()
+                  this.addReceivingAccount()
                 }
               } else {
                 return false;
@@ -320,24 +330,48 @@
           }
         });
       },
-      async updateSaleCustomer() {
-        console.log(this.enterpriseForm);
-        // await updateSaleCustomer({
-        //   ...this.enterpriseForm,
-        //   type: this.accountType,
-        // }).then(res => {
+      async updateReceivingAccount() {
+        let applicableDepartments = []
+        this.enterpriseForm.invoiceLimit *= 100
+        let params = {
+          ...this.enterpriseForm,
+          type: this.accountType,
+        }
+        this.depOptions.forEach(element => {
+          this.enterpriseForm.appDep.forEach(el => {
+            if (element.value == el) {
+              applicableDepartments.push(element.label)
+            }
+          });
+        });
+        params['applicableDepartments'] = applicableDepartments.join(',')
+        delete params.appDep
+        console.log(params);
+        // await updateReceivingAccount(params).then(res => {
         //   if (res.success) {
         //     this.$message.success('操作成功');
         //     this.windowClose()
         //   }
         // })
       },
-      async addSaleCustomer() {
-        console.log(this.enterpriseForm);
-        // await addSaleCustomer({
-        //   ...this.enterpriseForm,
-        //   type: this.accountType
-        // }).then(res => {
+      async addReceivingAccount() {
+        let applicableDepartments = []
+        this.enterpriseForm.invoiceLimit *= 100
+        let params = {
+          ...this.enterpriseForm,
+          type: this.accountType
+        }
+        this.depOptions.forEach(element => {
+          this.enterpriseForm.appDep.forEach(el => {
+            if (element.value == el) {
+              applicableDepartments.push(element.label)
+            }
+          });
+        });
+        params['applicableDepartments'] = applicableDepartments.join(',')
+        delete params.appDep
+        console.log(params);
+        // await addReceivingAccount(params).then(res => {
         //   if (res.success) {
         //     this.$message.success('操作成功');
         //     this.windowClose()

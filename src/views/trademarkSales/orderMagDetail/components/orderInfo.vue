@@ -1,57 +1,69 @@
 <template>
   <!-- 订单信息 -->
-  <div id="orderInfo">
+  <div id="orderInfo" v-if="detailInfo.order">
     <div class="itemTitle">
       <span class="title">订单信息</span>
-      <div class="tip tipStyB">
+      <div class="tip tipStyB" v-if="detailInfo.order.notarizationType == 0">
         <img src="@/assets/images/common/warning03.png" alt="" />
         请注意：该订单不做公证
       </div>
       <div class="orderInfoTitleR">
         <span>188****0907</span>
-        <span>2023-09-09 15:34:56</span>
-        <span>JY2020073019231010304X</span>
+        <span>{{ detailInfo.order.createTime}}</span>
+        <span>{{detailInfo.order.orderNo}}</span>
       </div>
     </div>
     <div class="content">
+      <!-- {{ detailInfo.payOrder }} -->
       <div class="contL">
-        <span v-if="false">
+        <span v-if="detailInfo.order.payType == 2">
           <div class="contLItem">
-            <div class="CLItitle">买方首款应付：</div>
+            <div class="CLItitle" v-if="detailInfo.payOrder[0].payState==0">买方首款应付：</div>
+            <div class="CLItitle" v-if="detailInfo.payOrder[0].payState==1">买方首款已付：</div>
             <div class="CLIinfo">
-              <div class="CLIMoney">￥22500</div>
-              <div class="uploadFile" v-if="false">
+              <div class="CLIMoney">
+                {{detailInfo.payOrder[0].total?'￥'+detailInfo.payOrder[0].total/100:'--'}}</div>
+              <div class="uploadFile" @click="uploadFile({}, 4)" v-if="detailInfo.payOrder[0].payState == 0">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
-              <div class="reloadFile">
+              <div class="reloadFile" v-if="detailInfo.payOrder[0].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
-                <span class="payTime">2023-09-09 13:33:32 买方已付</span>
-                <span class="reload">重新上传</span>
+                <span class="payTime">{{detailInfo.payOrder[0].payTime}} 买方已付</span>
+                <span @click="uploadFile({}, 5)" class="reload">重新上传</span>
               </div>
             </div>
           </div>
           <div class="contLItem">
-            <div class="CLItitle">买方尾款应付：</div>
+            <div class="CLItitle" v-if="detailInfo.payOrder[1].payState == 0">买方尾款应付：</div>
+            <div class="CLItitle" v-if="detailInfo.payOrder[1].payState == 1">买方尾款已付：</div>
             <div class="CLIinfo">
-              <div class="CLIMoney">￥22500</div>
-              <div class="uploadFile">
+              <div class="CLIMoney">
+                {{detailInfo.payOrder[1].total?'￥'+detailInfo.payOrder[1].total/100:'--'}}</div>
+              <div @click="uploadFile({},4)" class="uploadFile"
+                v-if="detailInfo.payOrder[0].payState == 1 && detailInfo.payOrder[1].payState == 0">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
+              </div>
+              <div class="reloadFile" v-if="detailInfo.payOrder[1].payState == 1">
+                <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
+                <span class="payTime">{{detailInfo.payOrder[1].payTime}} 买方已付</span>
+                <span @click="uploadFile({}, 5)" class="reload">重新上传</span>
               </div>
             </div>
           </div>
         </span>
-        <span>
+        <span v-if="detailInfo.order.payType == 1">
           <div class="contLItem" style="line-height: 50px;">
-            <div class="CLItitle">买方首款应付：</div>
+            <div class="CLItitle">买方全款应付：</div>
             <div class="CLIinfo">
-              <div class="CLIMoney">￥22500</div>
-              <div class="uploadFile" v-if="true">
+              <div class="CLIMoney">{{ detailInfo.payOrder[1].total ? '￥' + detailInfo.payOrder[1].total / 100 : '--' }}
+              </div>
+              <div @click="uploadFile({},4)" class="uploadFile" v-if="detailInfo.payOrder[0].payState == 0">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
-              <div class="reloadFile" v-if="false">
+              <div class="reloadFile" v-if="detailInfo.payOrder[0].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
-                <span class="payTime">2023-09-09 13:33:32 买方已付</span>
-                <span class="reload">重新上传</span>
+                <span class="payTime">{{detailInfo.payOrder[0].payTime}} 买方已付</span>
+                <span @click="uploadFile({}, 5)" class="reload">重新上传</span>
               </div>
             </div>
           </div>
@@ -61,46 +73,127 @@
         <div class="contLItem">
           <div class="CLItitle">订单总额：</div>
           <div class="CLIinfo">
-            <div class="CLIMoney">￥45000</div>
+            <div class="CLIMoney">{{ detailInfo.order.total ? '￥' + detailInfo.order.total / 100 : '--' }}</div>
           </div>
         </div>
         <div class="contLItem">
           <div class="CLItitle">已付金额：</div>
           <div class="CLIinfo">
-            <div class="CLIMoney">￥45000
-              <div class="info">（首款已付）</div>
+            <div class="CLIMoney">{{ paidAmount }}
+              <div class="info">{{ paidAmountInfo }}</div>
             </div>
           </div>
         </div>
       </div>
     </div>
+    <el-dialog class="uploadOrderfile" :visible.sync="uploadOrderfileShow" width="520px" height="562px"
+      :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      <upload-orderfile v-if="uploadOrderfileShow" :uploadRow="uploadRow" :uploadType="uploadType"
+        @closeDialog="closeDialog">
+      </upload-orderfile>
+    </el-dialog>
   </div>
 </template>
 
 <script>
+  import uploadOrderfile from '../../orderMag/uploadOrderFile.vue'
   export default {
+    props: {
+      detailInfo: {
+        type: Object,
+        default: () => {
+          return {}
+        }
+      }
+    },
     name: '',
-    components: {},
+    components: {
+      uploadOrderfile,
+    },
     data() {
       return {
-
+        uploadOrderfileShow: false,
+        dialogTitle: '',
       };
     },
-    computed: {},
+    computed: {
+      paidAmount() {
+        if (this.detailInfo.order.payType == 1) {
+          if (this.detailInfo.payOrder[0].payState == 1) {
+            return '￥' + this.detailInfo.payOrder[0].total / 100
+          } else {
+            return '0'
+          }
+        } else if (this.detailInfo.order.payType == 2) {
+          if (this.detailInfo.payOrder[0].payState == 1) {
+            if (this.detailInfo.payOrder[1].payState == 1) {
+              return '￥' + (Number(this.detailInfo.payOrder[0].total) + Number(this.detailInfo.payOrder[1].total)) / 100
+            } else {
+              return '￥' + this.detailInfo.payOrder[0].total / 100
+            }
+          } else {
+            return '0'
+          }
+        }
+        return '0'
+      },
+      paidAmountInfo() {
+        if (this.detailInfo.order.payType == 1) {
+          if (this.detailInfo.payOrder[0].payState == 1) {
+            return '（已全部付款）'
+          } else {
+            return ''
+          }
+        } else if (this.detailInfo.order.payType == 2) {
+          if (this.detailInfo.payOrder[0].payState == 1) {
+            if (this.detailInfo.payOrder[1].payState == 1) {
+              return '（已全部付款）'
+            } else {
+              return '（首款已付）'
+            }
+          } else {
+            return ''
+          }
+        }
+        return ''
+      }
+    },
     watch: {},
     created() {},
     mounted() {},
 
-    methods: {},
+    methods: {
+      uploadFile(row, key) {
+        this.uploadRow = row
+        this.uploadType = key
+        if (key == 4) {
+          this.dialogTitle = '上传付款凭证'
+        } else if (key == 5) {
+          this.dialogTitle = '重新上传付款凭证'
+        }
+        this.uploadOrderfileShow = true;
+      },
+      closeDialog() {
+        this.uploadOrderfileShow = false;
+        setTimeout(() => {
+          this.getSaleCustomerPage()
+        }, 500);
+      },
+    },
   }
 </script>
 
 <style lang='scss' scoped>
   @import './orderMagDetail.scss';
 
+  ::v-deep .uploadOrderfile .el-dialog__body {
+    padding: 0;
+  }
+
   #orderInfo {
     .itemTitle {
       width: 100%;
+
       .orderInfoTitleR {
         float: right;
 

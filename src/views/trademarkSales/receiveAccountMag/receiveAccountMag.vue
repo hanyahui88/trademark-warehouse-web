@@ -3,13 +3,14 @@
     <div style="display: inline-block;box-sizing: border-box;padding: 10px 50px;background-color: #fff;width: 100%;">
       <div class="top-section">
         <div class="input-wrapper">
-          <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="公司名称/地址/联系人/费率等信息查询"
+          <el-input @change="getReceivingAccountPage" class="name" size="small" placeholder="公司名称/地址/联系人/费率等信息查询"
             v-model="input1">
-            <i slot="suffix" class="search" @click="getSaleCustomerPage"></i>
+            <i slot="suffix" class="search" @click="getReceivingAccountPage"></i>
           </el-input>
           <div class="prependSelect">
             <span class="label">性质</span>
-            <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getReceivingAccountPage" v-model="nature" placeholder="请选择" size="small"
+              class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="企业" value="1"></el-option>
               <el-option label="个人" value="2"></el-option>
@@ -17,7 +18,8 @@
           </div>
           <div class="prependSelect">
             <span class="label">状态</span>
-            <el-select @change="getSaleCustomerPage" v-model="status" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getReceivingAccountPage" v-model="status" placeholder="请选择" size="small"
+              class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="启用" value="1"></el-option>
               <el-option label="禁用" value="2"></el-option>
@@ -48,7 +50,7 @@
             </el-table-column>
             <el-table-column label="开票额度(万元)" width="120" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.invoiceLimit }}
+                {{ scope.row.invoiceLimit?scope.row.invoiceLimit/100/10000:'--' }}
               </template>
             </el-table-column>
             <el-table-column label="当前余额(元)" width="150">
@@ -56,10 +58,10 @@
                 <el-tooltip class="item" effect="light" :content="scope.row.balance" placement="top-start">
                   <span
                     style="display: inline-block;width: 100px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">
-                    {{ scope.row.balance }}
+                    {{ scope.row.balance?scope.row.balance/100:'--' }}
                   </span>
                 </el-tooltip>
-                <span class="balance" @click="modifyBalanceShow = true"></span>
+                <span class="balance" @click="modifyBalance(scope.row)"></span>
               </template>
             </el-table-column>
             <el-table-column label="地址">
@@ -71,7 +73,7 @@
                 </el-tooltip>
               </template>
             </el-table-column>
-            <el-table-column label="税号" width="220" :show-overflow-tooltip="true">
+            <el-table-column label="统一社会信用代码" width="220" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="custom-div">{{ scope.row.idNumber }}</div>
               </template>
@@ -110,7 +112,8 @@
             </el-table-column>
             <el-table-column label="适用部门">
               <template slot-scope="scope">
-                <el-tooltip class="item" effect="light" :content="scope.row.applicableDepartments" placement="top-start">
+                <el-tooltip class="item" effect="light" :content="scope.row.applicableDepartments"
+                  placement="top-start">
                   <span class="towRow">
                     {{ scope.row.applicableDepartments }}
                   </span>
@@ -156,7 +159,7 @@
       </el-form>
       <span class="dialog-footer">
         <el-button @click="modifyBalanceShow = false">取 消</el-button>
-        <el-button type="primary" @click="modifyBalanceShow = false">确 定</el-button>
+        <el-button type="primary" @click="updateAccountBalance">确 定</el-button>
       </span>
     </el-dialog>
     <!-- 禁用收款账号 -->
@@ -181,8 +184,9 @@
   import base from '@/utils/js/base';
   import receiveaccountWindow from './receiveAccountWindow.vue';
   import {
-    getSaleCustomerPage,
-    updateAccountStatus
+    getReceivingAccountPage,
+    updateAccountStatus,
+    updateAccountBalance
   } from '@/apis/trademarkSales/consultMag';
   import {
     mapState
@@ -207,13 +211,14 @@
           total: 0
         },
         balance: {
+          id:'',
           num: ''
         },
         homeLoading: true,
       };
     },
     mounted() {
-      this.getSaleCustomerPage()
+      this.getReceivingAccountPage()
     },
     components: {
       GPagination,
@@ -226,11 +231,11 @@
     },
     methods: {
       handlePaginationChange() {
-        this.getSaleCustomerPage()
+        this.getReceivingAccountPage()
       },
-      async getSaleCustomerPage() {
+      async getReceivingAccountPage() {
         this.homeLoading = true
-        await getSaleCustomerPage({
+        await getReceivingAccountPage({
           pageNo: this.labelPagination.pageNo,
           pageSize: this.labelPagination.pageSize,
           type: this.nature,
@@ -256,7 +261,7 @@
       closeDialog() {
         this.receiveAccountWindowShow = false;
         setTimeout(() => {
-          this.getSaleCustomerPage()
+          this.getReceivingAccountPage()
         }, 500);
       },
       changeAble(row, flag) {
@@ -307,7 +312,7 @@
           status: this.changeAbleFlag
         }).then(res => {
           if (res.success) {
-            this.getSaleCustomerPage()
+            this.getReceivingAccountPage()
             if (this.changeAbleFlag == 1) {
               this.$message.success('启用账号成功');
             } else {
@@ -317,6 +322,22 @@
           }
         })
       },
+      modifyBalance(row) {
+        this.balance.id = row.idStr
+        this.modifyBalanceShow = true
+      },
+      async updateAccountBalance() {
+        await updateAccountBalance({
+          idStr: this.balance.id,
+          Balance: this.balance.num
+        }).then(res => {
+          if (res.success) {
+            this.modifyBalanceShow = false
+            this.getReceivingAccountPage()
+            this.$message.success('提交成功');
+          }
+        })
+      }
     }
   };
 </script>

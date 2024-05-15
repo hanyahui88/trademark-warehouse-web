@@ -1,8 +1,8 @@
 <template>
-  <!-- 商标转让协议 -->
+  <!-- 商标公证信息 -->
   <div id="tmNotaryData">
     <div class="itemTitle">
-      <span class="title">商标转让协议</span>
+      <span class="title">商标公证信息</span>
       <div class="tip tipStyC">
         <img src="@/assets/images/common/warning04.png" alt="" />
         请上传公证书
@@ -51,6 +51,14 @@
     mapState
   } from 'vuex';
   export default {
+    props: {
+      detailInfo: {
+        type: Object,
+        default: () => {
+          return {}
+        }
+      }
+    },
     name: '',
     components: {},
     data() {
@@ -134,7 +142,7 @@
         }
       },
       // 重新上传
-      againUpload (name) {
+      againUpload(name) {
         this.isUpload = true
         let self = this;
         self.$refs[name][0].$children[0].$refs.input.click();
@@ -221,7 +229,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        margin-right: 30px;
+        margin-right: 20px;
 
         .fileTitle {
           font-size: 13px;

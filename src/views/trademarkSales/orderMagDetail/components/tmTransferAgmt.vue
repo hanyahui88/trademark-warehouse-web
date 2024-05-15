@@ -47,6 +47,14 @@
     mapState
   } from 'vuex';
   export default {
+    props: {
+      detailInfo: {
+        type: Object,
+        default: () => {
+          return {}
+        }
+      }
+    },
     name: '',
     components: {},
     data() {
@@ -192,7 +200,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        margin-right: 30px;
+        margin-right: 20px;
 
         .fileTitle {
           font-size: 13px;

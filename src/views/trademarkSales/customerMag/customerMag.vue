@@ -48,7 +48,7 @@
                 {{ scope.row.address }}
               </template>
             </el-table-column>
-            <el-table-column label="税号" width="220" :show-overflow-tooltip="true">
+            <el-table-column label="统一社会信用代码" width="220" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="custom-div">{{ scope.row.idNumber }}</div>
               </template>

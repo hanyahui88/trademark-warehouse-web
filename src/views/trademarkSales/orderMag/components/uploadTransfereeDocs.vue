@@ -71,7 +71,6 @@
           ['contract', 'contract_attachment/'],
         ]);
         url = url + fMap.get(name) + file.name;
-        console.log(url);
         return url;
       },
       async onUploadChange(file, fileList, name) {

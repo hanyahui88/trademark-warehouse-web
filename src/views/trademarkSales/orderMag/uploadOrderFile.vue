@@ -10,7 +10,7 @@
       <upload-transfereedocs :limit="100"></upload-transfereedocs>
     </div>
     <div class="uploadAppReceipt" v-if="uploadType == 4||uploadType == 5">
-      <upload-transfereedocs :limit="1"></upload-transfereedocs>
+      <upload-transfereedocs ref="paymentVoucher" :limit="1"></upload-transfereedocs>
     </div>
     <div class="section bottom">
       <el-button @click="windowClose">取消</el-button>
@@ -20,6 +20,9 @@
 </template>
 
 <script>
+  import {
+    savePayOrderFile
+  } from '@/apis/trademarkSales/consultMag';
   import uploadCertificate from './components/uploadCertificate.vue'
   import uploadTransfereedocs from './components/uploadTransfereeDocs.vue'
   export default {
@@ -29,6 +32,10 @@
         type: Number,
         default: 1
       },
+      uploadRow: {
+        type: Object,
+        default: () => {}
+      }
     },
     components: {
       uploadCertificate,
@@ -47,12 +54,25 @@
         this.$emit('closeDialog')
       },
       save() {
-        if (this.uploadType == 1) {} else if (this.uploadType == 2) {
-          this.handleSave()
-        } else if (this.uploadType == 3) {
-          this.handleSave()
-        }
+        this.handleSave()
       },
+      async handleSave() {
+        console.log(this.$refs['paymentVoucher'].fileList);
+        console.log(this.uploadRow);
+        // await savePayOrderFile({
+        //   contractNo: "string",
+        //   contractUrl: "string",
+        //   contractType: 0,
+        //   contractTypeName: "string",
+        //   createTime: "LocalDateTime.now()",
+        //   orderNo: ""
+        // }).then(res => {
+        //   if (res.success) {
+        //     this.$message.success('保存成功')
+        //     this.$emit('closeDialog')
+        //   }
+        // })
+      }
     },
   }
 </script>

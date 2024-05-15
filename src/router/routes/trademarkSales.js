@@ -63,13 +63,22 @@ const trademarkWarehouse = [
     }
   },
   {
-      path: '/contractGenerate',
-      name: 'contractGenerate',
-      component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/contractMag/contractGenerate'),
-      meta: {
-        name: '生成合同',
-        breadCrumbName: '生成合同'
-      }
+    path: '/contractGenerate',
+    name: 'contractGenerate',
+    component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/contractMag/contractGenerate'),
+    meta: {
+      name: '生成合同',
+      breadCrumbName: '生成合同'
+    }
+  },
+  {
+    path: '/contractPreview',
+    name: 'contractPreview',
+    component: () => import( /* webpackChunkName: "trademarkSales" */ '@/views/trademarkSales/contractMag/contractPreview'),
+    meta: {
+      name: '合同预览',
+      breadCrumbName: '合同预览'
+    }
   },
   {
     path: '/orderMag',

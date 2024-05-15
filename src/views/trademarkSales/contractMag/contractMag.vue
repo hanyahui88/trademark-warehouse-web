@@ -162,6 +162,33 @@
       </div>
     </el-dialog>
 
+    <el-dialog v-dialogDrag :visible.sync="showAuditDiaVisible" width="420px" top="20vh"
+      title="合同审核" :show-close="true" :append-to-body="false"
+      :close-on-click-modal="false" class="auditContractDia" @close="handleCloseAuditDia()">
+      <div class="dialogContent">
+        <div class="tmpWra">
+          <div class="crtLabel">审核意见</div>
+          <div class="crtCon">
+            <el-radio-group v-model="auditResult">
+              <el-radio v-for="(item) in auditList" :label="item.dictValue" :key="item.dictValue">{{item.dictLabel}}</el-radio>
+            </el-radio-group>
+          </div>
+        </div>
+        <div class="tmpWra" style="align-items: normal;" v-if="auditResult == 2">
+          <div class="crtLabel" style="padding-top: 5px;">未通过原因</div>
+          <div class="crtCon">
+            <el-input v-model="auditReason" class="mulIpt" type="textarea" rows="4" placeholder="请输入，200字以内" maxlength="200" resize="none"></el-input>
+          </div>
+        </div>
+        <div class="footer">
+          <div>
+            <el-button class="btn" size="small" type="plain" @click="handleCloseAuditDia()">取消</el-button>
+            <el-button class="btn" size="small" type="primary" @click="handleAuditDia()">确认</el-button>
+          </div>
+        </div>
+      </div>
+    </el-dialog>
+
     <contract-upload-dia :show-visible="showContractUploadDia" :current-info="currentInfo" @closeDialog="closeDialog" @updateSuccess="refreshContractList"></contract-upload-dia>
   </div>
 </template>
@@ -197,6 +224,11 @@ export default {
       showContractUploadDia: false,
 
       delDiaVisible: false,
+
+      showAuditDiaVisible: false,
+      auditResult: '',
+      auditReason: '',
+      auditList: [{dictLabel: '通过',dictValue: '1'},{dictLabel: '不通过',dictValue: '2'}],
     };
   },
   mounted() {
@@ -275,12 +307,36 @@ export default {
         this.currentInfo = row;
         this.delDiaVisible = true;
       } else if(type=='audit'){
-        // TODO
+        this.currentInfo = row;
+        this.showAuditDiaVisible = true;
       }
     },
     confirmDel(){
       // TODO
       this.closeDialog();
+    },
+    handleCloseAuditDia(){
+      this.currentInfo = null;
+      this.auditResult = '';
+      this.auditReason = '';
+      this.showAuditDiaVisible = false;
+    },
+    handleAuditDia(){
+      if(!this.auditResult){
+        this.$message.error('请选择审核意见');
+        return;
+      }
+      if(this.auditResult == '2' && !this.auditReason){
+        this.$message.error('请输入未通过原因');
+        return;
+      }
+      let params = {
+        contractNo: this.currentInfo.contractNo,
+        result: this.auditResult,
+        remark: this.auditReason
+      }
+      // TODO
+      this.handleCloseAuditDia();
     },
     refreshContractList(){
       this.homePagination.pageNo = 1;
@@ -829,6 +885,67 @@ export default {
       }
     }
 
+  }
+
+  .auditContractDia {
+    color: #222;
+    font-family: MicrosoftYaHei !important;
+    ::v-deep .el-dialog__title {
+      font-weight: bold;
+      font-size: $font-size-medium-x;
+    }
+    ::v-deep .el-dialog__body {
+      padding: 0;
+      box-shadow: 0px 0px 4px 0px rgba(12,27,50,0.1);
+    }
+    ::v-deep .el-dialog__header{
+      padding: 16px 20px 12px;
+      box-shadow: 0px 0px 4px 0px rgba(12,27,50,0.1);
+    }
+    .dialogContent{
+      padding: 24px 30px;
+      box-sizing: border-box;
+      background: #fff;
+      .tmpWra{
+        display: flex;
+        align-items: center;
+        margin-bottom: 22px;
+        .crtLabel{
+          font-family: MicrosoftYaHei, MicrosoftYaHei;
+          font-weight: bold;
+          font-size: 14px;
+          color: #3F3F3F;
+          line-height: 19px;
+          width: 80px;
+        }
+        .crtCon{
+          &::v-deep .el-radio {
+            line-height: 19px;
+          }
+          .mulIpt{
+            width: 280px;
+            font-family: MicrosoftYaHei;
+            font-weight: 400;
+            font-size: 14px;
+            color: #666666;
+            ::v-deep .el-textarea__inner {
+              font-family: MicrosoftYaHei !important;
+              font-size: 14px !important;
+            }
+          }
+        }
+      }
+      .footer {
+        text-align: right;
+        margin-top: 50px;
+        display: inline-block;
+        width: 100%;
+        .btn {
+          width: 100px;
+          font-size: 14px;
+        }
+      }
+    }
   }
 </style>
 

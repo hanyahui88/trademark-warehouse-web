@@ -757,31 +757,12 @@
         <div class="line1"><img src="@/assets/images/tradeMarkSales/icon-warn-st.png" alt="" /> 操作提示</div>
         <div class="line2">{{ tipText }}</div>
         <div class="foot">
-          <span @click="showWarnDiaVisible = false">关闭</span>
+          <span v-if="hasNext" class="norBtn" @click="handleSaveContractTmpDia()">确认</span>
+          <span class="optBtn" @click="handleCloseContractTmpDia()">{{ hasNext ? '取消' : '关闭' }}</span>
         </div>
       </div>
     </el-dialog>
     
-    <el-dialog v-dialogDrag :visible.sync="showContractTmpDiaVisible" :width="tmpDiaWidth" top="20vh"
-      :title="tmpDiaTitle" :show-close="true" :append-to-body="false"
-      :close-on-click-modal="false" class="contractTmpDia" @close="handleCloseContractTmpDia">
-      <div class="dialogContent">
-        <div class="tmpWra">
-          <div class="crtLabel">合同模板</div>
-          <div class="crtCon">
-            <el-radio-group v-model="contractProperty">
-              <el-radio v-for="(item) in tmpList" :label="item.dictValue" :key="item.dictValue">{{item.dictLabel}}</el-radio>
-            </el-radio-group>
-          </div>
-        </div>
-        <div class="footer">
-          <div>
-            <el-button class="btn" size="small" type="plain" @click="handleCloseContractTmpDia()">取消</el-button>
-            <el-button class="btn" size="small" type="primary" @click="handleSaveContractTmpDia()">确认</el-button>
-          </div>
-        </div>
-      </div>
-    </el-dialog>
   </div>
 </template>
 <script>
@@ -935,13 +916,7 @@ export default {
 
       tipText: '',
       showWarnDiaVisible: false,
-
-      showContractTmpDiaVisible: false,
-      tmpDiaTitle: '',
-      tmpDiaWidth: '',
-      contractProperty: 1,
-      tmpList: [{dictLabel: '自有合同',dictValue: 1},{dictLabel: '对方提供合同',dictValue: 2}],
-
+      hasNext: false,
       consultCompany: '',
       genCrtList: [],
     };
@@ -1523,31 +1498,29 @@ export default {
         this.showWarnDiaVisible = true;
         return
       }
-      if(!this.checkPropertyEquality(selection, 'consultCompany')){
-        this.tipText = '仅支持同一买方的一件或多件商标';
-        this.tmpDiaWidth = '420px';
-        this.showWarnDiaVisible = true;
-        return
-      }
       let arr = [];
       selection.forEach(item=>{
-        arr.push({batchNo: item.batchNo, regNo: item.regNo, tmName: item.tmName, intCls: item.intCls, intClsName: item.intClsName, consultCompany: item.consultCompany, sellPrice: item.sellPrice, offerPrice: item.offerPrice})
+        arr.push({batchNo: item.batchNo, regNo: item.regNo, tmName: item.tmName, intCls: item.intCls, intClsName: item.intClsName, consultCompany: item.consultCompany, sellPrice: item.sellPrice * 100, offerPrice: item.offerPrice * 100})
       })
       this.consultCompany = selection[0].consultCompany;
       this.genCrtList = arr;
-      this.tmpDiaTitle = '选择合同模板';
-      this.tmpDiaWidth = '420px';
-      this.showContractTmpDiaVisible = true;
-      return;
+      if(!this.checkPropertyEquality(selection, 'consultCompany')){
+        this.hasNext = true;
+        this.tipText = '亲~所选咨询记录非同一咨询公司，确认要继续生成合同？';
+        this.showWarnDiaVisible = true;
+        return
+      } else {
+        this.handleSaveContractTmpDia();
+      }
     },
     handleCloseContractTmpDia(){
-      this.contractProperty = 1;
-      this.consultCompany = '';
-      this.showContractTmpDiaVisible = false;
+      this.consultCompany = [];
+      this.tipText = '';
+      this.hasNext = false;
+      this.showWarnDiaVisible = false;
     },
     handleSaveContractTmpDia(){
       console.log(this.genCrtList);
-      this.handleCloseContractTmpDia();
       this.$store.commit(`userInfo/${type.setCurPagePath}`, 'brand_sell_contract');
       this.$router.push({path: '/contractGenerate',query: {contractNo: 'HT2024050912233445', type: 'add'}})
       return
@@ -2942,7 +2915,7 @@ export default {
       padding: 0;
     }
     .diaWra{
-      padding: 42px 20px 20px 44px;
+      padding: 42px 20px 20px 30px;
       box-sizing: border-box;
       .line1{
         display: flex;
@@ -2971,98 +2944,29 @@ export default {
         span{
           display: inline-block;
           width: 80px;
-          height: 32px;
-          line-height: 32px;
+          height: 30px;
+          line-height: 30px;
           text-align: center;
-          background: #FF7200;
           border-radius: 2px;
           font-family: MicrosoftYaHei;
           font-size: 14px;
-          color: #FFFFFF;
+          margin-left: 20px;
           cursor: pointer;
+        }
+        .optBtn{
+          background: #FF7200;
+          color: #FFFFFF;
+          border: 1px solid #FF7200;
+        }
+        .norBtn{
+          background: rgba(255, 114, 0, 0.1);
+          border: 1px solid #FF7200;
+          color: #FF7200;
         }
       }
     }
   }
 
-  .contractTmpDia {
-    color: #222;
-    font-family: MicrosoftYaHei !important;
-    ::v-deep .el-dialog__title {
-      font-weight: bold;
-      font-size: $font-size-medium-x;
-    }
-    ::v-deep .el-dialog__body {
-      padding: 0;
-      box-shadow: 0px 0px 4px 0px rgba(12,27,50,0.1);
-    }
-    ::v-deep .el-dialog__header{
-      padding: 16px 20px 12px;
-      box-shadow: 0px 0px 4px 0px rgba(12,27,50,0.1);
-    }
-    .dialogContent{
-      padding: 24px 30px;
-      box-sizing: border-box;
-      background: #fff;
-      .tmpWra{
-        display: flex;
-        align-items: center;
-        margin-bottom: 22px;
-        .crtLabel{
-          font-family: MicrosoftYaHei, MicrosoftYaHei;
-          font-weight: bold;
-          font-size: 14px;
-          color: #3F3F3F;
-          margin-right: 32px;
-          line-height: 19px;
-          width: 60px;
-        }
-        .crtCon{
-          &::v-deep .el-radio {
-            line-height: 19px;
-          }
-        }
-      }
-      .buyerWra{
-        display: flex;
-        margin-bottom: 22px;
-        .crtLabel{
-          font-family: MicrosoftYaHei, MicrosoftYaHei;
-          font-weight: bold;
-          font-size: 14px;
-          color: #3F3F3F;
-          margin-right: 32px;
-          line-height: 19px;
-          width: 60px;
-          // flex: 1;
-        }
-        .crtCon{
-          padding-top: 5px;
-          &::v-deep .el-radio {
-            display: flex;
-            margin-bottom: 20px; /* 设置单选框之间的垂直间距 */
-            .el-radio__label{
-                max-width: 305px;
-              white-space: nowrap;
-              overflow: hidden;
-              text-overflow: ellipsis;
-              display: inline-block;
-            }
-          }
-        }
-      }
-      .footer {
-        text-align: right;
-        margin-top: 50px;
-        display: inline-block;
-        width: 100%;
-        .btn {
-          width: 100px;
-          font-size: 14px;
-        }
-      }
-    }
-  }
 </style>
 <style lang="scss">
 // tooltip黑箭头

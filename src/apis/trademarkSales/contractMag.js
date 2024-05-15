@@ -37,3 +37,7 @@ export const downMaterialZip = (params) => {
 export const sendFileMail = params => {
   return request.post(prefix + '/attachment/sendFileMail',params);
 }
+// 确认合同
+export const saveTmSourceOrder = params => {
+  return request.post(prefix + '/order/saveTmSourceOrder',params);
+}

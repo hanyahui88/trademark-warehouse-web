@@ -14,28 +14,25 @@
             </div>
             <div class="brandDetail">
               <div class="brandDetailItem" v-for="(item,idx) in dto.tmInfoList" :key="idx">
-                <div class="clsReg">
-                  <span class="intClsName">{{item.intClsName || '03类-日化用品'}}</span>
-                  <span class="statusName"> ( {{item.statusName}} - {{ item.regNo }} ) </span>
-                </div>
-                <div class="priceWra">
-                  <el-input size="mini" placeholder="请输入价格" class="offPriceInput" v-model="item.offerPrice" @input="updateTotalPrice()"></el-input>
-                  <span class="unit">元</span>
-                </div>
+                <div class="clsReg"> {{item.intClsName || '03类-日化用品'}} </div>
+                <p>{{item.statusName}} - {{ item.regNo }}</p>
               </div>
             </div>
           </div>
         </div>
       </div>
       <div class="brandTotal">
-        <el-checkbox v-model="notarizationType" class="noNotarization">包公证</el-checkbox>
-        <span class="total">交易总额：<span class="totalPrice">￥ <span style="font-size: 20px;">{{totalPrice}}</span></span></span>
+        <span class="total">
+          交易总额：
+          <el-input v-model="totalPrice" class="totalIpt" :disabled="payType==1 && firstChargeChecked == 1 || payType==2 && firstChargeChecked == 1 && finalChargeChecked == 1" placeholder="请输入交易总额"></el-input> 
+          <span class="unit"> 元</span></span>
+        <el-checkbox v-model="notarizationType" :disabled="flow2State > 30" class="noNotarization">包公证</el-checkbox>
       </div>
     </div>
     <div class="payTypeWra commonWrapper">
       <div class="commonTitle">
         <span>付款方式</span>
-        <div class="editOpts">
+        <div class="editOpts" v-if="!(payType==1 && firstChargeChecked == 1 || payType==2 && firstChargeChecked == 1 && finalChargeChecked == 1)">
           <span v-show="!payTypeEdited" class="editPay" @click="payTypeEdited = true">
             <img src="@/assets/images/tradeMarkSales/edit.png" alt="" /> 编辑
           </span>
@@ -43,7 +40,7 @@
         </div>
       </div>
       <div class="payType">
-        <el-radio-group v-model="payType" class="ptRadio" size="small" @change="handlePayChange">
+        <el-radio-group v-model="payType" :disabled="payType==1 && firstChargeChecked == 1 || payType==2 && firstChargeChecked == 1" class="ptRadio" size="small" @change="handlePayChange">
           <el-radio-button :label="1">一次性全款</el-radio-button>
           <el-radio-button :label="2">分批首尾款</el-radio-button>
         </el-radio-group>
@@ -78,6 +75,7 @@
             <el-input
               v-if="payType!=1"
               v-model="buyerPayTypeInfo.buyerFirstCharge"
+              :disabled="payType==2 && firstChargeChecked == 1"
               size="mini"
               class="input-pay"
               oninput="value=value.replace(/[^\d]/g,'')"
@@ -129,7 +127,7 @@
     <div class="receiveWra commonWrapper">
       <div class="commonTitle">收款主体</div>
       <div class="receiveCon">
-        <el-select v-model="curReceiveType" size="small" class="receiveSel" placeholder="请选择收款主体" @change="changeReceiveType()">
+        <el-select v-model="curReceiveType" size="small" :disabled="flow2State > 30" class="receiveSel" filterable placeholder="请选择收款主体" @change="changeReceiveType()">
           <el-option
             v-for="item in receiveCompanyTypeList"
             :key="item.receiveType"
@@ -150,6 +148,7 @@
         :rules="buyerRules"
         label-width="80px"
         class="demo-buyerInfo"
+        :disabled="flow2State > 40"
       >
         <el-form-item
           label="买方资质"
@@ -217,6 +216,19 @@
             class="cpyBtn"
             @click="copyVal(buyerInfo.sr_applicantName)"
           >复制</span>
+        </el-form-item>
+        <el-form-item
+          v-show="buyerInfo.sr_type=='1'"
+          label="信用代码"
+          prop="creditNo"
+          class="transferItem"
+        >
+          <el-input
+            v-model="buyerInfo.creditNo"
+            maxlength="18"
+            placeholder="请输入营业执照上的统一信用代码"
+            size="small"
+          ></el-input>
         </el-form-item>
         <el-form-item
           v-show="buyerInfo.sr_type=='1'"
@@ -293,7 +305,7 @@
         </el-form-item>
         <el-form-item
           v-show="buyerInfo.sr_type=='0'"
-          label="身份证"
+          label="身份证号"
           prop="sr_idCard"
           class="transferItem"
         >
@@ -324,53 +336,8 @@
           <el-input
             v-model="buyerInfo.sr_phone"
             maxlength="11"
-            placeholder="请输入联系人手机号，用于接收交易进度通知"
+            placeholder="请输入联系人手机号"
             size="small"
-          ></el-input>
-        </el-form-item>
-        <el-form-item
-          label="邮箱地址"
-          prop="sr_email"
-          class="transferItem"
-        >
-          <el-input
-            v-model="buyerInfo.sr_email"
-            placeholder="请准确输入邮箱，用于收取交易相关材料"
-            size="small"
-          ></el-input>
-        </el-form-item>
-        <el-form-item
-          label="开户银行"
-          prop="sr_bank"
-          class="transferItem"
-        >
-          <el-input
-            v-model="buyerInfo.sr_bank"
-            placeholder="选填"
-            size="small"
-          ></el-input>
-        </el-form-item>
-        <el-form-item
-          label="银行户名"
-          prop="sr_bank_user_name"
-          class="transferItem"
-        >
-          <el-input
-            v-model="buyerInfo.sr_bank_user_name"
-            placeholder="选填"
-            size="small"
-          ></el-input>
-        </el-form-item>
-        <el-form-item
-          label="银行卡号"
-          prop="sr_bankCode"
-          class="transferItem"
-        >
-          <el-input
-            v-model.trim="buyerInfo.sr_bankCode"
-            placeholder="选填"
-            size="small"
-            onkeyup="value=value.replace(/[^\d]/g,'')"
           ></el-input>
         </el-form-item>
       </el-form>
@@ -378,8 +345,33 @@
 
 
     <div class="optFooter">
-      <span class="optBtn" @click="handleGenerateContract()">{{ contractProperty==1 ? '保存并预览合同材料' : '保存合同' }}</span>
+      <span class="optBtn" @click="handleGenerateContract()">保存合同配置</span>
     </div>
+
+    <el-dialog v-dialogDrag :visible.sync="showContractTmpDiaVisible" width="420px" top="20vh"
+      title="交易合同模板选择" :show-close="true" :append-to-body="false"
+      :close-on-click-modal="false" class="contractTmpDia" @close="handleCloseContractTmpDia">
+      <div class="dialogContent">
+        <div class="tmpWra">
+          <div class="crtLabel">合同模板</div>
+          <div class="crtCon">
+            <el-radio-group v-model="curContractProperty">
+              <el-radio v-for="(item) in tmpList" :label="item.dictValue" :key="item.dictValue">{{item.dictLabel}}</el-radio>
+            </el-radio-group>
+          </div>
+        </div>
+        <div class="tmpWra">
+          <div class="crtLabel"></div>
+          <div v-if="curContractProperty" class="tip">说明：{{ curContractProperty==1?'使用公司内部标准的交易合同，系统会帮您自动填充合同内容':'使用对方提供的交易合同，线下沟通确认合同内容' }}</div>
+        </div>
+        <div class="footer">
+          <div>
+            <el-button class="btn" size="small" type="plain" @click="handleCloseContractTmpDia()">取消</el-button>
+            <el-button class="btn" size="small" type="primary" @click="handleSaveContractTmpDia()">确认</el-button>
+          </div>
+        </div>
+      </div>
+    </el-dialog>
 
     <contract-gen-preview-dia :show-visible="contractPreviewDiaVisible" :contract-no="contractNo" @closeDialog="closeDialog" @updateSuccess="updateSuccess"></contract-gen-preview-dia>
   </div>
@@ -413,54 +405,33 @@
           }
         }, 100)
       }
-      var checkEmail = (rule, value, callback) => {
-        const mailReg = /^([a-zA-Z0-9_-])+@([a-zA-Z0-9_-])+(.[a-zA-Z0-9_-])+/
-        if (!value) {
-          return callback(new Error('邮箱不能为空'))
-        }
-        setTimeout(() => {
-          if (mailReg.test(value)) {
-            callback()
-          } else {
-            callback(new Error('卖方邮箱格式不正确'))
-          }
-        }, 100)
-      };
-      var checkBankName = (rule, value, callback) => {
-        const mailReg = ['银行','支行']
-        if (!value) {
-          return callback(new Error('开户银行不能为空'))
-        }
-        setTimeout(() => {
-          if (value.indexOf('银行') > -1 && value.indexOf('支行')) {
-            callback()
-          } else {
-            callback(new Error('卖方开户银行必须包含“银行”|“支行”等文字'))
-          }
-        }, 100)
-      };
       return {
         homeLoading: false,
         contractNo: '',
+        JYOrderNo: '',
         actType: '',
         optType: '',
 
-        totalPrice: 0,
+        totalPrice: 20,
         showDtoList: [],
-        contractProperty: 1,
 
         notarizationType: true,
 
         handleType: '',
         payTypeEdited: false,
-        payType: '1',
+
+        payType: '2',
+        firstChargeChecked: 1,
+        finalChargeChecked: 0,
+        flow2State: 40,
+
         isFirstTogglePay: false,
         isEditPayment:true,//付款到款方式是否存在编辑按钮
         buyerPayTypeInfo: {
           buyerSignedDay: 3,
           buyerPaymentDay: 3,
           buyerReceivedFileDay: 3,
-          buyerFirstCharge: 0,
+          buyerFirstCharge: 8,
           buyerFinalCharge: 0,
         },
 
@@ -483,13 +454,6 @@
           sr_bank: '',
           sr_bank_user_name: '',
           sr_bankCode: '',
-          buyer_pca: '',//省市区
-          buyer_province:'',//买方省份
-          buyer_province_id:'',//买方省份Id
-          buyer_city:'',//买方城市
-          buyer_city_id:'',//买方城市Id
-          buyer_area:'',//买方地区
-          buyer_area_id:'',//买方地区Id
           creditNo: '',
         },
         buyerRules: {
@@ -502,6 +466,9 @@
           sr_contactName: [
             { required: true, message: '买方联系人名不能为空' }
           ],
+          creditNo: [
+            { required: true, message: '买方信用代码不能为空' }
+          ],
           sr_idCard: [
             { required: true, message: '买方身份证号不能为空' }
           ],
@@ -509,19 +476,21 @@
             { required: true, message: '买方联系电话填写不正确', trigger: 'blur' },
             { validator: checkPhone, trigger: 'blur' }
           ],
-          sr_email: [
-            { required: true, message: '买方邮箱格式不正确', trigger: 'blur' },
-            { validator: checkEmail, trigger: 'blur' }
-          ],
         },
         srListOpts: [],
 
         contractPreviewDiaVisible: false,
+
+        showContractTmpDiaVisible: false,
+        curContractProperty: 1,
+        contractProperty: 1,
+        tmpList: [{dictLabel: '使用自有合同',dictValue: 1},{dictLabel: '使用对方合同',dictValue: 2}],
       };
     },
     mounted() {
       this.contractNo = this.$route.query.contractNo;
       this.actType = this.$route.query.type;
+      this.JYOrderNo = 111111111;
       this.getContractInfo();
       this.getReceiveCompanyType();
     },
@@ -536,8 +505,8 @@
     watch: {
       totalPrice:{
         handler(val){
-          this.buyerPayTypeInfo.buyerFirstCharge = this.totalPrice / 2;
-          this.buyerPayTypeInfo.buyerFinalCharge = this.totalPrice / 2;
+          this.buyerPayTypeInfo.buyerFirstCharge = this.payType==2 && this.firstChargeChecked == 1 ? this.buyerPayTypeInfo.buyerFirstCharge :this.totalPrice / 2;
+          this.buyerPayTypeInfo.buyerFinalCharge = this.payType==2 && this.firstChargeChecked == 1 ? Number(val) - this.buyerPayTypeInfo.buyerFirstCharge : this.totalPrice / 2;
           sessionStorage.setItem('deepCloneFirstBuy',JSON.parse(JSON.stringify(this.buyerPayTypeInfo)).buyerFirstCharge)
         },
         immediate: true,
@@ -545,7 +514,7 @@
       // 到付款方式计算监听
       'buyerPayTypeInfo.buyerFirstCharge': {
         handler(newVal){
-          if(this.handleType=='assign'){return}
+          if(this.handleType=='assign' || this.payType==2 && this.firstChargeChecked == 1){return}
           var totalPrice = +this.totalPrice;
           var newVal = +newVal;
           if(newVal > totalPrice){
@@ -564,7 +533,7 @@
           if(newVal > totalPrice){
             this.buyerPayTypeInfo.buyerFinalCharge = totalPrice;
           }
-          this.buyerPayTypeInfo.buyerFirstCharge = totalPrice - newVal;
+          this.buyerPayTypeInfo.buyerFirstCharge = this.payType==2 && this.firstChargeChecked == 1 ? this.buyerPayTypeInfo.buyerFirstCharge : totalPrice - newVal;
           sessionStorage.setItem('deepCloneFirstBuy',this.buyerPayTypeInfo.buyerFirstCharge)
         },
         sync: true,
@@ -573,7 +542,6 @@
     methods: {
       getContractInfo(){
         this.showDtoList = showDtoList;
-        this.updateTotalPrice();
         return
         var that = this;
         that.homeLoading = true;
@@ -587,8 +555,13 @@
               }, 2000);
             })
             let dataInfo = res.data;
+            that.JYOrderNo = dataInfo.contract.JYOrderNo;
             that.contractProperty = dataInfo.contract.contractProperty;
+            that.curContractProperty = dataInfo.contract.contractProperty;
             that.payType = dataInfo.contract.payType;
+            that.firstChargeChecked = dataInfo.contract.firstChargeChecked;
+            that.finalChargeChecked = dataInfo.contract.finalChargeChecked;
+            that.flow2State = dataInfo.contract.flow2State;
             that.notarizationType = dataInfo.contract.notarizationType == 1 ? true : false;
             that.showDtoList = dataInfo.contract.showDtoList;
 
@@ -604,21 +577,6 @@
             that.$message.error(res.msg);
           }
         })
-      },
-      updateTotalPrice(){
-        // 计算总价格
-        // 遍历所有品牌和其下的商品，累加 offerPrice
-        let totalPrice = 0;
-        this.showDtoList.forEach(dto => {
-          dto.tmInfoList.forEach(item => {
-            totalPrice += parseFloat(item.offerPrice);
-          });
-        });
-        this.totalPrice = totalPrice;
-        // return totalPrice;
-      },
-      calculateTotalPrice() {
-        return this.updateTotalPrice();
       },
       handlePayChange(val){
         // if(this.isFirstTogglePay){
@@ -827,12 +785,26 @@
         // }
 
         this.$message.success('保存成功');
-        if(this.contractProperty==1){ // 自由合同
-          console.log('preview');
-          this.contractPreviewDiaVisible = true;
+        if(this.contractProperty > 0){
+          if(this.contractProperty==1){ // 自由合同
+            this.$router.push({path: '/contractPreview', query: {contractNo: this.contractNo, JYOrderNo: this.JYOrderNo}});
+          } else {
+            this.$router.push('/contractMag');
+          }
         } else {
-          this.$router.push('/contractMag')
+          this.showContractTmpDiaVisible = true;
         }
+      },
+      handleCloseContractTmpDia(){
+        this.curContractProperty = '';
+        this.showContractTmpDiaVisible = false;
+      },
+      handleSaveContractTmpDia(){
+        if(!this.curContractProperty){
+          this.$message.error('请选择合同模板');
+          return
+        }
+        this.handleCloseContractTmpDia();
       },
       closeDialog(){
         this.contractPreviewDiaVisible = false;
@@ -924,51 +896,28 @@
               background-color: #fefefe;
             }
             .brandDetailItem{
-              min-width: 220px;
+              min-width: 130px;
               margin-right: 20px;
+              padding: 10px 0;
               .clsReg{
-                display: flex;
-                align-items: center;
-                margin-bottom: 10px;
-                .intClsName{
-                  font-size: 12px;
-                  color: #333333;
-                  line-height: 20px;
-                }
-                .statusName{
-                  font-size: 12px;
-                  color: #666666;
-                  line-height: 20px;
-                }
+                font-weight: 700;
+                font-size: 14px;
+                color: #000;
               }
-              .priceWra{
-                display: flex;
-                align-items: center;
-                .offPriceInput{
-                  width: 110px;
-                  &::v-deep .el-input__inner{
-                    text-align: right;
-                    font-family: MicrosoftYaHei;
-                  }
-                  
-                }
-                .unit{
-                  margin-left: 4px;
-                  font-size: 12px;
-                  color: #222222;
-                }
+              p{
+                margin-top: 12px;
+                color: #999;
+                font-size: 12px;
               }
             }
           }
         }
       }
       .brandTotal{
-        margin-top: 6px;
+        margin-top: 30px;
         display: flex;
         align-items: baseline;
-        justify-content: flex-end;
         .noNotarization{
-          margin-right: 24px;
           &::v-deep .el-checkbox__label{
             font-family: MicrosoftYaHei;
             font-weight: 400;
@@ -980,11 +929,30 @@
           font-family: MicrosoftYaHei;
           font-size: 13px;
           color: #262626;
-          .totalPrice{
+          margin-right: 24px;
+          display: flex;
+          align-items: baseline;
+          .totalIpt{
+            width: 110px;
+            
+            color: #FF6655;
+            ::v-deep .el-input__inner{
+              height: 36px;
+              color: #FF6655;
+              text-align: right;
+              border-radius: 4px;
+              font-size: 20px;
+              border-color: #ff7200 !important;
+              font-weight: bold;
+              font-family: MicrosoftYaHei, MicrosoftYaHei;
+            }
+          }
+          .unit{
             font-family: MicrosoftYaHei, MicrosoftYaHei;
             font-weight: bold;
             font-size: 13px;
             color: #FF6655;
+            margin-left: 10px;
           }
         }
       }
@@ -1045,19 +1013,19 @@
             display: inline-block;
           }
           ::v-deep .el-input__inner{
-            border-radius: 0;
             padding: 0 5px;
             text-align: right;
+            border-radius: 2px;
           }
           ::v-deep .el-input.is-active .el-input__inner, ::v-deep .el-input__inner:focus{
-            border-color: #DCDFE6;
+            border-color: #DCDFE6;border-color: #ff7200 !important;border-radius: 2px;
           }
           .input-date{
             width: 40px;
           }
           .input-pay{
             width: 80px;
-            ::v-deep .el-input__inner{color: #333;text-align: right;}
+            ::v-deep .el-input__inner{color: #333;text-align: right;border-radius: 2px;}
             ::v-deep .el-input__inner[readonly=readonly]{border: none;}
           }
         }
@@ -1257,6 +1225,90 @@
         font-size: 14px;
         color: #FFFFFF;
         cursor: pointer;
+      }
+    }
+  }
+
+  .contractTmpDia {
+    color: #222;
+    font-family: MicrosoftYaHei !important;
+    ::v-deep .el-dialog__title {
+      font-weight: bold;
+      font-size: $font-size-medium-x;
+    }
+    ::v-deep .el-dialog__body {
+      padding: 0;
+      box-shadow: 0px 0px 4px 0px rgba(12,27,50,0.1);
+    }
+    ::v-deep .el-dialog__header{
+      padding: 16px 20px 12px;
+      box-shadow: 0px 0px 4px 0px rgba(12,27,50,0.1);
+    }
+    .dialogContent{
+      padding: 24px 30px;
+      box-sizing: border-box;
+      background: #fff;
+      .tmpWra{
+        display: flex;
+        align-items: center;
+        margin-bottom: 22px;
+        .crtLabel{
+          font-family: MicrosoftYaHei, MicrosoftYaHei;
+          font-weight: bold;
+          font-size: 14px;
+          color: #3F3F3F;
+          margin-right: 32px;
+          line-height: 19px;
+          width: 60px;
+        }
+        .tip{
+          width: calc(100% - 90px);
+          color: #999;
+          line-height: 18px;
+        }
+        .crtCon{
+          &::v-deep .el-radio {
+            line-height: 19px;
+          }
+        }
+      }
+      .buyerWra{
+        display: flex;
+        margin-bottom: 22px;
+        .crtLabel{
+          font-family: MicrosoftYaHei, MicrosoftYaHei;
+          font-weight: bold;
+          font-size: 14px;
+          color: #3F3F3F;
+          margin-right: 32px;
+          line-height: 19px;
+          width: 60px;
+          // flex: 1;
+        }
+        .crtCon{
+          padding-top: 5px;
+          &::v-deep .el-radio {
+            display: flex;
+            margin-bottom: 20px; /* 设置单选框之间的垂直间距 */
+            .el-radio__label{
+                max-width: 305px;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              display: inline-block;
+            }
+          }
+        }
+      }
+      .footer {
+        text-align: right;
+        margin-top: 50px;
+        display: inline-block;
+        width: 100%;
+        .btn {
+          width: 100px;
+          font-size: 14px;
+        }
       }
     }
   }

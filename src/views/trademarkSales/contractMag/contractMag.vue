@@ -8,7 +8,7 @@
           </el-input>
           <div class="prependSelect">
             <span class="label">付款形式</span>
-            <el-select @change="getContractListData" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getContractListData" v-model="payType" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="全款" value="1"></el-option>
               <el-option label="首尾款" value="2"></el-option>
@@ -16,7 +16,7 @@
           </div>
           <div class="prependSelect">
             <span class="label">审核状态</span>
-            <el-select @change="getContractListData" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getContractListData" v-model="auditType" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="未提交" value="1"></el-option>
               <el-option label="待审核" value="2"></el-option>
@@ -32,8 +32,8 @@
       <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;">
         <div class="table-wrapper" ref="tableContent">
           <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="100%" empty-text="暂无信息">
-            <el-table-column label="生成时间" prop="address" min-width="15%" :show-overflow-tooltip="true"></el-table-column>
-            <el-table-column label="地址" prop="address" min-width="15%" :show-overflow-tooltip="true"></el-table-column>
+            <el-table-column label="生成时间" prop="createTime" min-width="15%" :show-overflow-tooltip="true"></el-table-column>
+            <el-table-column label="合同编号" prop="contractNo" min-width="15%" :show-overflow-tooltip="true"></el-table-column>
             <el-table-column label="交易商标" min-width="18%">
               <template slot-scope="scope">
                 <ul
@@ -70,23 +70,24 @@
             </el-table-column>
             <el-table-column label="交易双方" min-width="18%">
               <template slot-scope="scope">
-                <p class="bsInfo">买- <span :title="scope.row.buyerName" class="ellipsis">{{ scope.row.buyerName || '超长超长超长超长超长超长超长超长超长超长超长超长' }}</span></p>
-                <p class="bsInfo">卖- <span :title="scope.row.sellerName" class="ellipsis">{{ scope.row.sellerName || '超长超长超长超长超长超长超长超长超长超长超长超长' }}</span></p>
+                <p class="bsInfo">买- <span :title="scope.row.buyerName" class="ellipsis">{{ scope.row.buyerName }}</span></p>
+                <p class="bsInfo">卖- <span :title="scope.row.sellerName" class="ellipsis">{{ scope.row.sellerName }}</span></p>
               </template>
             </el-table-column>
             <el-table-column label="合同金额" min-width="8%">
               <template slot-scope="scope">
-                <div class="custom-div">￥ {{ scope.row.idNumber }}</div>
-                <div class="plain-div">全款</div>
+                <div class="custom-div">￥ {{ scope.row.buyerTotal / 100 }}</div>
+                <div class="plain-div">{{ scope.row.payType==1 ? '全款' : '首尾款' }}</div>
               </template>
             </el-table-column>
             <el-table-column label="审核状态" min-width="8%">
               <template slot-scope="scope">
-                <span v-if="Math.random() < 0.25" class="wtj">{{ scope.row.statusName || '未提交' }}</span>
-                <span v-else-if="Math.random() >= 0.25 && Math.random() < 0.5" class="dsh">{{ scope.row.statusName || '待审核' }}</span>
-                <span v-else-if="Math.random() >= 0.5 && Math.random() < 0.75" class="ytg">{{ scope.row.statusName || '已通过' }}</span>
-                <div v-else-if="Math.random() >= 0.75" class="wtgWra">
-                  <span class="wtg">{{ scope.row.statusName || '未通过' }}</span>
+                <span v-if="scope.row.status == 1" class="wtj">未提交</span>
+                <span v-else-if="scope.row.status == 2" class="dsh">待审核</span>
+                <span v-else-if="scope.row.status == 3" class="ytg">已通过</span>
+                <div v-else-if="scope.row.status == 4" class="wtgWra">
+                  <span class="wtg">未通过</span>
+                  <!-- TODO -->
                   <el-tooltip content="审核失败原因审核失败原因" placement="top" effect="light">
                     <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" style="cursor: pointer;width: 14px;
                     margin-left: 4px;" />
@@ -96,7 +97,8 @@
             </el-table-column>
             <el-table-column label="合同附件" min-width="14%" >
               <template slot-scope="scope">
-                <div v-if="scope.row.attachmentList.length > 0" class="attActBox">
+                <!-- TODO -->
+                <div v-if="scope.row.attachmentList && scope.row.attachmentList.length > 0" class="attActBox">
                   <span class="actBox" @click="viewFile(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-ck.png" alt="" /> 查看</span>
                   <span class="actBox" @click="reUpload(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-cc.png" alt="" /> 重传</span>
                 </div>
@@ -105,17 +107,6 @@
                 </div>
               </template>
             </el-table-column>
-            <!-- <el-table-column label="证照信息" width="220">
-              <template slot-scope="scope">
-                <div style="display: flex;">
-                  <div v-for="(item, index) in scope.row.attachmentList" :key="index" @click="viewAttachment(item.url)"
-                    class="imgbox">
-                    <img v-if="item.url.indexOf('.pdf') == -1" :src="item.url" alt="" />
-                    <img v-else :src="pdf" alt="" />
-                  </div>
-                </div>
-              </template>
-            </el-table-column> -->
             
             <el-table-column label="操作" width="100px">
               <template slot-scope="scope">
@@ -198,8 +189,8 @@ import GPagination from '@/components/g-pagination';
 import pdf from "@/assets/images/common/icon-pdf.png";
 import ContractUploadDia from './components/contractUploadDia.vue';
 import {
-  getSaleApplicantPage
-} from '@/apis/trademarkSales/consultMag';
+  queryContractList
+} from '@/apis/trademarkSales/contractMag';
 import {
   mapState
 } from 'vuex';
@@ -209,7 +200,8 @@ export default {
       baseUrl: 'https://tm-other.oss-cn-beijing.aliyuncs.com/',
       pdf: pdf,
       vague: '',
-      nature: "",
+      payType: "",
+      auditType: "",
       tableData: [],
       watchUrl: '',
       homePagination: {
@@ -246,11 +238,12 @@ export default {
   methods: {
     async getContractListData() {
       this.homeLoading = true
-      await getSaleApplicantPage({
+      await queryContractList({
         pageNo: this.homePagination.pageNo,
         pageSize: this.homePagination.pageSize,
-        type: this.nature,
-        variable: this.vague,
+        payType: this.payType,
+        auditType: this.auditType,
+        vague: this.vague,
       }).then(res => {
         this.homeLoading = false
         if (res.success) {

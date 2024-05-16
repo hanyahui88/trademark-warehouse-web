@@ -1521,9 +1521,9 @@ export default {
     },
     handleSaveContractTmpDia(){
       console.log(this.genCrtList);
-      this.$store.commit(`userInfo/${type.setCurPagePath}`, 'brand_sell_contract');
-      this.$router.push({path: '/contractGenerate',query: {contractNo: 'HT2024050912233445', type: 'add'}})
-      return
+      // this.$store.commit(`userInfo/${type.setCurPagePath}`, 'brand_sell_contract');
+      // this.$router.push({path: '/contractGenerate',query: {contractNo: 'HT2024050912233445', type: 'add'}})
+      // return
       var that = this;
       let params = {
         contractProperty: this.contractProperty,
@@ -1537,8 +1537,6 @@ export default {
           this.handleCloseContractTmpDia();
           this.$store.commit(`userInfo/${type.setCurPagePath}`, 'brand_sell_contract');
           this.$router.push({path: '/contractGenerate',query: {contractNo: res.data.contractNo, type: 'add'}})
-        } else {
-          this.$message.error(res.msg);
         }
       })
     },

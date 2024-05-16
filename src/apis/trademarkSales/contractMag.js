@@ -8,11 +8,15 @@ let bsPreFix = '/bsapi';
 export const createContract = (params) => {
   return request.post(prefix + '/contract/createContract', params);
 };
+// 查询合同列表
+export const queryContractList = (params) => {
+  return request.post(prefix + '/contract/queryContractList', params);
+};
 // 查询合同详情
 export const queryContractInfo = (params) => {
   return request.post(prefix + '/contract/queryContractInfo', params);
 };
-// 查询合同详情
+// 更新付款方式
 export const updatePayInfo = (params) => {
   return request.post(prefix + '/contract/updatePayInfo', params);
 };
@@ -20,10 +24,22 @@ export const updatePayInfo = (params) => {
 export const getHistoricalSearch = params => {
   return request.post(prefix + '/client/getHistoricalSearch', params)
 }
-
 // 保存搜索记录
 export const saveHistoricalSearch = params => {
   return request.post(prefix + '/client/saveHistoricalSearch', params)
+}
+
+// 根据名称查询列表-合同配置使用
+export const getReceivingPageByName = params => {
+  return request.post(prefix + '/receivingAccount/getReceivingPageByName', params)
+}
+// 保存或更新客户信息 - 买方
+export const saveOrUpdateClientBuyer = params => {
+  return request.post(prefix + '/client/saveOrUpdateClientBuyer',params)
+}
+// 更新合同
+export const updateContract = params => {
+  return request.post(prefix + '/contract/updateContract', params)
 }
 //查询客户列表-分页
 export const getSaleCustomerPage = (params) => {

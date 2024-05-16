@@ -127,16 +127,16 @@
     <div class="receiveWra commonWrapper">
       <div class="commonTitle">收款主体</div>
       <div class="receiveCon">
-        <el-select v-model="curReceiveType" size="small" :disabled="flow2State > 30" class="receiveSel" filterable placeholder="请选择收款主体" @change="changeReceiveType()">
+        <el-select v-model="receiveId" size="small" :disabled="flow2State > 30" class="receiveSel" filterable placeholder="请选择收款主体" @change="changeReceiveType()">
           <el-option
             v-for="item in receiveCompanyTypeList"
-            :key="item.receiveType"
-            :label="item.receiveName"
-            :value="item.receiveType"
+            :key="item.idStr"
+            :label="item.name"
+            :value="item.idStr"
           ></el-option>
         </el-select>
-        <div class="receiveInfo" v-if="curReceiveType">
-          <img src="@/assets/images/tradeMarkSales/icon-re-tip.png" alt="" />本季度(截止{{ deadDate }})剩余可开票余额为 <span> {{ balance }}</span>元
+        <div class="receiveInfo" v-if="receiveId">
+          <img src="@/assets/images/tradeMarkSales/icon-re-tip.png" alt="" />本季度(截止{{ endTime }})剩余可开票余额为 <span> {{ invoiceAmount }}</span>元
         </div>
       </div>
     </div>
@@ -220,11 +220,11 @@
         <el-form-item
           v-show="buyerInfo.sr_type=='1'"
           label="信用代码"
-          prop="creditNo"
+          prop="sr_idCard"
           class="transferItem"
         >
           <el-input
-            v-model="buyerInfo.creditNo"
+            v-model="buyerInfo.sr_idCard"
             maxlength="18"
             placeholder="请输入营业执照上的统一信用代码"
             size="small"
@@ -381,38 +381,19 @@
   import pdf from "@/assets/images/common/icon-pdf.png";
   import { sysDict } from '@/apis/common/common';
   import {
-    queryContractInfo, updatePayInfo, getHistoricalSearch, saveHistoricalSearch, getSaleCustomerPage
+    queryContractInfo, updatePayInfo, getHistoricalSearch, saveHistoricalSearch, getSaleCustomerPage, getReceivingPageByName, updateContract, saveOrUpdateClientBuyer
   } from '@/apis/trademarkSales/contractMag';
   import { mapState } from 'vuex';
-  import showDtoList from '@/mock/contract/showDtoList';
   import ContractGenPreviewDia from './components/contractGenPreviewDia.vue';
   export default {
     data() {
-      var checkPhone = (rule, value, callback) => {
-        const phoneReg = /^1[3|4|5|6|7|8|9][0-9]{9}$/
-        if (!value) {
-          return callback(new Error('电话号码不能为空'))
-        }
-        setTimeout(() => {
-          if (!Number.isInteger(+value)) {
-            callback(new Error('请输入数字值'))
-          } else {
-            if (phoneReg.test(value)) {
-              callback()
-            } else {
-              callback(new Error('卖方联系电话填写不正确'))
-            }
-          }
-        }, 100)
-      }
       return {
         homeLoading: false,
         contractNo: '',
-        JYOrderNo: '',
         actType: '',
         optType: '',
 
-        totalPrice: 20,
+        totalPrice: 0,
         showDtoList: [],
 
         notarizationType: true,
@@ -420,10 +401,10 @@
         handleType: '',
         payTypeEdited: false,
 
-        payType: '2',
-        firstChargeChecked: 1,
+        payType: '',
+        firstChargeChecked: 0,
         finalChargeChecked: 0,
-        flow2State: 40,
+        flow2State: 0,
 
         isFirstTogglePay: false,
         isEditPayment:true,//付款到款方式是否存在编辑按钮
@@ -435,30 +416,27 @@
           buyerFinalCharge: 0,
         },
 
-        curReceiveType: '',
+        receiveId: '',
         receiveCompanyTypeList: [],
-        deadDate: '',
-        balance: '',
+        endTime: '',
+        invoiceAmount: '',
 
         showBuyerInfoInput: true,
         // 买方信息
         buyerInfo: {
-          buyerId: '',
           sr_type: '1',
           sr_applicantName: '',
+          sr_idCard: '',
           sr_address: '',
           sr_contactName: '',
-          sr_idCard: '',
           sr_phone: '',
-          sr_email: '',
-          sr_bank: '',
-          sr_bank_user_name: '',
-          sr_bankCode: '',
-          creditNo: '',
         },
         buyerRules: {
           sr_applicantName: [
             { required: true, message: '买方企业/个人名称不能为空', trigger: 'blur' }
+          ],
+          sr_idCard: [
+            { required: true, message: '买方信用代码/身份证号不能为空' }
           ],
           sr_address: [
             { required: true, message: '买方企业地址不能为空', trigger: 'blur' }
@@ -466,15 +444,8 @@
           sr_contactName: [
             { required: true, message: '买方联系人名不能为空' }
           ],
-          creditNo: [
-            { required: true, message: '买方信用代码不能为空' }
-          ],
-          sr_idCard: [
-            { required: true, message: '买方身份证号不能为空' }
-          ],
           sr_phone: [
-            { required: true, message: '买方联系电话填写不正确', trigger: 'blur' },
-            { validator: checkPhone, trigger: 'blur' }
+            { required: true, message: '买方联系电话填写不正确', trigger: 'blur' }
           ],
         },
         srListOpts: [],
@@ -490,15 +461,15 @@
     mounted() {
       this.contractNo = this.$route.query.contractNo;
       this.actType = this.$route.query.type;
-      this.JYOrderNo = 111111111;
       this.getContractInfo();
-      this.getReceiveCompanyType();
+      this.handleReceiveRemoteSearch();
     },
     components: {
       ContractGenPreviewDia
     },
     computed: {
       ...mapState('userInfo', {
+        roleDepartmentId: state => state.roleDepartmentId,
         rolePermissionList: state => state.rolePermissionList,
       }),
     },
@@ -541,8 +512,6 @@
     },
     methods: {
       getContractInfo(){
-        this.showDtoList = showDtoList;
-        return
         var that = this;
         that.homeLoading = true;
         queryContractInfo({contractNo: that.contractNo}).then(res=>{
@@ -555,17 +524,20 @@
               }, 2000);
             })
             let dataInfo = res.data;
-            that.JYOrderNo = dataInfo.contract.JYOrderNo;
+
             that.contractProperty = dataInfo.contract.contractProperty;
             that.curContractProperty = dataInfo.contract.contractProperty;
+
+            that.totalPrice = dataInfo.contract.buyerTotal / 100;
             that.payType = dataInfo.contract.payType;
             that.firstChargeChecked = dataInfo.contract.firstChargeChecked;
             that.finalChargeChecked = dataInfo.contract.finalChargeChecked;
             that.flow2State = dataInfo.contract.flow2State;
+
             that.notarizationType = dataInfo.contract.notarizationType == 1 ? true : false;
             that.showDtoList = dataInfo.contract.showDtoList;
 
-            let payInfo = dataInfo.contract.payInfo ? JSON.parse(dataInfo.contract.payInfo) : dataInfo.contract.payInfo;
+            let payInfo = dataInfo.contract && dataInfo.contract.payInfo ? JSON.parse(dataInfo.contract.payInfo) : null;
             this.buyerPayTypeInfo = {
               buyerSignedDay: payInfo && payInfo.buyerSignedDay ? payInfo.buyerSignedDay : 3 ,
               buyerPaymentDay: payInfo && payInfo.buyerPaymentDay ? payInfo.buyerPaymentDay : 3,
@@ -573,6 +545,32 @@
               buyerFirstCharge: payInfo && payInfo.buyerFirstCharge ? payInfo.buyerFirstCharge : 0,
               buyerFinalCharge: payInfo && payInfo.buyerFinalCharge ? payInfo.buyerFinalCharge : 0,
             };
+
+            this.receiveId = dataInfo.contract.receiveId;
+            this.endTime = dataInfo.contract.endTime;
+            this.invoiceAmount = dataInfo.contract.invoiceAmount;
+
+            // 买方信息
+            if(dataInfo.buyer){
+              let buyer = dataInfo.buyer;
+              this.buyerInfo = {
+                sr_type: buyer.ownerType,
+                sr_applicantName: buyer.name,
+                sr_idCard: buyer.idCard,
+                sr_address: buyer.address,
+                sr_contactName: buyer.contactName,
+                sr_phone: buyer.contactTel,
+              }
+            } else {
+              this.buyerInfo = {
+                sr_type: '1',
+                sr_applicantName: '',
+                sr_idCard: '',
+                sr_address: '',
+                sr_contactName: '',
+                sr_phone: '',
+              }
+            }
           } else {
             that.$message.error(res.msg);
           }
@@ -621,40 +619,30 @@
           buyerPaymentDay: this.buyerPayTypeInfo.buyerPaymentDay,
           buyerSignedDay: this.buyerPayTypeInfo.buyerSignedDay,
         }
-        console.log(params);
-        return
+        
         this.homeLoading = true;
         updatePayInfo(params).then(res=>{
           this.homeLoading = false;
           if(res.code==='00000'){
             this.payTypeEdited = false;
             this.$message.success('操作成功');
-          } else {
-            this.$message.error(res.msg);
           }
         })
       },
-      getReceiveCompanyType(){
+      handleReceiveRemoteSearch(){
         this.receiveCompanyTypeList = [];
-        sysDict({ dictType: "RECEIVE_COMPANY_TYPE" }).then(res=>{
-          res.data.forEach(item=>{
-            this.receiveCompanyTypeList.push({
-              receiveType: item.dictValue.split('-')[1],
-              receiveName: item.dictValue.split('-')[2],
-            })
-          })
+        
+        getReceivingPageByName({ departmentId: this.roleDepartmentId, pageNo: 1, pageSize: 200 }).then(res=>{
+          this.receiveCompanyTypeList = res.data.records || [];
         })
       },
+      
       changeReceiveType(){
         var that = this;
-        const selectedOption = this.receiveCompanyTypeList.find(option => option.receiveType == this.curReceiveType);
-        console.log(selectedOption);
-        that.deadDate = '2024-06-30';
-        that.balance = '66666';
-        // TODO
+        const selectedOption = this.receiveCompanyTypeList.find(option => option.idStr == this.receiveId);
+        that.endTime = selectedOption.quarterDate;
+        that.invoiceAmount = selectedOption.balance;
       },
-
-
       changeBuyerQua(){
         this.$refs['buyerInfo'].clearValidate();
       },
@@ -669,9 +657,9 @@
         _this.optType = type;
         _this.srListOpts = [];
         if(name){
-          let p2 = {type: type,vague: name}
-          // saveHistoricalSearch(p2).then(req=>{
-          // })
+          let p2 = {type: 2,vague: name}
+          saveHistoricalSearch(p2).then(req=>{
+          })
           let param = {
             pageNo: 1,
             pageSize: 20,
@@ -683,8 +671,7 @@
             _this.srListOpts = res.data.records;
           })
         } else {
-          return
-          getHistoricalSearch({type: type}).then(res=>{
+          getHistoricalSearch({type: 2}).then(res=>{
             let opts = [];
             if(res.data.length > 0){
               res.data.forEach(item=>{
@@ -722,33 +709,19 @@
         var _this = this;
         let item = this.srListOpts.find(option => option.name === value);
         console.log(item);
-        var companyName = item['name'];
-        var address = item['contact']&&item['contact']['address']?item['contact']['address']:item['address'] ||'';
-        var userName = item['operName'] || '';
-        var phone = item['contact']&&item['contact']['telephone'] || '';
-        var email = item['contact']&&item['contact']['email'] || '';
-        var postCode = item['postCode'] || '';
-        var creditNo = item['creditNo'] || '';
+        var sr_type = item['type']==1 ? 1 : 0;
+        var sr_applicantName = item['name'] ||'';
+        var sr_idCard = item['idNumber'] || '';
+        var sr_address = item['address'] || '';
+        var sr_contactName = item['contactName'] || '';
+        var sr_phone = item['contactPhone'] || '';
 
-        this.buyerInfo.sr_applicantName = companyName;
-        if(address){
-          this.buyerInfo.sr_address = address;
-        }
-        if(userName){
-          this.buyerInfo.sr_contactName = userName;
-        }
-        if(phone){
-          this.buyerInfo.sr_phone = phone;
-        }
-        if(email && email!='无'){
-          this.buyerInfo.sr_email = email;
-        }
-        if(postCode){
-          this.buyerInfo.sr_code = postCode;
-        }
-        if(creditNo){
-          this.buyerInfo.creditNo = creditNo;
-        }
+        this.buyerInfo.sr_type = sr_type;
+        this.buyerInfo.sr_applicantName = sr_applicantName;
+        this.buyerInfo.sr_idCard = sr_idCard;
+        this.buyerInfo.sr_address = sr_address;
+        this.buyerInfo.sr_contactName = sr_contactName;
+        this.buyerInfo.sr_phone = sr_phone;
       },
 
       handleGenerateContract(){
@@ -758,39 +731,54 @@
           return false;
         }
         if(Number(this.totalPrice)<=0){
-          this.$message.error('请填写正确的转让方平台首款与尾款金额')
+          this.$message.error('请填写正确的交易总额')
           return false
         }
         if(_this.payType==2){//分批首尾付款时
           var srFirstPrice = +_this.buyerPayTypeInfo.buyerFirstCharge;
           var srFinalPrice = +_this.buyerPayTypeInfo.buyerFinalCharge;
           if(srFirstPrice+srFinalPrice!=_this.totalPrice){
-            this.$message.error('请填写正确的受让方平台首款与尾款金额');
+            this.$message.error('请填写正确的首款与尾款金额');
             return;
           }
         }
+        const phoneReg = /^1[3|4|5|6|7|8|9][0-9]{9}$/
+        if (!this.buyerInfo.sr_phone) {
+          this.$message.error(new Error('联系手机号不能为空'))
+          return
+        }
+        if(!phoneReg.test(this.buyerInfo.sr_phone)) {
+          this.$message.error('联系手机号填写不正确')
+          return
+        }
 
-        // var flag = false;
-        // this.$refs.buyerInfo.validate((valid) => {
-        //   if (valid) {
-        //     flag = false
-        //   } else {
-        //     flag = true
-        //     return
-        //   }
-        // });
-        // if(flag){
-        //   this.$message.error('亲~ 信息填写有误，请根据红色提示文字修改信息...')
-        //   return;
-        // }
+        if(!this.receiveId){
+          this.$message.error('请选择收款主体')
+          return false
+        }
+        if(Number(this.invoiceAmount) < Number(this.totalPrice)){
+          this.$message.error('收款主体剩余可开票余额不足')
+          return false
+        }
 
-        this.$message.success('保存成功');
-        if(this.contractProperty > 0){
-          if(this.contractProperty==1){ // 自由合同
-            this.$router.push({path: '/contractPreview', query: {contractNo: this.contractNo, JYOrderNo: this.JYOrderNo}});
+        var flag = false;
+        this.$refs.buyerInfo.validate((valid) => {
+          if (valid) {
+            flag = false
           } else {
-            this.$router.push('/contractMag');
+            flag = true
+            return
           }
+        });
+        console.log(flag);
+        if(flag){
+          this.$message.error('亲~ 信息填写有误，请根据红色提示文字修改信息...')
+          return;
+        }
+
+        if(this.contractProperty > 0){
+          this.handleUpdateContract();
+          
         } else {
           this.showContractTmpDiaVisible = true;
         }
@@ -804,7 +792,47 @@
           this.$message.error('请选择合同模板');
           return
         }
-        this.handleCloseContractTmpDia();
+        this.handleUpdateContract();
+      },
+      async handleUpdateContract(){
+        var that = this;
+        this.homeLoading = true;
+        let params2 = {
+          contractNo: this.contractNo,
+          ownerType: this.buyerInfo.sr_type,
+          roleType: 2,
+          name: this.buyerInfo.sr_applicantName,
+          idCard: this.buyerInfo.sr_idCard,
+          address: this.buyerInfo.sr_address,
+          contactName: this.buyerInfo.sr_contactName,
+          contactTel: this.buyerInfo.sr_phone,
+        };
+        let res1 = await saveOrUpdateClientBuyer(params2);
+        let params = {
+          contractNo: that.contractNo,
+          contractProperty: that.curContractProperty,
+          notarizationType: that.notarizationType ? 1 : 0,
+          buyerTotal: that.totalPrice * 100,
+          payType: that.payType,
+
+          buyerSignedDay: that.buyerPayTypeInfo.buyerSignedDay,
+          buyerPaymentDay: that.buyerPayTypeInfo.buyerPaymentDay,
+          buyerReceivedFileDay: that.buyerPayTypeInfo.buyerReceivedFileDay,
+          buyerFirstCharge: that.buyerPayTypeInfo.buyerFirstCharge * 100,
+          buyerFinalCharge: that.buyerPayTypeInfo.buyerFinalCharge * 100,
+          
+          receiveId: that.receiveId,
+        };
+        let res2 = await updateContract(params);
+        that.homeLoading = false;
+        if(res1.code==='00000' && res2.code==='00000'){
+          that.handleCloseContractTmpDia();
+          if(that.curContractProperty==1){ // 自由合同
+            that.$router.push({path: '/contractPreview', query: {contractNo: that.contractNo}});
+          } else {
+            that.$router.push('/contractMag');
+          }
+        }
       },
       closeDialog(){
         this.contractPreviewDiaVisible = false;
@@ -933,7 +961,7 @@
           display: flex;
           align-items: baseline;
           .totalIpt{
-            width: 110px;
+            width: 160px;
             
             color: #FF6655;
             ::v-deep .el-input__inner{

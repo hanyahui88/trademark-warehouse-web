@@ -132,7 +132,8 @@
             </el-form-item>
             <el-form-item label="适用部门：" :key="3" prop="appDep">
               <el-select v-model="enterpriseForm.appDep" filterable remote reserve-keyword multiple
-                placeholder="请选择可使用该账号的部门" :remote-method="depRemoteMethod" :loading="labelLoading" maxlength="30">
+                placeholder="请选择可使用该账号的部门" :remote-method="depRemoteMethod" @change="handleSelect"
+                :loading="labelLoading" maxlength="30">
                 <el-option v-for="(item, index) in depOptions" :key="index" :label="item.label" :value="item.value">
                   {{item.label}}
                 </el-option>
@@ -256,15 +257,30 @@
       if (this.checkRow) {
         this.radioDisabled = true
         this.enterpriseForm = this.checkRow
+        this.enterpriseForm.invoiceLimit = this.checkRow.invoiceLimit / 100
+        this.enterpriseForm['appDep'] = []
         this.accountType = String(this.checkRow.type)
         this.balance = this.checkRow.balance
-        console.log(this.checkRow.applicableDepartments);
-        console.log(this.checkRow.applicableDepartmentNames);
       }
     },
     methods: {
       cleanNumberWithTwoDecimals(row, key) {
         this.enterpriseForm[key] = row.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
+      },
+      handleSelect() {
+        this.$forceUpdate()
+      },
+      checkAppDep() {
+        if (this.checkRow) {
+          let appDep = this.checkRow.applicableDepartments.split(',')
+          appDep.forEach(element => {
+            this.depOptions.forEach(el => {
+              if (element === el.label) {
+                this.enterpriseForm.appDep.push(el.value)
+              }
+            });
+          });
+        }
       },
       async depRemoteMethod(query) {
         this.bankNameLoading = true;
@@ -284,6 +300,7 @@
               }
             })
           }
+          this.checkAppDep()
         })
       },
       onChangeAccountType() {
@@ -346,13 +363,12 @@
         });
         params['applicableDepartments'] = applicableDepartments.join(',')
         delete params.appDep
-        console.log(params);
-        // await updateReceivingAccount(params).then(res => {
-        //   if (res.success) {
-        //     this.$message.success('操作成功');
-        //     this.windowClose()
-        //   }
-        // })
+        await updateReceivingAccount(params).then(res => {
+          if (res.success) {
+            this.$message.success('操作成功');
+            this.windowClose()
+          }
+        })
       },
       async addReceivingAccount() {
         let applicableDepartments = []
@@ -370,13 +386,12 @@
         });
         params['applicableDepartments'] = applicableDepartments.join(',')
         delete params.appDep
-        console.log(params);
-        // await addReceivingAccount(params).then(res => {
-        //   if (res.success) {
-        //     this.$message.success('操作成功');
-        //     this.windowClose()
-        //   }
-        // })
+        await addReceivingAccount(params).then(res => {
+          if (res.success) {
+            this.$message.success('操作成功');
+            this.windowClose()
+          }
+        })
       },
     },
   }
@@ -455,6 +470,12 @@
       .el-select__tags {
         flex-wrap: nowrap;
         overflow: auto;
+        box-sizing: border-box;
+        padding: 0 5px;
+
+        .el-tag {
+          margin: 0;
+        }
       }
 
       /* 输入框最大宽度*/

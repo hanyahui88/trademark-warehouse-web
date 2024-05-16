@@ -78,15 +78,14 @@
         userInfo: state => state.warehouseLoginInfoOffice,
       }),
     },
-    watch: {
-      detailInfo(val) {
-        val.orderFileList.forEach(element => {
-          this.applicantIdMap[element.id] = element.contractUrl
-        });
-      }
-    },
+    watch: {},
     created() {},
-    mounted() {},
+    mounted() {
+      this.detailInfo.orderFileList.forEach(element => {
+        this.applicantIdMap[element.id] = element.contractUrl
+        this.imgKey++
+      });
+    },
 
     methods: {
       async onUploadChange(file, fileList, name, item) {

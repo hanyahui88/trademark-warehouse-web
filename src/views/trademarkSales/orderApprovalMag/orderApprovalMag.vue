@@ -186,8 +186,8 @@
       </span>
     </div>
     <!-- 订单核款 -->
-    <el-dialog class="receiveAccountWindow" :visible.sync="confirmReceiptFlag" width="420px" title="取消订单"
-      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+    <el-dialog class="receiveAccountWindow" :visible.sync="confirmReceiptFlag" :before-close="handleClose" width="420px"
+      title="取消订单" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <div class="tips">
         <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
         <span>请仔细核对交易订单金额、商标、合同信息一致，确认后不可修改！</span>
@@ -208,7 +208,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="confirmReceiptFlag = false">取 消</el-button>
+        <el-button @click="handleClose">取 消</el-button>
         <el-button type="primary" @click="cancelOrder()">确 定</el-button>
       </span>
     </el-dialog>
@@ -302,6 +302,10 @@
       }),
     },
     methods: {
+      handleClose() {
+        this.Approp = 0
+        this.confirmReceiptFlag = false
+      },
       handlePaginationChange() {
         this.getSaleCustomerPage()
       },

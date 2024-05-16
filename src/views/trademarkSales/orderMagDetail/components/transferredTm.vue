@@ -5,22 +5,23 @@
       <span class="title">转让商标信息</span>
     </div>
     <div class="content">
-      <div class="contentItem" v-for="(item,index) in contentVal" :key="index">
+      <div class="contentItem" v-for="(item,index) in detailInfo.order.showDtoList" :key="index">
         <div class="itemTitle">
-          <div class="name">{{ item.name }}</div>
-          <div class="company">{{ item.company }}</div>
+          <div class="name">{{ item.tmName }}</div>
+          <div class="company">{{ item.applicant }}</div>
         </div>
         <div class="itemContent">
           <div class="icon">
-            <img :src="item.icon" alt="" />
+            <img :src="item.logo" alt="" />
           </div>
           <div class="contentInfoBox">
-            <div class="contentInfo" v-for="(brandItem, index) in item.brandArr" :key="index">
+            <div class="contentInfo" v-for="(brandItem, index) in item.tmInfoList" :key="index">
               <div class="brandType">
+                {{ cgList[brandItem['intCls'] - 1] ? cgList[brandItem['intCls'] - 1]['dictLabel'] : '--' }}
                 {{ brandItem.brandType }}
               </div>
               <div class="brandStatus">
-                已注册-<div class="orderId">{{ brandItem.brandStatus }}</div>
+                {{ brandItem.statusName + '-' }}-<div class="orderId">{{ brandItem.regNo }}</div>
               </div>
               <!-- <div class="price">{{ brandItem.price }}</div> -->
             </div>
@@ -32,6 +33,9 @@
 </template>
 
 <script>
+  import {
+    sysDict
+  } from '@/apis/common/common';
   export default {
     props: {
       detailInfo: {
@@ -45,70 +49,25 @@
     components: {},
     data() {
       return {
-        contentVal: [{
-          name: '美团 MEITUAN',
-          company: '广州星旷智能卡科技有限公司',
-          icon: 'https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg',
-          brandArr: [{
-            brandType: '03类 日化用品',
-            brandStatus: '37033543',
-            price: '￥18000.00',
-          }, {
-            brandType: '03类 日化用品',
-            brandStatus: '37033543',
-            price: '￥18000.00',
-          }, {
-            brandType: '03类 日化用品',
-            brandStatus: '37033543',
-            price: '￥18000.00',
-          }]
-        }, {
-          name: '美团 MEITUAN',
-          company: '广州星旷智能卡科技有限公司',
-          icon: 'https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg',
-          brandArr: [{
-            brandType: '03类 日化用品',
-            brandStatus: '37033543',
-            price: '￥18000.00',
-          }, {
-            brandType: '03类 日化用品',
-            brandStatus: '37033543',
-            price: '￥18000.00',
-          }, {
-            brandType: '03类 日化用品',
-            brandStatus: '37033543',
-            price: '￥18000.00',
-          }, {
-            brandType: '03类 日化用品',
-            brandStatus: '37033543',
-            price: '￥18000.00',
-          }, {
-            brandType: '03类 日化用品',
-            brandStatus: '37033543',
-            price: '￥18000.00',
-          }]
-        }, {
-          name: '美团 MEITUAN',
-          company: '广州星旷智能卡科技有限公司',
-          icon: 'https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg',
-          brandArr: [{
-            brandType: '03类 日化用品',
-            brandStatus: '37033543',
-            price: '￥18000.00',
-          }, {
-            brandType: '03类 日化用品',
-            brandStatus: '37033543',
-            price: '￥18000.00',
-          }]
-        }],
+        cgList: [],
       };
     },
     computed: {},
     watch: {},
     created() {},
-    mounted() {},
+    mounted() {
+      this.getCategory();
+    },
 
-    methods: {},
+    methods: {
+      getCategory() {
+        sysDict({
+          dictType: "BRAND_CLASS"
+        }).then(res => {
+          this.cgList = res.data
+        })
+      },
+    },
   }
 </script>
 

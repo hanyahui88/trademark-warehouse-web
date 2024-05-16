@@ -123,3 +123,7 @@ export const verificationOrder = (params) => {
 export const savePayOrderFile = (params) => {
   return request.post(prefix + '/order/savePayOrderFile', params);
 };
+//更新订单状态
+export const updateOrderStatus = (params) => {
+  return request.post(prefix + '/order/updateOrderStatus', params);
+};

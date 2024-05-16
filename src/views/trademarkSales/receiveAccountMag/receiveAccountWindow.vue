@@ -132,7 +132,8 @@
             </el-form-item>
             <el-form-item label="适用部门：" :key="3" prop="appDep">
               <el-select v-model="enterpriseForm.appDep" filterable remote reserve-keyword multiple
-                placeholder="请选择可使用该账号的部门" :remote-method="depRemoteMethod" :loading="labelLoading" maxlength="30">
+                placeholder="请选择可使用该账号的部门" :remote-method="depRemoteMethod" @change="handleSelect"
+                :loading="labelLoading" maxlength="30">
                 <el-option v-for="(item, index) in depOptions" :key="index" :label="item.label" :value="item.value">
                   {{item.label}}
                 </el-option>
@@ -153,7 +154,7 @@
   import {
     addReceivingAccount,
     updateReceivingAccount,
-    getSaleCustomerPage
+    getDepartmentTreeByUserId
   } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
@@ -256,19 +257,27 @@
       if (this.checkRow) {
         this.radioDisabled = true
         this.enterpriseForm = this.checkRow
+        this.enterpriseForm.invoiceLimit = this.checkRow.invoiceLimit / 100
+        this.enterpriseForm['appDep'] = []
         this.accountType = String(this.checkRow.type)
         this.balance = this.checkRow.balance
-        console.log(this.checkRow.applicableDepartments);
-        console.log(this.checkRow.applicableDepartmentNames);
       }
     },
     methods: {
       cleanNumberWithTwoDecimals(row, key) {
         this.enterpriseForm[key] = row.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
       },
+      handleSelect() {
+        this.$forceUpdate()
+      },
+      checkAppDep() {
+        if (this.checkRow) {
+          this.enterpriseForm.appDep = this.checkRow.applicableDepartments.split(',')
+        }
+      },
       async depRemoteMethod(query) {
         this.bankNameLoading = true;
-        await getSaleCustomerPage({
+        await getDepartmentTreeByUserId({
           pageNo: 1,
           pageSize: 50,
           type: '',
@@ -277,14 +286,21 @@
           this.bankNameLoading = false;
           if (res.success) {
             this.bankNameLoading = false;
-            this.depOptions = res.data.records.map(item => {
-              return {
-                label: item.name,
-                value: item.idStr
-              }
-            })
+            this.createObj(res.data)
           }
+          this.checkAppDep()
         })
+      },
+      createObj(nodes) {
+        nodes && nodes.length > 0 && nodes.forEach(node => {
+          this.depOptions.push({
+            label: node.name,
+            value: node.idStr
+          });
+          if (node.children) {
+            this.createObj(node.children);
+          }
+        });
       },
       onChangeAccountType() {
         this.enterpriseForm = {
@@ -331,52 +347,36 @@
         });
       },
       async updateReceivingAccount() {
-        let applicableDepartments = []
         this.enterpriseForm.invoiceLimit *= 100
         let params = {
           ...this.enterpriseForm,
           type: this.accountType,
+          applicableDepartments: ''
         }
-        this.depOptions.forEach(element => {
-          this.enterpriseForm.appDep.forEach(el => {
-            if (element.value == el) {
-              applicableDepartments.push(element.label)
-            }
-          });
-        });
-        params['applicableDepartments'] = applicableDepartments.join(',')
+        params['applicableDepartments'] = this.enterpriseForm.appDep.join(',')
         delete params.appDep
-        console.log(params);
-        // await updateReceivingAccount(params).then(res => {
-        //   if (res.success) {
-        //     this.$message.success('操作成功');
-        //     this.windowClose()
-        //   }
-        // })
+        await updateReceivingAccount(params).then(res => {
+          if (res.success) {
+            this.$message.success('操作成功');
+            this.windowClose()
+          }
+        })
       },
       async addReceivingAccount() {
-        let applicableDepartments = []
         this.enterpriseForm.invoiceLimit *= 100
         let params = {
           ...this.enterpriseForm,
-          type: this.accountType
+          type: this.accountType,
+          applicableDepartments: ''
         }
-        this.depOptions.forEach(element => {
-          this.enterpriseForm.appDep.forEach(el => {
-            if (element.value == el) {
-              applicableDepartments.push(element.label)
-            }
-          });
-        });
-        params['applicableDepartments'] = applicableDepartments.join(',')
+        params['applicableDepartments'] = this.enterpriseForm.appDep.join(',')
         delete params.appDep
-        console.log(params);
-        // await addReceivingAccount(params).then(res => {
-        //   if (res.success) {
-        //     this.$message.success('操作成功');
-        //     this.windowClose()
-        //   }
-        // })
+        await addReceivingAccount(params).then(res => {
+          if (res.success) {
+            this.$message.success('操作成功');
+            this.windowClose()
+          }
+        })
       },
     },
   }
@@ -455,6 +455,12 @@
       .el-select__tags {
         flex-wrap: nowrap;
         overflow: auto;
+        box-sizing: border-box;
+        padding: 0 5px;
+
+        .el-tag {
+          margin: 0;
+        }
       }
 
       /* 输入框最大宽度*/

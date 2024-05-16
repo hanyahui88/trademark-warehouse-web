@@ -3,7 +3,7 @@
     <div style="display: inline-block;box-sizing: border-box;padding: 10px 50px;background-color: #fff;width: 100%;">
       <div class="top-section">
         <div class="input-wrapper">
-          <el-input @change="getReceivingAccountPage" class="name" size="small" placeholder="公司名称/地址/联系人/费率等信息查询"
+          <el-input @change="getReceivingAccountPage" class="name" size="small" placeholder="公司名称/地址/联系人等信息查询"
             v-model="input1">
             <i slot="suffix" class="search" @click="getReceivingAccountPage"></i>
           </el-input>
@@ -55,7 +55,7 @@
             </el-table-column>
             <el-table-column label="当前余额(元)" width="150">
               <template slot-scope="scope">
-                <el-tooltip class="item" effect="light" :content="scope.row.balance" placement="top-start">
+                <el-tooltip class="item" effect="light" :content="''+scope.row.balance" placement="top-start">
                   <span
                     style="display: inline-block;width: 100px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">
                     {{ scope.row.balance?scope.row.balance/100:'--' }}
@@ -66,7 +66,7 @@
             </el-table-column>
             <el-table-column label="地址">
               <template slot-scope="scope">
-                <el-tooltip class="item" effect="light" :content="scope.row.address" placement="top-start">
+                <el-tooltip class="item" effect="light" :content="''+scope.row.address" placement="top-start">
                   <span class="towRow address">
                     {{ scope.row.address }}
                   </span>
@@ -80,7 +80,7 @@
             </el-table-column>
             <el-table-column label="费率" width="80" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.taxRate }}
+                {{ scope.row.taxRate? scope.row.taxRate + '%':'--' }}
               </template>
             </el-table-column>
             <el-table-column label="联系人" width="100">
@@ -91,7 +91,7 @@
                       <div class="infoLine">
                         <div class="contactsInfo-title">联系人：</div>
                         <div class="contactsInfo-content">
-                          {{ scope.row.contactName }}
+                          {{ scope.row.contactName ? scope.row.contactName : scope.row.name }}
                         </div>
                       </div>
                       <div class="infoLine">
@@ -112,10 +112,10 @@
             </el-table-column>
             <el-table-column label="适用部门">
               <template slot-scope="scope">
-                <el-tooltip class="item" effect="light" :content="scope.row.applicableDepartments"
+                <el-tooltip class="item" effect="light" :content="''+scope.row.applicableDepartmentNames"
                   placement="top-start">
                   <span class="towRow">
-                    {{ scope.row.applicableDepartments }}
+                    {{ scope.row.applicableDepartmentNames }}
                   </span>
                 </el-tooltip>
               </template>
@@ -151,7 +151,7 @@
       :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <el-form class="modifyBalanceForm" ref="form" :model="balance" label-width="100px">
         <el-form-item label="当前账号总额">
-          300万元
+          {{ balance.invoiceLimit }}万元
         </el-form-item>
         <el-form-item label="修改余额">
           <el-input v-model="balance.num" placeholder="请输入当前余额"></el-input>元
@@ -211,7 +211,8 @@
           total: 0
         },
         balance: {
-          id:'',
+          id: '',
+          invoiceLimit: '',
           num: ''
         },
         homeLoading: true,
@@ -240,6 +241,7 @@
           pageSize: this.labelPagination.pageSize,
           type: this.nature,
           variable: this.input1,
+          status: this.status
         }).then(res => {
           this.homeLoading = false
           if (res.success) {
@@ -308,7 +310,7 @@
       },
       async disableReceAccoun() {
         await updateAccountStatus({
-          idStr: this.changeAbleRow.id,
+          idStr: this.changeAbleRow.idStr,
           status: this.changeAbleFlag
         }).then(res => {
           if (res.success) {
@@ -324,12 +326,14 @@
       },
       modifyBalance(row) {
         this.balance.id = row.idStr
+        this.balance.invoiceLimit = row.invoiceLimit / 100 / 10000
+        this.balance.num = row.balance / 100
         this.modifyBalanceShow = true
       },
       async updateAccountBalance() {
         await updateAccountBalance({
           idStr: this.balance.id,
-          Balance: this.balance.num
+          balance: this.balance.num * 100
         }).then(res => {
           if (res.success) {
             this.modifyBalanceShow = false

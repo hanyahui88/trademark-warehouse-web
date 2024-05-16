@@ -45,26 +45,35 @@
           <img src="@/assets/images/tradeMarkSales/success-large.png" alt="" />
           <span class="tipsText">恭喜，商标转让已完成！</span>
         </div>
-        <div class="statusTips" v-if="stepsNo==6">
+        <div class="statusTips" v-if="stepsNo ==6" style="display: flex;justify-content: center;flex-direction: row;">
           <img src="@/assets/images/tradeMarkSales/fail-large.png" alt="" />
-          <span class="tipsText">订单已取消</span>
+          <span class="tipsText" style="line-height: 60px;text-align: left;">
+            <p style="height: 20px;">订单已取消</p>
+            <p style="height: 20px;color: #FF6655;font-size: 12px;font-weight: normal;">取消原因取消原因取消原因取消原因</p>
+          </span>
         </div>
       </div>
       <div class="content">
         <!-- 商标转让协议 -->
-        <tm-transfer-agmt class="contentItem" :detailInfo="detailInfo"></tm-transfer-agmt>
+        <tm-transfer-agmt class="contentItem" v-if="stepsNo == 1" :detailInfo="detailInfo"></tm-transfer-agmt>
         <!-- 商标公证信息 -->
-        <tm-notary-data v-if="detailInfo.order.notarizationType != 0" class="contentItem" :detailInfo="detailInfo"></tm-notary-data>
+        <tm-notary-data v-if="detailInfo.order.notarizationType != 0 && stepsNo == 3" class="contentItem"
+          :detailInfo="detailInfo">
+        </tm-notary-data>
         <!-- 商标转让信息 -->
-        <tm-transfer-data class="contentItem" :detailInfo="detailInfo"></tm-transfer-data>
+        <tm-transfer-data v-if="stepsNo == 4" class="contentItem" :detailInfo="detailInfo"></tm-transfer-data>
         <!-- 订单信息 -->
-        <order-info class="contentItem" :detailInfo="detailInfo"></order-info>
+        <order-info @getOrderDetail="getOrderDetail" class="contentItem" :detailInfo="detailInfo"></order-info>
         <!-- 转让商标信息 -->
         <transferred-tm class="contentItem" :detailInfo="detailInfo"></transferred-tm>
         <!-- 买卖方信息 -->
         <buyer-seller-info class="contentItem" :detailInfo="detailInfo"></buyer-seller-info>
         <!-- 相关文件展示 -->
-        <docs-exhibition class="contentItem" :detailInfo="detailInfo"></docs-exhibition>
+        <docs-exhibition v-if="detailInfo.orderFileList.length>0" class="contentItem" :detailInfo="detailInfo">
+        </docs-exhibition>
+        <!-- 商标转让信息 -->
+        <tm-transfer-data v-if="stepsNo == 5|| stepsNo == 6" class="contentItem" :detailInfo="detailInfo">
+        </tm-transfer-data>
       </div>
     </div>
     <div class="bottomBox" v-if="stepsNo<5">
@@ -86,7 +95,8 @@
   import docsExhibition from './components/docsExhibition'
   import cancelOrder from './components/cancelOrder.vue'
   import {
-    getOrderDetail
+    getOrderDetail,
+    updateOrderStatus
   } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
@@ -220,7 +230,337 @@
                 "tmInfoList": [{
                   "tmName": "123123",
                   "regNo": "123123",
-                  "intCls": "123123",
+                  "intCls": "20",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }]
+              }, {
+                "tmName": "123123",
+                "regNo": "123123",
+                "applicant": "123123",
+                "logo": "123123",
+                "tmInfoList": [{
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "20",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }, {
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "20",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }, {
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "20",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }, {
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "20",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }, {
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "20",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }, {
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "20",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }, {
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "20",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }, {
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "20",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }, {
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "20",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }, {
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "20",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }, {
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "20",
+                  "intClsName": "123123",
+                  "statusName": "123123",
+                  "regDate": "123123",
+                  "goods": "123123",
+                  "goodsStr": "123123",
+                  "privateDateStart": "123123",
+                  "privateDateEnd": "123123",
+                  "encryptionKey": "123123",
+                  "announcemenIssue": "123123",
+                  "announcemenIssueUrl": "123123",
+                  "announcementDate": "123123",
+                  "regIssue": "123123",
+                  "regIssueUrl": "123123",
+                  "appDate": "123123",
+                  "sourceGoods": "123123",
+                  "sourceGoodList": [{
+                    "code": "123123",
+                    "name": "123123",
+                    "status": "123123"
+                  }],
+                  "lastFlows": "123123",
+                  "applicant": "123123",
+                  "offerPrice": 321321
+                }, {
+                  "tmName": "123123",
+                  "regNo": "123123",
+                  "intCls": "20",
                   "intClsName": "123123",
                   "statusName": "123123",
                   "regDate": "123123",
@@ -370,10 +710,24 @@
       },
       cancelOrder(row) {
         this.cancelOrderChange++
-        this.cancelOrderId = '1111111111111111111'
+        this.cancelOrderId = ''
       },
       modifyContractData() {},
-      nextStep() {},
+      nextStep() {
+        this.updateOrderStatus()
+      },
+      async updateOrderStatus() {
+        this.loading = true
+        await updateOrderStatus({
+          orderNo: this.$route.query.orderNo
+        }).then(res => {
+          this.loading = false
+          if (res.code === 200) {
+            this.getOrderDetail()
+            this.$message.success('操作成功')
+          }
+        })
+      }
     },
   }
 </script>

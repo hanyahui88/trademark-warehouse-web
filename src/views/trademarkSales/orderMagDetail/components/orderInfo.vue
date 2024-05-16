@@ -176,7 +176,7 @@
       closeDialog() {
         this.uploadOrderfileShow = false;
         setTimeout(() => {
-          this.getSaleCustomerPage()
+          this.$emit('getOrderDetail')
         }, 500);
       },
     },

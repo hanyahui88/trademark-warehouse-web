@@ -154,7 +154,7 @@
   import {
     addReceivingAccount,
     updateReceivingAccount,
-    getSaleCustomerPage
+    getDepartmentTreeByUserId
   } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
@@ -272,19 +272,12 @@
       },
       checkAppDep() {
         if (this.checkRow) {
-          let appDep = this.checkRow.applicableDepartments.split(',')
-          appDep.forEach(element => {
-            this.depOptions.forEach(el => {
-              if (element === el.label) {
-                this.enterpriseForm.appDep.push(el.value)
-              }
-            });
-          });
+          this.enterpriseForm.appDep = this.checkRow.applicableDepartments.split(',')
         }
       },
       async depRemoteMethod(query) {
         this.bankNameLoading = true;
-        await getSaleCustomerPage({
+        await getDepartmentTreeByUserId({
           pageNo: 1,
           pageSize: 50,
           type: '',
@@ -293,15 +286,21 @@
           this.bankNameLoading = false;
           if (res.success) {
             this.bankNameLoading = false;
-            this.depOptions = res.data.records.map(item => {
-              return {
-                label: item.name,
-                value: item.idStr
-              }
-            })
+            this.createObj(res.data)
           }
           this.checkAppDep()
         })
+      },
+      createObj(nodes) {
+        nodes && nodes.length > 0 && nodes.forEach(node => {
+          this.depOptions.push({
+            label: node.name,
+            value: node.idStr
+          });
+          if (node.children) {
+            this.createObj(node.children);
+          }
+        });
       },
       onChangeAccountType() {
         this.enterpriseForm = {
@@ -348,20 +347,13 @@
         });
       },
       async updateReceivingAccount() {
-        let applicableDepartments = []
         this.enterpriseForm.invoiceLimit *= 100
         let params = {
           ...this.enterpriseForm,
           type: this.accountType,
+          applicableDepartments: ''
         }
-        this.depOptions.forEach(element => {
-          this.enterpriseForm.appDep.forEach(el => {
-            if (element.value == el) {
-              applicableDepartments.push(element.label)
-            }
-          });
-        });
-        params['applicableDepartments'] = applicableDepartments.join(',')
+        params['applicableDepartments'] = this.enterpriseForm.appDep.join(',')
         delete params.appDep
         await updateReceivingAccount(params).then(res => {
           if (res.success) {
@@ -371,20 +363,13 @@
         })
       },
       async addReceivingAccount() {
-        let applicableDepartments = []
         this.enterpriseForm.invoiceLimit *= 100
         let params = {
           ...this.enterpriseForm,
-          type: this.accountType
+          type: this.accountType,
+          applicableDepartments: ''
         }
-        this.depOptions.forEach(element => {
-          this.enterpriseForm.appDep.forEach(el => {
-            if (element.value == el) {
-              applicableDepartments.push(element.label)
-            }
-          });
-        });
-        params['applicableDepartments'] = applicableDepartments.join(',')
+        params['applicableDepartments'] = this.enterpriseForm.appDep.join(',')
         delete params.appDep
         await addReceivingAccount(params).then(res => {
           if (res.success) {

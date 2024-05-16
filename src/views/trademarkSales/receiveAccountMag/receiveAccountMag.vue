@@ -112,10 +112,10 @@
             </el-table-column>
             <el-table-column label="适用部门">
               <template slot-scope="scope">
-                <el-tooltip class="item" effect="light" :content="''+scope.row.applicableDepartments"
+                <el-tooltip class="item" effect="light" :content="''+scope.row.applicableDepartmentNames"
                   placement="top-start">
                   <span class="towRow">
-                    {{ scope.row.applicableDepartments }}
+                    {{ scope.row.applicableDepartmentNames }}
                   </span>
                 </el-tooltip>
               </template>
@@ -327,13 +327,13 @@
       modifyBalance(row) {
         this.balance.id = row.idStr
         this.balance.invoiceLimit = row.invoiceLimit / 100 / 10000
-        this.balance.num = row.balance
+        this.balance.num = row.balance / 100
         this.modifyBalanceShow = true
       },
       async updateAccountBalance() {
         await updateAccountBalance({
           idStr: this.balance.id,
-          Balance: this.balance.num
+          balance: this.balance.num * 100
         }).then(res => {
           if (res.success) {
             this.modifyBalanceShow = false

@@ -128,9 +128,9 @@
                       {{ scope.row.items[0]['payTime'] }}
                       线下支付</span>
                     <span
-                      v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 0">待核款<span
+                      v-if="scope.row.items[0]['contractUrl'] != null && scope.row.items[0]['payState'] == 0">待核款<span
                         class="reloadFile"
-                        @click="watchThis('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
+                        @click="watchThis(scope.row.items[0].contractUrl)">
                         <img src="@/assets/images/tradeMarkSales/icon-ck1.png" alt="" />付款凭证
                       </span>
                     </span>

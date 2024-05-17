@@ -126,8 +126,7 @@
                       && scope.row.items[0]['verificationState'] == 1">
                       {{ scope.row.items[0]['payTime'] }}
                       线下支付</span>
-                    <span v-if="
-                      scope.row.items[0]['verificationState'] == 2">
+                    <span v-if="scope.row.items[0]['verificationState'] == 2">
                       <el-tooltip class="item" effect="light" :content="scope.row.items[0]['verificationFailReason']"
                         placement="top-start">
                         <span class="verificationFail">
@@ -136,13 +135,15 @@
                         </span>
                       </el-tooltip>
                     </span>
-                    <span v-if="scope.row.items[0]['payState'] == 0" class="uploadFile"
+                    <span v-if="scope.row.items[0]['verificationState'] == 1" class="uploadFile"
                       @click="uploadFile(scope.row, 125, false)">
                       <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                     </span>
-                    <span v-if="
-                      scope.row.items[0]['payState'] == 1
-                      && scope.row.items[0]['verificationState'] == 0" class="reloadFile"
+                    <span v-if="scope.row.items[0]['verificationState'] == 2" class="uploadFile"
+                      @click="uploadFile(scope.row, 125, true, scope.row.items[0].id)">
+                      <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
+                    </span>
+                    <span v-if="scope.row.items[0]['verificationState'] == 0" class="reloadFile"
                       @click="uploadFile(scope.row, 125, true,scope.row.items[0].id)">
                       <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                     </span>

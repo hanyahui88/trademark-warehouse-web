@@ -223,6 +223,7 @@
           </div>
           <div class="toolBarRight">
             <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_export')" size="small" class="plainBtn" @click="showBatchExportDia()">导出咨询</el-button>
+            <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_contract_create')" size="small" class="plainBtn" @click="generateContract()">生成合同</el-button>
             <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_add')" size="small" class="mainBtn" @click="showConsultAddDia()">
               <span class="con"><img src="@/assets/images/tradeMarkSales/icon-add-fff.png" alt="" style="width: 12px;margin-right: 4px;" /> 录入咨询</span>
             </el-button>
@@ -435,12 +436,13 @@
         <div class="tabContentRight">
           <div class="toolBarRightWra">
             <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_export')" size="small" class="plainBtn" @click="showBatchExportDia()">导出咨询</el-button>
+            <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_contract_create')" size="small" class="plainBtn" @click="generateContract()">生成合同</el-button>
             <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_add')" size="small" class="mainBtn" @click="showConsultAddDia()">
               <span class="con"><img src="@/assets/images/tradeMarkSales/icon-add-fff.png" alt="" style="width: 12px;margin-right: 4px;" /> 录入咨询</span>
             </el-button>
           </div>
           <div class="tabTableContentWrapper" ref="tabTableContent">
-            <el-table v-if="activeTab=='brand'" :data="tableData2" ref="tableDataRef2" width="100%" height="inherit" highlight-current-row
+            <el-table v-if="activeTab=='brand'" :data="tableData2" ref="tableDataRef2" width="100%" height="100%" highlight-current-row
               @selection-change="handleSelectionChange2">
               <el-table-column type="selection" width="50" align="center"></el-table-column>
               <el-table-column prop="consultTime" label="咨询时间" min-width="16%">
@@ -567,7 +569,7 @@
               </div>
             </el-table>
 
-            <el-table v-if="activeTab=='customer'" :data="tableData2" ref="tableDataRef2" width="100%" height="inherit" highlight-current-row
+            <el-table v-if="activeTab=='customer'" :data="tableData2" ref="tableDataRef2" width="100%" height="100%" highlight-current-row
               @selection-change="handleSelectionChange2">
               <el-table-column type="selection" width="50" align="center"></el-table-column>
               <el-table-column prop="consultTime" label="咨询时间" min-width="14%">
@@ -741,10 +743,31 @@
       :append-to-body="false" :close-on-click-modal="true">
       <consRec-entry v-if="consRecEntryShow" @closeDialog="closeDialog" @updateSuccess="refreshConsultList" :loginUserName="loginUserName"></consRec-entry>
     </el-dialog>
+
+    <el-dialog
+      :visible.sync="showWarnDiaVisible"
+      width="380px"
+      top="25vh"
+      :show-close="false"
+      :append-to-body="false"
+      :close-on-click-modal="false"
+      class="warnDialog"
+    >
+      <div class="diaWra">
+        <div class="line1"><img src="@/assets/images/tradeMarkSales/icon-warn-st.png" alt="" /> 操作提示</div>
+        <div class="line2">{{ tipText }}</div>
+        <div class="foot">
+          <span v-if="hasNext" class="norBtn" @click="handleSaveContractTmpDia()">确认</span>
+          <span class="optBtn" @click="handleCloseContractTmpDia()">{{ hasNext ? '取消' : '关闭' }}</span>
+        </div>
+      </div>
+    </el-dialog>
+    
   </div>
 </template>
 <script>
 import base from '@/utils/js/base';
+import * as type from "@/store/mutation-types";
 import GPagination from '@/components/g-pagination';
 import BatchExportDia from './components/batchExportDia';
 import ConsultEditDia from './components/consultEditDia';
@@ -752,7 +775,8 @@ import consRecEntry from './consRecEntry';
 import { intClsList, groupsData } from '../../constant'
 import { mapState } from 'vuex';
 import { sysDict, addRedisData } from '@/apis/common/common';
-import { getDepartmentTreeByUserId, getDataPermissionUserList, getConsultByAllPageList, getConsultByBrandPageList, getConsultByCustomerPageList,  } from '@/apis/trademarkSales/consultMag';
+import { getDepartmentTreeByUserId, getDataPermissionUserList, getConsultByAllPageList, getConsultByBrandPageList, getConsultByCustomerPageList, } from '@/apis/trademarkSales/consultMag';
+import { createContract  } from '@/apis/trademarkSales/contractMag';
 export default {
   components: {
     GPagination,
@@ -889,6 +913,12 @@ export default {
       idStr: '',
       batchNo: '',
 
+
+      tipText: '',
+      showWarnDiaVisible: false,
+      hasNext: false,
+      consultCompany: '',
+      genCrtList: [],
     };
   },
   created() {},
@@ -943,6 +973,9 @@ export default {
         } else {
           tableDom.style.height = 'calc(100vh - 235px)';
         }
+        this.$nextTick(() => {
+          this.$refs.tableDataRef1.doLayout();
+        });
       }
     },
     setTabTableHeight(type){
@@ -950,17 +983,20 @@ export default {
       let tabTableContent = this.$refs.tabTableContent;
       if (tabContentMiddle) {
         if(type == 'init'){
-          tabContentMiddle.style.height = 'calc(100vh - 285px)';
+          tabContentMiddle.style.height = 'calc(100vh - 295px)';
         } else {
-          tabContentMiddle.style.height = 'calc(100vh - 245px)';
+          tabContentMiddle.style.height = 'calc(100vh - 260px)';
         }
       }
       if (tabTableContent) {
         if(type == 'init'){
-          tabTableContent.style.height = 'calc(100vh - 285px)';
+          tabTableContent.style.height = 'calc(100vh - 295px)';
         } else {
           tabTableContent.style.height = 'calc(100vh - 250px)';
         }
+        this.$nextTick(() => {
+          this.$refs.tableDataRef2.doLayout();
+        });
       }
     },
     refreshConsultList(){
@@ -1441,6 +1477,68 @@ export default {
           activeTab: this.activeTab
         }
       });
+    },
+
+    checkPropertyEquality(arr, prop) {
+      if (arr.length === 0) {
+        return true; 
+      }
+      const baseValue = arr[0][prop]; // 获取第一个对象的属性值作为基准值
+      for (let i = 1; i < arr.length; i++) {
+        if (arr[i][prop] !== baseValue) {
+          return false; // 如果有任何一个属性值与基准值不同，返回 false
+        }
+      }
+      return true; // 如果所有属性值都相同，返回 true
+    },
+    generateContract(){
+      let selection = this.multipleSelection1.concat(this.multipleSelection2);
+      if(!selection || selection.length == 0){
+        this.tipText = '请选择要生成合同的商标咨询记录'
+        this.showWarnDiaVisible = true;
+        return
+      }
+      let arr = [];
+      selection.forEach(item=>{
+        arr.push({batchNo: item.batchNo, regNo: item.regNo, tmName: item.tmName, intCls: item.intCls, intClsName: item.intClsName, consultCompany: item.consultCompany, sellPrice: item.sellPrice * 100, offerPrice: item.offerPrice * 100})
+      })
+      this.consultCompany = selection[0].consultCompany;
+      this.genCrtList = arr;
+      if(!this.checkPropertyEquality(selection, 'consultCompany')){
+        this.hasNext = true;
+        this.tipText = '亲~所选咨询记录非同一咨询公司，确认要继续生成合同？';
+        this.showWarnDiaVisible = true;
+        return
+      } else {
+        this.handleSaveContractTmpDia();
+      }
+    },
+    handleCloseContractTmpDia(){
+      this.consultCompany = [];
+      this.tipText = '';
+      this.hasNext = false;
+      this.showWarnDiaVisible = false;
+    },
+    handleSaveContractTmpDia(){
+      console.log(this.genCrtList);
+      // this.$store.commit(`userInfo/${type.setCurPagePath}`, 'brand_sell_contract');
+      // this.$router.push({path: '/contractGenerate',query: {contractNo: 'HT2024050912233445', type: 'add'}})
+      // return
+      var that = this;
+      let params = {
+        contractProperty: this.contractProperty,
+        consultCompany: this.consultCompany,
+        list: this.genCrtList
+      }
+      that.homeLoading = true;
+      createContract(params).then(res=>{
+        that.homeLoading = false;
+        if(res.code=='00000'){
+          this.handleCloseContractTmpDia();
+          this.$store.commit(`userInfo/${type.setCurPagePath}`, 'brand_sell_contract');
+          this.$router.push({path: '/contractGenerate',query: {contractNo: res.data.contractNo, type: 'add'}})
+        }
+      })
     },
   },
 };
@@ -2810,6 +2908,63 @@ export default {
       }
     }
   }
+  .warnDialog{
+    &::v-deep .el-dialog__body, &::v-deep .el-dialog__header {
+      padding: 0;
+    }
+    .diaWra{
+      padding: 42px 20px 20px 30px;
+      box-sizing: border-box;
+      .line1{
+        display: flex;
+        align-items: center;
+        font-family: MicrosoftYaHei;
+        font-size: 14px;
+        color: #222222;
+        margin-bottom: 8px;
+        img{
+          width: 16px;
+          height: 16px;
+          margin-right: 12px;
+        }
+      }
+      .line2{
+        padding-left: 28px;
+        font-family: MicrosoftYaHei;
+        font-size: 12px;
+        color: #666666;
+        line-height: 20px;
+      }
+      .foot{
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 42px;
+        span{
+          display: inline-block;
+          width: 80px;
+          height: 30px;
+          line-height: 30px;
+          text-align: center;
+          border-radius: 2px;
+          font-family: MicrosoftYaHei;
+          font-size: 14px;
+          margin-left: 20px;
+          cursor: pointer;
+        }
+        .optBtn{
+          background: #FF7200;
+          color: #FFFFFF;
+          border: 1px solid #FF7200;
+        }
+        .norBtn{
+          background: rgba(255, 114, 0, 0.1);
+          border: 1px solid #FF7200;
+          color: #FF7200;
+        }
+      }
+    }
+  }
+
 </style>
 <style lang="scss">
 // tooltip黑箭头

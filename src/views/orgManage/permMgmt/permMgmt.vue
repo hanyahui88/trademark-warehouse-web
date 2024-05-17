@@ -48,7 +48,7 @@
           </el-table-column>
           <el-table-column prop="operationPermission" label="操作权限">
             <template slot-scope="scope">
-              <div class="operaPerm">
+              <div style="display: flex;overflow: auto;">
                 <div style="padding: 0 10px;" v-for="(item, index) in scope.row.children" :key="index">
                   <el-checkbox v-model="tree" :label="item.idStr" @change="tableClick">
                     <span style=" color: #666666; line-height: 26px;">{{ item.name }}</span>

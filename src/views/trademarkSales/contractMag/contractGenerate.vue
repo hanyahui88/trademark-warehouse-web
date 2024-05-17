@@ -127,7 +127,7 @@
     <div class="receiveWra commonWrapper">
       <div class="commonTitle">收款主体</div>
       <div class="receiveCon">
-        <el-select v-model="receiveId" size="small" :disabled="flow2State > 30" class="receiveSel" filterable placeholder="请选择收款主体" @change="changeReceiveType()">
+        <el-select v-model="receiveIdStr" size="small" :disabled="flow2State > 30" class="receiveSel" filterable placeholder="请选择收款主体" @change="changeReceiveType()">
           <el-option
             v-for="item in receiveCompanyTypeList"
             :key="item.idStr"
@@ -135,7 +135,7 @@
             :value="item.idStr"
           ></el-option>
         </el-select>
-        <div class="receiveInfo" v-if="receiveId">
+        <div class="receiveInfo" v-if="receiveIdStr">
           <img src="@/assets/images/tradeMarkSales/icon-re-tip.png" alt="" />本季度(截止{{ endTime }})剩余可开票余额为 <span> {{ invoiceAmount }}</span>元
         </div>
       </div>
@@ -248,6 +248,9 @@
           prop="sr_contactName"
           class="transferItem"
         >
+          <span slot="label">
+            <span style="color:red">*</span> 联系人名
+          </span>
           <el-input
             v-model="buyerInfo.sr_contactName"
             placeholder="请输入营业执照上的详细地址企业联系人姓名"
@@ -390,6 +393,7 @@
       return {
         homeLoading: false,
         contractNo: '',
+        orderNo: '',
         actType: '',
         optType: '',
 
@@ -416,7 +420,7 @@
           buyerFinalCharge: 0,
         },
 
-        receiveId: '',
+        receiveIdStr: '',
         receiveCompanyTypeList: [],
         endTime: '',
         invoiceAmount: '',
@@ -441,9 +445,9 @@
           sr_address: [
             { required: true, message: '买方企业地址不能为空', trigger: 'blur' }
           ],
-          sr_contactName: [
-            { required: true, message: '买方联系人名不能为空' }
-          ],
+          // sr_contactName: [
+          //   { required: true, message: '买方联系人名不能为空' }
+          // ],
           sr_phone: [
             { required: true, message: '买方联系电话填写不正确', trigger: 'blur' }
           ],
@@ -476,9 +480,12 @@
     watch: {
       totalPrice:{
         handler(val){
-          this.buyerPayTypeInfo.buyerFirstCharge = this.payType==2 && this.firstChargeChecked == 1 ? this.buyerPayTypeInfo.buyerFirstCharge :this.totalPrice / 2;
-          this.buyerPayTypeInfo.buyerFinalCharge = this.payType==2 && this.firstChargeChecked == 1 ? Number(val) - this.buyerPayTypeInfo.buyerFirstCharge : this.totalPrice / 2;
-          sessionStorage.setItem('deepCloneFirstBuy',JSON.parse(JSON.stringify(this.buyerPayTypeInfo)).buyerFirstCharge)
+          this.$nextTick(()=>{
+            this.buyerPayTypeInfo.buyerFirstCharge = this.payType==2 && this.firstChargeChecked == 1 ? this.buyerPayTypeInfo.buyerFirstCharge :this.totalPrice / 2;
+            this.buyerPayTypeInfo.buyerFinalCharge = this.payType==2 && this.firstChargeChecked == 1 ? Number(val) - this.buyerPayTypeInfo.buyerFirstCharge : this.totalPrice / 2;
+            sessionStorage.setItem('deepCloneFirstBuy',JSON.parse(JSON.stringify(this.buyerPayTypeInfo)).buyerFirstCharge)
+          })
+          
         },
         immediate: true,
       },
@@ -491,8 +498,11 @@
           if(newVal > totalPrice){
             this.buyerPayTypeInfo.buyerFirstCharge = totalPrice;
           }
-          this.buyerPayTypeInfo.buyerFinalCharge = totalPrice - newVal;
-          sessionStorage.setItem('deepCloneFirstBuy',this.buyerPayTypeInfo.buyerFirstCharge)
+          this.$nextTick(()=>{
+            this.buyerPayTypeInfo.buyerFinalCharge = totalPrice - newVal;
+            sessionStorage.setItem('deepCloneFirstBuy',this.buyerPayTypeInfo.buyerFirstCharge)
+          })
+          
         },
         sync: true,
       },
@@ -501,11 +511,14 @@
           if(this.handleType=='assign'){return}
           var totalPrice = +this.totalPrice;
           var newVal = +newVal;
-          if(newVal > totalPrice){
-            this.buyerPayTypeInfo.buyerFinalCharge = totalPrice;
-          }
-          this.buyerPayTypeInfo.buyerFirstCharge = this.payType==2 && this.firstChargeChecked == 1 ? this.buyerPayTypeInfo.buyerFirstCharge : totalPrice - newVal;
-          sessionStorage.setItem('deepCloneFirstBuy',this.buyerPayTypeInfo.buyerFirstCharge)
+          this.$nextTick(()=>{
+            if(newVal > totalPrice){
+              this.buyerPayTypeInfo.buyerFinalCharge = totalPrice;
+            }
+            this.buyerPayTypeInfo.buyerFirstCharge = this.payType==2 && this.firstChargeChecked == 1 ? this.buyerPayTypeInfo.buyerFirstCharge : totalPrice - newVal;
+            sessionStorage.setItem('deepCloneFirstBuy',this.buyerPayTypeInfo.buyerFirstCharge)
+          })
+          
         },
         sync: true,
       },
@@ -526,6 +539,7 @@
             let dataInfo = res.data;
 
             that.contractProperty = dataInfo.contract.contractProperty;
+            that.orderNo = dataInfo.contract.orderNo;
             that.curContractProperty = dataInfo.contract.contractProperty;
 
             that.totalPrice = dataInfo.contract.buyerTotal / 100;
@@ -546,7 +560,7 @@
               buyerFinalCharge: payInfo && payInfo.buyerFinalCharge ? payInfo.buyerFinalCharge : 0,
             };
 
-            this.receiveId = dataInfo.contract.receiveId;
+            this.receiveIdStr = dataInfo.contract.receiveIdStr;
             this.endTime = dataInfo.contract.endTime;
             this.invoiceAmount = dataInfo.contract.invoiceAmount;
 
@@ -610,24 +624,24 @@
           }
         }
         this.payTypeEdited = false;
-        let params = {
-          contractNo: this.contractNo,
-          payType: this.payType,
-          buyerFirstCharge: this.payType==1 ? this.totalPrice : this.buyerPayTypeInfo.buyerFirstCharge ,
-          buyerFinalCharge: this.payType==1 ? 0 : this.buyerPayTypeInfo.buyerFinalCharge ,
-          buyerReceivedFileDay: this.payType==1 ? 0 : this.buyerPayTypeInfo.buyerReceivedFileDay,
-          buyerPaymentDay: this.buyerPayTypeInfo.buyerPaymentDay,
-          buyerSignedDay: this.buyerPayTypeInfo.buyerSignedDay,
-        }
+        // let params = {
+        //   contractNo: this.contractNo,
+        //   payType: this.payType,
+        //   buyerFirstCharge: this.payType==1 ? this.totalPrice : this.buyerPayTypeInfo.buyerFirstCharge ,
+        //   buyerFinalCharge: this.payType==1 ? 0 : this.buyerPayTypeInfo.buyerFinalCharge ,
+        //   buyerReceivedFileDay: this.payType==1 ? 0 : this.buyerPayTypeInfo.buyerReceivedFileDay,
+        //   buyerPaymentDay: this.buyerPayTypeInfo.buyerPaymentDay,
+        //   buyerSignedDay: this.buyerPayTypeInfo.buyerSignedDay,
+        // }
         
-        this.homeLoading = true;
-        updatePayInfo(params).then(res=>{
-          this.homeLoading = false;
-          if(res.code==='00000'){
-            this.payTypeEdited = false;
-            this.$message.success('操作成功');
-          }
-        })
+        // this.homeLoading = true;
+        // updatePayInfo(params).then(res=>{
+        //   this.homeLoading = false;
+        //   if(res.code==='00000'){
+        //     this.payTypeEdited = false;
+        //     this.$message.success('操作成功');
+        //   }
+        // })
       },
       handleReceiveRemoteSearch(){
         this.receiveCompanyTypeList = [];
@@ -639,7 +653,7 @@
       
       changeReceiveType(){
         var that = this;
-        const selectedOption = this.receiveCompanyTypeList.find(option => option.idStr == this.receiveId);
+        const selectedOption = this.receiveCompanyTypeList.find(option => option.idStr == this.receiveIdStr);
         that.endTime = selectedOption.quarterDate;
         that.invoiceAmount = selectedOption.balance;
       },
@@ -751,8 +765,11 @@
           this.$message.error('联系手机号填写不正确')
           return
         }
-
-        if(!this.receiveId){
+        if(this.buyerInfo.sr_type==1 && !this.buyerInfo.sr_contactName){
+          this.$message.error('联系人名不能为空')
+          return false
+        }
+        if(!this.receiveIdStr){
           this.$message.error('请选择收款主体')
           return false
         }
@@ -809,6 +826,7 @@
         };
         let res1 = await saveOrUpdateClientBuyer(params2);
         let params = {
+          orderNo: that.orderNo,
           contractNo: that.contractNo,
           contractProperty: that.curContractProperty,
           notarizationType: that.notarizationType ? 1 : 0,
@@ -821,7 +839,7 @@
           buyerFirstCharge: that.buyerPayTypeInfo.buyerFirstCharge * 100,
           buyerFinalCharge: that.buyerPayTypeInfo.buyerFinalCharge * 100,
           
-          receiveId: that.receiveId,
+          receiveIdStr: that.receiveIdStr,
         };
         let res2 = await updateContract(params);
         that.homeLoading = false;

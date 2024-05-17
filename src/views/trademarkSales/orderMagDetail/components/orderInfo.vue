@@ -8,9 +8,9 @@
         请注意：该订单不做公证
       </div>
       <div class="orderInfoTitleR">
-        <span>188****0907</span>
-        <span>{{ detailInfo.order.createTime}}</span>
-        <span>{{detailInfo.order.orderNo}}</span>
+        <span>{{ encrptPhone(detailInfo.order.phone) }}</span>
+        <span>{{ detailInfo.order.createTime }}</span>
+        <span>{{ detailInfo.order.orderNo }}</span>
       </div>
     </div>
     <div class="content">
@@ -178,6 +178,12 @@
         setTimeout(() => {
           this.$emit('getOrderDetail')
         }, 500);
+      },
+      encrptPhone(phone) {
+        if (phone) {
+          return phone.replace(/(\d{3})(\d{4})(\d{4})/, "$1****$3");
+        }
+        return '';
       },
     },
   }

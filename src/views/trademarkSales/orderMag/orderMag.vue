@@ -5,17 +5,17 @@
       <div class="top-section">
         <div class="input-wrapper">
           <el-input size="small" :placeholder="iptTypeMap[iptType]" v-model="input1" class="vagueIpt mixIpt"
-            @keyup.enter.native="getSaleCustomerPage()">
+            @keyup.enter.native="getOrderPageList()">
             <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
               <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel"
                 :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
             </el-select>
             <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt=""
-              @click="getSaleCustomerPage()" />
+              @click="getOrderPageList()" />
           </el-input>
           <div class="prependSelect">
             <span class="label">订单状态</span>
-            <el-select @change="getSaleCustomerPage" v-model="orderStatus" placeholder="请选择" size="small"
+            <el-select @change="getOrderPageList" v-model="orderStatus" placeholder="请选择" size="small"
               class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="协议签署" value="10"></el-option>
@@ -29,14 +29,13 @@
           <div class="prependSelect">
             <span class="label">下单时间</span>
             <el-date-picker v-model="consultDate" class="datePicker" type="daterange" :picker-options="pickerOptions"
-              size="small" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd"
-              @change="getSaleCustomerPage">
+              :default-time="['00:00:00', '23:59:59']" size="small" range-separator="-" start-placeholder="开始日期"
+              end-placeholder="结束日期" value-format="yyyy-MM-dd HH:mm:ss" @change="getOrderPageList">
             </el-date-picker>
           </div>
           <div class="prependSelect">
             <span class="label">付款状态</span>
-            <el-select @change="getSaleCustomerPage" v-model="payStatus" placeholder="请选择" size="small"
-              class="selectWra">
+            <el-select @change="getOrderPageList" v-model="payStatus" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="已支付" value="1"></el-option>
               <el-option label="未支付" value="0"></el-option>
@@ -45,7 +44,7 @@
           </div>
           <div class="prependSelect">
             <span class="label">付款形式</span>
-            <el-select @change="getSaleCustomerPage" v-model="payType" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getOrderPageList" v-model="payType" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="全款" value="1"></el-option>
               <el-option label="首尾款" value="2"></el-option>
@@ -59,7 +58,7 @@
       <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;">
         <div class="table-wrapper">
           <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="100%" empty-text="暂无信息">
-            <el-table-column label="交易商标" :show-overflow-tooltip="true">
+            <el-table-column label="交易商标">
               <template slot-scope="scope">
                 <div class="scope.row.showNameList">
                   <ul class="tm-info-cont"
@@ -98,8 +97,7 @@
             </el-table-column>
             <el-table-column label="交易合同" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <span class="uploadFile" style="color: #1C86FF;" @click="checkDetail(scope.row)"
-                  >查看</span>
+                <span class="uploadFile" style="color: #1C86FF;" @click="modifyContractData(scope.row)">查看</span>
               </template>
             </el-table-column>
             <el-table-column label="交易金额(元)" width="100" :show-overflow-tooltip="true">
@@ -115,54 +113,102 @@
             </el-table-column>
             <el-table-column label="下单时间" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.payTime }}
+                {{ scope.row.createTime }}
               </template>
             </el-table-column>
-            <el-table-column label="付款状态" width="200" :show-overflow-tooltip="true">
+            <el-table-column label="付款状态" width="200">
               <template slot-scope="scope">
                 <span class="towRow paymentStatus">
                   <!-- 全款 -->
                   <span v-if="scope.row.payType == 1">
-                    <span
-                      v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 1">{{ scope.row.items[0]['payTime'] }}
+                    <span v-if="
+                      scope.row.items[0]['payState'] == 1
+                      && scope.row.items[0]['verificationState'] == 1">
+                      {{ scope.row.items[0]['payTime'] }}
                       线下支付</span>
+                    <span v-if="
+                      scope.row.items[0]['verificationState'] == 2">
+                      <el-tooltip class="item" effect="light" :content="scope.row.items[0]['verificationFailReason']"
+                        placement="top-start">
+                        <span class="verificationFail">
+                          <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
+                          核款失败
+                        </span>
+                      </el-tooltip>
+                    </span>
                     <span v-if="scope.row.items[0]['payState'] == 0" class="uploadFile"
-                      @click="uploadFile(scope.row, 4)">
+                      @click="uploadFile(scope.row, 125, false)">
                       <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                     </span>
-                    <span v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 0"
-                      class="reloadFile" @click="uploadFile(scope.row, 5)">
+                    <span v-if="
+                      scope.row.items[0]['payState'] == 1
+                      && scope.row.items[0]['verificationState'] == 0" class="reloadFile"
+                      @click="uploadFile(scope.row, 125, true,scope.row.items[0].id)">
                       <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                     </span>
                   </span>
                   <!-- 首尾款 -->
-                  <span v-if="scope.row.payType == 0">
+                  <span v-if="scope.row.payType == 2">
                     <p>
                       <span style="margin-right: 6px;">首款</span>
-                      <span
-                        v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 1">{{ scope.row.items[0]['payTime'] }}</span>
+                      <span v-if="
+                        scope.row.items[0]['payState'] == 1
+                        && scope.row.items[0]['verificationState'] == 1
+                        ">{{ scope.row.items[0]['payTime'] }}</span>
                       <span v-if="scope.row.items[0]['payState'] == 0" style="color: #999;">
-                        无<span class="uploadFile" @click="uploadFile(scope.row, 4)">
+                        <span v-if="scope.row.items[0]['verificationState'] == 1">无</span>
+                        <span v-if="scope.row.items[0]['verificationState'] == 2">
+                          <el-tooltip class="item" effect="light"
+                            :content="scope.row.items[0]['verificationFailReason']" placement="top-start">
+                            <span class="verificationFail">
+                              <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
+                              核款失败
+                            </span>
+                          </el-tooltip>
+                        </span>
+                        <span v-if="scope.row.items[0]['verificationState'] == 1" class="uploadFile"
+                          @click="uploadFile(scope.row, 110, false)">
+                          <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
+                        </span>
+                        <span v-if="scope.row.items[0]['verificationState'] == 2" class="uploadFile"
+                          @click="uploadFile(scope.row, 110, true, scope.row.items[0].id)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
                       </span>
-                      <span v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 0">
-                        待核款<span class="reloadFile" @click="uploadFile(scope.row, 5)">
+                      <span v-if="scope.row.items[0]['verificationState'] == 0">
+                        待核款<span class="reloadFile" @click="uploadFile(scope.row, 110, true,scope.row.items[0].id)">
                           <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                         </span>
                       </span>
                     </p>
                     <p>
                       <span style="margin-right: 6px;">尾款</span>
-                      <span
-                        v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 1">{{ scope.row.items[0]['payTime'] }}</span>
-                      <span v-if="scope.row.items[0]['payState'] == 0" style="color: #999;">
-                        无<span class="uploadFile" @click="uploadFile(scope.row, 4)" v-if="true">
+                      <span v-if="
+                        scope.row.items[1]['payState'] == 1
+                        && scope.row.items[1]['verificationState'] == 1
+                        ">{{ scope.row.items[1]['payTime'] }}</span>
+                      <span v-if="scope.row.items[1]['payState'] == 0" style="color: #999;">
+                        <span v-if="scope.row.items[1]['verificationState'] == 1">无</span>
+                        <span v-if="scope.row.items[1]['verificationState'] == 2">
+                          <el-tooltip class="item" effect="light"
+                            :content="scope.row.items[1]['verificationFailReason']" placement="top-start">
+                            <span class="verificationFail">
+                              <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
+                              核款失败
+                            </span>
+                          </el-tooltip>
+                        </span>
+                        <span v-if="scope.row.items[1]['verificationState'] == 1&&scope.row.items[0]['payState'] != 0"
+                          class="uploadFile" @click="uploadFile(scope.row, 115, false)">
+                          <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
+                        </span>
+                        <span v-if="scope.row.items[1]['verificationState'] == 2&&scope.row.items[0]['payState'] != 0"
+                          class="uploadFile" @click="uploadFile(scope.row, 115, true, scope.row.items[0].id)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
                       </span>
-                      <span v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 0">
-                        待核款<span class="reloadFile" @click="uploadFile(scope.row, 5)">
+                      <span v-if="scope.row.items[1]['verificationState'] == 0">
+                        待核款<span class="reloadFile" @click="uploadFile(scope.row, 115, true,scope.row.items[1].id)">
                           <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                         </span>
                       </span>
@@ -207,7 +253,7 @@
     <cancel-order :cancelOrderChange="cancelOrderChange" :cancelOrderId="cancelOrderId"></cancel-order>
     <el-dialog class="uploadOrderfile" :visible.sync="uploadOrderfileShow" width="520px" height="562px"
       :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <upload-orderfile v-if="uploadOrderfileShow" :uploadRow="uploadRow" :uploadType="uploadType"
+      <upload-orderfile v-if="uploadOrderfileShow" :uploadId="uploadId" :uploadRow="uploadRow" :uploadType="uploadType"
         @closeDialog="closeDialog">
       </upload-orderfile>
     </el-dialog>
@@ -215,12 +261,13 @@
 </template>
 
 <script>
+  import * as type from "@/store/mutation-types";
   import GPagination from '@/components/g-pagination';
   import uploadOrderfile from './uploadOrderFile.vue'
   import cancelOrder from '../orderMagDetail/components/cancelOrder.vue'
   import base from '@/utils/js/base';
   import {
-    getSaleCustomerPage
+    getOrderPageList
   } from '@/apis/trademarkSales/consultMag';
   import {
     mapState
@@ -229,6 +276,7 @@
     data() {
       return {
         iptType: '1',
+        uploadId: '',
         iptTypeMap: {
           1: '请输入商标名/申请号/申请人',
           2: '请输入订单编号',
@@ -267,7 +315,7 @@
       };
     },
     mounted() {
-      this.getSaleCustomerPage()
+      this.getOrderPageList()
     },
     components: {
       GPagination,
@@ -289,16 +337,17 @@
         })
       },
       handlePaginationChange() {
-        this.getSaleCustomerPage()
+        this.getOrderPageList()
       },
-      async getSaleCustomerPage() {
+      async getOrderPageList() {
         this.homeLoading = true
         let params = {
           pageNo: this.labelPagination.pageNo,
           pageSize: this.labelPagination.pageSize,
           orderStatus: this.orderStatus,
           payStatus: this.payStatus,
-          payType: this.payType
+          payType: this.payType,
+          orderShowType: 1,
         }
         if (this.iptType == 1) {
           params['vague'] = this.input1
@@ -309,7 +358,7 @@
         }
         params['createStartDate'] = this.consultDate[0]
         params['createEndDate'] = this.consultDate[1]
-        await getSaleCustomerPage(params).then(res => {
+        await getOrderPageList(params).then(res => {
           this.homeLoading = false
           if (res.success) {
             this.tableData = res.data.records;
@@ -320,26 +369,32 @@
       calculateTmInfo(ele) {
         return ele.name + '-' + ele.intCls + '类';
       },
-      uploadFile(row, key) {
+      modifyContractData(row) {
+        this.$store.commit(`userInfo/${type.setCurPagePath}`, 'brand_sell_contract');
+        this.$router.push({
+          path: '/contractGenerate',
+          query: {
+            contractNo: row.contractNo,
+            type: 'edit'
+          }
+        })
+      },
+      uploadFile(row, key, isEdit, id) {
         this.uploadRow = row
         this.uploadType = key
-        if (key == 1) {
-          this.dialogTitle = '上传受让方材料'
-        } else if (key == 2) {
-          this.dialogTitle = '上传公证书'
-        } else if (key == 3) {
-          this.dialogTitle = '上传申请回执'
-        } else if (key == 4) {
-          this.dialogTitle = '上传付款凭证'
-        } else if (key == 5) {
+        if (isEdit) {
+          this.uploadId = id
           this.dialogTitle = '重新上传付款凭证'
+        } else {
+          this.uploadId = ''
+          this.dialogTitle = '上传付款凭证'
         }
         this.uploadOrderfileShow = true;
       },
       closeDialog() {
         this.uploadOrderfileShow = false;
         setTimeout(() => {
-          this.getSaleCustomerPage()
+          this.getOrderPageList()
         }, 500);
       },
       downLoadFile(url) {
@@ -369,6 +424,18 @@
   @import '@/assets/scss/elementSelf.scss';
 
   #orderApprovalMag {
+    .verificationFail {
+      font-size: 12px;
+      color: #FF6655;
+
+      img {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        vertical-align: sub;
+      }
+    }
+
     .vagueIpt {
       width: 310px;
       margin-right: 6px;
@@ -631,12 +698,13 @@
           cursor: pointer;
         }
 
-        .checkDetail{
+        .checkDetail {
           margin-top: 8px;
           display: block;
           color: #999;
         }
-        .checkDetail:hover{
+
+        .checkDetail:hover {
           color: #ff7200;
         }
 

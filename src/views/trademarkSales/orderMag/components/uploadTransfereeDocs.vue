@@ -1,8 +1,8 @@
 <template>
   <div id="uploadTransfereeDocs">
     <div class="uploadWra" :class="limit==1?'uploadWra-one':''">
-      <el-upload ref="contract" action="" :on-change="(file, fileList) => onUploadChange(file, fileList, 'contract')" :multiple="limit == 1 ? false : true"
-        :auto-upload="false" :show-file-list="false" :limit="limit">
+      <el-upload ref="contract" action="" :on-change="(file, fileList) => onUploadChange(file, fileList, 'contract')"
+        :multiple="limit == 1 ? false : true" :auto-upload="false" :show-file-list="false" :limit="limit">
         <div class="upload-item">
           <div class="upload-item-no">
             <img class="icon-add" src="@/assets/images/tradeMarkSales/icon-add.png" alt="" />
@@ -38,6 +38,10 @@
       limit: {
         type: Number,
         default: 1,
+      },
+      uploadRow: {
+        type: Object,
+        default: () => {}
       }
     },
     data() {
@@ -66,11 +70,9 @@
         return res;
       },
       handleFileUrl(file, name) {
-        let url = 'zhongyuan/';
-        let fMap = new Map([
-          ['contract', 'contract_attachment/'],
-        ]);
-        url = url + fMap.get(name) + file.name;
+        let myDate = new Date();
+        let url =
+          `zhongyuan/contract/${myDate.getFullYear() + (myDate.getMonth() + 1 < 10 ? '0' + (myDate.getMonth() + 1) : myDate.getMonth() + 1)  + (myDate.getDate() < 10 ? '0' + (myDate.getDate()) : myDate.getDate())}/${this.uploadRow.contractNo}/${myDate.getHours()+'' + myDate.getMinutes()+'' + myDate.getSeconds()+'' + myDate.getMilliseconds()+''}_${file.name}`;
         return url;
       },
       async onUploadChange(file, fileList, name) {
@@ -82,11 +84,6 @@
           this.$refs.contract.clearFiles();
           return;
         }
-        // if (!isLt2M) {
-        //   this.$message.warning('上传图片大小不能超过 2MB!');
-        //   this.$refs.contract.clearFiles();
-        //   return;
-        // }
         let fileUrl = this.handleFileUrl(file, name);
         let res = await this.uploadFile(file, fileUrl);
         this.handleAvatarSuccessPDF(res, file, name, {
@@ -262,7 +259,8 @@
         }
       }
     }
-    .uploadWra-one{
+
+    .uploadWra-one {
       height: 130px;
     }
   }

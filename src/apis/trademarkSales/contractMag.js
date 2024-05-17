@@ -45,6 +45,10 @@ export const updateContract = params => {
 export const getSaleCustomerPage = (params) => {
   return request.post(prefix + '/saleCustomer/getSaleCustomerPage', params);
 };
+//单个保存附件.
+export const saveOneContractFile = (params) => {
+  return request.post(prefix + '/contractAttachment/saveOneContractFile', params);
+};
 //查询客户列表-分页
 export const downMaterialZip = (params) => {
   return request.post(prefix + '/attachment/downMaterial', params);

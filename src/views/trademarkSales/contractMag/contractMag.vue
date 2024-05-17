@@ -87,8 +87,7 @@
                 <span v-else-if="scope.row.status == 3" class="ytg">已通过</span>
                 <div v-else-if="scope.row.status == 4" class="wtgWra">
                   <span class="wtg">未通过</span>
-                  <!-- TODO -->
-                  <el-tooltip content="审核失败原因审核失败原因" placement="top" effect="light">
+                  <el-tooltip :content="scope.row.auditReason" placement="top" effect="light">
                     <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" style="cursor: pointer;width: 14px;
                     margin-left: 4px;" />
                   </el-tooltip>
@@ -98,21 +97,21 @@
             <el-table-column label="合同附件" min-width="14%" >
               <template slot-scope="scope">
                 <!-- TODO -->
-                <div v-if="scope.row.attachmentList && scope.row.attachmentList.length > 0" class="attActBox">
+                <div v-if="scope.row.attachmentDo && scope.row.attachmentDo.contractUrl" class="attActBox">
                   <span class="actBox" @click="viewFile(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-ck.png" alt="" /> 查看</span>
-                  <span class="actBox" @click="reUpload(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-cc.png" alt="" /> 重传</span>
+                  <span class="actBox" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_upload')" @click="reUpload(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-cc.png" alt="" /> 重传</span>
                 </div>
                 <div v-else class="attActBox">
-                  <span class="actBox" @click="reUpload(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-sc.png" alt="" /> 上传</span>
+                  <span class="actBox" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_upload')" @click="reUpload(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-sc.png" alt="" /> 上传</span>
                 </div>
               </template>
             </el-table-column>
             
             <el-table-column label="操作" width="100px">
               <template slot-scope="scope">
-                <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_applicant_update')" class="normalTxtBtn" @click="handleContract('edit', scope.row)">编辑合同</div>
-                <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_applicant_update')" class="plainTxtBtn" @click="handleContract('del', scope.row)">删除合同</div>
-                <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_applicant_update')" class="normalTxtBtn" @click="handleContract('audit', scope.row)">审核合同</div>
+                <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_update')" class="normalTxtBtn" @click="handleContract('edit', scope.row)">编辑合同</div>
+                <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_delete') && scope.row.status != 3" class="plainTxtBtn" @click="handleContract('del', scope.row)">删除合同</div>
+                <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_check')" class="normalTxtBtn" @click="handleContract('audit', scope.row)">审核合同</div>
               </template>
             </el-table-column>
 
@@ -284,7 +283,7 @@ export default {
       this.showContractUploadDia = true;
     },
     viewFile(obj){
-      let fileUrl = obj.fileUrl.indexOf("http://") > -1 || obj.fileUrl.indexOf("https://") > -1 ? obj.fileUrl : this.baseUrl + obj.fileUrl;
+      let fileUrl = obj.attachmentDo.contractUrl.indexOf("http://") > -1 || obj.attachmentDo.contractUrl.indexOf("https://") > -1 ? obj.attachmentDo.contractUrl : this.baseUrl + obj.attachmentDo.contractUrl;
       window.open(fileUrl, "_blank");
     },
     handleContract(type,row){
@@ -292,7 +291,7 @@ export default {
         this.$router.push({
           path: '/contractGenerate',
           query: {
-            contractNo: row.contractNo || '123465789',
+            contractNo: row.contractNo,
             type: 'edit'
           }
         })
@@ -473,55 +472,7 @@ export default {
         background: #fff;
         height: calc(100% - 68px);
         overflow-y: auto;
-
-        .tm-info-cont {
-          max-width: 300px;
-          @include no-wrap;
-          color: #666666;
-          line-height: 20px;
-          li {
-            @include no-wrap;
-            color: #666;
-            line-height: 30px;
-          }
-        }
-        .tm-info-cont-only {
-          height: 60px;
-        }
-        .show-all-record{
-          cursor: pointer;
-          text-decoration: none;
-        }
-        .show-more-tm-info {
-          display: inline-block;
-          color: #999;
-          cursor: pointer;
-          min-width: 145px;
-          ul {
-            max-width: 300px;
-            max-height: 300px;
-            overflow-y: scroll;
-            color: #666666;
-            line-height: 20px;
-            padding: 10px 20px;
-            &::-webkit-scrollbar {
-              width: 4px;
-              height: 10px;
-            }
-            &::-webkit-scrollbar-thumb {
-              background-color: $color-background;
-              border-radius: 5px;
-            }
-            &::-webkit-scrollbar-track {
-              background-color: #fefefe;
-            }
-            li {
-              @include no-wrap;
-              color: #666;
-              line-height: 30px;
-            }
-          }
-        }
+        
         .bsInfo{
           display: flex;
           align-items: center;
@@ -676,6 +627,60 @@ export default {
     }
   }
 
+  .tm-info-cont {
+    max-width: 300px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #666666;
+    line-height: 20px;
+    li {
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      color: #666;
+      line-height: 30px;
+    }
+  }
+  .tm-info-cont-only {
+    height: 60px;
+  }
+  .show-all-record{
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .show-more-tm-info {
+    display: inline-block;
+    color: #999;
+    cursor: pointer;
+    min-width: 145px;
+    ul {
+      max-width: 300px;
+      max-height: 300px;
+      overflow-y: scroll;
+      color: #666666;
+      line-height: 20px;
+      padding: 10px 20px;
+      &::-webkit-scrollbar {
+        width: 4px;
+        height: 10px;
+      }
+      &::-webkit-scrollbar-thumb {
+        background-color: $color-background;
+        border-radius: 5px;
+      }
+      &::-webkit-scrollbar-track {
+        background-color: #fefefe;
+      }
+      li {
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+        color: #666;
+        line-height: 30px;
+      }
+    }
+  }
   ::v-deep .el-table td.el-table__cell {
     font-size: 12px;
   }

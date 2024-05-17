@@ -38,7 +38,7 @@
 </template>
 <script>
 import { sysDict } from '@/apis/common/common';
-import { getConsultById, followUpFeedback } from '@/apis/trademarkSales/consultMag';
+import { saveOneContractFile } from '@/apis/trademarkSales/contractMag';
 import { zyImgUpload } from '@/apis/common/common';
 
 export default {
@@ -67,7 +67,12 @@ export default {
     showVisible(val) {
       this.showRemark = val;
       if(val){
-        
+        let fileUrl = this.currentInfo.attachmentDo && this.currentInfo.attachmentDo.contractUrl || '';
+        this.fileList = [];
+        if(fileUrl){
+          let obj = {name: fileUrl.substring(fileUrl.lastIndexOf('/') + 1), fileUrl: fileUrl, isHover: false};
+          this.fileList.push(obj);
+        }
       }
     }
   },
@@ -87,11 +92,13 @@ export default {
       return res;
     },
     handleFileUrl(file, name){
-      let url = 'zhongyuan/';
-      let fMap = new Map([
-        ['contract', 'contract_attachment/'],
-      ]);
-      url = url + fMap.get(name) + file.name;
+      let url = 'zhongyuan/contract/';
+      let date = new Date().getFullYear() + ((new Date().getMonth() + 1) < 10 ? '0' + (new Date().getMonth() + 1) : (new Date().getMonth() + 1)) + new Date().getDate();
+      let time = new Date().getHours() + '' + new Date().getMinutes() + '' + new Date().getSeconds();
+      // let fMap = new Map([
+      //   ['contract', 'contract_attachment/'],
+      // ]);
+      url = url + date + '/' + this.currentInfo.contractNo + '/' + time + '_' + file.name;
       console.log(url);
       return url;
     },
@@ -147,14 +154,18 @@ export default {
         return;
       }
       let params = {
-        
+        id: this.currentInfo.attachmentDo &&this.currentInfo.attachmentDo.id || null,
+        contractNo: this.currentInfo.contractNo,
+        contractType: 5,
+        contractUrl: this.fileList[0].fileUrl,
+        contractTypeName: '商标转让协议模板',
+        roleType: 1,
       };
-      // TODO
       this.loading = true;
-      followUpFeedback(params).then(res=>{
+      saveOneContractFile(params).then(res=>{
         this.loading = false;
         if(res.code=='00000'){
-          this.$message.success('操作成功');
+          this.$message.success('上传成功');
           this.$emit('updateSuccess');
           this.handleCloseDialog();
         }
@@ -163,6 +174,9 @@ export default {
     
     // 关闭弹窗
     handleCloseDialog() {
+      this.fileList = [];
+      this.showRemark = false;
+      this.$refs.contract.clearFiles();
       this.$emit('closeDialog');
     },
   },

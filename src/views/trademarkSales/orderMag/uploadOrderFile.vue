@@ -82,8 +82,12 @@
           contractTypeName: this.uploadTypeMap[this.uploadType],
           roleType: 1,
         }
-        if ([110, 115, 125].indexOf(this.uploadType) > -1) {
-          params['orderNo'] = this.uploadRow.orderNo
+        if (this.uploadType == 110) {
+          params['orderNo'] = this.uploadRow.items[0].orderNo
+        } else if (this.uploadType == 115) {
+          params['orderNo'] = this.uploadRow.items[1].orderNo
+        } else if (this.uploadType == 125) {
+          params['orderNo'] = this.uploadRow.items[0].orderNo
         }
         await saveOneContractFile(params).then(res => {
           if (res.success) {

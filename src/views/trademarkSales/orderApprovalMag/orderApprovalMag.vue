@@ -127,10 +127,22 @@
                         && scope.row.items[0]['verificationState'] == 1">
                       {{ scope.row.items[0]['payTime'] }}
                       线下支付</span>
-                    <span
-                      v-if="scope.row.items[0]['contractUrl'] != null && scope.row.items[0]['payState'] == 0">待核款<span
-                        class="reloadFile"
-                        @click="watchThis(scope.row.items[0].contractUrl)">
+                    <span v-if="
+                          scope.row.items[0]['verificationState'] == 2
+                        ">
+                      <el-tooltip class="item" effect="light" :content="scope.row.items[0]['verificationFailReason']"
+                        placement="top-start">
+                        <span class="verificationFail">
+                          <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
+                          核款失败
+                        </span>
+                      </el-tooltip>
+                    </span>
+                    <span v-if="scope.row.items[0]['contractUrl'] != null && scope.row.items[0]['payState'] == 0">
+                      <span v-if="scope.row.items[0]['verificationState'] != 2">
+                        待核款
+                      </span>
+                      <span class="reloadFile" @click="watchThis(scope.row.items[0].contractUrl)">
                         <img src="@/assets/images/tradeMarkSales/icon-ck1.png" alt="" />付款凭证
                       </span>
                     </span>
@@ -157,7 +169,10 @@
                         </el-tooltip>
                       </span>
                       <span v-if="scope.row.items[0]['contractUrl'] != null && scope.row.items[0]['payState'] == 0">
-                        待核款<span class="reloadFile" @click="watchThis(scope.row.items[0].contractUrl)">
+                        <span v-if="scope.row.items[0]['verificationState'] != 2">
+                          待核款
+                        </span>
+                        <span class="reloadFile" @click="watchThis(scope.row.items[0].contractUrl)">
                           <img src="@/assets/images/tradeMarkSales/icon-ck1.png" alt="" />付款凭证
                         </span>
                       </span>
@@ -185,7 +200,10 @@
                       </span>
                       <span
                         v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[1]['contractUrl'] != null && scope.row.items[1]['payState'] == 0">
-                        待核款<span class="reloadFile" @click="watchThis(scope.row.items[1].contractUrl)">
+                        <span v-if="scope.row.items[1]['verificationState'] != 2">
+                          待核款
+                        </span>
+                        <span class="reloadFile" @click="watchThis(scope.row.items[1].contractUrl)">
                           <img src="@/assets/images/tradeMarkSales/icon-ck1.png" alt="" />付款凭证
                         </span>
                       </span>
@@ -337,6 +355,7 @@
       handleClose() {
         this.Approp = 0
         this.confirmReceiptFlag = false
+        this.ruleForm.desc = ''
       },
       handlePaginationChange() {
         this.getOrderPageList()
@@ -397,6 +416,9 @@
             this.confirmReceiptFlag = false
             this.getOrderPageList()
             this.$message.success('核款成功');
+            this.Approp = 0
+            this.confirmReceiptFlag = false
+            this.ruleForm.desc = ''
           }
         })
       },

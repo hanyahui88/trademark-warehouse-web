@@ -49,7 +49,7 @@
           <img src="@/assets/images/tradeMarkSales/fail-large.png" alt="" />
           <span class="tipsText" style="line-height: 60px;text-align: left;">
             <p style="height: 20px;">订单已取消</p>
-            <p style="height: 20px;color: #FF6655;font-size: 12px;font-weight: normal;">取消原因取消原因取消原因取消原因</p>
+            <p style="height: 20px;color: #FF6655;font-size: 12px;font-weight: normal;">{{ detailInfo.order.orderCancelReason }}</p>
           </span>
         </div>
       </div>

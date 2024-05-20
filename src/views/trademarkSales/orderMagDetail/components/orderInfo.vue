@@ -30,7 +30,7 @@
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">{{detailInfo.payOrder[0].payTime}} 买方已付</span>
               </div>
-              <span v-if="detailInfo.payOrder[0].contractUrl != null"
+              <span v-if="detailInfo.payOrder[0].contractUrl != null && detailInfo.payOrder[0].payState == 0 "
                 @click="uploadFile(detailInfo, 110, true, detailInfo.payOrder[0].id)" class="reload">重新上传</span>
             </div>
           </div>
@@ -48,7 +48,8 @@
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">{{detailInfo.payOrder[1].payTime}} 买方已付</span>
               </div>
-              <span v-if="detailInfo.payOrder[1].contractUrl != null"
+              <span
+                v-if="detailInfo.payOrder[0].payState == 1 && detailInfo.payOrder[1].contractUrl != null && detailInfo.payOrder[1].payState == 0"
                 @click="uploadFile(detailInfo, 115, true, detailInfo.payOrder[1].id)" class="reload">重新上传</span>
             </div>
           </div>
@@ -171,7 +172,7 @@
         }
         newVal.payOrder.forEach(element => {
           newVal.orderFileList.forEach(el => {
-            if (element.fileName = fileMap[el.contractType]) {
+            if (element.orderType == fileMap[el.contractType]) {
               element['id'] = el.id
               element['contractUrl'] = el.contractUrl
             }
@@ -188,7 +189,7 @@
       }
       this.detailInfo.payOrder.forEach(element => {
         this.detailInfo.orderFileList.forEach(el => {
-          if (element.fileName = fileMap[el.contractType]) {
+          if (element.orderType == fileMap[el.contractType]) {
             element['id'] = el.id
             element['contractUrl'] = el.contractUrl
           }
@@ -198,7 +199,6 @@
 
     methods: {
       uploadFile(row, key, isEdit, id) {
-        console.log("🚀 ~ uploadFile ~ row, key, isEdit, id:", row, key, isEdit, id)
         this.uploadRow = row
         this.uploadRow['items'] = row.payOrder
         this.uploadRow['contractNo'] = row.order.contractNo

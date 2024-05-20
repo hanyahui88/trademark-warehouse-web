@@ -30,7 +30,7 @@
           </span>
         </div>
 
-        <div class="upload-box" v-if="detailInfo.order.notarizationType == 0">
+        <div class="upload-box" v-if="detailInfo.order.notarizationType == 0 && stepsNo>2">
           <div class="upload-item">
             <div class="upload-item-no">
               <span>该订单不做公证</span>
@@ -64,7 +64,13 @@
         default: () => {
           return {}
         }
-      }
+      },
+      stepsNo: {
+        type: Number,
+        default: () => {
+          return 0
+        }
+      },
     },
     name: '',
     components: {},

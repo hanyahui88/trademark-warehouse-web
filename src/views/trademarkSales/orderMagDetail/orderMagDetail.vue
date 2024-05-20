@@ -56,12 +56,15 @@
       </div>
       <div class="content">
         <!-- 商标转让协议 -->
-        <tm-transfer-agmt class="contentItem" v-if="stepsNo == 1" :detailInfo="detailInfo" @getOrderDetail="getOrderDetail"></tm-transfer-agmt>
+        <tm-transfer-agmt class="contentItem" v-if="stepsNo == 1" :detailInfo="detailInfo"
+          @getOrderDetail="getOrderDetail"></tm-transfer-agmt>
         <!-- 商标公证信息 -->
-        <tm-notary-data v-if="detailInfo.order.notarizationType != 0 && stepsNo == 3" class="contentItem" :detailInfo="detailInfo" @getOrderDetail="getOrderDetail">
+        <tm-notary-data v-if="detailInfo.order.notarizationType != 0 && stepsNo == 3" class="contentItem"
+          :detailInfo="detailInfo" @getOrderDetail="getOrderDetail">
         </tm-notary-data>
         <!-- 商标转让信息 -->
-        <tm-transfer-data v-if="stepsNo == 4" class="contentItem" @getOrderDetail="getOrderDetail" :detailInfo="detailInfo"></tm-transfer-data>
+        <tm-transfer-data v-if="stepsNo == 4" class="contentItem" @getOrderDetail="getOrderDetail" ref="tmtransferdata"
+          :detailInfo="detailInfo"></tm-transfer-data>
         <!-- 订单信息 -->
         <order-info @getOrderDetail="getOrderDetail" class="contentItem" :detailInfo="detailInfo"></order-info>
         <!-- 转让商标信息 -->
@@ -69,7 +72,8 @@
         <!-- 买卖方信息 -->
         <buyer-seller-info class="contentItem" :detailInfo="detailInfo"></buyer-seller-info>
         <!-- 相关文件展示 -->
-        <docs-exhibition v-if="detailInfo.orderFileList.length>0" class="contentItem" :detailInfo="detailInfo">
+        <docs-exhibition v-if="detailInfo.orderFileList.length>0" class="contentItem" :detailInfo="detailInfo"
+          :stepsNo="stepsNo">
         </docs-exhibition>
         <!-- 商标转让信息 -->
         <tm-transfer-data v-if="stepsNo == 5|| stepsNo == 6" class="contentItem" :detailInfo="detailInfo">
@@ -185,7 +189,32 @@
         })
       },
       nextStep() {
-        this.updateOrderStatus()
+        // 合同审核状态是3则可以提交
+        if (this.detailInfo.order.status == 3) {
+          this.updateOrderStatus()
+        } else {
+          this.$message.warning('合同审核状态不是已通过')
+        }
+        // 《商标转让申请受理通知书》必须全部上传完成
+        if (this.stepsNo == 4) {
+          let fileNum = 0
+          let fileNumNew = 0
+          this.detailInfo.order.showDtoList.forEach(element => {
+            element.tmInfoList.forEach(el => {
+              fileNum++
+            });
+          });
+          this.detailInfo.orderFileList.forEach(element => {
+            if (element.contractType == 85) {
+              fileNumNew++
+            }
+          });
+          if (fileNum == fileNumNew) {
+            this.updateOrderStatus()
+          } else {
+            this.$message.warning('必须上传所有商标的《商标转让申请受理通知书》')
+          }
+        }
       },
       async updateOrderStatus() {
         this.loading = true

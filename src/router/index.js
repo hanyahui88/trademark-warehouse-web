@@ -102,7 +102,7 @@ async function getLoginInfoByToken(token) {
       return;
     }
     let rer = await getUserRoleData();
-    let reu = await getUserInfo({phone: data.userPhone});
+    let reu = await getUserInfo();
     if(rer.code=='00000'){
       store.commit(`userInfo/${type.setRolePermissionList}`, rer.data.menuList);
       let arr = [];

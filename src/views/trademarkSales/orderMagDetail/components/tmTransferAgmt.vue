@@ -11,7 +11,7 @@
     <div class="content">
       <div style="width: 112px;">
         <div class="upload-box" v-if="imgKey">
-          <el-upload v-show="!applicantIdMap['11']" ref="11" action=""
+          <el-upload v-show="!applicantIdMap['25']" ref="25" action=""
             :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照')" :auto-upload="false"
             :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
             <div class="upload-item">
@@ -21,13 +21,13 @@
               </div>
             </div>
           </el-upload>
-          <div class="upload-item upload-hover" v-show="applicantIdMap['11']">
-            <img class="file-img" :src="applicantIdMap['11']" alt=""
-              v-if="applicantIdMap['11'] && (applicantIdMap['11'].indexOf('.pdf') == -1)" />
+          <div class="upload-item upload-hover" v-show="applicantIdMap['25']">
+            <img class="file-img" :src="applicantIdMap['25']" alt=""
+              v-if="applicantIdMap['25'] && (applicantIdMap['25'].indexOf('.pdf') == -1)" />
             <img class="file-img" :src="pdf" alt="" v-else />
             <div class="upload-hove-loading">
-              <p @click="onPreview('11')">查看大图</p>
-              <p @click="againUpload('11')">重新上传</p>
+              <p @click="onPreview('25')">查看大图</p>
+              <p @click="againUpload('25')">重新上传</p>
             </div>
           </div>
           <span class="applicantfileFoot">商标转让协议</span>
@@ -43,6 +43,9 @@
   import {
     zyImgUpload
   } from '@/apis/common/common';
+  import {
+    saveOneContractFile
+  } from '@/apis/trademarkSales/contractMag';
   import {
     mapState
   } from 'vuex';
@@ -72,7 +75,14 @@
     },
     watch: {},
     created() {},
-    mounted() {},
+    mounted() {
+      this.detailInfo.orderFileList.forEach(element => {
+        if (element.contractType == 25) {
+          this.applicantIdMap['25'] = element.contractUrl
+          this.imgKey++
+        }
+      });
+    },
 
     methods: {
       async onUploadChange(file, fileList, name) {
@@ -140,27 +150,31 @@
         });
       },
       handleFileUrl(file, name) {
-        let url = 'zhongyuan/';
-        let date = new Date()
-        let batchNumber = this.userInfo.userId.slice(-6) + date.getFullYear() + date.getMonth() + date.getDate() + date
-          .getHours() + date.getMinutes() +
-          date.getSeconds();
-        let fMap = new Map([
-          ['营业执照', 'business_license'],
-        ]);
-        url = url + fMap.get(name) + '/' + batchNumber + "/" + file.name;
+        let myDate = new Date();
+        let url =
+          `zhongyuan/contract/${myDate.getFullYear() + (myDate.getMonth() + 1 < 10 ? '0' + (myDate.getMonth() + 1) : myDate.getMonth() + 1) + (myDate.getDate() < 10 ? '0' + (myDate.getDate()) : myDate.getDate())}/${this.detailInfo.order.contractNo}/${myDate.getHours() + '' + myDate.getMinutes() + '' + myDate.getSeconds() + '' + myDate.getMilliseconds() + ''}_${file.name}`;
         return url;
       },
       // 上传成功回调PDF
       handleAvatarSuccessPDF(res, file, name, obj) {
         let self = this;
+        let param = {
+          // id: item && item.id || null,
+          contractNo: this.detailInfo.order.contractNo,
+          contractType: 25,
+          contractUrl: res.data,
+          contractTypeName: "商标转让协议",
+          roleType: 1,
+          orderNo: this.detailInfo.order.orderNo
+        }
+        saveOneContractFile(param);
         if (res.code == 9091 && res.subCode == 10002) {
           let params = {
             url: res.data,
           }
           if (!_validate.checkListEmpty(res.data)) {
-            params['type'] = 11;
-            this.applicantIdMap['11'] = res.data
+            params['type'] = 25;
+            this.applicantIdMap['25'] = res.data
           }
           if (this.attachmentList) {
             const hasMatchingType = this.attachmentList.some(element => {
@@ -183,7 +197,7 @@
           }
           this.imgKey++
         }
-        this.$refs[11].clearFiles();
+        this.$refs[25].clearFiles();
       },
     },
   }

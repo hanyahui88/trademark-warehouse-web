@@ -90,7 +90,14 @@
         userInfo: state => state.warehouseLoginInfoOffice,
       }),
     },
-    watch: {},
+    watch: {
+      detailInfo(newVal) {
+        newVal.orderFileList.forEach(element => {
+          this.applicantIdMap[element.id] = element.contractUrl
+          this.imgKey++
+        });
+      }
+    },
     created() {},
     mounted() {
       this.detailInfo.orderFileList.forEach(element => {

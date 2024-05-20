@@ -1,6 +1,6 @@
 <template>
   <!-- 订单信息 -->
-  <div id="orderInfo" v-if="detailInfo.order">
+  <div id="orderInfo" v-if="detailInfo.order && payOrder[0]">
     <div class="itemTitle">
       <span class="title">订单信息</span>
       <div class="tip tipStyB" v-if="detailInfo.order.notarizationType == 0">
@@ -14,7 +14,6 @@
       </div>
     </div>
     <div class="content">
-      <!-- {{ detailInfo.payOrder }} -->
       <div class="contL">
         <span v-if="detailInfo.order.payType == 2">
           <div class="contLItem">
@@ -23,14 +22,16 @@
             <div class="CLIinfo">
               <div class="CLIMoney">
                 {{detailInfo.payOrder[0].total?'￥'+detailInfo.payOrder[0].total/100:'--'}}</div>
-              <div class="uploadFile" @click="uploadFile({}, 4)" v-if="detailInfo.payOrder[0].payState == 0">
+              <div class="uploadFile" @click="uploadFile(detailInfo, 110, false)"
+                v-if="detailInfo.payOrder[0].payState == 0 && payOrder[0].contractUrl == null">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
               <div class="reloadFile" v-if="detailInfo.payOrder[0].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">{{detailInfo.payOrder[0].payTime}} 买方已付</span>
-                <span @click="uploadFile({}, 5)" class="reload">重新上传</span>
               </div>
+              <span v-if="payOrder[0].contractUrl != null" @click="uploadFile(detailInfo, 110, true, payOrder[0].id)"
+                class="reload">重新上传</span>
             </div>
           </div>
           <div class="contLItem">
@@ -39,15 +40,16 @@
             <div class="CLIinfo">
               <div class="CLIMoney">
                 {{detailInfo.payOrder[1].total?'￥'+detailInfo.payOrder[1].total/100:'--'}}</div>
-              <div @click="uploadFile({},4)" class="uploadFile"
-                v-if="detailInfo.payOrder[0].payState == 1 && detailInfo.payOrder[1].payState == 0">
+              <div @click="uploadFile(detailInfo, 115, false)" class="uploadFile"
+                v-if="detailInfo.payOrder[0].payState == 1 && detailInfo.payOrder[1].payState == 0 && payOrder[1].contractUrl == null">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
               <div class="reloadFile" v-if="detailInfo.payOrder[1].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">{{detailInfo.payOrder[1].payTime}} 买方已付</span>
-                <span @click="uploadFile({}, 5)" class="reload">重新上传</span>
               </div>
+              <span v-if="payOrder[1].contractUrl != null" @click="uploadFile(detailInfo, 115, true, payOrder[1].id)"
+                class="reload">重新上传</span>
             </div>
           </div>
         </span>
@@ -114,6 +116,7 @@
       return {
         uploadOrderfileShow: false,
         dialogTitle: '',
+        payOrder: [],
       };
     },
     computed: {
@@ -160,16 +163,37 @@
     },
     watch: {},
     created() {},
-    mounted() {},
+    mounted() {
+      let fileMap = {
+        110: 1,
+        115: 2,
+        125: 3,
+      }
+      this.detailInfo.payOrder.forEach(element => {
+        this.detailInfo.orderFileList.forEach(el => {
+          if (element.fileName = fileMap[el.contractType]) {
+            element = {
+              ...element,
+              ...el
+            }
+            this.payOrder.push(element)
+          }
+        });
+      });
+    },
 
     methods: {
-      uploadFile(row, key) {
+      uploadFile(row, key, isEdit, id) {
         this.uploadRow = row
+        this.uploadRow['items'] = row.payOrder
+        this.uploadRow['contractNo'] = row.order.contractNo
         this.uploadType = key
-        if (key == 4) {
-          this.dialogTitle = '上传付款凭证'
-        } else if (key == 5) {
+        if (isEdit) {
+          this.uploadId = id
           this.dialogTitle = '重新上传付款凭证'
+        } else {
+          this.uploadId = ''
+          this.dialogTitle = '上传付款凭证'
         }
         this.uploadOrderfileShow = true;
       },
@@ -280,10 +304,15 @@
         .reloadFile {
           color: #999;
 
-          .reload {
-            text-decoration: underline;
-            margin-left: 20px;
-          }
+        }
+
+        .reload {
+          color: #999;
+          margin-left: 20px;
+          font-size: 12px;
+          text-decoration: underline;
+          margin-left: 20px;
+          cursor: pointer;
         }
       }
 

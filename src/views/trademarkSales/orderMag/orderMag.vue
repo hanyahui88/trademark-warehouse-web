@@ -160,7 +160,7 @@
                         ">{{ scope.row.items[0]['payTime'] }}</span>
                       <span v-if="scope.row.items[0]['payState'] == 0"
                         style="color: #999;">
-                        <span v-if="scope.row.items[0]['verificationState'] == 1">无</span>
+                        <span style="margin-left: 10px;" v-if="scope.row.items[0]['verificationState'] == 1">无</span>
                         <span v-if="scope.row.items[0]['verificationState'] == 2">
                           <el-tooltip class="item" effect="light"
                             :content="scope.row.items[0]['verificationFailReason']" placement="top-start">
@@ -194,7 +194,7 @@
                         && scope.row.items[1]['verificationState'] == 1
                         ">{{ scope.row.items[1]['payTime'] }}</span>
                       <span v-if="scope.row.items[1]['payState'] == 0" style="color: #999;">
-                        <span v-if="scope.row.items[1]['verificationState'] == 0 && scope.row.items[1]['contractUrl'] == null">无</span>
+                        <span v-if="scope.row.items[1]['verificationState'] == 0 && scope.row.items[1]['contractUrl'] == null" style="margin-left: 10px;">无</span>
                         <span v-if="scope.row.items[1]['verificationState'] == 2">
                           <el-tooltip class="item" effect="light"
                             :content="scope.row.items[1]['verificationFailReason']" placement="top-start">

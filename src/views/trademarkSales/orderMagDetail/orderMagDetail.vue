@@ -49,7 +49,8 @@
           <img src="@/assets/images/tradeMarkSales/fail-large.png" alt="" />
           <span class="tipsText" style="line-height: 60px;text-align: left;">
             <p style="height: 20px;">订单已取消</p>
-            <p style="height: 20px;color: #FF6655;font-size: 12px;font-weight: normal;">{{ detailInfo.order.orderCancelReason }}</p>
+            <p style="height: 20px;color: #FF6655;font-size: 12px;font-weight: normal;">
+              {{ detailInfo.order.orderCancelReason }}</p>
           </span>
         </div>
       </div>
@@ -57,8 +58,7 @@
         <!-- 商标转让协议 -->
         <tm-transfer-agmt class="contentItem" v-if="stepsNo == 1" :detailInfo="detailInfo"></tm-transfer-agmt>
         <!-- 商标公证信息 -->
-        <tm-notary-data v-if="detailInfo.order.notarizationType != 0 && stepsNo == 3" class="contentItem"
-          :detailInfo="detailInfo">
+        <tm-notary-data v-if="detailInfo.order.notarizationType != 0 && stepsNo == 3" class="contentItem" :detailInfo="detailInfo" @getOrderDetail="getOrderDetail">
         </tm-notary-data>
         <!-- 商标转让信息 -->
         <tm-transfer-data v-if="stepsNo == 4" class="contentItem" :detailInfo="detailInfo"></tm-transfer-data>
@@ -193,9 +193,9 @@
           orderNo: this.$route.query.orderNo
         }).then(res => {
           this.loading = false
-          if (res.code === 200) {
-            this.getOrderDetail()
+          if (res.success) {
             this.$message.success('操作成功')
+            this.getOrderDetail()
           }
         })
       }

@@ -1,6 +1,6 @@
 <template>
   <!-- 商标公证信息 -->
-  <div id="tmNotaryData">
+  <div id="tmNotaryData" v-loading="loading">
     <div class="itemTitle">
       <span class="title">商标公证信息</span>
       <div class="tip tipStyC">
@@ -48,6 +48,9 @@
     zyImgUpload
   } from '@/apis/common/common';
   import {
+    saveOneContractFile
+  } from '@/apis/trademarkSales/contractMag';
+  import {
     mapState
   } from 'vuex';
   export default {
@@ -67,8 +70,19 @@
         pdf: pdf,
         applicantIdMap: {},
         attachmentList: [],
-        uploaderArr: ['1'],
+        uploadTypeMap: {
+          110: '首款付款凭证',
+          115: '尾款付款凭证',
+          125: '全款付款凭证',
+          25: '商标转让协议',
+          45: '商标公证书',
+          85: '商标转让申请受理通知书',
+          130: '申请回执',
+        },
+        uploaderArr: [],
+        uploaderIdMap: {},
         isUpload: false,
+        loading: false,
       };
     },
     computed: {
@@ -76,9 +90,45 @@
         userInfo: state => state.warehouseLoginInfoOffice,
       }),
     },
-    watch: {},
+    watch: {
+      detailInfo(newVal) {
+        this.uploaderArr = []
+        this.applicantIdMap = {}
+        this.uploaderIdMap = {}
+        newVal.orderFileList.forEach((element, index) => {
+          if (element.contractType == 45) {
+            this.uploaderArr.push(index)
+            this.uploaderIdMap[index] = element.id
+            this.applicantIdMap[index] = element.contractUrl
+            this.imgKey++
+          }
+          if (index == this.detailInfo.orderFileList.length - 1) {
+            this.uploaderArr.push(index + 1)
+            this.applicantIdMap[index + 1] = null
+          }
+        });
+      }
+    },
     created() {},
-    mounted() {},
+    mounted() {
+      if (this.detailInfo) {
+        this.detailInfo.orderFileList.forEach((element, index) => {
+          if (element.contractType == 45) {
+            this.uploaderArr.push(index)
+            this.uploaderIdMap[index] = element.id
+            this.applicantIdMap[index] = element.contractUrl
+            this.imgKey++
+          }
+          if (index == this.detailInfo.orderFileList.length - 1) {
+            this.uploaderArr.push(index + 1)
+            this.applicantIdMap[index + 1] = null
+          }
+        });
+        if (this.uploaderArr.length == 0) {
+          this.uploaderArr.push(1)
+        }
+      }
+    },
 
     methods: {
       async onUploadChange(file, fileList, name, item) {
@@ -94,6 +144,7 @@
           this.$message.error("上传文件大小不能超过 2MB!");
           this.$refs[item][0].clearFiles();
         } else {
+          this.loading = true
           let fileUrl = this.handleFileUrl(file, name);
           let res = await this.uploadFile(file, fileUrl);
           this.handleAvatarSuccessPDF(res, file, name, {
@@ -165,20 +216,24 @@
         }
       },
       handleFileUrl(file, name) {
-        let url = 'zhongyuan/';
-        let date = new Date()
-        let batchNumber = this.userInfo.userId.slice(-6) + date.getFullYear() + date.getMonth() + date.getDate() + date
-          .getHours() + date.getMinutes() +
-          date.getSeconds();
-        let fMap = new Map([
-          ['营业执照', 'business_license'],
-        ]);
-        url = url + fMap.get(name) + '/' + batchNumber + "/" + file.name;
+        let myDate = new Date();
+        let url =
+          `zhongyuan/contract/${myDate.getFullYear() + (myDate.getMonth() + 1 < 10 ? '0' + (myDate.getMonth() + 1) : myDate.getMonth() + 1) + (myDate.getDate() < 10 ? '0' + (myDate.getDate()) : myDate.getDate())}/${this.detailInfo.order.contractNo}/${myDate.getHours() + '' + myDate.getMinutes() + '' + myDate.getSeconds() + '' + myDate.getMilliseconds() + ''}_${file.name}`;
         return url;
       },
       // 上传成功回调PDF
       handleAvatarSuccessPDF(res, file, name, obj, item) {
         let self = this;
+        let param = {
+          id: this.uploaderIdMap[item] || null,
+          contractNo: this.detailInfo.order.contractNo,
+          contractType: 45,
+          contractUrl: res.data,
+          contractTypeName: '商标公证书',
+          roleType: 1,
+          orderNo: this.detailInfo.order.orderNo
+        }
+        saveOneContractFile(param);
         if (res.code == 9091 && res.subCode == 10002) {
           let params = {
             url: res.data,
@@ -206,7 +261,6 @@
             this.attachmentList = [];
             this.attachmentList.push(params);
           }
-          this.imgKey++
         }
         this.$refs[item][0].clearFiles();
         if (!this.isUpload) {
@@ -214,6 +268,10 @@
         } else {
           this.isUpload = false
         }
+        this.loading = false
+        setTimeout(() => {
+          this.$emit('getOrderDetail')
+        }, 500);
       },
     },
   }

@@ -56,12 +56,12 @@
       </div>
       <div class="content">
         <!-- 商标转让协议 -->
-        <tm-transfer-agmt class="contentItem" v-if="stepsNo == 1" :detailInfo="detailInfo"></tm-transfer-agmt>
+        <tm-transfer-agmt class="contentItem" v-if="stepsNo == 1" :detailInfo="detailInfo" @getOrderDetail="getOrderDetail"></tm-transfer-agmt>
         <!-- 商标公证信息 -->
         <tm-notary-data v-if="detailInfo.order.notarizationType != 0 && stepsNo == 3" class="contentItem" :detailInfo="detailInfo" @getOrderDetail="getOrderDetail">
         </tm-notary-data>
         <!-- 商标转让信息 -->
-        <tm-transfer-data v-if="stepsNo == 4" class="contentItem" :detailInfo="detailInfo"></tm-transfer-data>
+        <tm-transfer-data v-if="stepsNo == 4" class="contentItem" @getOrderDetail="getOrderDetail" :detailInfo="detailInfo"></tm-transfer-data>
         <!-- 订单信息 -->
         <order-info @getOrderDetail="getOrderDetail" class="contentItem" :detailInfo="detailInfo"></order-info>
         <!-- 转让商标信息 -->

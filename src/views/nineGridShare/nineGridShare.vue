@@ -521,6 +521,7 @@
       // }),
       ...mapState("userInfo", {
         userInfo: state => state.warehouseLoginInfoOffice,
+        roleInfo: state => state.roleInfo,
       }),
       ...mapState("common", {
         baseQueryParams: state => state.oldInterfaceParams,
@@ -719,8 +720,8 @@
     },
     mounted() {
       this.brokerInfo = {
-        name: this.userInfo.userName,
-        phone: this.userInfo.userPhone,
+        name: this.roleInfo.name,
+        phone: this.userInfo.phone,
       }
       this.handleData();
       this.createBrokerQrcode();

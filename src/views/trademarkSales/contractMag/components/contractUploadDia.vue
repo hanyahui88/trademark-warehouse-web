@@ -156,6 +156,7 @@ export default {
       let params = {
         id: this.currentInfo.attachmentDo &&this.currentInfo.attachmentDo.id || null,
         contractNo: this.currentInfo.contractNo,
+        orderNo: this.currentInfo.orderNo,
         contractType: 5,
         contractUrl: this.fileList[0].fileUrl,
         contractTypeName: '商标转让协议模板',

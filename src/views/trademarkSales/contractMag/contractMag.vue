@@ -34,7 +34,7 @@
           <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="100%" empty-text="暂无信息">
             <el-table-column label="生成时间" prop="createTime" min-width="15%" :show-overflow-tooltip="true"></el-table-column>
             <el-table-column label="合同编号" prop="contractNo" min-width="15%" :show-overflow-tooltip="true"></el-table-column>
-            <el-table-column label="交易商标" min-width="18%">
+            <el-table-column label="交易商标" min-width="14%">
               <template slot-scope="scope">
                 <ul
                   class="tm-info-cont"
@@ -68,7 +68,7 @@
                 </el-popover>
               </template>
             </el-table-column>
-            <el-table-column label="交易双方" min-width="18%">
+            <el-table-column label="交易双方" min-width="14%">
               <template slot-scope="scope">
                 <p class="bsInfo">买- <span :title="scope.row.buyerName" class="ellipsis">{{ scope.row.buyerName }}</span></p>
                 <p class="bsInfo">卖- <span :title="scope.row.sellerName" class="ellipsis">{{ scope.row.sellerName }}</span></p>
@@ -78,6 +78,11 @@
               <template slot-scope="scope">
                 <div class="custom-div">￥ {{ scope.row.buyerTotal / 100 }}</div>
                 <div class="plain-div">{{ scope.row.payType==1 ? '全款' : '首尾款' }}</div>
+              </template>
+            </el-table-column>
+            <el-table-column label="合同模板" min-width="8%">
+              <template slot-scope="scope">
+                <div>{{ scope.row.contractProperty==1 ? '自有合同' : '对方合同' }}</div>
               </template>
             </el-table-column>
             <el-table-column label="审核状态" min-width="8%">
@@ -96,7 +101,6 @@
             </el-table-column>
             <el-table-column label="合同附件" min-width="14%" >
               <template slot-scope="scope">
-                <!-- TODO -->
                 <div v-if="scope.row.attachmentDo && scope.row.attachmentDo.contractUrl" class="attActBox">
                   <span class="actBox" @click="viewFile(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-ck.png" alt="" /> 查看</span>
                   <span class="actBox" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_upload')" @click="reUpload(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-cc.png" alt="" /> 重传</span>
@@ -111,7 +115,7 @@
               <template slot-scope="scope">
                 <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_update')" class="normalTxtBtn" @click="handleContract('edit', scope.row)">编辑合同</div>
                 <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_delete') && scope.row.status != 3" class="plainTxtBtn" @click="handleContract('del', scope.row)">删除合同</div>
-                <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_check')" class="normalTxtBtn" @click="handleContract('audit', scope.row)">审核合同</div>
+                <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_check') && scope.row.status == 2" class="normalTxtBtn" @click="handleContract('audit', scope.row)">审核合同</div>
               </template>
             </el-table-column>
 
@@ -164,7 +168,7 @@
             </el-radio-group>
           </div>
         </div>
-        <div class="tmpWra" style="align-items: normal;" v-if="auditResult == 2">
+        <div class="tmpWra" style="align-items: normal;" v-if="auditResult == 4">
           <div class="crtLabel" style="padding-top: 5px;">未通过原因</div>
           <div class="crtCon">
             <el-input v-model="auditReason" class="mulIpt" type="textarea" rows="4" placeholder="请输入，200字以内" maxlength="200" resize="none"></el-input>
@@ -188,7 +192,7 @@ import GPagination from '@/components/g-pagination';
 import pdf from "@/assets/images/common/icon-pdf.png";
 import ContractUploadDia from './components/contractUploadDia.vue';
 import {
-  queryContractList
+  queryContractList, deleteContract, checkContract
 } from '@/apis/trademarkSales/contractMag';
 import {
   mapState
@@ -219,7 +223,7 @@ export default {
       showAuditDiaVisible: false,
       auditResult: '',
       auditReason: '',
-      auditList: [{dictLabel: '通过',dictValue: '1'},{dictLabel: '不通过',dictValue: '2'}],
+      auditList: [{dictLabel: '通过',dictValue: '3'},{dictLabel: '不通过',dictValue: '4'}],
     };
   },
   mounted() {
@@ -236,7 +240,7 @@ export default {
   },
   methods: {
     async getContractListData() {
-      this.homeLoading = true
+      this.homeLoading = true;
       await queryContractList({
         pageNo: this.homePagination.pageNo,
         pageSize: this.homePagination.pageSize,
@@ -304,8 +308,15 @@ export default {
       }
     },
     confirmDel(){
-      // TODO
-      this.closeDialog();
+      this.homeLoading = true;
+      deleteContract({contractNo: this.currentInfo.contractNo}).then(res=>{
+        this.homeLoading = false;
+        if(res.code=='00000'){
+          this.$message.success('删除成功');
+          this.closeDialog();
+          this.refreshContractList();
+        }
+      })
     },
     handleCloseAuditDia(){
       this.currentInfo = null;
@@ -318,17 +329,24 @@ export default {
         this.$message.error('请选择审核意见');
         return;
       }
-      if(this.auditResult == '2' && !this.auditReason){
+      if(this.auditResult == '4' && !this.auditReason){
         this.$message.error('请输入未通过原因');
         return;
       }
       let params = {
         contractNo: this.currentInfo.contractNo,
-        result: this.auditResult,
-        remark: this.auditReason
+        status: this.auditResult,
+        auditReason: this.auditReason
       }
-      // TODO
-      this.handleCloseAuditDia();
+      this.homeLoading = true;
+      checkContract(params).then(res=>{
+        this.homeLoading = false;
+        if(res.code=='00000'){
+          this.$message.success('操作成功');
+          this.refreshContractList();
+          this.handleCloseAuditDia();
+        }
+      })
     },
     refreshContractList(){
       this.homePagination.pageNo = 1;

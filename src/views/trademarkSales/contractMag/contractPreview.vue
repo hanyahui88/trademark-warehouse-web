@@ -17,7 +17,7 @@
                 v-if="!material.hasGenerate"
                 class="reGenerate"
               >
-                <span @click="generateFile(material)">生成文件</span>
+                <span @click="generateMaterial(material)">生成文件</span>
               </div>
               <img
                 class="coverImg"
@@ -51,7 +51,6 @@
     </div>
     <div class="optFooter">
       <span class="txtBtn" @click="downloadZip()">下载word版</span>
-      <!-- <span class="txtBtn" @click="handleEmailDialog()">发买方邮箱</span> -->
       <span class="plainBtn" @click="goBack()">修改合同</span>
       <span class="optBtn" @click="handleGenerateContract()">确认合同</span>
     </div>
@@ -75,44 +74,40 @@
 
     <el-dialog
       v-dialogDrag
-      title="发送材料至买方邮箱"
-      class="emailShareDialog"
+      title="错误信息"
+      class="errorTipDialog"
       :close-on-click-modal="false"
-      :visible.sync="emailShareDialogVisible"
-      width="420px"
+      :visible.sync="errorTipDialog"
+      :show-close="true"
+      width="370px"
       center
       top="25vh"
-      append-to-body
     >
-      <div class="emailShareContent">
-        <div class="lineItem">
-          <div class="label">材料</div>
-          <div class="cont">商标转让协议.pdf</div>
-        </div>
-        <div class="lineItem">
-          <div class="label">邮箱</div>
-          <el-input v-model="sellerContactEmail" type="mini" class="emailInput" placeholder="请输入买方邮箱"></el-input>
-        </div>
-        
-        <div class="dia-footer">
-          <div>
-            <el-button class="btn" size="small" type="plain" @click="handleCloseEmailDialog()">取消</el-button>
-            <el-button class="btn" size="small" type="primary" @click="handleSendEmail()">确认发送</el-button>
-          </div>
-        </div>
+      <div class="tipContent">
+        <p>亲~交易合同/材料生成出现点状况，请重新生成!</p>
       </div>
-      
+      <span
+        slot="footer"
+        class="dialog-footer"
+      >
+        <el-button
+          type="primary"
+          size="small"
+          class="reLoadBtn"
+          @click="againGenerateContract()"
+        >重新生成</el-button>
+      </span>
     </el-dialog>
+
   </div>
 </template>
 <script>
-import { downMaterialZip, sendFileMail,queryContractInfo,saveTmSourceOrder } from '@/apis/trademarkSales/contractMag';
+import { generateContract, downMaterialZip, confirmContract } from '@/apis/trademarkSales/contractMag';
 export default{
   data(){
     return{
       homeLoading: false,
       contractNo: '',
-      JYOrderNo: '',
       innerVisible: false,
       loading: false,
       showRemark: false,
@@ -129,170 +124,90 @@ export default{
       previewFileUrl: require('@/assets/images/tradeMarkSales/zhanwei.png'),
       brandTransZrFile: '',
 
-      emailShareDialogVisible: false,
-      sellerContactEmail: '',
+      brandWordFile: '',
+      errorTipDialog: false,
     }
   },
   mounted(){
     this.contractNo = this.$route.query.contractNo;
-    this.JYOrderNo = this.$route.query.JYOrderNo;
-    // this.getMaterial();//查看材料
-    this.$nextTick(()=>{
-      this.innerVisible = true;
-    })
-    setTimeout(() => {
-      this.innerVisible = false;
-    }, 3000);
+    this.generateMaterial();//生成材料
   },
   methods: {
-    getMaterial(){
+    generateMaterial(){
       let params = {
         contractNo: this.contractNo
       }
-      queryContractInfo(params).then(res=>{
+      this.innerVisible = true;
+      this.brandTransZrFile = '';
+      this.brandWordFile = '';
+      generateContract(params).then(res=>{
+        this.innerVisible = false;
         if(res.code==='00000'){
-          let tmInfoList = res.data.contract.tmInfoList;
-          let arr = [];
-          if(tmInfoList.length > 0){
-            tmInfoList.forEach(tm=>{
-              arr.push(tm.tmName+'-'+tm.intCls+'类/'+tm.regNo)
-            })
-            this.brandInfo = arr.join('/');
+          let attachmentList = res.data.attachmentList;
+          for(var i = 0; i < attachmentList.length; i++){
+            if(attachmentList[i].contractType==5 && attachmentList[i].roleType==1){
+              this.brandTransZrFile = attachmentList[i]['contractUrl'].indexOf("http://") > -1 || attachmentList[i]['contractUrl'].indexOf("https://") > -1 ? attachmentList[i]['contractUrl'] : this.UPLOAD_OSS_URL + attachmentList[i]['contractUrl'];;
+              break;
+            }
+            if(attachmentList[i].contractType==6 && attachmentList[i].roleType==1){
+              this.brandWordFile = attachmentList[i]['contractUrl'].indexOf("http://") > -1 || attachmentList[i]['contractUrl'].indexOf("https://") > -1 ? attachmentList[i]['contractUrl'] : this.UPLOAD_OSS_URL + attachmentList[i]['contractUrl'];;
+              break;
+            }
           }
-          this.buyer = res.data.buyer;
-          this.buyerFile = res.data.buyerFile;
-          this.seller = res.data.seller;
-          this.sellerFile = res.data.sellerFile;
-          this.isEdit = res.data.isEdit;
-      
-          this.brandTransZrFile = this.UPLOAD_OSS_URL+this.sellerFile[5][0]['contractUrl'];
-          this.materialList[0].hasGenerate = this.sellerFile[5] && this.sellerFile[5][0] && this.sellerFile[5][0]['contractUrl'] ? true : false;
-
-          this.buyerContactEmail = this.buyer.contactEmail;
-          this.sellerContactEmail = this.seller.contactEmail;
-          
+          this.materialList[0].hasGenerate = this.brandTransZrFile ? true : false;
           this.getBrandMaterial(1,5,true);
         } else {
-          this.$message.error(res.msg);
+          this.errorTipDialog = true;
         }
-      })
+      }).catch(err=>{
+        this.errorTipDialog = true;
+      });
+    },
+    againGenerateContract(){
+      this.errorTipDialog = false;
+      this.generateMaterial();
     },
     getBrandMaterial(role,type,hasGenerate){
       var _this = this;
       switch (type){
         case 5:
-          this.previewFileUrl = _this.brandTransZrFile || 'https://tm-files.oss-cn-beijing.aliyuncs.com/pdf/2024/05/11/8db06e9c-0c68-47d1-a6c8-e9e5ef462630/商标转让协议-转让方.pdf';
+          this.previewFileUrl = _this.brandTransZrFile;
       }
     },
-    generateFile(material){
-      if(material.type==5){
-        this.getMaterial();//查看材料
-      } else {
-        generateOtherFile({
-          agentId: this.userInfo.userId,
-          contractNo: this.contractNo,
-          roleType: material.role,
-          fileType: material.type,
-        }).then(res=>{
-          if(res.code=='00000' && res.data){
-            if(material.role==1){
-              if(material.type==15){
-                this.brandTransWtsZrFile = this.UPLOAD_OSS_URL + res.data;
-                this.hasTransWtsZrFile = true;
-                this.materialList[2].hasGenerate = true;
-              } else if(material.type==10){
-                this.brandExclusiveUseFile = this.UPLOAD_OSS_URL + res.data;
-                this.hasExclusiveUseFile = true;
-                this.materialList[4].hasGenerate = true;
-              } else if(material.type==20){
-                this.brandTransferZrCertificate = this.UPLOAD_OSS_URL + res.data;
-                this.hasTransferZrCertificate = true;
-                this.materialList[5].hasGenerate = true;
-              }
-            } else if(material.role == 2){
-              if(material.type==15){
-                this.brandTransWtsSrFile = this.UPLOAD_OSS_URL + res.data;
-                this.hasTransWtsSrFile = true;
-                this.materialList[3].hasGenerate = true;
-              }
-            }
-          } else {
-            this.$message.error(res.msg);
-          }
-        })
-      }
-    },
-    
     downloadZip(){
-      this.loading = true;
-      downMaterialZip({contractNo: this.contractNo}).then(res=>{
-        this.loading = false;
-        if(res.code==='00000'){
-          window.location = res.data;
-        }
-      })
-    },
-    handleEmailDialog(){
-      this.emailShareDialogVisible = true;
-    },
-    handleCloseEmailDialog(){
-      this.emailShareDialogVisible = false;
-      this.sellerContactEmail = '';
-    },
-    handleSendEmail(){
-      if(!this.sellerContactEmail){
-        this.$message.error('请输入邮箱');
-        return false;
+      if(!this.brandWordFile){
+        this.errorTipDialog = true;
+        return
       }
-      if(!(/^[a-zA-Z0-9_.-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z0-9]{2,6}$/.test(this.sellerContactEmail))){
-        this.$message.error('请输入正确的邮箱');
-        return false;
-      }
-      this.loading = true;
-      let params = {
-        contractNo: this.contractNo,
-        mailCode: this.sellerContactEmail,
-      }
-      sendFileMail(params).then(res=>{
-        this.loading = false;
-        if(res.code==='00000'){
-          this.$message.success('发送成功');
-          setTimeout(() => {
-            this.handleCloseEmailDialog();
-          }, 2000);
-        } else {
-          this.$message.error(res.msg);
-        }
-      })
+      window.location = this.brandWordFile;
+      // this.loading = true;
+      // downMaterialZip({contractNo: this.contractNo}).then(res=>{
+      //   this.loading = false;
+      //   if(res.code==='00000'){
+      //     window.location = res.data;
+      //   }
+      // })
     },
     // 关闭弹窗
     goBack() {
       this.clickNum = 6;
       this.previewFileUrl = require('@/assets/images/tradeMarkSales/zhanwei.png');
       this.brandTransZrFile = '';
+      this.brandWordFile = '';
       this.$router.go(-1);
     },
     handleGenerateContract(){
-      if(!this.JYOrderNo){
-        this.$message.warning('交易合同订单号不能为空');
-        return;
-      }
       this.homeLoading = true;
       let params = {
         contractNo: this.contractNo,
-        orderNo: this.JYOrderNo,
-        platform: 1
       }
-      saveTmSourceOrder(params).then(res=>{
+      confirmContract(params).then(res=>{
         this.homeLoading = false;
         if(res.code==='00000'){
           this.$message.success('恭喜！合同确认成功');
           setTimeout(() => {
-            // 跳转订单详情
-            this.$router.push({path: '/contractMag',query: {}})
-          }, 2000);
-        } else {
-          this.$message.error(res.msg)
+            this.$router.push({path: '/contractMag',})
+          }, 500);
         }
       })
     },
@@ -388,7 +303,7 @@ export default{
       }
     }
     .previewRight{
-      width: 650px;
+      width: 750px;
       height: 100%;
       background: #FFFFFF;
       .preview-img{
@@ -460,6 +375,24 @@ export default{
   }
 }
 
+.errorTipDialog{
+  .tipContent{
+    text-align: center;
+    img{
+      width: 150px;
+    }
+    p{
+      line-height: 30px;
+      margin-top: 15px;
+    }
+    span{color: red}
+  }
+  .reLoadBtn{
+    background-color: #ff7200;
+    border-color: #ff7200;
+    color: #FFFFFF;
+  }
+}
 .loadingDia{
   &::v-deep .el-dialog__body, &::v-deep .el-dialog__header {
     padding: 0;
@@ -510,56 +443,5 @@ export default{
     }
   }
 }
-.emailShareDialog{
-  color: #222;
-  font-family: MicrosoftYaHei !important;
-  ::v-deep .el-dialog__title {
-    font-weight: bold;
-    font-size: $font-size-medium-x;
-  }
-  ::v-deep .el-dialog__body {
-    padding: 0;
-    box-shadow: 0px 0px 4px 0px rgba(12,27,50,0.1);
-  }
-  ::v-deep .el-dialog__header{
-    padding: 16px 20px 12px;
-    box-shadow: 0px 0px 4px 0px rgba(12,27,50,0.1);
-  }
-  .emailShareContent{
-    padding: 24px 30px;
-    box-sizing: border-box;
-    background: #fff;
-    .lineItem{
-      display: flex;
-      align-items: center;
-      margin-bottom: 24px;
-    }
-    .label{
-      font-weight: 400;
-      font-size: 12px;
-      color: #666666;
-      width: 45px;
-    }
-    .cont{
-      font-weight: 400;
-      font-size: 12px;
-      color: #222222;
-    }
-    .emailInput{
-      width: 310px;
-      font-size: 12px;
-      ::v-deep .el-input__inner{
-        height: 32px;
-      }
-    }
-  }
-  .dia-footer {
-    text-align: right;
-    margin-top: 70px;
-    .btn {
-      width: 100px;
-      font-size: 14px;
-    }
-  }
-}
+
 </style>

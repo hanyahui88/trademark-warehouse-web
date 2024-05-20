@@ -562,7 +562,7 @@
 
             this.receiveIdStr = dataInfo.contract.receiveIdStr;
             this.endTime = dataInfo.contract.endTime;
-            this.invoiceAmount = dataInfo.contract.invoiceAmount;
+            this.invoiceAmount = dataInfo.contract.invoiceAmount / 100;
 
             // 买方信息
             if(dataInfo.buyer){
@@ -655,7 +655,7 @@
         var that = this;
         const selectedOption = this.receiveCompanyTypeList.find(option => option.idStr == this.receiveIdStr);
         that.endTime = selectedOption.quarterDate;
-        that.invoiceAmount = selectedOption.balance;
+        that.invoiceAmount = selectedOption.balance / 100;
       },
       changeBuyerQua(){
         this.$refs['buyerInfo'].clearValidate();
@@ -844,12 +844,14 @@
         let res2 = await updateContract(params);
         that.homeLoading = false;
         if(res1.code==='00000' && res2.code==='00000'){
-          that.handleCloseContractTmpDia();
           if(that.curContractProperty==1){ // 自由合同
             that.$router.push({path: '/contractPreview', query: {contractNo: that.contractNo}});
           } else {
             that.$router.push('/contractMag');
           }
+          setTimeout(() => {
+            that.handleCloseContractTmpDia();
+          }, 500);
         }
       },
       closeDialog(){
@@ -1044,7 +1046,6 @@
       .pay-info-bottom{
         font-size: 12px;
         color: #222222;
-        padding-bottom: 35px;
         position: relative;
         .pay-item{
           margin-bottom: 15px;

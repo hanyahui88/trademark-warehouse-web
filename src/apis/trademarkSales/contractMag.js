@@ -53,6 +53,24 @@ export const saveOneContractFile = (params) => {
 export const downMaterialZip = (params) => {
   return request.post(prefix + '/attachment/downMaterial', params);
 };
+//删除合同
+export const deleteContract = (params) => {
+  return request.post(prefix + '/contract/deleteContract', params);
+};
+//审核合同
+export const checkContract = (params) => {
+  return request.post(prefix + '/contract/checkContract', params);
+};
+//生成商标转让协议
+export const generateContract = (params) => {
+  return request.post(prefix + '/contract/generateContract', params);
+};
+//确认合同
+export const confirmContract = (params) => {
+  return request.post(prefix + '/contract/confirmContract', params);
+};
+
+
 // 发送材料到邮箱
 export const sendFileMail = params => {
   return request.post(prefix + '/attachment/sendFileMail',params);

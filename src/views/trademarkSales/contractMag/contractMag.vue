@@ -24,6 +24,14 @@
               <el-option label="未通过" value="4"></el-option>
             </el-select>
           </div>
+          <div class="prependSelect">
+            <span class="label">合同模板</span>
+            <el-select @change="getContractListData" v-model="contractProperty" placeholder="请选择" size="small" class="selectWra">
+              <el-option label="全部" value=""></el-option>
+              <el-option label="自有" value="1"></el-option>
+              <el-option label="对方" value="2"></el-option>
+            </el-select>
+          </div>
         </div>
       </div>
     </div>
@@ -205,6 +213,7 @@ export default {
       vague: '',
       payType: "",
       auditType: "",
+      contractProperty: "",
       tableData: [],
       watchUrl: '',
       homePagination: {
@@ -246,6 +255,7 @@ export default {
         pageSize: this.homePagination.pageSize,
         payType: this.payType,
         auditType: this.auditType,
+        contractProperty: this.contractProperty,
         vague: this.vague,
       }).then(res => {
         this.homeLoading = false

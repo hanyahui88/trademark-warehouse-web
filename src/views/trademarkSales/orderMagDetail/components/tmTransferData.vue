@@ -20,15 +20,14 @@
       </div>
     </div>
     <div class="content">
-      <div
-        style="width: 100%;display: flex;overflow: auto;box-sizing: border-box;">
+      <div style="width: 100%;display: flex;overflow: auto;box-sizing: border-box;">
         <div v-for="(item, index) in detailInfo.order.showDtoList" :key="index"
           style="display: flex;margin-bottom: 10px;">
           <div class="upload-box" v-for="(brandItem, index) in item.tmInfoList" :key="index">
             <span v-if="imgKey">
-              <el-upload v-show="!applicantIdMap[item.brandNo]" :ref="item.brandNo" action=""
-                :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', item.brandNo)"
-                :auto-upload="false" :show-file-list="false" :limit="1">
+              <el-upload v-show="!applicantIdMap[item.regNo]" :ref="item.regNo" action=""
+                :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', item.regNo)" :auto-upload="false"
+                :show-file-list="false" :limit="1">
                 <div class="upload-item">
                   <div class="upload-item-no">
                     <i class="el-icon-plus icon-size"></i>
@@ -36,13 +35,13 @@
                   </div>
                 </div>
               </el-upload>
-              <div class="upload-item upload-hover" v-show="applicantIdMap[item.brandNo]">
-                <img class="file-img" :src="applicantIdMap[item.brandNo]" alt=""
-                  v-if="applicantIdMap[item.brandNo] && (applicantIdMap[item.brandNo].indexOf('.pdf') == -1)" />
+              <div class="upload-item upload-hover" v-show="applicantIdMap[item.regNo]">
+                <img class="file-img" :src="applicantIdMap[item.regNo]" alt=""
+                  v-if="applicantIdMap[item.regNo] && (applicantIdMap[item.regNo].indexOf('.pdf') == -1)" />
                 <img class="file-img" :src="pdf" alt="" v-else />
                 <div class="upload-hove-loading">
-                  <p @click="onPreview(item.brandNo)">查看大图</p>
-                  <p @click="againUpload(item.brandNo)">重新上传</p>
+                  <p @click="onPreview(item.regNo)">查看大图</p>
+                  <p @click="againUpload(item.regNo)">重新上传</p>
                 </div>
               </div>
             </span>
@@ -66,6 +65,9 @@
     zyImgUpload
   } from '@/apis/common/common';
   import {
+    saveOneContractFile
+  } from '@/apis/trademarkSales/contractMag';
+  import {
     mapState
   } from 'vuex';
   export default {
@@ -86,6 +88,8 @@
         applicantIdMap: {},
         attachmentList: [],
         cgList: [],
+        tmInfoList: [],
+        uploaderIdMap: {},
       };
     },
     computed: {
@@ -93,10 +97,31 @@
         userInfo: state => state.warehouseLoginInfoOffice,
       }),
     },
-    watch: {},
+    watch: {
+      detailInfo(newVal) {
+        newVal.orderFileList.forEach((element, index) => {
+          newVal.order.showDtoList.forEach(el => {
+            if (el.regNo == element.regNo) {
+              this.applicantIdMap[el.regNo] = element.contractUrl
+              this.uploaderIdMap[el.regNo] = element.id
+            }
+          });
+        });
+      }
+    },
     created() {},
     mounted() {
       this.getCategory();
+      if (this.detailInfo) {
+        this.detailInfo.orderFileList.forEach((element, index) => {
+          this.detailInfo.order.showDtoList.forEach(el => {
+            if (el.regNo == element.regNo) {
+              this.applicantIdMap[el.regNo] = element.contractUrl
+              this.uploaderIdMap[el.regNo] = element.id
+            }
+          });
+        });
+      }
     },
 
     methods: {
@@ -190,20 +215,25 @@
         }
       },
       handleFileUrl(file, name) {
-        let url = 'zhongyuan/';
-        let date = new Date()
-        let batchNumber = this.userInfo.userId.slice(-6) + date.getFullYear() + date.getMonth() + date.getDate() + date
-          .getHours() + date.getMinutes() +
-          date.getSeconds();
-        let fMap = new Map([
-          ['营业执照', 'business_license'],
-        ]);
-        url = url + fMap.get(name) + '/' + batchNumber + "/" + file.name;
+        let myDate = new Date();
+        let url =
+          `zhongyuan/contract/${myDate.getFullYear() + (myDate.getMonth() + 1 < 10 ? '0' + (myDate.getMonth() + 1) : myDate.getMonth() + 1) + (myDate.getDate() < 10 ? '0' + (myDate.getDate()) : myDate.getDate())}/${this.detailInfo.order.contractNo}/${myDate.getHours() + '' + myDate.getMinutes() + '' + myDate.getSeconds() + '' + myDate.getMilliseconds() + ''}_${file.name}`;
         return url;
       },
       // 上传成功回调PDF
       handleAvatarSuccessPDF(res, file, name, obj, item) {
         let self = this;
+        let param = {
+          id: this.uploaderIdMap[item] || null,
+          contractNo: this.detailInfo.order.contractNo,
+          contractType: 85,
+          contractUrl: res.data,
+          contractTypeName: "商标转让申请受理通知书",
+          roleType: 1,
+          orderNo: this.detailInfo.order.orderNo,
+          regNo: item
+        }
+        saveOneContractFile(param);
         if (res.code == 9091 && res.subCode == 10002) {
           let params = {
             url: res.data,
@@ -234,6 +264,9 @@
           this.imgKey++
         }
         this.$refs[item][0].clearFiles();
+        setTimeout(() => {
+          this.$emit('getOrderDetail')
+        }, 500);
       },
       watchZrslmb() {
         window.open('https://files.quandashi.com/moban/2024/05/13/5a13e430-d46e-4f43-84b4-8bca6b3f2a24/zrslmb.png');

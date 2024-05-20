@@ -74,7 +74,7 @@
         pdf: pdf,
         applicantIdMap: {},
         attachmentList: [],
-        orderFileList:[],
+        orderFileList: [],
         uploadTypeMap: {
           110: '首款付款凭证',
           115: '尾款付款凭证',
@@ -93,6 +93,7 @@
     },
     watch: {
       detailInfo(newVal) {
+        this.orderFileList = []
         newVal.orderFileList.forEach(element => {
           if ([110, 115, 125, 25, 45, 85, 130].indexOf(element.contractType) > -1) {
             this.orderFileList.push(element)

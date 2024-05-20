@@ -1,16 +1,16 @@
 <template>
   <div id="uploadOrderFile">
-    <div class="uploadTransfereeDocs" v-if="uploadType == 1">
+    <div class="uploadTransfereeDocs" v-if="false">
       <upload-certificate></upload-certificate>
     </div>
-    <div class="uploadCertificate" v-if="uploadType == 2">
+    <div class="uploadCertificate" v-if="false">
       <upload-transfereedocs :limit="100"></upload-transfereedocs>
     </div>
-    <div class="uploadAppReceipt" v-if="uploadType == 3">
+    <div class="uploadAppReceipt" v-if="false">
       <upload-transfereedocs :limit="100"></upload-transfereedocs>
     </div>
-    <div class="uploadAppReceipt" v-if="uploadType == 4||uploadType == 5">
-      <upload-transfereedocs ref="paymentVoucher" :limit="1"></upload-transfereedocs>
+    <div class="uploadAppReceipt">
+      <upload-transfereedocs ref="paymentVoucher" :uploadRow="uploadRow" :limit="1"></upload-transfereedocs>
     </div>
     <div class="section bottom">
       <el-button @click="windowClose">取消</el-button>
@@ -23,6 +23,9 @@
   import {
     savePayOrderFile
   } from '@/apis/trademarkSales/consultMag';
+  import {
+    saveOneContractFile
+  } from '@/apis/trademarkSales/contractMag';
   import uploadCertificate from './components/uploadCertificate.vue'
   import uploadTransfereedocs from './components/uploadTransfereeDocs.vue'
   export default {
@@ -35,6 +38,10 @@
       uploadRow: {
         type: Object,
         default: () => {}
+      },
+      uploadId: {
+        type: String,
+        default: ''
       }
     },
     components: {
@@ -42,7 +49,17 @@
       uploadTransfereedocs
     },
     data() {
-      return {};
+      return {
+        uploadTypeMap: {
+          110: '首款付款凭证',
+          115: '尾款付款凭证',
+          125: '全款付款凭证',
+          25: '商标转让协议',
+          45: '商标公证书',
+          85: '商标转让申请受理通知书',
+          130: '申请回执',
+        }
+      };
     },
     computed: {},
     watch: {},
@@ -57,21 +74,27 @@
         this.handleSave()
       },
       async handleSave() {
-        console.log(this.$refs['paymentVoucher'].fileList);
-        console.log(this.uploadRow);
-        // await savePayOrderFile({
-        //   contractNo: "string",
-        //   contractUrl: "string",
-        //   contractType: 0,
-        //   contractTypeName: "string",
-        //   createTime: "LocalDateTime.now()",
-        //   orderNo: ""
-        // }).then(res => {
-        //   if (res.success) {
-        //     this.$message.success('保存成功')
-        //     this.$emit('closeDialog')
-        //   }
-        // })
+        let params = {
+          id: this.uploadId || null,
+          contractNo: this.uploadRow.contractNo,
+          contractType: this.uploadType,
+          contractUrl: this.$refs['paymentVoucher'].fileList[0].fileUrl,
+          contractTypeName: this.uploadTypeMap[this.uploadType],
+          roleType: 1,
+        }
+        if (this.uploadType == 110) {
+          params['orderNo'] = this.uploadRow.items[0].orderNo
+        } else if (this.uploadType == 115) {
+          params['orderNo'] = this.uploadRow.items[1].orderNo
+        } else if (this.uploadType == 125) {
+          params['orderNo'] = this.uploadRow.items[0].orderNo
+        }
+        await saveOneContractFile(params).then(res => {
+          if (res.success) {
+            this.$message.success('保存成功')
+            this.$emit('closeDialog')
+          }
+        })
       }
     },
   }

@@ -21,7 +21,7 @@
     </div>
     <div class="content">
       <div
-        style="width: 100%;display: flex;flex-direction: column;flex-wrap: wrap;overflow: auto;box-sizing: border-box;">
+        style="width: 100%;display: flex;overflow: auto;box-sizing: border-box;">
         <div v-for="(item, index) in detailInfo.order.showDtoList" :key="index"
           style="display: flex;margin-bottom: 10px;">
           <div class="upload-box" v-for="(brandItem, index) in item.tmInfoList" :key="index">

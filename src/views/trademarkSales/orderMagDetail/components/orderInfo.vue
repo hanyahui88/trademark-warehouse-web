@@ -1,6 +1,6 @@
 <template>
   <!-- 订单信息 -->
-  <div id="orderInfo" v-if="detailInfo.order && payOrder[0]">
+  <div id="orderInfo" v-if="detailInfo.order">
     <div class="itemTitle">
       <span class="title">订单信息</span>
       <div class="tip tipStyB" v-if="detailInfo.order.notarizationType == 0">
@@ -23,15 +23,15 @@
               <div class="CLIMoney">
                 {{detailInfo.payOrder[0].total?'￥'+detailInfo.payOrder[0].total/100:'--'}}</div>
               <div class="uploadFile" @click="uploadFile(detailInfo, 110, false)"
-                v-if="detailInfo.payOrder[0].payState == 0 && payOrder[0].contractUrl == null">
+                v-if="detailInfo.payOrder[0].payState == 0 && detailInfo.payOrder[0].contractUrl == null">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
               <div class="reloadFile" v-if="detailInfo.payOrder[0].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">{{detailInfo.payOrder[0].payTime}} 买方已付</span>
               </div>
-              <span v-if="payOrder[0].contractUrl != null" @click="uploadFile(detailInfo, 110, true, payOrder[0].id)"
-                class="reload">重新上传</span>
+              <span v-if="detailInfo.payOrder[0].contractUrl != null"
+                @click="uploadFile(detailInfo, 110, true, detailInfo.payOrder[0].id)" class="reload">重新上传</span>
             </div>
           </div>
           <div class="contLItem">
@@ -41,15 +41,15 @@
               <div class="CLIMoney">
                 {{detailInfo.payOrder[1].total?'￥'+detailInfo.payOrder[1].total/100:'--'}}</div>
               <div @click="uploadFile(detailInfo, 115, false)" class="uploadFile"
-                v-if="detailInfo.payOrder[0].payState == 1 && detailInfo.payOrder[1].payState == 0 && payOrder[1].contractUrl == null">
+                v-if="detailInfo.payOrder[0].payState == 1 && detailInfo.payOrder[1].payState == 0 && detailInfo.payOrder[1].contractUrl == null">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
               <div class="reloadFile" v-if="detailInfo.payOrder[1].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">{{detailInfo.payOrder[1].payTime}} 买方已付</span>
               </div>
-              <span v-if="payOrder[1].contractUrl != null" @click="uploadFile(detailInfo, 115, true, payOrder[1].id)"
-                class="reload">重新上传</span>
+              <span v-if="detailInfo.payOrder[1].contractUrl != null"
+                @click="uploadFile(detailInfo, 115, true, detailInfo.payOrder[1].id)" class="reload">重新上传</span>
             </div>
           </div>
         </span>
@@ -57,16 +57,18 @@
           <div class="contLItem" style="line-height: 50px;">
             <div class="CLItitle">买方全款应付：</div>
             <div class="CLIinfo">
-              <div class="CLIMoney">{{ detailInfo.payOrder[1].total ? '￥' + detailInfo.payOrder[1].total / 100 : '--' }}
+              <div class="CLIMoney">{{ detailInfo.payOrder[0].total ? '￥' + detailInfo.payOrder[0].total / 100 : '--' }}
               </div>
-              <div @click="uploadFile({},4)" class="uploadFile" v-if="detailInfo.payOrder[0].payState == 0">
+              <div @click="uploadFile(detailInfo, 125, false)" class="uploadFile"
+                v-if="detailInfo.payOrder[0].payState == 0 && detailInfo.payOrder[0].contractUrl == null">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
               <div class="reloadFile" v-if="detailInfo.payOrder[0].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">{{detailInfo.payOrder[0].payTime}} 买方已付</span>
-                <span @click="uploadFile({}, 5)" class="reload">重新上传</span>
               </div>
+              <span v-if="detailInfo.payOrder[0]&&detailInfo.payOrder[0].contractUrl != null"
+                @click="uploadFile(detailInfo, 125, true, detailInfo.payOrder[0].id)" class="reload">重新上传</span>
             </div>
           </div>
         </span>
@@ -90,7 +92,7 @@
     </div>
     <el-dialog class="uploadOrderfile" :visible.sync="uploadOrderfileShow" width="520px" height="562px"
       :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <upload-orderfile v-if="uploadOrderfileShow" :uploadRow="uploadRow" :uploadType="uploadType"
+      <upload-orderfile v-if="uploadOrderfileShow" :uploadRow="uploadRow" :uploadType="uploadType" :uploadId="uploadId"
         @closeDialog="closeDialog">
       </upload-orderfile>
     </el-dialog>
@@ -116,7 +118,6 @@
       return {
         uploadOrderfileShow: false,
         dialogTitle: '',
-        payOrder: [],
       };
     },
     computed: {
@@ -161,7 +162,23 @@
         return ''
       }
     },
-    watch: {},
+    watch: {
+      detailInfo(newVal) {
+        let fileMap = {
+          110: 1,
+          115: 2,
+          125: 3,
+        }
+        newVal.payOrder.forEach(element => {
+          newVal.orderFileList.forEach(el => {
+            if (element.fileName = fileMap[el.contractType]) {
+              element['id'] = el.id
+              element['contractUrl'] = el.contractUrl
+            }
+          });
+        });
+      }
+    },
     created() {},
     mounted() {
       let fileMap = {
@@ -172,11 +189,8 @@
       this.detailInfo.payOrder.forEach(element => {
         this.detailInfo.orderFileList.forEach(el => {
           if (element.fileName = fileMap[el.contractType]) {
-            element = {
-              ...element,
-              ...el
-            }
-            this.payOrder.push(element)
+            element['id'] = el.id
+            element['contractUrl'] = el.contractUrl
           }
         });
       });
@@ -184,6 +198,7 @@
 
     methods: {
       uploadFile(row, key, isEdit, id) {
+        console.log("🚀 ~ uploadFile ~ row, key, isEdit, id:", row, key, isEdit, id)
         this.uploadRow = row
         this.uploadRow['items'] = row.payOrder
         this.uploadRow['contractNo'] = row.order.contractNo

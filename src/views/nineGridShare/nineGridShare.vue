@@ -721,7 +721,7 @@
     mounted() {
       this.brokerInfo = {
         name: this.roleInfo.name,
-        phone: this.userInfo.phone,
+        phone: this.roleInfo.phone,
       }
       this.handleData();
       this.createBrokerQrcode();

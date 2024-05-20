@@ -66,6 +66,7 @@
         pdf: pdf,
         applicantIdMap: {},
         attachmentList: [],
+        fileId: '',
       };
     },
     computed: {
@@ -79,6 +80,7 @@
       this.detailInfo.orderFileList.forEach(element => {
         if (element.contractType == 25) {
           this.applicantIdMap['25'] = element.contractUrl
+          this.fileId = element.id
           this.imgKey++
         }
       });
@@ -159,7 +161,7 @@
       handleAvatarSuccessPDF(res, file, name, obj) {
         let self = this;
         let param = {
-          // id: item && item.id || null,
+          id: this.fileId || null,
           contractNo: this.detailInfo.order.contractNo,
           contractType: 25,
           contractUrl: res.data,
@@ -198,6 +200,9 @@
           this.imgKey++
         }
         this.$refs[25].clearFiles();
+        setTimeout(() => {
+          this.$emit('getOrderDetail')
+        }, 500);
       },
     },
   }

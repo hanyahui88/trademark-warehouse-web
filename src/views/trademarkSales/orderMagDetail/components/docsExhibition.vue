@@ -3,7 +3,7 @@
   <div id="docsExhibition" v-if="detailInfo.order">
     <div class="content">
       <div style="width: 100%;display: flex;overflow: auto;box-sizing: border-box;">
-        <div class="upload-box" v-for="(item, index) in detailInfo.orderFileList" :key="index">
+        <div class="upload-box" v-for="(item, index) in orderFileList" :key="index">
           <span v-if="imgKey">
             <el-upload v-show="!applicantIdMap[item.id]" :ref="item.id" action=""
               :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', item)" :auto-upload="false"
@@ -74,6 +74,7 @@
         pdf: pdf,
         applicantIdMap: {},
         attachmentList: [],
+        orderFileList:[],
         uploadTypeMap: {
           110: '首款付款凭证',
           115: '尾款付款凭证',
@@ -93,6 +94,9 @@
     watch: {
       detailInfo(newVal) {
         newVal.orderFileList.forEach(element => {
+          if ([110, 115, 125, 25, 45, 85, 130].indexOf(element.contractType) > -1) {
+            this.orderFileList.push(element)
+          }
           this.applicantIdMap[element.id] = element.contractUrl
           this.imgKey++
         });
@@ -101,6 +105,9 @@
     created() {},
     mounted() {
       this.detailInfo.orderFileList.forEach(element => {
+        if ([110, 115, 125, 25, 45, 85, 130].indexOf(element.contractType) > -1) {
+          this.orderFileList.push(element)
+        }
         this.applicantIdMap[element.id] = element.contractUrl
         this.imgKey++
       });
@@ -205,7 +212,8 @@
           contractUrl: res.data,
           contractTypeName: this.uploadTypeMap[item.contractType + ''],
           roleType: 1,
-          orderNo: this.detailInfo.order.orderNo
+          orderNo: this.detailInfo.order.orderNo,
+          regNo: item && item.regNo || null,
         }
         saveOneContractFile(param);
         if (res && res.code == 9091 && res.subCode == 10002) {

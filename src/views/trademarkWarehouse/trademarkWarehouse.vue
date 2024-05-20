@@ -939,18 +939,19 @@ let CHECKED_CON_MAP = new Map();
     },
     watch: {
       colOptions1(valArr) {
+        var that = this;
         localStorage.setItem('whHomeFieldList_'+document.domain, JSON.stringify(valArr));
-        var arr = this.colSelect1.filter(i => valArr.indexOf(i) < 0); // 未选中
-        this.colData1.filter(i => {
+        var arr = that.colSelect1.filter(i => valArr.indexOf(i) < 0); // 未选中
+        that.colData1.filter(i => {
           if (arr.indexOf(i.label) != -1) {
             i.show = false;
-            this.$nextTick(() => {
-              this.$refs.tableDataRef1.doLayout();
+            that.$nextTick(() => {
+              that.$refs.tableDataRef1.doLayout();
             });
           } else {
             i.show = true;
-            this.$nextTick(() => {
-              this.$refs.tableDataRef1.doLayout();
+            that.$nextTick(() => {
+              that.$refs.tableDataRef1.doLayout();
             });
           }
         });

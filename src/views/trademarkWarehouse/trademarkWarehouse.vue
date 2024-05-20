@@ -1171,6 +1171,9 @@ let CHECKED_CON_MAP = new Map();
           // _this.colOptions1.push(_this.colData1[i].label);
         }
         this.colOptions1 = newArr;
+        this.$nextTick(() => {
+          this.$refs.tableDataRef1.doLayout();
+        });
       },
       setTableHeight(type) {
         let tableDom = this.$refs.tableContent;

@@ -940,6 +940,7 @@ let CHECKED_CON_MAP = new Map();
     watch: {
       colOptions1(valArr) {
         var that = this;
+        console.log(that.rolePermissionList);
         console.log(that.$refs);
         console.log(that.$refs.tableDataRef1);
         localStorage.setItem('whHomeFieldList_'+document.domain, JSON.stringify(valArr));

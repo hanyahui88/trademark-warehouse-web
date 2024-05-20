@@ -75,9 +75,13 @@
         this.$refs['ruleForm'].validate((valid) => {
           if (valid) {
             cancelOrder({
-              orderNo: this.cancelOrderId
+              orderNo: this.cancelOrderId,
+              cancelReason: this.ruleForm.desc
             }).then(res => {
               if (res.success) {
+                this.ruleForm.desc = ''
+                this.$emit('getOrderPageList')
+                this.cancelOrderShow = false
                 this.$message.success('取消成功');
               }
             })

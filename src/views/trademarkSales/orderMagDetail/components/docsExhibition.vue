@@ -6,7 +6,7 @@
         <div class="upload-box" v-for="(item, index) in detailInfo.orderFileList" :key="index">
           <span v-if="imgKey">
             <el-upload v-show="!applicantIdMap[item.id]" :ref="item.id" action=""
-              :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', item.id)" :auto-upload="false"
+              :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', item)" :auto-upload="false"
               :show-file-list="false" :limit="1">
               <div class="upload-item">
                 <div class="upload-item-no">
@@ -52,6 +52,9 @@
     zyImgUpload
   } from '@/apis/common/common';
   import {
+    saveOneContractFile
+  } from '@/apis/trademarkSales/contractMag';
+  import {
     mapState
   } from 'vuex';
   export default {
@@ -71,6 +74,15 @@
         pdf: pdf,
         applicantIdMap: {},
         attachmentList: [],
+        uploadTypeMap: {
+          110: '首款付款凭证',
+          115: '尾款付款凭证',
+          125: '全款付款凭证',
+          25: '商标转让协议',
+          45: '商标公证书',
+          85: '商标转让申请受理通知书',
+          130: '申请回执',
+        }
       };
     },
     computed: {
@@ -96,20 +108,20 @@
         const isLt2M = file.raw.size / 1024 / 1024 < 2;
         if (!isPDF) {
           this.$message.error("上传文件只能是 PNG、JPG、PDF 格式!");
-          this.$refs[item][0].clearFiles();
+          this.$refs[item.id][0].clearFiles();
         } else if (!isLt2M) {
           this.$message.error("上传文件大小不能超过 2MB!");
-          this.$refs[item][0].clearFiles();
+          this.$refs[item.id][0].clearFiles();
         } else {
           let fileUrl = this.handleFileUrl(file, name);
-          let res = await this.uploadFile(file, fileUrl);
+          let res = await this.uploadFile(file, fileUrl, item);
           this.handleAvatarSuccessPDF(res, file, name, {
             type: '',
             ocr: false
           }, item);
         }
       },
-      async uploadFile(file, fileUrl) {
+      async uploadFile(file, fileUrl, item) {
         let params = Object.assign({}, {
           type: 15,
           fileSize: file.raw.size,
@@ -171,27 +183,31 @@
         }
       },
       handleFileUrl(file, name) {
-        let url = 'zhongyuan/';
-        let date = new Date()
-        let batchNumber = this.userInfo.userId.slice(-6) + date.getFullYear() + date.getMonth() + date.getDate() + date
-          .getHours() + date.getMinutes() +
-          date.getSeconds();
-        let fMap = new Map([
-          ['营业执照', 'business_license'],
-        ]);
-        url = url + fMap.get(name) + '/' + batchNumber + "/" + file.name;
+        let myDate = new Date();
+        let url =
+          `zhongyuan/contract/${myDate.getFullYear() + (myDate.getMonth() + 1 < 10 ? '0' + (myDate.getMonth() + 1) : myDate.getMonth() + 1) + (myDate.getDate() < 10 ? '0' + (myDate.getDate()) : myDate.getDate())}/${this.detailInfo.order.contractNo}/${myDate.getHours() + '' + myDate.getMinutes() + '' + myDate.getSeconds() + '' + myDate.getMilliseconds() + ''}_${file.name}`;
         return url;
       },
       // 上传成功回调PDF
       handleAvatarSuccessPDF(res, file, name, obj, item) {
         let self = this;
-        if (res.code == 9091 && res.subCode == 10002) {
+        let param = {
+          id: item && item.id || null,
+          contractNo: this.detailInfo.order.contractNo,
+          contractType: item.contractType,
+          contractUrl: res.data,
+          contractTypeName: this.uploadTypeMap[item.contractType + ''],
+          roleType: 1,
+          orderNo: this.detailInfo.order.orderNo
+        }
+        saveOneContractFile(param);
+        if (res && res.code == 9091 && res.subCode == 10002) {
           let params = {
             url: res.data,
           }
           if (!_validate.checkListEmpty(res.data)) {
-            params['type'] = item;
-            this.applicantIdMap[item] = res.data
+            params['type'] = item.id;
+            this.applicantIdMap[item.id] = res.data
           }
           if (this.attachmentList) {
             const hasMatchingType = this.attachmentList.some(element => {
@@ -214,7 +230,7 @@
           }
           this.imgKey++
         }
-        this.$refs[item][0].clearFiles();
+        this.$refs[item.id][0].clearFiles();
       },
     },
   }

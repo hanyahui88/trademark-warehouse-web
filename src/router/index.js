@@ -119,7 +119,7 @@ async function getLoginInfoByToken(token) {
     }
     if(reu.code=='00000'){
       console.log(reu.data);
-      store.commit(`userInfo/${type.setRolePermissionList}`, reu.data || {});
+      store.commit(`userInfo/${type.setRoleInfo}`, reu.data || {});
     } else {
       if(reu.subCode == 10001 && reu.subMessage.indexOf('token')>-1){
         window.parent.postMessage("logout", "*");

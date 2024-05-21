@@ -263,7 +263,7 @@
     }
 
     .uploadWra-one {
-      height: 130px;
+      // height: 130px;
     }
   }
 </style>

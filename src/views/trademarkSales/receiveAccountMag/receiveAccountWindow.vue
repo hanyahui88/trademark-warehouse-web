@@ -12,7 +12,7 @@
       </div>
       <div class="section" v-if="accountType == '1'">
         <div class="section-title">企业信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="140px">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="企业名称：" prop="name">
@@ -27,7 +27,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="统一社会信用代码：" prop="idNumber">
+              <el-form-item class="idNumber" label="统一社会信用代码：" prop="idNumber">
                 <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的企业税号" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
@@ -39,7 +39,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="联系人邮箱：" prop="email">
+              <el-form-item class="addMargin" label="联系人邮箱：" prop="email">
                 <el-input v-model="enterpriseForm.email" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
@@ -53,7 +53,7 @@
       </div>
       <div class="section" v-if="accountType == '2'">
         <div class="section-title">个人信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="姓名：" prop="name">
@@ -80,7 +80,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="邮箱：" prop="email">
+              <el-form-item class="addMargin" label="邮箱：" prop="email">
                 <el-input v-model="enterpriseForm.email" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
@@ -89,7 +89,7 @@
       </div>
       <div class="section">
         <div class="section-title">账号信息</div>
-        <el-form ref="accountInfo" :model="enterpriseForm" :rules="rules" label-width="100px">
+        <el-form ref="accountInfo" :model="enterpriseForm" :rules="rules" label-width="100px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="开户银行：" :key="1" prop="bankName">
@@ -114,12 +114,12 @@
       <div style="padding-bottom: 84px;">
         <div class="section" style="position: relative;">
           <div class="section-title">开票设置</div>
-          <div class="invoiceLimitTip" v-if="balance.length>0">
+          <div class="invoiceLimitTip" v-if="balance>0">
             <img src="@/assets/images/common/warning02.png" alt="" />
             <span>开票额度不能低于当前已用额度： </span>
             <span>{{ (balance/100).toFixed(2) }} 元</span>
           </div>
-          <el-form ref="accountInfo" class="invoSet" :model="enterpriseForm" :rules="rules" label-width="100px">
+          <el-form ref="accountInfo" class="invoSet" :model="enterpriseForm" :rules="rules" label-width="100px" label-position="left">
             <el-form-item label="开票额度：" :key="1" prop="invoiceLimit">
               <el-input v-model="enterpriseForm.invoiceLimit" placeholder="请输入，大于0的小数"
                 @input="cleanNumberWithTwoDecimals(enterpriseForm.invoiceLimit,'invoiceLimit')" maxlength="50">
@@ -231,10 +231,17 @@
             trigger: 'blur'
           }],
           taxRate: [{
-            required: true,
-            message: '请输入税费',
-            trigger: 'blur'
-          }],
+              required: true,
+              message: '请输入税费',
+              trigger: 'blur'
+            },
+            {
+              min: 0.01,
+              max: 5,
+              message: '大于0，最多支持两位小数',
+              trigger: 'blur'
+            }
+          ],
           appDep: [{
             required: true,
             message: '请选择可使用该账号的部门',
@@ -555,6 +562,20 @@
         height: 32px;
         border-radius: 2px;
         padding: 8px 20px;
+      }
+    }
+    ::v-deep .addMargin .el-form-item__label{
+      padding-left: 10px;
+    }
+    ::v-deep .idNumber .el-form-item__label{
+      line-height: 16px;
+      box-sizing: border-box;
+      padding-left: 10px;
+      position: relative;
+      top: 5px;
+      &::before{
+        position: absolute;
+        left: -1px;
       }
     }
   }

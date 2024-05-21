@@ -50,7 +50,7 @@
             </el-table-column>
             <el-table-column label="开票额度(万元)" width="120" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.invoiceLimit?scope.row.invoiceLimit/100/10000:'--' }}
+                {{ scope.row.invoiceLimit?'￥'+scope.row.invoiceLimit/100/10000:'--' }}
               </template>
             </el-table-column>
             <el-table-column label="当前余额(元)" width="150">
@@ -58,7 +58,7 @@
                 <el-tooltip class="item" effect="light" :content="''+scope.row.balance" placement="top-start">
                   <span
                     style="display: inline-block;width: 100px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">
-                    {{ scope.row.balance?scope.row.balance/100:'--' }}
+                    {{ scope.row.balance? '￥' + scope.row.balance/100:'--' }}
                   </span>
                 </el-tooltip>
                 <span class="balance" @click="modifyBalance(scope.row)"></span>

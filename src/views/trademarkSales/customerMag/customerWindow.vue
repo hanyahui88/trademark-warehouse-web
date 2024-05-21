@@ -3,7 +3,8 @@
     <div class="shadow"></div>
     <div class="container">
       <div class="section">
-        <div class="section-title" style="float: left;line-height: 34px;padding-right: 35px;padding-bottom: 0;">账号性质</div>
+        <div class="section-title" style="float: left;line-height: 34px;padding-right: 35px;padding-bottom: 0;">账号性质
+        </div>
         <el-radio-group class="groupBox" style="float: left;" v-model="accountType" @change="onChangeAccountType"
           :disabled="radioDisabled">
           <el-radio-button label="1">企业账号</el-radio-button>
@@ -12,7 +13,7 @@
       </div>
       <div class="section" v-if="accountType == '1'">
         <div class="section-title">企业信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="140px">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="企业名称：" prop="name">
@@ -20,7 +21,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="标签：" prop="label">
+              <el-form-item class="addMargin" label="标签：" prop="label">
                 <el-select v-model="enterpriseForm.label" filterable remote reserve-keyword placeholder="请输入，50字以内"
                   :remote-method="remoteMethod" :loading="labelLoading">
                   <el-option v-for="(item, index) in labelOptions" :key="index" :label="item.label" :value="item.value">
@@ -31,7 +32,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="统一社会信用代码：" prop="idNumber">
+              <el-form-item class="idNumber" label="统一社会信用代码：" prop="idNumber">
                 <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的企业税号" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
@@ -55,7 +56,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="联系人邮箱：" prop="email">
+              <el-form-item class="addMargin" label="联系人邮箱：" prop="email">
                 <el-input v-model="enterpriseForm.email" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
@@ -64,7 +65,7 @@
       </div>
       <div class="section" v-if="accountType == '2'">
         <div class="section-title">个人信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="姓名：" prop="name">
@@ -91,7 +92,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="邮箱：" prop="email">
+              <el-form-item class="addMargin" label="邮箱：" prop="email">
                 <el-input v-model="enterpriseForm.email" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
@@ -101,7 +102,7 @@
       <div style="padding-bottom: 65px;">
         <div class="section">
           <div class="section-title">账号信息</div>
-          <el-form ref="accountInfo" :model="enterpriseForm" :rules="rules" label-width="100px">
+          <el-form ref="accountInfo" :model="enterpriseForm" :rules="rules" label-width="100px" label-position="left">
             <el-row :gutter="20">
               <el-col :span="12">
                 <el-form-item label="开户银行：" :key="1" prop="bankName">
@@ -423,6 +424,23 @@
         height: 32px;
         border-radius: 2px;
         padding: 8px 20px;
+      }
+    }
+
+    ::v-deep .addMargin .el-form-item__label {
+      padding-left: 10px;
+    }
+
+    ::v-deep .idNumber .el-form-item__label {
+      line-height: 16px;
+      box-sizing: border-box;
+      padding-left: 10px;
+      position: relative;
+      top: 5px;
+
+      &::before {
+        position: absolute;
+        left: -1px;
       }
     }
   }

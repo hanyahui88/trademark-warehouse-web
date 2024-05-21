@@ -128,7 +128,7 @@
                       {{ scope.row.items[0]['payTime'] }}
                       线下支付</span>
                     <span v-if="scope.row.items[0]['contractUrl'] == null && scope.row.items[0]['payState'] == 0"
-                      style="color: #999; margin-left: 10px;">
+                      style="color: #999;">
                       无
                     </span>
                     <span v-if="
@@ -158,7 +158,7 @@
                       <span
                         v-if="scope.row.items[0]['payState'] == 1 && scope.row.items[0]['verificationState'] == 1">{{ scope.row.items[0]['payTime'] }}</span>
                       <span v-if="scope.row.items[0]['contractUrl'] == null && scope.row.items[0]['payState'] == 0"
-                        style="color: #999; margin-left: 10px;">
+                        style="color: #999;">
                         无
                       </span>
                       <span v-if="
@@ -188,7 +188,7 @@
                           && scope.row.items[1]['verificationState'] == 1
                         ">{{ scope.row.items[1]['payTime'] }}</span>
                       <span v-if="scope.row.items[1]['contractUrl'] == null && scope.row.items[1]['payState'] == 0"
-                        style="color: #999; margin-left: 10px;">
+                        style="color: #999;">
                         无
                       </span>
                       <span v-if="
@@ -224,9 +224,9 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="120"
-              v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')" align="center">
+            <el-table-column label="操作" width="120" align="center">
               <template slot-scope="scope">
+                 <!-- v-if="recordedShow(scope.row)" 核款按钮隐藏规则 -->
                 <span class="recorded" @click="recorded(scope.row)">核款</span>
                 <div class="uploadFile checkDetail" @click="checkDetail(scope.row)">详情</div>
               </template>
@@ -312,6 +312,7 @@
         payStatus: '2',
         payType: '',
         verificationOrderNo: '',
+        contractNo: '',
         confirmReceiptFlag: false,
         tableData: [],
         dialogTitle: '',
@@ -366,6 +367,7 @@
       },
       recorded(row) {
         this.verificationOrderNo = row.orderNo
+        this.contractNo = row.contractNo
         this.confirmReceiptFlag = true
       },
       async getOrderPageList() {
@@ -412,6 +414,7 @@
         this.homeLoading = true
         await verificationOrder({
           orderNo: this.verificationOrderNo,
+          contractNo: this.contractNo,
           verificationState: this.Approp,
           verificationFailReason: this.ruleForm.desc || null
         }).then(res => {
@@ -425,6 +428,25 @@
             this.ruleForm.desc = ''
           }
         })
+      },
+      recordedShow(row) {
+        let num = 0
+        row.items.forEach(element => {
+          if (element.contractUrl && element.contractUrl.length > 0) {
+            num++
+          }
+        });
+        if (num == 0) { //如果没有上传文件，则无款可核
+          return false
+        } else {
+          // 首款已核，尾款未传
+          if (row.items.length == 2) {
+            if (row.items[0].verificationState == 1 && row.items[1].contractUrl==null) {
+              return false
+            }
+          }
+          return true
+        }
       },
       checkDetail(row) {
         this.$router.push({

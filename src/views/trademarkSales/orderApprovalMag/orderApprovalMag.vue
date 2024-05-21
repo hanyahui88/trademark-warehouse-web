@@ -418,7 +418,7 @@
           verificationState: this.Approp,
           verificationFailReason: this.ruleForm.desc || null
         }).then(res => {
-          this.homeLoading = true
+          this.homeLoading = false
           if (res.success) {
             this.confirmReceiptFlag = false
             this.getOrderPageList()

@@ -1,6 +1,6 @@
 <template>
   <!-- 相关文件展示 -->
-  <div id="docsExhibition" v-if="detailInfo.order">
+  <div id="docsExhibition" v-if="detailInfo.order" v-loading="loading">
     <div class="content">
       <div style="width: 100%;display: flex;overflow: auto;box-sizing: border-box;">
         <div class="upload-box" v-for="(item, index) in orderFileList" :key="index">
@@ -89,7 +89,8 @@
           45: '商标公证书',
           85: '商标转让申请受理通知书',
           130: '申请回执',
-        }
+        },
+        loading: false,
       };
     },
     computed: {
@@ -101,7 +102,7 @@
       detailInfo(newVal) {
         this.orderFileList = []
         newVal.orderFileList.forEach(element => {
-          if ([110, 115, 125, 25, 45, 85, 130].indexOf(element.contractType) > -1) {
+          if ([110, 115, 125, 25, 45].indexOf(element.contractType) > -1) {
             this.orderFileList.push(element)
           }
           this.applicantIdMap[element.id] = element.contractUrl
@@ -112,7 +113,7 @@
     created() {},
     mounted() {
       this.detailInfo.orderFileList.forEach(element => {
-        if ([110, 115, 125, 25, 45, 85, 130].indexOf(element.contractType) > -1) {
+        if ([110, 115, 125, 25, 45].indexOf(element.contractType) > -1) {
           this.orderFileList.push(element)
         }
         this.applicantIdMap[element.id] = element.contractUrl
@@ -136,6 +137,7 @@
         } else {
           let fileUrl = this.handleFileUrl(file, name);
           let res = await this.uploadFile(file, fileUrl, item);
+          this.loading = false
           this.handleAvatarSuccessPDF(res, file, name, {
             type: '',
             ocr: false
@@ -152,6 +154,7 @@
           sign: new Date().getTime(),
           format: 'json'
         });
+        this.loading = true
         let res = await zyImgUpload(params);
         return res;
       },
@@ -253,6 +256,9 @@
           this.imgKey++
         }
         this.$refs[item.id][0].clearFiles();
+        setTimeout(() => {
+          this.$emit('getOrderDetail')
+        }, 500);
       },
     },
   }

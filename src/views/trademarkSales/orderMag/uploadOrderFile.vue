@@ -1,5 +1,5 @@
 <template>
-  <div id="uploadOrderFile">
+  <div id="uploadOrderFile" v-loading="loading">
     <div class="uploadTransfereeDocs" v-if="false">
       <upload-certificate></upload-certificate>
     </div>
@@ -58,7 +58,8 @@
           45: '商标公证书',
           85: '商标转让申请受理通知书',
           130: '申请回执',
-        }
+        },
+        loading: false,
       };
     },
     computed: {},
@@ -74,6 +75,7 @@
         this.handleSave()
       },
       async handleSave() {
+        this.loading = true
         let params = {
           id: this.uploadId || null,
           contractNo: this.uploadRow.contractNo,
@@ -90,6 +92,7 @@
           params['orderNo'] = this.uploadRow.items[0].orderNo
         }
         await saveOneContractFile(params).then(res => {
+          this.loading = false
           if (res.success) {
             this.$message.success('保存成功')
             this.$emit('closeDialog')

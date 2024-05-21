@@ -72,11 +72,11 @@
         <!-- 买卖方信息 -->
         <buyer-seller-info class="contentItem" :detailInfo="detailInfo"></buyer-seller-info>
         <!-- 相关文件展示 -->
-        <docs-exhibition v-if="detailInfo.orderFileList.length>0" class="contentItem" :detailInfo="detailInfo"
+        <docs-exhibition v-if="detailInfo.orderFileList.length>0" class="contentItem" @getOrderDetail="getOrderDetail" :detailInfo="detailInfo"
           :stepsNo="stepsNo">
         </docs-exhibition>
         <!-- 商标转让信息 -->
-        <tm-transfer-data v-if="stepsNo == 5|| stepsNo == 6" class="contentItem" :detailInfo="detailInfo">
+        <tm-transfer-data v-if="stepsNo == 5|| stepsNo == 6" class="contentItem" @getOrderDetail="getOrderDetail" :detailInfo="detailInfo">
         </tm-transfer-data>
       </div>
     </div>

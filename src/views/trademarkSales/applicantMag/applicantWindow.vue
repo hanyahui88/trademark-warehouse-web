@@ -869,7 +869,7 @@
     box-sizing: border-box;
     padding-left: 10px;
     position: relative;
-    top: 5px;
+    top: 1px;
 
     &::before {
       position: absolute;

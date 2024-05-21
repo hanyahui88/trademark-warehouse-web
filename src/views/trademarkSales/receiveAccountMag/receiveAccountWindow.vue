@@ -415,7 +415,7 @@
     }
 
     ::v-deep .el-form-item {
-      margin-bottom: 8px;
+      margin-bottom: 16px;
     }
 
     ::v-deep .el-row:nth-last-of-type(1) .el-form-item {

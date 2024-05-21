@@ -307,7 +307,7 @@
           text-align: center;
           background: #FFF1E6;
           border-radius: 2px;
-          margin-bottom: 5px;
+          margin-bottom: 10px;
           font-size: 12px;
           color: #3F3F3F;
 
@@ -326,7 +326,7 @@
           text-align: center;
           background: #E7F9E5;
           border-radius: 2px;
-          margin-bottom: 5px;
+          margin-bottom: 10px;
           font-size: 12px;
           color: #3F3F3F;
 
@@ -348,7 +348,7 @@
           background: #FFFFFF;
           box-shadow: 0px 2px 11px 0px rgba(12, 27, 50, 0.1);
           border-radius: 4px;
-          margin-bottom: 5px;
+          margin-bottom: 10px;
 
           img {
             display: inline-block;
@@ -374,6 +374,7 @@
           padding: 16px 30px 24px;
           background: #fff;
           margin-bottom: 10px;
+          box-shadow: 0px 2px 11px 0px rgba(12, 27, 50, 0.1);
         }
 
         #tmNotaryData {

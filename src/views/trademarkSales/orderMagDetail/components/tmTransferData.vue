@@ -1,6 +1,6 @@
 <template>
   <!-- 商标转让信息 -->
-  <div id="tmTransferData">
+  <div id="tmTransferData" v-loading="loading">
     <div class="itemTitle">
       <span class="title">商标转让信息</span>
       <div class="tip tipStyC" v-if="false">
@@ -90,6 +90,7 @@
         cgList: [],
         tmInfoList: [],
         uploaderIdMap: {},
+        loading: false,
       };
     },
     computed: {
@@ -147,6 +148,7 @@
         } else {
           let fileUrl = this.handleFileUrl(file, name);
           let res = await this.uploadFile(file, fileUrl);
+          this.loading = false
           this.handleAvatarSuccessPDF(res, file, name, {
             type: '',
             ocr: false
@@ -163,6 +165,7 @@
           sign: new Date().getTime(),
           format: 'json'
         });
+        this.loading = true
         let res = await zyImgUpload(params);
         return res;
       },

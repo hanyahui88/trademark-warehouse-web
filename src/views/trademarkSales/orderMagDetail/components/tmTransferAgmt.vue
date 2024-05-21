@@ -1,6 +1,6 @@
 <template>
   <!-- 商标转让协议 -->
-  <div id="tmTransferAgmt">
+  <div id="tmTransferAgmt" v-loading="loading">
     <div class="itemTitle">
       <span class="title">商标转让协议</span>
       <div class="tip tipStyA">
@@ -67,6 +67,7 @@
         applicantIdMap: {},
         attachmentList: [],
         fileId: '',
+        loading: false,
       };
     },
     computed: {
@@ -74,7 +75,17 @@
         userInfo: state => state.warehouseLoginInfoOffice,
       }),
     },
-    watch: {},
+    watch: {
+      detailInfo(newVal) {
+        newVal.orderFileList.forEach(element => {
+          if (element.contractType == 25) {
+            this.applicantIdMap['25'] = element.contractUrl
+            this.fileId = element.id
+            this.imgKey++
+          }
+        });
+      }
+    },
     created() {},
     mounted() {
       this.detailInfo.orderFileList.forEach(element => {
@@ -90,12 +101,14 @@
       async onUploadChange(file, fileList, name) {
         let fileUrl = this.handleFileUrl(file, name);
         let res = await this.uploadFile(file, fileUrl);
+        this.loading = false
         this.handleAvatarSuccessPDF(res, file, name, {
           type: '',
           ocr: false
         });
       },
       async uploadFile(file, fileUrl) {
+        this.loading = true
         let params = Object.assign({}, {
           type: 15,
           fileSize: file.raw.size,

@@ -1,5 +1,5 @@
 <template>
-  <div id="uploadTransfereeDocs">
+  <div id="uploadTransfereeDocs" v-loading="loading">
     <div class="uploadWra" :class="limit==1?'uploadWra-one':''">
       <el-upload ref="contract" action="" :on-change="(file, fileList) => onUploadChange(file, fileList, 'contract')"
         :multiple="limit == 1 ? false : true" :auto-upload="false" :show-file-list="false" :limit="limit">
@@ -47,7 +47,7 @@
     data() {
       return {
         fileList: [],
-
+        loading: false,
       };
     },
     computed: {},
@@ -66,6 +66,7 @@
           sign: new Date().getTime(),
           format: 'json'
         });
+        this.loading = true
         let res = await zyImgUpload(params);
         return res;
       },
@@ -86,6 +87,7 @@
         }
         let fileUrl = this.handleFileUrl(file, name);
         let res = await this.uploadFile(file, fileUrl);
+        this.loading = false
         this.handleAvatarSuccessPDF(res, file, name, {
           type: '',
           ocr: false

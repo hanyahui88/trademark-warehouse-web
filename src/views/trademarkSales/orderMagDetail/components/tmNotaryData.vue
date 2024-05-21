@@ -147,6 +147,7 @@
           this.loading = true
           let fileUrl = this.handleFileUrl(file, name);
           let res = await this.uploadFile(file, fileUrl);
+          this.loading = false
           this.handleAvatarSuccessPDF(res, file, name, {
             type: '',
             ocr: false
@@ -163,6 +164,7 @@
           sign: new Date().getTime(),
           format: 'json'
         });
+        this.loading = true
         let res = await zyImgUpload(params);
         return res;
       },

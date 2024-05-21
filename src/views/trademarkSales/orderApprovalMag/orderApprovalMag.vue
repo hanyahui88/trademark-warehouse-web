@@ -127,6 +127,10 @@
                         && scope.row.items[0]['verificationState'] == 1">
                       {{ scope.row.items[0]['payTime'] }}
                       线下支付</span>
+                    <span v-if="scope.row.items[0]['contractUrl'] == null && scope.row.items[0]['payState'] == 0"
+                      style="color: #999; margin-left: 10px;">
+                      无
+                    </span>
                     <span v-if="
                           scope.row.items[0]['verificationState'] == 2
                         ">

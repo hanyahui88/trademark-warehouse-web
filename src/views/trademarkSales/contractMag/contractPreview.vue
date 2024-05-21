@@ -147,11 +147,11 @@ export default{
           for(var i = 0; i < attachmentList.length; i++){
             if(attachmentList[i].contractType==5 && attachmentList[i].roleType==1){
               this.brandTransZrFile = attachmentList[i]['contractUrl'].indexOf("http://") > -1 || attachmentList[i]['contractUrl'].indexOf("https://") > -1 ? attachmentList[i]['contractUrl'] : this.UPLOAD_OSS_URL + attachmentList[i]['contractUrl'];;
-              break;
+              continue;
             }
             if(attachmentList[i].contractType==6 && attachmentList[i].roleType==1){
               this.brandWordFile = attachmentList[i]['contractUrl'].indexOf("http://") > -1 || attachmentList[i]['contractUrl'].indexOf("https://") > -1 ? attachmentList[i]['contractUrl'] : this.UPLOAD_OSS_URL + attachmentList[i]['contractUrl'];;
-              break;
+              continue;
             }
           }
           this.materialList[0].hasGenerate = this.brandTransZrFile ? true : false;
@@ -180,13 +180,7 @@ export default{
         return
       }
       window.location = this.brandWordFile;
-      // this.loading = true;
-      // downMaterialZip({contractNo: this.contractNo}).then(res=>{
-      //   this.loading = false;
-      //   if(res.code==='00000'){
-      //     window.location = res.data;
-      //   }
-      // })
+      this.$message.success('下载成功，请查看浏览器下载内容');
     },
     // 关闭弹窗
     goBack() {

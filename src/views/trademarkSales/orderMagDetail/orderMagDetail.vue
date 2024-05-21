@@ -80,11 +80,10 @@
         </tm-transfer-data>
       </div>
     </div>
-    <div class="bottomBox" v-if="stepsNo<5">
-      <!-- <el-button class="cancelOrder" @click="cancelOrder">取消订单</el-button> -->
+    <div class="bottomBox">
       <el-button class="goBack" @click="goBack">返回</el-button>
-      <el-button class="modifyContractData" v-if="detailInfo.isEdit" @click="modifyContractData">修改合同信息</el-button>
-      <el-button class="nextStep" @click="nextStep">下一步</el-button>
+      <el-button class="modifyContractData" v-if="stepsNo < 5" @click="modifyContractData">修改合同信息</el-button>
+      <el-button class="nextStep" v-if="stepsNo < 5" @click="nextStep">下一步</el-button>
     </div>
     <cancel-order :cancelOrderChange="cancelOrderChange" :cancelOrderId="cancelOrderId"></cancel-order>
   </div>

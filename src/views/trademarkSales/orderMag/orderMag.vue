@@ -145,8 +145,9 @@
                       @click="uploadFile(scope.row, 125, true, scope.row.items[0].id)">
                       <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                     </span>
-                    <span v-if="scope.row.items[0]['verificationState'] == 0 && scope.row.items[0]['contractUrl'] != null" class="reloadFile"
-                      @click="uploadFile(scope.row, 125, true,scope.row.items[0].id)">
+                    <span
+                      v-if="scope.row.items[0]['verificationState'] == 0 && scope.row.items[0]['contractUrl'] != null"
+                      class="reloadFile" @click="uploadFile(scope.row, 125, true,scope.row.items[0].id)">
                       <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                     </span>
                   </span>
@@ -158,8 +159,7 @@
                         scope.row.items[0]['payState'] == 1
                         && scope.row.items[0]['verificationState'] == 1
                         ">{{ scope.row.items[0]['payTime'] }}</span>
-                      <span v-if="scope.row.items[0]['payState'] == 0"
-                        style="color: #999;">
+                      <span v-if="scope.row.items[0]['payState'] == 0" style="color: #999;">
                         <span style="margin-left: 10px;" v-if="scope.row.items[0]['verificationState'] == 1">无</span>
                         <span v-if="scope.row.items[0]['verificationState'] == 2">
                           <el-tooltip class="item" effect="light"
@@ -194,7 +194,9 @@
                         && scope.row.items[1]['verificationState'] == 1
                         ">{{ scope.row.items[1]['payTime'] }}</span>
                       <span v-if="scope.row.items[1]['payState'] == 0" style="color: #999;">
-                        <span v-if="scope.row.items[1]['verificationState'] == 0 && scope.row.items[1]['contractUrl'] == null" style="margin-left: 10px;">无</span>
+                        <span
+                          v-if="scope.row.items[1]['verificationState'] == 0 && scope.row.items[1]['contractUrl'] == null"
+                          style="margin-left: 10px;">无</span>
                         <span v-if="scope.row.items[1]['verificationState'] == 2">
                           <el-tooltip class="item" effect="light"
                             :content="scope.row.items[1]['verificationFailReason']" placement="top-start">
@@ -204,7 +206,8 @@
                             </span>
                           </el-tooltip>
                         </span>
-                        <span v-if="scope.row.items[1]['verificationState'] == 0&&scope.row.items[0]['payState'] != 0 && scope.row.items[1]['contractUrl'] == null"
+                        <span
+                          v-if="scope.row.items[1]['verificationState'] == 0&&scope.row.items[0]['payState'] != 0 && scope.row.items[1]['contractUrl'] == null"
                           class="uploadFile" @click="uploadFile(scope.row, 115, false)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
@@ -213,7 +216,8 @@
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
                       </span>
-                      <span v-if="scope.row.items[1]['verificationState'] == 0 && scope.row.items[1]['contractUrl'] != null">
+                      <span
+                        v-if="scope.row.items[1]['verificationState'] == 0 && scope.row.items[1]['contractUrl'] != null">
                         待核款<span class="reloadFile" @click="uploadFile(scope.row, 115, true,scope.row.items[1].id)">
                           <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                         </span>
@@ -231,8 +235,7 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="120"
-              v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')" align="center">
+            <el-table-column label="操作" width="120" align="center">
               <template slot-scope="scope">
                 <span v-if="true">
                   <!-- <div class="uploadFile" @click="uploadFile(scope.row, 1)">上传受让方资料</div>
@@ -242,7 +245,9 @@
                     @click="downLoadFile('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
                     下载公证材料</div> -->
                   <div class="uploadFile" style="display: block;" @click="checkDetail(scope.row)">详情</div>
-                  <div class="uploadFile checkDetail" @click="cancelOrder(scope.row)">取消订单
+                  <div class="uploadFile checkDetail"
+                    v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_order_cancel')"
+                    @click="cancelOrder(scope.row)">取消订单
                   </div>
                 </span>
                 <span v-else>

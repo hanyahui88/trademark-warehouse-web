@@ -186,7 +186,7 @@
         this.$router.push({
           path: '/contractGenerate',
           query: {
-            contractNo: this.order.contractNo,
+            contractNo: this.detailInfo.order.contractNo,
             type: 'edit'
           }
         })

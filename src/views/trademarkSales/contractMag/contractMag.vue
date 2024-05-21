@@ -49,7 +49,7 @@
                   :class="{'tm-info-cont-only': scope.row.showNameList && scope.row.showNameList.length > 2}"
                 >
                   <li
-                    v-for="(item, index) in scope.row.showNameList"
+                    v-for="(item, index) in scope.row.showNameList.slice(0, 2)"
                     :key="index"
                     :title="calculateTmInfo(item)"
                   >
@@ -82,25 +82,26 @@
                 <p class="bsInfo">卖- <span :title="scope.row.sellerName" class="ellipsis">{{ scope.row.sellerName }}</span></p>
               </template>
             </el-table-column>
-            <el-table-column label="合同金额" min-width="8%">
+            <el-table-column label="合同金额" min-width="10%">
               <template slot-scope="scope">
                 <div class="custom-div">￥ {{ scope.row.buyerTotal / 100 }}</div>
                 <div class="plain-div">{{ scope.row.payType==1 ? '全款' : '首尾款' }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="合同模板" min-width="8%">
+            <el-table-column label="合同模板" width="80px">
               <template slot-scope="scope">
                 <div>{{ scope.row.contractProperty==1 ? '自有合同' : '对方合同' }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="审核状态" min-width="8%">
+            <el-table-column label="审核状态" width="105px">
               <template slot-scope="scope">
                 <span v-if="scope.row.status == 1" class="wtj">未提交</span>
                 <span v-else-if="scope.row.status == 2" class="dsh">待审核</span>
                 <span v-else-if="scope.row.status == 3" class="ytg">已通过</span>
                 <div v-else-if="scope.row.status == 4" class="wtgWra">
                   <span class="wtg">未通过</span>
-                  <el-tooltip :content="scope.row.auditReason" placement="top" effect="light">
+                  <el-tooltip placement="top" effect="light">
+                    <div class="auditReason" slot="content">{{ scope.row.auditReason }}</div>
                     <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" style="cursor: pointer;width: 14px;
                     margin-left: 4px;" />
                   </el-tooltip>
@@ -119,7 +120,7 @@
               </template>
             </el-table-column>
             
-            <el-table-column label="操作" width="100px">
+            <el-table-column label="操作" width="80px">
               <template slot-scope="scope">
                 <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_update')" class="normalTxtBtn" @click="handleContract('edit', scope.row)">编辑合同</div>
                 <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_delete') && scope.row.status != 3" class="plainTxtBtn" @click="handleContract('del', scope.row)">删除合同</div>
@@ -179,7 +180,7 @@
         <div class="tmpWra" style="align-items: normal;" v-if="auditResult == 4">
           <div class="crtLabel" style="padding-top: 5px;">未通过原因</div>
           <div class="crtCon">
-            <el-input v-model="auditReason" class="mulIpt" type="textarea" rows="4" placeholder="请输入，200字以内" maxlength="200" resize="none"></el-input>
+            <el-input v-model="auditReason" class="mulIpt" type="textarea" rows="4" placeholder="请输入，200字以内" maxlength="200" show-word-limit resize="none"></el-input>
           </div>
         </div>
         <div class="footer">
@@ -667,11 +668,11 @@ export default {
       overflow: hidden;
       white-space: nowrap;
       color: #666;
-      line-height: 30px;
+      // line-height: 30px;
     }
   }
   .tm-info-cont-only {
-    height: 60px;
+    height: 40px;
   }
   .show-all-record{
     cursor: pointer;
@@ -972,6 +973,11 @@ export default {
         }
       }
     }
+  }
+  .auditReason{
+    width: 300px;
+    box-sizing: border-box;
+    padding: 5px;
   }
 </style>
 

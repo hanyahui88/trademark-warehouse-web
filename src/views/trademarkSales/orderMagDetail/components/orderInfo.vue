@@ -26,7 +26,7 @@
                 v-if="detailInfo.payOrder[0].payState == 0 && detailInfo.payOrder[0].contractUrl == null">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
-              <div class="reloadFile" v-if="detailInfo.payOrder[0].payState == 1">
+              <div class="reloadFile" style="cursor: default;" v-if="detailInfo.payOrder[0].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">{{detailInfo.payOrder[0].payTime}} 买方已付</span>
               </div>
@@ -44,7 +44,7 @@
                 v-if="detailInfo.payOrder[0].payState == 1 && detailInfo.payOrder[1].payState == 0 && detailInfo.payOrder[1].contractUrl == null">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
-              <div class="reloadFile" v-if="detailInfo.payOrder[1].payState == 1">
+              <div class="reloadFile" style="cursor: default;" v-if="detailInfo.payOrder[1].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">{{detailInfo.payOrder[1].payTime}} 买方已付</span>
               </div>

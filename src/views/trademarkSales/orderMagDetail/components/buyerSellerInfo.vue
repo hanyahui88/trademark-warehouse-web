@@ -46,13 +46,13 @@
       </div>
     </div>
     <div class="BSItem"
-      v-if="detailInfo.payOrder && detailInfo.payOrder.receiveName && detailInfo.payOrder.receiveName.length > 0">
+      v-if="detailInfo.payOrder && detailInfo.payOrder.length > 0">
       <div class="itemTitle">
         收款主体
       </div>
       <div class="itemInfo">
         <div class="infoTitle">
-          {{detailInfo.payOrder.receiveName[0] }}
+          {{detailInfo.payOrder[0].receiveName }}
         </div>
       </div>
     </div>

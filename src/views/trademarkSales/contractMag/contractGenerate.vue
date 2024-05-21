@@ -556,8 +556,8 @@
               buyerSignedDay: payInfo && payInfo.buyerSignedDay ? payInfo.buyerSignedDay : 3 ,
               buyerPaymentDay: payInfo && payInfo.buyerPaymentDay ? payInfo.buyerPaymentDay : 3,
               buyerReceivedFileDay: payInfo && payInfo.buyerReceivedFileDay ? payInfo.buyerReceivedFileDay : 3,
-              buyerFirstCharge: payInfo && payInfo.buyerFirstCharge ? payInfo.buyerFirstCharge : 0,
-              buyerFinalCharge: payInfo && payInfo.buyerFinalCharge ? payInfo.buyerFinalCharge : 0,
+              buyerFirstCharge: payInfo && payInfo.buyerFirstCharge ? payInfo.buyerFirstCharge / 100 : 0,
+              buyerFinalCharge: payInfo && payInfo.buyerFinalCharge ? payInfo.buyerFinalCharge / 100 : 0,
             };
 
             this.receiveIdStr = dataInfo.contract.receiveIdStr;

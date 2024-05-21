@@ -3,7 +3,8 @@
     <div class="shadow"></div>
     <div class="container">
       <div class="section">
-        <div class="section-title" style="float: left;line-height: 34px;padding-right: 35px;padding-bottom: 0;">账号性质</div>
+        <div class="section-title" style="float: left;line-height: 34px;padding-right: 35px;padding-bottom: 0;">账号性质
+        </div>
         <el-radio-group class="groupBox" style="float: left;" @change="onChangeAccountType" v-model="accountType"
           :disabled="radioDisabled">
           <el-radio-button label="1">企业账号</el-radio-button>
@@ -12,7 +13,7 @@
       </div>
       <div class="section" v-if="accountType == '1'">
         <div class="section-title">企业信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="企业名称：" prop="name">
@@ -27,7 +28,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="税号：" prop="idNumber" :key="1">
+              <el-form-item class="idNumber" label="统一社会信用代码：" prop="idNumber" :key="1">
                 <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的身份证号" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
@@ -56,7 +57,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="联系人邮箱：" prop="email">
+              <el-form-item class="addMargin" label="联系人邮箱：" prop="email">
                 <el-input v-model="enterpriseForm.email" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
@@ -65,7 +66,7 @@
       </div>
       <div class="section" v-if="accountType == '2'">
         <div class="section-title">个人信息</div>
-        <el-form :model="enterpriseForm" ref="personalInfo" :rules="rules" label-width="100px">
+        <el-form :model="enterpriseForm" ref="personalInfo" :rules="rules" label-width="100px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="姓名：" prop="name">
@@ -102,7 +103,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="邮箱：" prop="email">
+              <el-form-item class="addMargin" label="邮箱：" prop="email">
                 <el-input v-model="enterpriseForm.email" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
@@ -857,6 +858,23 @@
 
   .el-radio-button__inner {
     background: #ff7200;
+  }
+
+  ::v-deep .addMargin .el-form-item__label {
+    padding-left: 10px;
+  }
+
+  ::v-deep .idNumber .el-form-item__label {
+    line-height: 16px;
+    box-sizing: border-box;
+    padding-left: 10px;
+    position: relative;
+    top: 5px;
+
+    &::before {
+      position: absolute;
+      left: -1px;
+    }
   }
 </style>
 <style>

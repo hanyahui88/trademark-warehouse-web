@@ -82,6 +82,7 @@
     </div>
     <div class="bottomBox" v-if="stepsNo<5">
       <!-- <el-button class="cancelOrder" @click="cancelOrder">取消订单</el-button> -->
+      <el-button class="goBack" @click="goBack">返回</el-button>
       <el-button class="modifyContractData" v-if="detailInfo.isEdit" @click="modifyContractData">修改合同信息</el-button>
       <el-button class="nextStep" @click="nextStep">下一步</el-button>
     </div>
@@ -178,6 +179,9 @@
         this.cancelOrderChange++
         this.cancelOrderId = ''
       },
+      goBack() {
+        this.$router.go(-1)
+      },
       modifyContractData() {
         this.$store.commit(`userInfo/${type.setCurPagePath}`, 'brand_sell_contract');
         this.$router.push({
@@ -190,31 +194,73 @@
       },
       nextStep() {
         // 合同审核状态是3则可以提交
-        if (this.detailInfo.order.status == 3) {
-          this.updateOrderStatus()
-        } else {
+        if (this.detailInfo.order.status != 3) {
           this.$message.warning('合同审核状态不是已通过')
+          return
         }
-        // 《商标转让申请受理通知书》必须全部上传完成
-        if (this.stepsNo == 4) {
+        // 商标转让协议
+        if (this.stepsNo == 1) {
           let fileNum = 0
-          let fileNumNew = 0
-          this.detailInfo.order.showDtoList.forEach(element => {
-            element.tmInfoList.forEach(el => {
-              fileNum++
-            });
-          });
           this.detailInfo.orderFileList.forEach(element => {
-            if (element.contractType == 85) {
-              fileNumNew++
+            if (element.contractType == 25) {
+              fileNum++
             }
           });
-          if (fileNum == fileNumNew) {
-            this.updateOrderStatus()
-          } else {
-            this.$message.warning('必须上传所有商标的《商标转让申请受理通知书》')
+          if (fileNum == 0) {
+            this.$message.warning('请上传商标转让协议文件')
+            return
           }
         }
+        // 是否上传公证书
+        if (this.stepsNo == 3) { //首尾款校验尾款
+          let fileNum = 0
+          this.detailInfo.orderFileList.forEach(element => {
+            if (element.contractType == 45) {
+              fileNum++
+            }
+          });
+          if (fileNum == 0) {
+            this.$message.warning('请上传公证书文件')
+            return
+          }
+        }
+        // 是否核款
+        if (this.stepsNo == 2) { //全款必交 首尾款只校验首款
+          if (this.detailInfo.payOrder[0].verificationState != 1) {
+            this.$message.warning('当前订单尚未核款')
+            return
+          }
+        }
+        if (this.stepsNo == 3) { //首尾款校验尾款
+          if (this.detailInfo.payOrder.length > 1) {
+            if (this.detailInfo.payOrder[1].verificationState != 1) {
+              this.$message.warning('当前订单尚未核款')
+              return
+            }
+          }
+        }
+        this.updateOrderStatus()
+
+        // 《商标转让申请受理通知书》必须全部上传完成
+        // if (this.stepsNo == 4) {
+        //   let fileNum = 0
+        //   let fileNumNew = 0
+        //   this.detailInfo.order.showDtoList.forEach(element => {
+        //     element.tmInfoList.forEach(el => {
+        //       fileNum++
+        //     });
+        //   });
+        //   this.detailInfo.orderFileList.forEach(element => {
+        //     if (element.contractType == 85) {
+        //       fileNumNew++
+        //     }
+        //   });
+        //   if (fileNum == fileNumNew) {
+        //     this.updateOrderStatus()
+        //   } else {
+        //     this.$message.warning('必须上传所有商标的《商标转让申请受理通知书》')
+        //   }
+        // }
       },
       async updateOrderStatus() {
         this.loading = true
@@ -433,6 +479,19 @@
         background: #FF7200;
         opacity: 0.8;
         color: #fff;
+      }
+
+      .goBack {
+        border: 1px solid #CCCCCC;
+        background: #fff;
+        color: #333;
+      }
+
+      .goBack:hover {
+        background: #FFF7F1;
+        border-radius: 2px;
+        border: 1px solid #FFDCC0;
+        color: #ff7200;
       }
     }
   }

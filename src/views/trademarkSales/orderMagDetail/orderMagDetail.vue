@@ -83,8 +83,11 @@
     </div>
     <div class="bottomBox">
       <el-button class="goBack" @click="goBack">返回</el-button>
-      <el-button class="modifyContractData" v-if="stepsNo < 5" @click="modifyContractData">修改合同信息</el-button>
-      <el-button class="nextStep" v-if="stepsNo < 5" @click="nextStep">下一步</el-button>
+      <el-button class="modifyContractData"
+        v-if="from=='list'&& rolePermissionList.some(obj => obj.code == 'brand_sell_order_update_contract') &&stepsNo < 5"
+        @click="modifyContractData">修改合同信息
+      </el-button>
+      <el-button class="nextStep" v-if="from=='list'&&stepsNo < 5" @click="nextStep">下一步</el-button>
     </div>
     <cancel-order :cancelOrderChange="cancelOrderChange" :cancelOrderId="cancelOrderId"></cancel-order>
   </div>
@@ -104,6 +107,9 @@
     getOrderDetail,
     updateOrderStatus
   } from '@/apis/trademarkSales/consultMag';
+  import {
+    mapState
+  } from 'vuex';
   export default {
     name: '',
     components: {
@@ -123,6 +129,7 @@
         cancelOrderId: '',
         detailInfo: {},
         stepsNo: 2,
+        from: null,
         stateMap: {
           10: 1,
           20: 2,
@@ -155,13 +162,17 @@
         }
       };
     },
-    computed: {},
+    computed: {
+      ...mapState('userInfo', {
+        rolePermissionList: state => state.rolePermissionList,
+      }),
+    },
     watch: {},
     created() {},
     mounted() {
+      this.from = this.$route.query.from
       this.getOrderDetail()
     },
-
     methods: {
       async getOrderDetail() {
         this.loading = true

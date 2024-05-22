@@ -33,7 +33,7 @@
       <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;">
         <div class="table-wrapper">
           <div class="right-btn">
-            <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
+            <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_add')"
               @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
           </div>
           <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="calc(100% - 32px)"
@@ -61,7 +61,7 @@
                     {{ scope.row.balance? '￥' + scope.row.balance/100:'--' }}
                   </span>
                 </el-tooltip>
-                <span class="balance" @click="modifyBalance(scope.row)"></span>
+                <span class="balance" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_update_balance')" @click="modifyBalance(scope.row)"></span>
               </template>
             </el-table-column>
             <el-table-column label="地址">
@@ -120,17 +120,16 @@
                 </el-tooltip>
               </template>
             </el-table-column>
-            <el-table-column label="启用" width="60px" :show-overflow-tooltip="true">
+            <el-table-column label="启用" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_enable')" width="60px" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div v-if="scope.row.status==0" @click="changeAble(scope.row,1)" class="disable"></div>
                 <div v-if="scope.row.status==1" @click="changeAble(scope.row,0)" class="enable"></div>
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="100px"
-              v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')">
+            <el-table-column label="操作" width="100px">
               <template slot-scope="scope">
-                <div class="edit" @click="edit(scope.row)">编辑</div>
-                <div class="copy" @click="copy(scope.row)">复制</div>
+                <div class="edit" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_update')" @click="edit(scope.row)">编辑</div>
+                <div class="copy" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_copy')" @click="copy(scope.row)">复制</div>
               </template>
             </el-table-column>
           </el-table>

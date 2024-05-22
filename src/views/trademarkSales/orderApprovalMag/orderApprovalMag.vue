@@ -146,7 +146,7 @@
                       <span v-if="scope.row.items[0]['verificationState'] != 2">
                         待核款
                       </span>
-                      <span class="reloadFile" @click="watchThis(scope.row.items[0].contractUrl)">
+                      <span class="reloadFile" v-if="rolePermissionList.some(obj => obj.code == 'finance_order_view_vouchers')" @click="watchThis(scope.row.items[0].contractUrl)">
                         <img src="@/assets/images/tradeMarkSales/icon-ck1.png" alt="" />付款凭证
                       </span>
                     </span>
@@ -176,7 +176,7 @@
                         <span v-if="scope.row.items[0]['verificationState'] != 2">
                           待核款
                         </span>
-                        <span class="reloadFile" @click="watchThis(scope.row.items[0].contractUrl)">
+                        <span class="reloadFile" v-if="rolePermissionList.some(obj => obj.code == 'finance_order_view_vouchers')" @click="watchThis(scope.row.items[0].contractUrl)">
                           <img src="@/assets/images/tradeMarkSales/icon-ck1.png" alt="" />付款凭证
                         </span>
                       </span>
@@ -207,7 +207,7 @@
                         <span v-if="scope.row.items[1]['verificationState'] != 2">
                           待核款
                         </span>
-                        <span class="reloadFile" @click="watchThis(scope.row.items[1].contractUrl)">
+                        <span class="reloadFile" v-if="rolePermissionList.some(obj => obj.code == 'finance_order_view_vouchers')" @click="watchThis(scope.row.items[1].contractUrl)">
                           <img src="@/assets/images/tradeMarkSales/icon-ck1.png" alt="" />付款凭证
                         </span>
                       </span>
@@ -227,8 +227,8 @@
             <el-table-column label="操作" width="120" align="center">
               <template slot-scope="scope">
                  <!-- v-if="recordedShow(scope.row)" 核款按钮隐藏规则 -->
-                <span class="recorded" @click="recorded(scope.row)">核款</span>
-                <div class="uploadFile checkDetail" @click="checkDetail(scope.row)">详情</div>
+                <span class="recorded" v-if="rolePermissionList.some(obj => obj.code == 'finance_order_approved funds')" @click="recorded(scope.row)">核款</span>
+                <div class="uploadFile checkDetail" v-if="rolePermissionList.some(obj => obj.code == 'finance_order_detail')" @click="checkDetail(scope.row)">详情</div>
               </template>
             </el-table-column>
           </el-table>
@@ -452,7 +452,8 @@
         this.$router.push({
           path: '/orderMagDetail',
           query: {
-            orderNo: row.orderNo
+            orderNo: row.orderNo,
+            from:'approvedFunds',
           }
         })
       },
@@ -526,7 +527,7 @@
     }
 
     .vagueIpt {
-      width: 310px;
+      width: 320px;
       margin-right: 6px;
     }
 

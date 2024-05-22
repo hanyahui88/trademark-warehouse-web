@@ -136,17 +136,18 @@
                       </el-tooltip>
                     </span>
                     <span
-                      v-if="(scope.row.items[0]['verificationState'] == 1 || scope.row.items[0]['verificationState'] == 0)&& scope.row.items[0]['payState'] == 0 && scope.row.items[0]['contractUrl'] == null"
+                      v-if="(scope.row.items[0]['verificationState'] == 1 || scope.row.items[0]['verificationState'] == 0)&& scope.row.items[0]['payState'] == 0 && scope.row.items[0]['contractUrl'] == null && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')"
                       class="uploadFile" @click="uploadFile(scope.row, 125, false)">
                       <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                     </span>
-                    <span v-if="scope.row.items[0]['verificationState'] == 2
-                    &&scope.row.items[0]['payState'] == 0" class="uploadFile"
-                      @click="uploadFile(scope.row, 125, true, scope.row.items[0].id)">
+                    <span
+                      v-if="scope.row.items[0]['verificationState'] == 2
+                    &&scope.row.items[0]['payState'] == 0 && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')"
+                      class="uploadFile" @click="uploadFile(scope.row, 125, true, scope.row.items[0].id)">
                       <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                     </span>
                     <span
-                      v-if="scope.row.items[0]['verificationState'] == 0 && scope.row.items[0]['contractUrl'] != null"
+                      v-if="scope.row.items[0]['verificationState'] == 0 && scope.row.items[0]['contractUrl'] != null && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')"
                       class="reloadFile" @click="uploadFile(scope.row, 125, true,scope.row.items[0].id)">
                       <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                     </span>
@@ -171,17 +172,17 @@
                           </el-tooltip>
                         </span>
                         <span
-                          v-if="scope.row.items[0]['verificationState'] == 1|| scope.row.items[0]['verificationState'] == 0 && scope.row.items[0]['contractUrl'] == null"
+                          v-if="scope.row.items[0]['verificationState'] == 1|| scope.row.items[0]['verificationState'] == 0 && scope.row.items[0]['contractUrl'] == null && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')"
                           class="uploadFile" @click="uploadFile(scope.row, 110, false)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
-                        <span v-if="scope.row.items[0]['verificationState'] == 2" class="uploadFile"
+                        <span v-if="scope.row.items[0]['verificationState'] == 2 && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')" class="uploadFile"
                           @click="uploadFile(scope.row, 110, true, scope.row.items[0].id)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
                       </span>
                       <span
-                        v-if="scope.row.items[0]['verificationState'] == 0 && scope.row.items[0]['contractUrl'] != null">
+                        v-if="scope.row.items[0]['verificationState'] == 0 && scope.row.items[0]['contractUrl'] != null && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')">
                         待核款<span class="reloadFile" @click="uploadFile(scope.row, 110, true,scope.row.items[0].id)">
                           <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                         </span>
@@ -207,17 +208,17 @@
                           </el-tooltip>
                         </span>
                         <span
-                          v-if="scope.row.items[1]['verificationState'] == 0&&scope.row.items[0]['payState'] != 0 && scope.row.items[1]['contractUrl'] == null"
+                          v-if="scope.row.items[1]['verificationState'] == 0&&scope.row.items[0]['payState'] != 0 && scope.row.items[1]['contractUrl'] == null && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')"
                           class="uploadFile" @click="uploadFile(scope.row, 115, false)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
-                        <span v-if="scope.row.items[1]['verificationState'] == 2&&scope.row.items[0]['payState'] != 0"
+                        <span v-if="scope.row.items[1]['verificationState'] == 2&&scope.row.items[0]['payState'] != 0 && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')"
                           class="uploadFile" @click="uploadFile(scope.row, 115, true, scope.row.items[0].id)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
                       </span>
                       <span
-                        v-if="scope.row.items[1]['verificationState'] == 0 && scope.row.items[1]['contractUrl'] != null">
+                        v-if="scope.row.items[1]['verificationState'] == 0 && scope.row.items[1]['contractUrl'] != null && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')">
                         待核款<span class="reloadFile" @click="uploadFile(scope.row, 115, true,scope.row.items[1].id)">
                           <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
                         </span>
@@ -244,7 +245,7 @@
                   <div class="uploadFile" style="color: #999;"
                     @click="downLoadFile('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
                     下载公证材料</div> -->
-                  <div class="uploadFile" style="display: block;" @click="checkDetail(scope.row)">详情</div>
+                  <div class="uploadFile" style="display: block;" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_order_detail')" @click="checkDetail(scope.row)">详情</div>
                   <div class="uploadFile checkDetail"
                     v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_order_cancel')"
                     @click="cancelOrder(scope.row)">取消订单
@@ -344,7 +345,8 @@
         this.$router.push({
           path: '/orderMagDetail',
           query: {
-            orderNo: row.orderNo
+            orderNo: row.orderNo,
+            from: 'list',
           }
         })
       },
@@ -449,7 +451,7 @@
     }
 
     .vagueIpt {
-      width: 310px;
+      width: 320px;
       margin-right: 6px;
     }
 

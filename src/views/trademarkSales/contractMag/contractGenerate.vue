@@ -348,7 +348,9 @@
 
 
     <div class="optFooter">
-      <span class="optBtn" @click="handleGenerateContract()">保存合同配置</span>
+
+      <el-button class="goBack" @click="goBack()">返回</el-button>
+      <el-button class="optBtn" @click="handleGenerateContract()">保存合同配置</el-button>
     </div>
 
     <el-dialog v-dialogDrag :visible.sync="showContractTmpDiaVisible" width="420px" top="20vh"
@@ -738,6 +740,9 @@
         this.buyerInfo.sr_phone = sr_phone;
       },
 
+      goBack(){
+        this.$router.push('/contractMag');
+      },
       handleGenerateContract(){
         var _this = this;
         if(!this.contractNo){
@@ -1260,18 +1265,33 @@
       justify-content: flex-end;
       padding: 0 40px;
       box-sizing: border-box;
-      .optBtn{
-        display: inline-block;
+      .el-button {
+        width: 140px;
         height: 32px;
         line-height: 32px;
+        padding: 0;
+        border: none;
+      }
+
+      .optBtn {
         background: #FF7200;
+        color: #fff;
+      }
+      .optBtn:hover {
+        background: #FF7200;
+        opacity: 0.8;
+        color: #fff;
+      }
+      .goBack {
+        border: 1px solid #CCCCCC;
+        background: #fff;
+        color: #333;
+      }
+      .goBack:hover {
+        background: #FFF7F1;
         border-radius: 2px;
-        padding: 0 15px;
-        font-family: MicrosoftYaHei, MicrosoftYaHei;
-        font-weight: bold;
-        font-size: 14px;
-        color: #FFFFFF;
-        cursor: pointer;
+        border: 1px solid #FFDCC0;
+        color: #ff7200;
       }
     }
   }

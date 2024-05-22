@@ -72,11 +72,12 @@
         <!-- 买卖方信息 -->
         <buyer-seller-info class="contentItem" :detailInfo="detailInfo"></buyer-seller-info>
         <!-- 相关文件展示 -->
-        <docs-exhibition v-if="detailInfo.orderFileList.length>0" class="contentItem" @getOrderDetail="getOrderDetail" :detailInfo="detailInfo"
-          :stepsNo="stepsNo">
+        <docs-exhibition v-if="detailInfo.orderFileList.length>0" class="contentItem" @getOrderDetail="getOrderDetail"
+          :detailInfo="detailInfo" :stepsNo="stepsNo">
         </docs-exhibition>
         <!-- 商标转让信息 -->
-        <tm-transfer-data v-if="stepsNo == 5|| stepsNo == 6" class="contentItem" @getOrderDetail="getOrderDetail" :detailInfo="detailInfo">
+        <tm-transfer-data v-if="stepsNo == 5|| stepsNo == 6" class="contentItem" @getOrderDetail="getOrderDetail"
+          :detailInfo="detailInfo">
         </tm-transfer-data>
       </div>
     </div>
@@ -226,14 +227,19 @@
         // 是否核款
         if (this.stepsNo == 2) { //全款必交 首尾款只校验首款
           if (this.detailInfo.payOrder[0].verificationState != 1) {
-            this.$message.warning('当前订单尚未核款')
-            return
+            if (this.detailInfo.payOrder.length > 1) {
+              this.$message.warning('当前首款尚未核款')
+              return
+            } else if (this.detailInfo.payOrder.length == 1) {
+              this.$message.warning('当前订单尚未核款')
+              return
+            }
           }
         }
         if (this.stepsNo == 3) { //首尾款校验尾款
           if (this.detailInfo.payOrder.length > 1) {
             if (this.detailInfo.payOrder[1].verificationState != 1) {
-              this.$message.warning('当前订单尚未核款')
+              this.$message.warning('当前尾款尚未核款')
               return
             }
           }

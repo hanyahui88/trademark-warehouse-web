@@ -2760,7 +2760,7 @@ let CHECKED_CON_MAP = new Map();
         }
         let checkedBrandArr = [];
         this.multipleSelection1.forEach(item=>{
-          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: item.brandDrawImage && item.brandDrawImage.indexOf('http') > -1 ? item.brandDrawImage : this.toBaseUrl + item.brandDrawImage,
+          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: item.brandDrawImage ? (item.brandDrawImage.indexOf('http') > -1 ? item.brandDrawImage : this.toBaseUrl + item.brandDrawImage) : '',
            qdsHbLogoImgUrl: item.logoOriginalUrl.indexOf('http') > -1 ? item.logoOriginalUrl : this.imgPrefix + item.logoOriginalUrl,
           tmName: item.tmName, price: item.sellPrice * 100, intCls: item.intCls, regNo: item.regNo})
         })

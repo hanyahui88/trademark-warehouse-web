@@ -263,7 +263,9 @@
       this.depRemoteMethod('')
       if (this.checkRow) {
         this.radioDisabled = true
-        this.enterpriseForm = this.checkRow
+        this.enterpriseForm = {
+          ...this.checkRow
+        }
         this.enterpriseForm.invoiceLimit = this.checkRow.invoiceLimit / 100
         this.enterpriseForm['appDep'] = []
         this.accountType = String(this.checkRow.type)
@@ -564,16 +566,19 @@
         padding: 8px 20px;
       }
     }
-    ::v-deep .addMargin .el-form-item__label{
+
+    ::v-deep .addMargin .el-form-item__label {
       padding-left: 10px;
     }
-    ::v-deep .idNumber .el-form-item__label{
+
+    ::v-deep .idNumber .el-form-item__label {
       line-height: 16px;
       box-sizing: border-box;
       padding-left: 10px;
       position: relative;
       top: 1px;
-      &::before{
+
+      &::before {
         position: absolute;
         left: -1px;
       }

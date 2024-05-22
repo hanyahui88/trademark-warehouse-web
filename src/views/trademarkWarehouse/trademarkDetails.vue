@@ -59,9 +59,9 @@
               <el-descriptions-item label="关键日期">
                 <span class="keyDate">{{detailObj.appDate }}申请</span>
                 <span class="keyDate">{{detailObj.announcementDate }}初审 <span
-                    @click="openFile(detailObj.announcementImgUrl)">{{detailObj.regIssue }}公告</span></span>
+                    @click="openFile(detailObj.announcementImgUrl)">{{detailObj.announcementImgUrl }}公告</span></span>
                 <span class="keyDate">{{detailObj.regDate }}注册 <span
-                    @click="openFile(detailObj.regImgUrl)">{{ detailObj.announcementIssue }}公告</span></span>
+                    @click="openFile(detailObj.regImgUrl)">{{ detailObj.regImgUrl }}公告</span></span>
                 <span class="keyDate">{{detailObj.invalidDate }}失效</span>
               </el-descriptions-item>
               <el-descriptions-item label="适用范围">

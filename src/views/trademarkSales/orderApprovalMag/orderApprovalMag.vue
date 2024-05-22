@@ -240,7 +240,7 @@
     </div>
     <!-- 订单核款 -->
     <el-dialog class="receiveAccountWindow" :visible.sync="confirmReceiptFlag" :before-close="handleClose" width="420px"
-      title="取消订单" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      title="订单核款" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <div class="tips">
         <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
         <span>请仔细核对交易订单金额、商标、合同信息一致，确认后不可修改！</span>

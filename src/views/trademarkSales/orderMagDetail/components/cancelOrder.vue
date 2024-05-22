@@ -96,7 +96,7 @@
   #cancelOrder {
     .tips {
       position: absolute;
-      top: 56px;
+      top: 50px;
       left: 0px;
       display: flex;
       width: 100%;
@@ -122,7 +122,7 @@
     }
 
     .content {
-      margin-top: 56px;
+      margin-top: 40px;
       padding: 0 10px;
 
       .el-form-item {

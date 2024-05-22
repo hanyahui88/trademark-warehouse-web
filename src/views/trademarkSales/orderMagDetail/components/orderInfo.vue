@@ -13,7 +13,7 @@
         <span>{{ detailInfo.order.orderNo }}</span>
       </div>
     </div>
-    <div class="content">
+    <div class="content" v-if="key">
       <div class="contL">
         <span v-if="detailInfo.order.payType == 2">
           <div class="contLItem">
@@ -119,6 +119,7 @@
       return {
         uploadOrderfileShow: false,
         dialogTitle: '',
+        key:1,
       };
     },
     computed: {
@@ -175,6 +176,7 @@
             if (element.orderType == fileMap[el.contractType]) {
               element['id'] = el.id
               element['contractUrl'] = el.contractUrl
+              this.key++
             }
           });
         });
@@ -192,6 +194,7 @@
           if (element.orderType == fileMap[el.contractType]) {
             element['id'] = el.id
             element['contractUrl'] = el.contractUrl
+            this.key++
           }
         });
       });

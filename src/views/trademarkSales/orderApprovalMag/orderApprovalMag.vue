@@ -101,9 +101,9 @@
                   v-if="scope.row.contractNo&& scope.row.contractNo.length>0">查看</span>
               </template>
             </el-table-column>
-            <el-table-column label="交易金额(元)" width="100" :show-overflow-tooltip="true">
+            <el-table-column label="交易金额(元)" width="120" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <div class="custom-div">{{ scope.row.buyerTotal ? scope.row.buyerTotal / 100 : '--' }}</div>
+                <div class="custom-div">{{ scope.row.buyerTotal ? '￥'+scope.row.buyerTotal / 100 : '--' }}</div>
               </template>
             </el-table-column>
             <el-table-column label="付款形式" width="100" :show-overflow-tooltip="true">
@@ -112,7 +112,7 @@
                 <span v-if="scope.row.payType == 2">首尾款</span>
               </template>
             </el-table-column>
-            <el-table-column label="下单时间" :show-overflow-tooltip="true">
+            <el-table-column label="下单时间" width="180" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 {{ scope.row.createTime }}
               </template>

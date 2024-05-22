@@ -100,9 +100,9 @@
                 <span class="uploadFile" style="color: #1C86FF;" @click="modifyContractData(scope.row)">查看</span>
               </template>
             </el-table-column>
-            <el-table-column label="交易金额(元)" width="100" :show-overflow-tooltip="true">
+            <el-table-column label="交易金额(元)" width="120" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <div class="custom-div">{{ scope.row.buyerTotal?scope.row.buyerTotal/100:'--' }}</div>
+                <div class="custom-div">{{ scope.row.buyerTotal?'￥'+scope.row.buyerTotal/100:'--' }}</div>
               </template>
             </el-table-column>
             <el-table-column label="付款形式" width="100" :show-overflow-tooltip="true">
@@ -111,12 +111,12 @@
                 <span v-if="scope.row.payType == 2">首尾款</span>
               </template>
             </el-table-column>
-            <el-table-column label="下单时间" :show-overflow-tooltip="true">
+            <el-table-column label="下单时间" width="180" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 {{ scope.row.createTime }}
               </template>
             </el-table-column>
-            <el-table-column label="付款状态" width="200">
+            <el-table-column label="付款状态" width="250">
               <template slot-scope="scope">
                 <span class="towRow paymentStatus">
                   <!-- 全款 -->
@@ -147,9 +147,10 @@
                       <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                     </span>
                     <span
-                      v-if="scope.row.items[0]['verificationState'] == 0 && scope.row.items[0]['contractUrl'] != null && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')"
-                      class="reloadFile" @click="uploadFile(scope.row, 125, true,scope.row.items[0].id)">
-                      <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
+                      v-if="scope.row.items[0]['verificationState'] == 0 && scope.row.items[0]['contractUrl'] != null && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')">
+                      待核款<span class="reloadFile" @click="uploadFile(scope.row, 125, true, scope.row.items[0].id)">
+                        <img src="@/assets/images/tradeMarkSales/icon-cc1.png" alt="" />重新上传
+                      </span>
                     </span>
                   </span>
                   <!-- 首尾款 -->
@@ -834,6 +835,7 @@
 
   ::v-deep .el-dialog__header {
     box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
+    padding-top: 15px;
   }
 
   // tooltip黑箭头
@@ -895,5 +897,10 @@
         line-height: 30px;
       }
     }
+  }
+
+  ::v-deep .el-dialog__title {
+    font-size: 16px;
+    font-family: MicrosoftYaHei;
   }
 </style>

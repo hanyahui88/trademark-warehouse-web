@@ -176,8 +176,9 @@
                           class="uploadFile" @click="uploadFile(scope.row, 110, false)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
-                        <span v-if="scope.row.items[0]['verificationState'] == 2 && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')" class="uploadFile"
-                          @click="uploadFile(scope.row, 110, true, scope.row.items[0].id)">
+                        <span
+                          v-if="scope.row.items[0]['verificationState'] == 2 && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')"
+                          class="uploadFile" @click="uploadFile(scope.row, 110, true, scope.row.items[0].id)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
                       </span>
@@ -212,7 +213,8 @@
                           class="uploadFile" @click="uploadFile(scope.row, 115, false)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
-                        <span v-if="scope.row.items[1]['verificationState'] == 2&&scope.row.items[0]['payState'] != 0 && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')"
+                        <span
+                          v-if="scope.row.items[1]['verificationState'] == 2&&scope.row.items[0]['payState'] != 0 && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')"
                           class="uploadFile" @click="uploadFile(scope.row, 115, true, scope.row.items[0].id)">
                           <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                         </span>
@@ -245,7 +247,9 @@
                   <div class="uploadFile" style="color: #999;"
                     @click="downLoadFile('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
                     下载公证材料</div> -->
-                  <div class="uploadFile" style="display: block;" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_order_detail')" @click="checkDetail(scope.row)">详情</div>
+                  <div class="uploadFile" style="display: block;"
+                    v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_order_detail')"
+                    @click="checkDetail(scope.row)">详情</div>
                   <div class="uploadFile checkDetail"
                     v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_order_cancel') && scope.row.flow2State!=70"
                     @click="cancelOrder(scope.row)">取消订单
@@ -370,8 +374,10 @@
         } else if (this.iptType == 3) {
           params['buyer'] = this.input1
         }
-        params['createStartDate'] = this.consultDate[0]
-        params['createEndDate'] = this.consultDate[1]
+        if (this.consultDate && this.consultDate.length > 0) {
+          params['createStartDate'] = this.consultDate[0]
+          params['createEndDate'] = this.consultDate[1]
+        }
         await getOrderPageList(params).then(res => {
           this.homeLoading = false
           if (res.success) {

@@ -326,19 +326,27 @@ export default{
     padding: 0 40px;
     box-sizing: border-box;
     .optBtn{
+      width: 140px;
+      text-align: center;
       display: inline-block;
       height: 32px;
       line-height: 32px;
       background: #FF7200;
       border-radius: 2px;
-      padding: 0 15px;
       font-family: MicrosoftYaHei, MicrosoftYaHei;
       font-size: 14px;
       color: #FFFFFF;
       cursor: pointer;
       margin-left: 15px;
+      &:hover {
+        background: #FF7200;
+        opacity: 0.8;
+        color: #fff;
+      }
     }
     .plainBtn{
+      width: 140px;
+      text-align: center;
       display: inline-block;
       height: 30px;
       line-height: 30px;
@@ -347,24 +355,32 @@ export default{
       border: 1px solid #FF7200;
       color: #FF7200;
       border-radius: 2px;
-      padding: 0 15px;
       font-family: MicrosoftYaHei, MicrosoftYaHei;
       font-size: 14px;
       cursor: pointer;
       margin-left: 15px;
+      &:hover {
+        background: #FF7200;
+        color: #FFFFFF;
+      }
     }
     .txtBtn{
+      width: 140px;
+      text-align: center;
       display: inline-block;
       height: 30px;
       line-height: 30px;
       border: 1px solid #FF7200;
       color: #FF7200;
       border-radius: 2px;
-      padding: 0 15px;
       font-family: MicrosoftYaHei, MicrosoftYaHei;
       font-size: 14px;
       cursor: pointer;
       margin-left: 15px;
+      &:hover {
+        background: #FFF7F1;
+        color: #ff7200;
+      }
     }
   }
 }

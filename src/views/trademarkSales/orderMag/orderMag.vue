@@ -247,7 +247,7 @@
                     下载公证材料</div> -->
                   <div class="uploadFile" style="display: block;" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_order_detail')" @click="checkDetail(scope.row)">详情</div>
                   <div class="uploadFile checkDetail"
-                    v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_order_cancel')"
+                    v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_order_cancel') && scope.row.flow2State!=70"
                     @click="cancelOrder(scope.row)">取消订单
                   </div>
                 </span>

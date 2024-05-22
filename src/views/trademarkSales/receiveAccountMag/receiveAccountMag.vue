@@ -55,7 +55,7 @@
             </el-table-column>
             <el-table-column label="当前余额(元)" width="150">
               <template slot-scope="scope">
-                <el-tooltip class="item" effect="light" :content="''+scope.row.balance" placement="top-start">
+                <el-tooltip class="item" effect="light" :content="''+scope.row.balance / 100" placement="top-start">
                   <span
                     style="display: inline-block;width: 100px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">
                     {{ scope.row.balance? '￥' + scope.row.balance/100:'--' }}
@@ -148,7 +148,7 @@
     <!-- 修改余额 -->
     <el-dialog class="modifyBalance" :visible.sync="modifyBalanceShow" width="380px" height="562px" title="修改余额"
       :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <el-form class="modifyBalanceForm" ref="form" :model="balance" label-width="100px">
+      <el-form class="modifyBalanceForm" ref="form" :model="balance" label-width="100px" label-position="left">
         <el-form-item label="当前账号总额">
           {{ balance.invoiceLimit }}万元
         </el-form-item>
@@ -651,6 +651,7 @@
     .modifyBalanceForm {
       box-sizing: border-box;
       padding: 34px 24px;
+      padding-top: 24px;
 
       .el-form-item__label,
       .el-form-item__content {
@@ -744,5 +745,9 @@
     .btn:nth-of-type(2):hover {
       opacity: 0.8;
     }
+  }
+  ::v-deep .el-dialog__title{
+    font-size: 16px;
+    font-family: MicrosoftYaHei;
   }
 </style>

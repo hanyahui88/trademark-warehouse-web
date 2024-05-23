@@ -20,7 +20,7 @@
                 v-if="applicantIdMap[item.id] && (applicantIdMap[item.id].indexOf('.pdf') == -1)" />
               <img class="file-img" :src="pdf" alt="" v-else />
               <div class="upload-hove-loading">
-                <p @click="onPreview(item.id)">查看大图</p>
+                <p @click="onPreview(item.id,item.contractType)">查看大图</p>
                 <p @click="againUpload(item.id)">重新上传</p>
               </div>
             </div>
@@ -159,7 +159,7 @@
         return res;
       },
       // 预览
-      onPreview(name) {
+      onPreview(name, contractType) {
         let self = this;
         if (!_validate.checkEmpty(name)) {
           let url = self.applicantIdMap[name]
@@ -173,7 +173,7 @@
                 const objectUrl = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = objectUrl;
-                link.download = '证照信息';
+                link.download = this.uploadTypeMap[contractType];
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);

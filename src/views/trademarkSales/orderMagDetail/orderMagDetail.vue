@@ -223,7 +223,7 @@
           }
         }
         // 是否上传公证书
-        if (this.stepsNo == 3) { //首尾款校验尾款
+        if (this.stepsNo == 3 && this.detailInfo.order.notarizationType != 0) { //首尾款校验尾款
           let fileNum = 0
           this.detailInfo.orderFileList.forEach(element => {
             if (element.contractType == 45) {

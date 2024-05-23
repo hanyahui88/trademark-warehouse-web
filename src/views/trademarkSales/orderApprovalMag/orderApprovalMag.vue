@@ -480,7 +480,7 @@
               const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
               const link = document.createElement('a'); // 创建a标签
               link.href = objectUrl;
-              link.download = '证照信息'; // 设置下载的文件名
+              link.download = '付款凭证'; // 设置下载的文件名
               document.body.appendChild(link); // 将a标签添加到DOM中
               link.click(); // 触发点击事件，开始下载
               document.body.removeChild(link); // 下载完成后移除a标签

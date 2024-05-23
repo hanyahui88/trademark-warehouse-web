@@ -170,6 +170,7 @@
     watch: {},
     created() {},
     mounted() {
+      window.addEventListener('visibilitychange', this.handleWindowFocus);
       this.from = this.$route.query.from
       this.getOrderDetail()
     },
@@ -256,7 +257,7 @@
           }
         }
         this.updateOrderStatus()
-
+        document.documentElement.scrollTop = document.body.scrollTop = 0;
         // 《商标转让申请受理通知书》必须全部上传完成
         // if (this.stepsNo == 4) {
         //   let fileNum = 0
@@ -277,6 +278,9 @@
         //     this.$message.warning('必须上传所有商标的《商标转让申请受理通知书》')
         //   }
         // }
+      },
+      handleWindowFocus() {
+        this.getOrderDetail()
       },
       async updateOrderStatus() {
         this.loading = true

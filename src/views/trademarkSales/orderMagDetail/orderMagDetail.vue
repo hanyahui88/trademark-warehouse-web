@@ -295,6 +295,9 @@
         })
       }
     },
+    beforeDestroy() {
+      window.removeEventListener('visibilitychange', this.handleWindowFocus)
+    }
   }
 </script>
 

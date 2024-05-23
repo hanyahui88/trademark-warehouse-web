@@ -41,12 +41,12 @@
                 <img class="file-img" :src="pdf" alt="" v-else />
                 <div class="upload-hove-loading">
                   <p @click="onPreview(brandItem.regNo)">查看大图</p>
-                  <p @click="againUpload(item.regNo)">重新上传</p>
+                  <p @click="againUpload(brandItem.regNo)">重新上传</p>
                 </div>
               </div>
             </span>
             <span class="applicantfileFoot">
-              <p>{{ item.tmName }}</p>
+              <p>{{ brandItem.tmName }}</p>
               <p>{{ cgList[brandItem['intCls'] - 1] ? cgList[brandItem['intCls'] - 1]['dictLabel'] : '--' }}</p>
               <p>{{ brandItem.regNo }}</p>
             </span>

@@ -26,8 +26,8 @@
           <div class="upload-box" v-for="(brandItem, index) in item.tmInfoList" :key="index">
             <span v-if="imgKey">
               <el-upload v-show="!applicantIdMap[brandItem.regNo]" :ref="brandItem.regNo" action=""
-                :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', brandItem.regNo)" :auto-upload="false"
-                :show-file-list="false" :limit="1">
+                :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', brandItem.regNo)"
+                :auto-upload="false" :show-file-list="false" :limit="1">
                 <div class="upload-item">
                   <div class="upload-item-no">
                     <i class="el-icon-plus icon-size"></i>
@@ -102,6 +102,12 @@
       detailInfo(newVal) {
         newVal.orderFileList.forEach((element, index) => {
           newVal.order.showDtoList.forEach(el => {
+            el.tmInfoList.forEach(ell => {
+              if (ell.regNo == element.regNo) {
+                this.applicantIdMap[ell.regNo] = element.contractUrl
+                this.uploaderIdMap[ell.regNo] = element.id
+              }
+            });
             if (el.regNo == element.regNo) {
               this.applicantIdMap[el.regNo] = element.contractUrl
               this.uploaderIdMap[el.regNo] = element.id
@@ -116,6 +122,12 @@
       if (this.detailInfo) {
         this.detailInfo.orderFileList.forEach((element, index) => {
           this.detailInfo.order.showDtoList.forEach(el => {
+            el.tmInfoList.forEach(ell => {
+              if (ell.regNo == element.regNo) {
+                this.applicantIdMap[ell.regNo] = element.contractUrl
+                this.uploaderIdMap[ell.regNo] = element.id
+              }
+            });
             if (el.regNo == element.regNo) {
               this.applicantIdMap[el.regNo] = element.contractUrl
               this.uploaderIdMap[el.regNo] = element.id
@@ -184,7 +196,7 @@
                 const objectUrl = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = objectUrl;
-                link.download = '证照信息';
+                link.download = '商标转让申请受理通知书';
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);

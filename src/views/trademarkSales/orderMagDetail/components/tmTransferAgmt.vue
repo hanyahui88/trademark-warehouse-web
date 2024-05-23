@@ -136,7 +136,7 @@
                 const objectUrl = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = objectUrl;
-                link.download = '证照信息';
+                link.download = '商标转让协议';
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);

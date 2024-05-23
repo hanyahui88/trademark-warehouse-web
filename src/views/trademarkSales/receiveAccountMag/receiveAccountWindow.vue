@@ -119,7 +119,8 @@
             <span>开票额度不能低于当前已用额度： </span>
             <span>{{ (balance/100).toFixed(2) }} 元</span>
           </div>
-          <el-form ref="accountInfo" class="invoSet" :model="enterpriseForm" :rules="rules" label-width="100px" label-position="left">
+          <el-form ref="accountInfo" class="invoSet" :model="enterpriseForm" :rules="rules" label-width="100px"
+            label-position="left">
             <el-form-item label="开票额度：" :key="1" prop="invoiceLimit">
               <el-input v-model="enterpriseForm.invoiceLimit" placeholder="请输入，大于0的小数"
                 @input="cleanNumberWithTwoDecimals(enterpriseForm.invoiceLimit,'invoiceLimit')" maxlength="50">
@@ -231,17 +232,10 @@
             trigger: 'blur'
           }],
           taxRate: [{
-              required: true,
-              message: '请输入税费',
-              trigger: 'blur'
-            },
-            {
-              min: 0.01,
-              max: 5,
-              message: '大于0，最多支持两位小数',
-              trigger: 'blur'
-            }
-          ],
+            required: true,
+            message: '请输入税费',
+            trigger: 'blur'
+          }],
           appDep: [{
             required: true,
             message: '请选择可使用该账号的部门',
@@ -275,6 +269,12 @@
     methods: {
       cleanNumberWithTwoDecimals(row, key) {
         this.enterpriseForm[key] = row.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
+        if (key == 'taxRate') {
+          if (this.enterpriseForm[key] <= 0 && !(this.enterpriseForm[key] == '')) {
+            this.$message.closeAll()
+            this.$message.warning('税费必须大于0，最多支持两位小数');
+          }
+        }
       },
       handleSelect() {
         this.$forceUpdate()
@@ -337,6 +337,11 @@
         this.$emit('closeDialog')
       },
       save() {
+        if (this.enterpriseForm.taxRate <= 0 && !(this.enterpriseForm.taxRate == '')) {
+          this.$message.closeAll()
+          this.$message.warning('税费必须大于0，最多支持两位小数');
+          return
+        }
         this.$refs['enterpriseInfo'].validate(async (valid) => {
           if (valid) {
             this.$refs['accountInfo'].validate(async (valid) => {

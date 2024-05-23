@@ -25,8 +25,8 @@
           style="display: flex;margin-bottom: 10px;">
           <div class="upload-box" v-for="(brandItem, index) in item.tmInfoList" :key="index">
             <span v-if="imgKey">
-              <el-upload v-show="!applicantIdMap[item.regNo]" :ref="item.regNo" action=""
-                :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', item.regNo)" :auto-upload="false"
+              <el-upload v-show="!applicantIdMap[brandItem.regNo]" :ref="brandItem.regNo" action=""
+                :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', brandItem.regNo)" :auto-upload="false"
                 :show-file-list="false" :limit="1">
                 <div class="upload-item">
                   <div class="upload-item-no">
@@ -35,12 +35,12 @@
                   </div>
                 </div>
               </el-upload>
-              <div class="upload-item upload-hover" v-show="applicantIdMap[item.regNo]">
-                <img class="file-img" :src="applicantIdMap[item.regNo]" alt=""
-                  v-if="applicantIdMap[item.regNo] && (applicantIdMap[item.regNo].indexOf('.pdf') == -1)" />
+              <div class="upload-item upload-hover" v-show="applicantIdMap[brandItem.regNo]">
+                <img class="file-img" :src="applicantIdMap[brandItem.regNo]" alt=""
+                  v-if="applicantIdMap[brandItem.regNo] && (applicantIdMap[brandItem.regNo].indexOf('.pdf') == -1)" />
                 <img class="file-img" :src="pdf" alt="" v-else />
                 <div class="upload-hove-loading">
-                  <p @click="onPreview(item.regNo)">查看大图</p>
+                  <p @click="onPreview(brandItem.regNo)">查看大图</p>
                   <p @click="againUpload(item.regNo)">重新上传</p>
                 </div>
               </div>

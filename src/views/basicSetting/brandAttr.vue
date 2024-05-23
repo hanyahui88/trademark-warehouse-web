@@ -6,9 +6,9 @@
     </el-button>
     <el-table class="tableInfo" :data="tableData" height="calc(100% - 30px)">
       <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
-      <el-table-column prop="name" label="名称"></el-table-column>
-      <el-table-column prop="createTime" label="创建时间"></el-table-column>
-      <el-table-column prop="status">
+      <el-table-column prop="name" label="名称" width="380"></el-table-column>
+      <el-table-column prop="createTime" label="创建时间" width="380"></el-table-column>
+      <el-table-column prop="status" width="380">
         <template slot="header">
           展示状态
           <el-tooltip class="item" effect="light" content="" placement="bottom">

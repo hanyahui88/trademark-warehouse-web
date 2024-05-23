@@ -2952,9 +2952,10 @@ export default {
           cursor: pointer;
         }
         .optBtn{
-          background: #FF7200;
-          color: #FFFFFF;
-          border: 1px solid #FF7200;
+          background: rgba(255,114,0,0.1);
+          border-radius: 2px;
+          color: #FF7200;
+          border: 1px solid rgba(255,114,0,0.1);
         }
         .norBtn{
           background: rgba(255, 114, 0, 0.1);

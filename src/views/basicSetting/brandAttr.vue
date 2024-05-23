@@ -4,41 +4,43 @@
       <img src="@/assets/images/common/addA.png" alt="" />
       添加
     </el-button>
-    <el-table class="tableInfo" :data="tableData" height="calc(100% - 30px)">
-      <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
-      <el-table-column prop="name" label="名称"></el-table-column>
-      <el-table-column prop="createTime" label="创建时间"></el-table-column>
-      <el-table-column prop="status">
-        <template slot="header">
-          展示状态
-          <el-tooltip class="item" effect="light" content="" placement="bottom">
-            <i class="el-icon-warning-outline"></i>
-            <div slot="content">
-              <div class="brandProcess" style="color: #666666;line-height: 18px;">
-                <p>展示状态决定分类是否在下拉列表中展示，已</p>
-                <p>隐藏的分类不在下拉列表中展示，但隐藏分类并</p>
-                <p>不影响历史数据中该分类数据的展示。</p>
+    <span style="display: grid;">
+      <el-table class="tableInfo" :data="tableData" height="calc(100% - 30px)">
+        <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
+        <el-table-column prop="name" label="名称"></el-table-column>
+        <el-table-column prop="createTime" label="创建时间"></el-table-column>
+        <el-table-column prop="status">
+          <template slot="header">
+            展示状态
+            <el-tooltip class="item" effect="light" content="" placement="bottom">
+              <i class="el-icon-warning-outline"></i>
+              <div slot="content">
+                <div class="brandProcess" style="color: #666666;line-height: 18px;">
+                  <p>展示状态决定分类是否在下拉列表中展示，已</p>
+                  <p>隐藏的分类不在下拉列表中展示，但隐藏分类并</p>
+                  <p>不影响历史数据中该分类数据的展示。</p>
+                </div>
               </div>
+            </el-tooltip>
+          </template>
+          <template slot-scope="scope">
+            <div v-if="scope.row.status == '1'" class="showStatus show" @click="hide(scope.row)">
+              <img src="@/assets/images/common/open.png" alt="" />
+              展示中
             </div>
-          </el-tooltip>
-        </template>
-        <template slot-scope="scope">
-          <div v-if="scope.row.status == '1'" class="showStatus show" @click="hide(scope.row)">
-            <img src="@/assets/images/common/open.png" alt="" />
-            展示中
-          </div>
-          <div v-if="scope.row.status == '0'" class="showStatus hide" @click="show(scope.row)">
-            <img src="@/assets/images/common/close.png" alt="" />
-            已隐藏
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column prop="address" label="操作" width="80">
-        <template slot-scope="scope">
-          <el-button style="padding-right: 60px;" type="text" size="small" @click="edit(scope.row)">编辑</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+            <div v-if="scope.row.status == '0'" class="showStatus hide" @click="show(scope.row)">
+              <img src="@/assets/images/common/close.png" alt="" />
+              已隐藏
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="address" label="操作" width="80">
+          <template slot-scope="scope">
+            <el-button style="padding-right: 60px;" type="text" size="small" @click="edit(scope.row)">编辑</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </span>
 
     <!-- dialog -->
     <!-- 编辑商标属性 -->
@@ -233,6 +235,7 @@
 
   .brandAttr {
     height: calc(100% - 20px);
+
     .tableAdd {
       float: right;
 

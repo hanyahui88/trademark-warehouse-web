@@ -33,14 +33,14 @@
     </div>
     <el-table class="tableInfo" :data="tableData" height="100%">
       <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
-      <el-table-column prop="name" label="标签名称"></el-table-column>
-      <el-table-column prop="brandCategoryName" label="商标类别">
+      <el-table-column prop="name" label="标签名称" width="380"></el-table-column>
+      <el-table-column prop="brandCategoryName" label="商标类别" width="380">
         <template slot-scope="scope">
           <span>{{ scope.row.brandCategoryNum }} - </span>
           <span>{{ scope.row.brandCategoryName }}</span>
         </template>
       </el-table-column>
-      <el-table-column prop="createTime" label="创建时间"></el-table-column>
+      <el-table-column prop="createTime" label="创建时间" width="380"></el-table-column>
       <el-table-column prop="address" label="操作" width="120">
         <template slot-scope="scope">
           <span @click="addTag(scope.row)" style="cursor: pointer;color: #ff7200;padding-right: 20px;vertical-align: middle;font-size: 12px;">编辑</span>

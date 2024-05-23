@@ -107,7 +107,7 @@
     .basicSettingTable {
       margin-left: 10px;
       padding: 10px;
-      padding-right: 40px;
+      padding-right: 35px;
       box-sizing: border-box;
       background: #fff;
       width: 100%;

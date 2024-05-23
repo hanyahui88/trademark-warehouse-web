@@ -9,7 +9,7 @@
       <el-table-column prop="name" label="名称" width="380"></el-table-column>
       <el-table-column prop="departmentNames" label="负责部门" width="380"></el-table-column>
       <el-table-column prop="createTime" label="创建时间" width="380"></el-table-column>
-      <el-table-column prop="address" label="操作" width="120">
+      <el-table-column prop="address" label="操作" width="80">
         <template slot-scope="scope">
           <span @click="addRepository(scope.row)" style="cursor: pointer;color: #ff7200;padding-right: 20px;vertical-align: middle;font-size: 12px;">编辑</span>
           <img style="width: 16px;height: 16px;cursor: pointer;position: relative;top: 5px;"

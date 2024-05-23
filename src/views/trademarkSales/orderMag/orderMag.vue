@@ -868,6 +868,8 @@
     color: #999;
     cursor: pointer;
     min-width: 145px;
+    box-sizing: border-box;
+    padding: 10px;
 
     ul {
       max-width: 300px;
@@ -883,7 +885,7 @@
       }
 
       &::-webkit-scrollbar-thumb {
-        background-color: $color-background;
+        background-color: #ddd;
         border-radius: 5px;
       }
 

@@ -31,35 +31,31 @@
         添加
       </el-button>
     </div>
-    <span style="display: grid;">
-      <el-table class="tableInfo" :data="tableData" height="100%">
-        <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
-        <el-table-column prop="name" label="标签名称"></el-table-column>
-        <el-table-column prop="brandCategoryName" label="商标类别">
-          <template slot-scope="scope">
-            <span>{{ scope.row.brandCategoryNum }} - </span>
-            <span>{{ scope.row.brandCategoryName }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="创建时间"></el-table-column>
-        <el-table-column prop="address" label="操作" width="120">
-          <template slot-scope="scope">
-            <span @click="addTag(scope.row)"
-              style="cursor: pointer;color: #ff7200;padding-right: 20px;vertical-align: middle;font-size: 12px;">编辑</span>
-            <img style="width: 16px;height: 16px;cursor: pointer;position: relative;top: 5px;"
-              @click="deleteLabel(scope.row)" src="@/assets/images/common/icon-delete.png" alt="" />
-          </template>
-        </el-table-column>
-      </el-table>
-    </span>
+    <el-table class="tableInfo" :data="tableData" height="100%">
+      <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
+      <el-table-column prop="name" label="标签名称"></el-table-column>
+      <el-table-column prop="brandCategoryName" label="商标类别">
+        <template slot-scope="scope">
+          <span>{{ scope.row.brandCategoryNum }} - </span>
+          <span>{{ scope.row.brandCategoryName }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="createTime" label="创建时间"></el-table-column>
+      <el-table-column prop="address" label="操作" width="120">
+        <template slot-scope="scope">
+          <span @click="addTag(scope.row)" style="cursor: pointer;color: #ff7200;padding-right: 20px;vertical-align: middle;font-size: 12px;">编辑</span>
+          <img style="width: 16px;height: 16px;cursor: pointer;position: relative;top: 5px;"
+            @click="deleteLabel(scope.row)" src="@/assets/images/common/icon-delete.png" alt="" />
+        </template>
+      </el-table-column>
+    </el-table>
 
     <div class="label-pagination">
       <g-pagination :query-params="labelPagination" @handlePaginationChange="handlePaginationChange"></g-pagination>
     </div>
     <!-- dialog -->
     <!-- 添加员工 -->
-    <el-dialog :title="editFlag?'编辑标签':'添加标签'" :visible.sync="addTagFlag" width="30%"
-      :before-close="editBrandAttrClose">
+    <el-dialog :title="editFlag?'编辑标签':'添加标签'" :visible.sync="addTagFlag" width="30%" :before-close="editBrandAttrClose">
       <div>
         <el-form ref="form" :model="addTagForm" label-width="100px">
           <el-form-item label="标签名称：" prop="name" :rules="[
@@ -268,7 +264,7 @@
         this.intClsListCyKey++
         this.visible = false
       },
-      editBrandAttrClose() {
+      editBrandAttrClose () {
         this.addTagFlag = false
         this.$refs['form'].clearValidate();
       },
@@ -352,7 +348,6 @@
 
     .tableInfo {
       padding-top: 10px;
-      width: 100%;
     }
 
     .label-pagination {

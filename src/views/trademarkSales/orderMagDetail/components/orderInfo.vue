@@ -68,7 +68,7 @@
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">{{detailInfo.payOrder[0].payTime}} 买方已付</span>
               </div>
-              <span v-if="detailInfo.payOrder[0]&&detailInfo.payOrder[0].contractUrl != null"
+              <span v-if="detailInfo.payOrder[0].payState == 0 &&detailInfo.payOrder[0].contractUrl != null"
                 @click="uploadFile(detailInfo, 125, true, detailInfo.payOrder[0].id)" class="reload">重新上传</span>
             </div>
           </div>

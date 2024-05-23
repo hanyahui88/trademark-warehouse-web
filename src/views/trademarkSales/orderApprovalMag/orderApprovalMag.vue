@@ -1009,6 +1009,7 @@
     min-width: 145px;
     box-sizing: border-box;
     padding: 10px;
+    padding-left: 0;
 
     ul {
       max-width: 300px;

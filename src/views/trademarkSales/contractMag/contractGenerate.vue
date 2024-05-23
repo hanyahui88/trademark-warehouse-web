@@ -24,7 +24,7 @@
       <div class="brandTotal">
         <span class="total">
           交易总额：
-          <el-input v-model="totalPrice" class="totalIpt" :disabled="payType==1 && firstChargeChecked == 1 || payType==2 && firstChargeChecked == 1 && finalChargeChecked == 1" placeholder="请输入交易总额"></el-input> 
+          <el-input v-model="totalPrice" class="totalIpt" :disabled="payType==1 && firstChargeChecked == 1 || payType==2 && firstChargeChecked == 1 && finalChargeChecked == 1 || flow2State > 50" placeholder="请输入交易总额"></el-input> 
           <span class="unit"> 元</span></span>
         <el-checkbox v-model="notarizationType" :disabled="flow2State > 30" class="noNotarization">包公证</el-checkbox>
       </div>
@@ -32,7 +32,7 @@
     <div class="payTypeWra commonWrapper">
       <div class="commonTitle">
         <span>付款方式</span>
-        <div class="editOpts" v-if="!(payType==1 && firstChargeChecked == 1 || payType==2 && firstChargeChecked == 1 && finalChargeChecked == 1)">
+        <div class="editOpts" v-if="!(payType==1 && firstChargeChecked == 1 || payType==2 && firstChargeChecked == 1 && finalChargeChecked == 1 || flow2State > 50)">
           <span v-show="!payTypeEdited" class="editPay" @click="payTypeEdited = true">
             <img src="@/assets/images/tradeMarkSales/edit.png" alt="" /> 编辑
           </span>
@@ -40,7 +40,7 @@
         </div>
       </div>
       <div class="payType">
-        <el-radio-group v-model="payType" :disabled="payType==1 && firstChargeChecked == 1 || payType==2 && firstChargeChecked == 1" class="ptRadio" size="small" @change="handlePayChange">
+        <el-radio-group v-model="payType" :disabled="payType==1 && firstChargeChecked == 1 || payType==2 && firstChargeChecked == 1 || flow2State > 50" class="ptRadio" size="small" @change="handlePayChange">
           <el-radio-button :label="1">一次性全款</el-radio-button>
           <el-radio-button :label="2">分批首尾款</el-radio-button>
         </el-radio-group>

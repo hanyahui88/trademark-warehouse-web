@@ -6,9 +6,9 @@
     </el-button>
     <el-table class="tableInfo" :data="tableData" height="calc(100% - 30px)">
       <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
-      <el-table-column prop="name" label="名称" width="380"></el-table-column>
-      <el-table-column prop="createTime" label="创建时间" width="380"></el-table-column>
-      <el-table-column prop="status" width="380">
+      <el-table-column prop="name" label="名称"></el-table-column>
+      <el-table-column prop="createTime" label="创建时间"></el-table-column>
+      <el-table-column prop="status">
         <template slot="header">
           展示状态
           <el-tooltip class="item" effect="light" content="" placement="bottom">
@@ -33,7 +33,7 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column prop="address" label="操作" width="80">
+      <el-table-column prop="address" label="操作" width="120">
         <template slot-scope="scope">
           <el-button style="padding-right: 60px;" type="text" size="small" @click="edit(scope.row)">编辑</el-button>
         </template>
@@ -233,6 +233,9 @@
 
   .brandAttr {
     height: calc(100% - 20px);
+    display: inline-block;
+    width: 100%;
+
     .tableAdd {
       float: right;
 
@@ -275,5 +278,20 @@
 
   .el-select {
     width: 100%;
+  }
+
+  ::v-deep .el-table {
+    width: 100%;
+
+    .el-table__header-wrapper table,
+    .el-table__body-wrapper table {
+      width: 100% !important;
+    }
+
+    .el-table__body,
+    .el-table__footer,
+    .el-table__header {
+      table-layout: auto;
+    }
   }
 </style>

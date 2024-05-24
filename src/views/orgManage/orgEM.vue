@@ -434,6 +434,7 @@
               rePassword: this.addEmployeeForm.confirmPassword,
               email: this.addEmployeeForm.email,
               departmentId: this.addEmployeeForm.department,
+              userType:1,//用户类型 1-中圆用户；2-非中圆用户
             }
             if (this.addEmployeeForm.position.length > 0 && this.addEmployeeForm.position != 'none') {
               params['roleId'] = this.addEmployeeForm.position

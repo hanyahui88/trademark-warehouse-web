@@ -114,7 +114,8 @@
       font-size: 12px;
     }
   }
-  ::v-deep .el-table th.el-table__cell{
+
+  ::v-deep .el-table th.el-table__cell {
     background-color: #fff;
   }
 </style>

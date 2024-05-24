@@ -33,7 +33,7 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column prop="address" label="操作" width="80">
+      <el-table-column prop="address" label="操作" width="120">
         <template slot-scope="scope">
           <el-button style="padding-right: 60px;" type="text" size="small" @click="edit(scope.row)">编辑</el-button>
         </template>
@@ -233,6 +233,9 @@
 
   .brandAttr {
     height: calc(100% - 20px);
+    display: inline-block;
+    width: 100%;
+
     .tableAdd {
       float: right;
 
@@ -275,5 +278,20 @@
 
   .el-select {
     width: 100%;
+  }
+
+  ::v-deep .el-table {
+    width: 100%;
+
+    .el-table__header-wrapper table,
+    .el-table__body-wrapper table {
+      width: 100% !important;
+    }
+
+    .el-table__body,
+    .el-table__footer,
+    .el-table__header {
+      table-layout: auto;
+    }
   }
 </style>

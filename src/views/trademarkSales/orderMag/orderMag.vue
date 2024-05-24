@@ -111,7 +111,7 @@
                 <span v-if="scope.row.payType == 2">首尾款</span>
               </template>
             </el-table-column>
-            <el-table-column label="下单时间" width="180" :show-overflow-tooltip="true">
+            <el-table-column label="下单时间" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 {{ scope.row.createTime }}
               </template>

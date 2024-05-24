@@ -11,7 +11,8 @@
       <el-table-column prop="createTime" label="创建时间"></el-table-column>
       <el-table-column prop="address" label="操作" width="120">
         <template slot-scope="scope">
-          <span @click="addRepository(scope.row)" style="cursor: pointer;color: #ff7200;padding-right: 20px;vertical-align: middle;font-size: 12px;">编辑</span>
+          <span @click="addRepository(scope.row)"
+            style="cursor: pointer;color: #ff7200;padding-right: 20px;vertical-align: middle;font-size: 12px;">编辑</span>
           <img style="width: 16px;height: 16px;cursor: pointer;position: relative;top: 5px;"
             @click="deleteLabel(scope.row)" src="@/assets/images/common/icon-delete.png" alt="" />
         </template>
@@ -19,7 +20,8 @@
     </el-table>
     <!-- dialog -->
     <!-- 编辑仓库 -->
-    <el-dialog :title="editFlag ? '编辑仓库' : '添加仓库'" :visible.sync="editRepositoryFlag" width="30%" :before-close="editBrandAttrClose">
+    <el-dialog :title="editFlag ? '编辑仓库' : '添加仓库'" :visible.sync="editRepositoryFlag" width="30%"
+      :before-close="editBrandAttrClose">
       <div>
         <el-form ref="form" :model="editRepositoryForm" label-width="100px">
           <el-form-item label="仓库名称：" prop="name" :rules="[
@@ -175,7 +177,7 @@
         this.deleteRepositoryFlag = true
         this.delIds = item.idStr
       },
-      editBrandAttrClose () {
+      editBrandAttrClose() {
         this.editRepositoryFlag = false
         this.$refs['form'].clearValidate();
       },
@@ -216,6 +218,21 @@
 
     .el-input__icon {
       display: none;
+    }
+  }
+
+  ::v-deep .el-table {
+    width: 100%;
+
+    .el-table__header-wrapper table,
+    .el-table__body-wrapper table {
+      width: 100% !important;
+    }
+
+    .el-table__body,
+    .el-table__footer,
+    .el-table__header {
+      table-layout: auto;
     }
   }
 </style>

@@ -112,7 +112,7 @@
                 <span v-if="scope.row.payType == 2">首尾款</span>
               </template>
             </el-table-column>
-            <el-table-column label="下单时间" width="180" :show-overflow-tooltip="true">
+            <el-table-column label="下单时间" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 {{ scope.row.createTime }}
               </template>
@@ -284,6 +284,7 @@
 </template>
 
 <script>
+  import _validate from "@/utils/js/validate.js";
   import * as type from "@/store/mutation-types";
   import GPagination from '@/components/g-pagination';
   import base from '@/utils/js/base';
@@ -469,23 +470,15 @@
         })
       },
       watchThis(url) {
-        if (url.indexOf('.pdf') == -1) {
-          this.watchUrl = url
-          this.imgShow = true
+        let self = this;
+        if (!_validate.checkEmpty(url)) {
+          let urlNew =
+            url.indexOf("http://") > -1 ||
+            url.indexOf("https://") > -1 ?
+            url : self.imgBaseUrl + url;
+          window.open(urlNew, "_blank");
         } else {
-          let httpsUrl = url.replace('http://', 'https://')
-          fetch(httpsUrl)
-            .then(response => response.blob()) // 获取Blob对象
-            .then(blob => {
-              const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
-              const link = document.createElement('a'); // 创建a标签
-              link.href = objectUrl;
-              link.download = '付款凭证'; // 设置下载的文件名
-              document.body.appendChild(link); // 将a标签添加到DOM中
-              link.click(); // 触发点击事件，开始下载
-              document.body.removeChild(link); // 下载完成后移除a标签
-            })
-            .catch(error => console.error(error));
+          _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }
       },
       changeApprOp(flag) {

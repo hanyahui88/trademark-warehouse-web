@@ -45,13 +45,13 @@
     <el-dialog :title="editFlag ?'编辑商标属性': '添加商标属性'" :visible.sync="editBrandAttrFlag" width="30%"
       :before-close="editBrandAttrClose">
       <div>
-        <el-form ref="form" :model="editBrandAttrForm" label-width="100px">
+        <el-form label-position="left" ref="form" :model="editBrandAttrForm" label-width="100px">
           <el-form-item label="名称：" prop="name" :rules="[
             { required: true, message: '商标属性名称不能为空', trigger: 'blur' },
           ]">
             <el-input v-model="editBrandAttrForm.name" placeholder="请输入15字以内" maxlength="15" show-word-limit></el-input>
           </el-form-item>
-          <el-form-item v-if="!editFlag" label="展示状态：">
+          <el-form-item v-if="!editFlag" class="addMargin" label="展示状态：">
             <el-select v-model="editBrandAttrForm.status" placeholder="请选择">
               <el-option label="展示" value="1"></el-option>
               <el-option label="隐藏" value="0"></el-option>
@@ -293,5 +293,9 @@
     .el-table__header {
       table-layout: auto;
     }
+  }
+
+  ::v-deep .addMargin .el-form-item__label {
+    padding-left: 10px;
   }
 </style>

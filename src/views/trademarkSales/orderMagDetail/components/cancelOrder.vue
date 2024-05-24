@@ -7,7 +7,7 @@
         <span>取消订单后商标销售状态变为【在售】，订单状态变为【已取消】，已产生的付款请线下处理。</span>
       </div>
       <div class="content">
-        <el-form :model="ruleForm" :rules="rules" ref="ruleForm" label-width="80px" class="demo-ruleForm">
+        <el-form  label-position="left" :model="ruleForm" :rules="rules" ref="ruleForm" label-width="80px" class="demo-ruleForm">
           <el-form-item label="取消原因" prop="desc">
             <el-input type="textarea" placeholder="请输入200字以内" :autosize="{ minRows: 4, maxRows: 6 }"
               v-model="ruleForm.desc"></el-input>

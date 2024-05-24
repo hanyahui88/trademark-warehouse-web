@@ -13,14 +13,15 @@
       <div style="width: 100%;display: flex;overflow: auto;box-sizing: border-box;padding-bottom: 10px;">
         <div class="upload-box" v-for="(item, index) in uploaderArr" :key="index">
           <span v-if="imgKey">
-            <el-upload v-show="!applicantIdMap[item]" :ref="item" action=""
+            <el-upload :disabled="from == 'approvedFunds'" v-show="!applicantIdMap[item]" :ref="item" action=""
               :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照',item)" :auto-upload="false"
               :show-file-list="false" :limit="1">
               <div class="upload-item">
                 <div class="upload-item-no">
-                  <i class="el-icon-plus icon-size"></i>
-                  <span>上传文件</span>
-                  <span v-show="uploaderArr.length==1"
+                  <span v-if="from == 'approvedFunds'">暂无文件</span>
+                  <i v-if="from == 'list'" class="el-icon-plus icon-size"></i>
+                  <span v-if="from == 'list'">上传文件</span>
+                  <span v-if="from == 'list'" v-show="uploaderArr.length==1"
                     style="margin-top: 12px;font-size: 12px;color: #FF7200;">（必填）</span>
                 </div>
               </div>
@@ -31,7 +32,7 @@
               <img class="file-img" :src="pdf" alt="" v-else />
               <div class="upload-hove-loading">
                 <p @click="onPreview(item)">查看大图</p>
-                <p @click="againUpload(item)">重新上传</p>
+                <p v-if="from == 'list'" @click="againUpload(item)">重新上传</p>
               </div>
             </div>
           </span>
@@ -83,6 +84,7 @@
         uploaderIdMap: {},
         isUpload: false,
         loading: false,
+        from: '',
       };
     },
     computed: {
@@ -111,6 +113,7 @@
     },
     created() {},
     mounted() {
+      this.from = this.$route.query.from
       if (this.detailInfo) {
         this.detailInfo.orderFileList.forEach((element, index) => {
           if (element.contractType == 45) {
@@ -172,24 +175,12 @@
       onPreview(name) {
         let self = this;
         if (!_validate.checkEmpty(name)) {
-          let url = self.applicantIdMap[name]
-          if (url.indexOf('.pdf') == -1) {
-            window.open(url, "_blank");
-          } else {
-            let httpsUrl = url.replace('http://', 'https://')
-            fetch(httpsUrl)
-              .then(response => response.blob())
-              .then(blob => {
-                const objectUrl = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = objectUrl;
-                link.download = '商标公证书';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-              })
-              .catch(error => console.error(error));
-          }
+          let url =
+            self.applicantIdMap[name].indexOf("http://") > -1 ||
+            self.applicantIdMap[name].indexOf("https://") > -1 ?
+            self.applicantIdMap[name] :
+            self.imgBaseUrl + self.applicantIdMap[name];
+          window.open(url, "_blank");
         } else {
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }

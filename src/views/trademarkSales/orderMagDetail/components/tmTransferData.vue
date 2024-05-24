@@ -25,13 +25,15 @@
           style="display: flex;margin-bottom: 10px;">
           <div class="upload-box" v-for="(brandItem, index) in item.tmInfoList" :key="index">
             <span v-if="imgKey">
-              <el-upload v-show="!applicantIdMap[brandItem.regNo]" :ref="brandItem.regNo" action=""
+              <el-upload :disabled="from == 'approvedFunds'" v-show="!applicantIdMap[brandItem.regNo]"
+                :ref="brandItem.regNo" action=""
                 :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', brandItem.regNo)"
                 :auto-upload="false" :show-file-list="false" :limit="1">
                 <div class="upload-item">
                   <div class="upload-item-no">
-                    <i class="el-icon-plus icon-size"></i>
-                    <span>上传文件</span>
+                    <span v-if="from == 'approvedFunds'">暂无文件</span>
+                    <i v-if="from == 'list'" class="el-icon-plus icon-size"></i>
+                    <span v-if="from == 'list'">上传文件</span>
                   </div>
                 </div>
               </el-upload>
@@ -41,7 +43,7 @@
                 <img class="file-img" :src="pdf" alt="" v-else />
                 <div class="upload-hove-loading">
                   <p @click="onPreview(brandItem.regNo)">查看大图</p>
-                  <p @click="againUpload(brandItem.regNo)">重新上传</p>
+                  <p v-if="from == 'list'" @click="againUpload(brandItem.regNo)">重新上传</p>
                 </div>
               </div>
             </span>
@@ -91,6 +93,7 @@
         tmInfoList: [],
         uploaderIdMap: {},
         loading: false,
+        from: '',
       };
     },
     computed: {
@@ -118,6 +121,7 @@
     },
     created() {},
     mounted() {
+      this.from = this.$route.query.from
       this.getCategory();
       if (this.detailInfo) {
         this.detailInfo.orderFileList.forEach((element, index) => {
@@ -146,6 +150,9 @@
         })
       },
       async onUploadChange(file, fileList, name, item) {
+        if (this.from == 'approvedFunds') {
+          return
+        }
         let isPDF = "";
         if (file.raw.type == "image/jpeg" || file.raw.type == "application/pdf" || file.raw.type == "image/png") {
           isPDF = file.raw.type;
@@ -185,24 +192,12 @@
       onPreview(name) {
         let self = this;
         if (!_validate.checkEmpty(name)) {
-          let url = self.applicantIdMap[name]
-          if (url.indexOf('.pdf') == -1) {
-            window.open(url, "_blank");
-          } else {
-            let httpsUrl = url.replace('http://', 'https://')
-            fetch(httpsUrl)
-              .then(response => response.blob())
-              .then(blob => {
-                const objectUrl = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = objectUrl;
-                link.download = '商标转让申请受理通知书';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-              })
-              .catch(error => console.error(error));
-          }
+          let url =
+            self.applicantIdMap[name].indexOf("http://") > -1 ||
+            self.applicantIdMap[name].indexOf("https://") > -1 ?
+            self.applicantIdMap[name] :
+            self.imgBaseUrl + self.applicantIdMap[name];
+          window.open(url, "_blank");
         } else {
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }

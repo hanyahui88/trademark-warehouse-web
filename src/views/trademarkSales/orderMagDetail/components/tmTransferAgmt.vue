@@ -11,13 +11,14 @@
     <div class="content">
       <div style="width: 112px;">
         <div class="upload-box" v-if="imgKey">
-          <el-upload v-show="!applicantIdMap['25']" ref="25" action=""
+          <el-upload :disabled="from == 'approvedFunds'" v-show="!applicantIdMap['25']" ref="25" action=""
             :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照')" :auto-upload="false"
             :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
             <div class="upload-item">
               <div class="upload-item-no">
-                <i class="el-icon-plus icon-size"></i>
-                <span>上传文件</span>
+                <span v-if="from == 'approvedFunds'">暂无文件</span>
+                <i v-if="from == 'list'" class="el-icon-plus icon-size"></i>
+                <span v-if="from == 'list'">上传文件</span>
               </div>
             </div>
           </el-upload>
@@ -27,7 +28,7 @@
             <img class="file-img" :src="pdf" alt="" v-else />
             <div class="upload-hove-loading">
               <p @click="onPreview('25')">查看大图</p>
-              <p @click="againUpload('25')">重新上传</p>
+              <p v-if="from == 'list'" @click="againUpload('25')">重新上传</p>
             </div>
           </div>
           <span class="applicantfileFoot">商标转让协议</span>
@@ -68,6 +69,7 @@
         attachmentList: [],
         fileId: '',
         loading: false,
+        from: '',
       };
     },
     computed: {
@@ -88,6 +90,7 @@
     },
     created() {},
     mounted() {
+      this.from = this.$route.query.from
       this.detailInfo.orderFileList.forEach(element => {
         if (element.contractType == 25) {
           this.applicantIdMap['25'] = element.contractUrl
@@ -99,6 +102,9 @@
 
     methods: {
       async onUploadChange(file, fileList, name) {
+        if (this.from == 'approvedFunds') {
+          return
+        }
         let fileUrl = this.handleFileUrl(file, name);
         let res = await this.uploadFile(file, fileUrl);
         this.loading = false
@@ -125,24 +131,12 @@
       onPreview(name) {
         let self = this;
         if (!_validate.checkEmpty(name)) {
-          let url = self.applicantIdMap[name]
-          if (url.indexOf('.pdf') == -1) {
-            window.open(url, "_blank");
-          } else {
-            let httpsUrl = url.replace('http://', 'https://')
-            fetch(httpsUrl)
-              .then(response => response.blob())
-              .then(blob => {
-                const objectUrl = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = objectUrl;
-                link.download = '商标转让协议';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-              })
-              .catch(error => console.error(error));
-          }
+          let url =
+            self.applicantIdMap[name].indexOf("http://") > -1 ||
+            self.applicantIdMap[name].indexOf("https://") > -1 ?
+            self.applicantIdMap[name] :
+            self.imgBaseUrl + self.applicantIdMap[name];
+          window.open(url, "_blank");
         } else {
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }

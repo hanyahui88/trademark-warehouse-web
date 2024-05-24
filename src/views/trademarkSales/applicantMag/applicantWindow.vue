@@ -495,24 +495,12 @@
       onPreview(name) {
         let self = this;
         if (!_validate.checkEmpty(name)) {
-          let url = self.applicantIdMap[name]
-          if (url.indexOf('.pdf') == -1) {
-            window.open(url, "_blank");
-          } else {
-            let httpsUrl = url.replace('http://', 'https://')
-            fetch(httpsUrl)
-              .then(response => response.blob())
-              .then(blob => {
-                const objectUrl = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = objectUrl;
-                link.download = '证照信息';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-              })
-              .catch(error => console.error(error));
-          }
+          let url =
+            self.applicantIdMap[name].indexOf("http://") > -1 ||
+            self.applicantIdMap[name].indexOf("https://") > -1 ?
+            self.applicantIdMap[name] :
+            self.imgBaseUrl + self.applicantIdMap[name];
+          window.open(url, "_blank");
         } else {
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }

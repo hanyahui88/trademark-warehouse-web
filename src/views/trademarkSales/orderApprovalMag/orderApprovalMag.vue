@@ -262,7 +262,7 @@
           <div class="fail" :class="Approp=='2'?'active':''" @click="changeApprOp('2')">核款失败</div>
         </div>
         <el-form v-if="Approp=='2'" :model="ruleForm" :rules="rules" ref="ruleForm" label-width="80px"
-          class="demo-ruleForm">
+          class="demo-ruleForm" label-position="left">
           <el-form-item label="失败原因" prop="desc">
             <el-input type="textarea" placeholder="请输入原因，200字以内..." :autosize="{ minRows: 4, maxRows: 6 }"
               v-model="ruleForm.desc"></el-input>

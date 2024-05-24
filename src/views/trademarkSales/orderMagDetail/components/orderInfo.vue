@@ -23,14 +23,15 @@
               <div class="CLIMoney">
                 {{detailInfo.payOrder[0].total?'￥'+detailInfo.payOrder[0].total/100:'--'}}</div>
               <div class="uploadFile" @click="uploadFile(detailInfo, 110, false)"
-                v-if="detailInfo.payOrder[0].payState == 0 && detailInfo.payOrder[0].contractUrl == null">
+                v-if="from == 'list' && detailInfo.payOrder[0].payState == 0 && detailInfo.payOrder[0].contractUrl == null">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
               <div class="reloadFile" style="cursor: default;" v-if="detailInfo.payOrder[0].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">{{detailInfo.payOrder[0].payTime}} 买方已付</span>
               </div>
-              <span v-if="detailInfo.payOrder[0].contractUrl != null && detailInfo.payOrder[0].payState == 0 "
+              <span
+                v-if="from == 'list' && detailInfo.payOrder[0].contractUrl != null && detailInfo.payOrder[0].payState == 0 "
                 @click="uploadFile(detailInfo, 110, true, detailInfo.payOrder[0].id)" class="reload">重新上传</span>
             </div>
           </div>
@@ -41,7 +42,7 @@
               <div class="CLIMoney">
                 {{detailInfo.payOrder[1].total?'￥'+detailInfo.payOrder[1].total/100:'--'}}</div>
               <div @click="uploadFile(detailInfo, 115, false)" class="uploadFile"
-                v-if="detailInfo.payOrder[0].payState == 1 && detailInfo.payOrder[1].payState == 0 && detailInfo.payOrder[1].contractUrl == null">
+                v-if="from == 'list' && detailInfo.payOrder[0].payState == 1 && detailInfo.payOrder[1].payState == 0 && detailInfo.payOrder[1].contractUrl == null">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
               <div class="reloadFile" style="cursor: default;" v-if="detailInfo.payOrder[1].payState == 1">
@@ -49,7 +50,7 @@
                 <span class="payTime">{{detailInfo.payOrder[1].payTime}} 买方已付</span>
               </div>
               <span
-                v-if="detailInfo.payOrder[0].payState == 1 && detailInfo.payOrder[1].contractUrl != null && detailInfo.payOrder[1].payState == 0"
+                v-if="from == 'list' && detailInfo.payOrder[0].payState == 1 && detailInfo.payOrder[1].contractUrl != null && detailInfo.payOrder[1].payState == 0"
                 @click="uploadFile(detailInfo, 115, true, detailInfo.payOrder[1].id)" class="reload">重新上传</span>
             </div>
           </div>
@@ -61,14 +62,15 @@
               <div class="CLIMoney">{{ detailInfo.payOrder[0].total ? '￥' + detailInfo.payOrder[0].total / 100 : '--' }}
               </div>
               <div @click="uploadFile(detailInfo, 125, false)" class="uploadFile"
-                v-if="detailInfo.payOrder[0].payState == 0 && detailInfo.payOrder[0].contractUrl == null">
+                v-if="from == 'list' && detailInfo.payOrder[0].payState == 0 && detailInfo.payOrder[0].contractUrl == null">
                 <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
               </div>
               <div class="reloadFile" v-if="detailInfo.payOrder[0].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
                 <span class="payTime">{{detailInfo.payOrder[0].payTime}} 买方已付</span>
               </div>
-              <span v-if="detailInfo.payOrder[0].payState == 0 &&detailInfo.payOrder[0].contractUrl != null"
+              <span
+                v-if="from == 'list' && detailInfo.payOrder[0].payState == 0 &&detailInfo.payOrder[0].contractUrl != null"
                 @click="uploadFile(detailInfo, 125, true, detailInfo.payOrder[0].id)" class="reload">重新上传</span>
             </div>
           </div>
@@ -119,7 +121,8 @@
       return {
         uploadOrderfileShow: false,
         dialogTitle: '',
-        key:1,
+        key: 1,
+        from: '',
       };
     },
     computed: {
@@ -184,6 +187,7 @@
     },
     created() {},
     mounted() {
+      this.from = this.$route.query.from
       let fileMap = {
         110: 1,
         115: 2,

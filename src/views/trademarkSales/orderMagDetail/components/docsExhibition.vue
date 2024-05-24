@@ -5,13 +5,14 @@
       <div style="width: 100%;display: flex;overflow: auto;box-sizing: border-box;">
         <div class="upload-box" v-for="(item, index) in orderFileList" :key="index">
           <span v-if="imgKey">
-            <el-upload v-show="!applicantIdMap[item.id]" :ref="item.id" action=""
+            <el-upload :disabled="from == 'approvedFunds'" v-show="!applicantIdMap[item.id]" :ref="item.id" action=""
               :on-change="(file, fileList) => onUploadChange(file, fileList, '营业执照', item)" :auto-upload="false"
               :show-file-list="false" :limit="1">
               <div class="upload-item">
                 <div class="upload-item-no">
-                  <i class="el-icon-plus icon-size"></i>
-                  <span>上传文件</span>
+                  <span v-if="from == 'approvedFunds'">暂无文件</span>
+                  <i v-if="from == 'list'" class="el-icon-plus icon-size"></i>
+                  <span v-if="from == 'list'">上传文件</span>
                 </div>
               </div>
             </el-upload>
@@ -21,7 +22,7 @@
               <img class="file-img" :src="pdf" alt="" v-else />
               <div class="upload-hove-loading">
                 <p @click="onPreview(item.id,item.contractType)">查看大图</p>
-                <p @click="againUpload(item.id)">重新上传</p>
+                <p v-if="from == 'list'" @click="againUpload(item.id)">重新上传</p>
               </div>
             </div>
           </span>
@@ -76,6 +77,7 @@
     components: {},
     data() {
       return {
+        from: null,
         imgKey: 1,
         pdf: pdf,
         applicantIdMap: {},
@@ -112,6 +114,7 @@
     },
     created() {},
     mounted() {
+      this.from = this.$route.query.from
       this.detailInfo.orderFileList.forEach(element => {
         if ([110, 115, 125, 25, 45].indexOf(element.contractType) > -1) {
           this.orderFileList.push(element)
@@ -159,27 +162,15 @@
         return res;
       },
       // 预览
-      onPreview(name, contractType) {
+      onPreview(name) {
         let self = this;
         if (!_validate.checkEmpty(name)) {
-          let url = self.applicantIdMap[name]
-          if (url.indexOf('.pdf') == -1) {
-            window.open(url, "_blank");
-          } else {
-            let httpsUrl = url.replace('http://', 'https://')
-            fetch(httpsUrl)
-              .then(response => response.blob())
-              .then(blob => {
-                const objectUrl = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = objectUrl;
-                link.download = this.uploadTypeMap[contractType];
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-              })
-              .catch(error => console.error(error));
-          }
+          let url =
+            self.applicantIdMap[name].indexOf("http://") > -1 ||
+            self.applicantIdMap[name].indexOf("https://") > -1 ?
+            self.applicantIdMap[name] :
+            self.imgBaseUrl + self.applicantIdMap[name];
+          window.open(url, "_blank");
         } else {
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }

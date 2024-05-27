@@ -68,7 +68,8 @@
                       {{ calculateTmInfo(item) }}
                     </li>
                   </ul>
-                  <el-popover v-if="scope.row.showNameList && scope.row.showNameList.length > 2" width="100" trigger="hover" class="trade-mark-cont">
+                  <el-popover placement="right-start" v-if="scope.row.showNameList && scope.row.showNameList.length > 2"
+                    width="100" trigger="hover" class="trade-mark-cont">
                     <div class="show-more-tm-info">
                       <ul>
                         <li v-for="(item, index) in scope.row.showNameList" :key="index" :title="calculateTmInfo(item)">
@@ -137,7 +138,7 @@
                     </span>
                     <span
                       v-if="(scope.row.items[0]['verificationState'] == 1 || scope.row.items[0]['verificationState'] == 0)&& scope.row.items[0]['payState'] == 0 && scope.row.items[0]['contractUrl'] == null && rolePermissionList.some(obj => obj.code == 'brand_sell_order_upload_payment')"
-                      class="uploadFile" @click="uploadFile(scope.row, 125, false)">
+                      class="uploadFile" @click="uploadFile(scope.row, 125, false)" style="margin-left: 0;">
                       <img src="@/assets/images/tradeMarkSales/icon-sc1.png" alt="" />付款凭证
                     </span>
                     <span
@@ -602,12 +603,18 @@
           width: 90px;
           border: none !important;
 
+          .el-input {
+            line-height: 30px;
+          }
+
           .el-input__inner {
             border: none !important;
-            height: 26px;
-            line-height: 28px;
+            height: 30px;
+            line-height: 30px;
             font-size: 12px !important;
             padding-left: 10px;
+            position: relative;
+            top: -1px;
           }
 
           .el-select__caret {
@@ -757,6 +764,8 @@
         .show-all-record {
           cursor: pointer;
           text-decoration: none;
+          display: inline-block;
+          padding-right: 10px;
         }
       }
 

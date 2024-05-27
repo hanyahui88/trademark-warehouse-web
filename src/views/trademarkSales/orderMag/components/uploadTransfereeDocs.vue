@@ -15,7 +15,10 @@
           @mouseleave="handleMouseleave(item)">
           <div class="fileL">
             <img src="@/assets/images/tradeMarkSales/icon-success.png" alt="" />
-            <span>{{ item.name }}</span>
+            <span style=" max-width: 290px;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;">{{ splitByLastDot(item.name)[0]}}</span>{{ '.'+ splitByLastDot(item.name)[1] }}
           </div>
           <div v-show="item.isHover" class="fileR">
             <span class="ck" @click="handleView(item)">查看</span>
@@ -144,6 +147,15 @@
           }
         })
       },
+      splitByLastDot(str) {
+        var lastDotIndex = str.lastIndexOf('.');
+        if (lastDotIndex !== -1) {
+          var part1 = str.substring(0, lastDotIndex);
+          var part2 = str.substring(lastDotIndex + 1);
+          return [part1, part2];
+        }
+        return [str, ''];
+      }
     },
   }
 </script>

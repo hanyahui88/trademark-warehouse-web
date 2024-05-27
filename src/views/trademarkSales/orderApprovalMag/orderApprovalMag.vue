@@ -59,7 +59,7 @@
         <div class="table-wrapper">
           <el-table tooltip-effect="light" :data="tableData" style="width: 100%;color: #222;" height="100%"
             empty-text="暂无信息">
-            <el-table-column label="交易商标" :show-overflow-tooltip="true">
+            <el-table-column label="交易商标">
               <template slot-scope="scope">
                 <div class="scope.row.showNameList">
                   <ul class="tm-info-cont"
@@ -68,7 +68,8 @@
                       {{ calculateTmInfo(item) }}
                     </li>
                   </ul>
-                  <el-popover v-if="scope.row.showNameList && scope.row.showNameList.length > 2" width="100" trigger="hover" class="trade-mark-cont">
+                  <el-popover placement="right-start" v-if="scope.row.showNameList && scope.row.showNameList.length > 2"
+                    width="100" trigger="hover" class="trade-mark-cont">
                     <div class="show-more-tm-info">
                       <ul>
                         <li v-for="(item, index) in scope.row.showNameList" :key="index" :title="calculateTmInfo(item)">
@@ -480,7 +481,7 @@
             url.indexOf("http://") > -1 ||
             url.indexOf("https://") > -1 ?
             url : self.imgBaseUrl + url;
-          window.open(urlNew, "_blank");
+          window.open(urlNew, "_blank","width=1280,height=800");
         } else {
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }
@@ -675,12 +676,18 @@
           width: 90px;
           border: none !important;
 
+          .el-input {
+            line-height: 30px;
+          }
+
           .el-input__inner {
             border: none !important;
-            height: 26px;
-            line-height: 28px;
+            height: 30px;
+            line-height: 30px;
             font-size: 12px !important;
             padding-left: 10px;
+            position: relative;
+            top: -1px;
           }
 
           .el-select__caret {
@@ -829,6 +836,8 @@
         .show-all-record {
           cursor: pointer;
           text-decoration: none;
+          display: inline-block;
+          padding-right: 10px;
         }
       }
 

@@ -604,6 +604,9 @@
               <div v-else-if="column.prop == 'regNo'" class="ellipsis" style="cursor: pointer;text-decoration: underline;" @click="goodsDetail(scope.row)">
                 {{ scope.row[column.prop] || '--' }}
               </div>
+              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'sellPrice'">
+                {{ scope.row[column.prop] ? scope.row[column.prop] / 100 : '--' }}
+              </div>
               <div v-else class="ellipsis" :title="scope.row[column.prop]">{{ scope.row[column.prop] || '--' }}</div>
             </template>
           </el-table-column>
@@ -2762,7 +2765,7 @@ let CHECKED_CON_MAP = new Map();
         this.multipleSelection1.forEach(item=>{
           checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: item.brandDrawImage ? (item.brandDrawImage.indexOf('http') > -1 ? item.brandDrawImage : this.toBaseUrl + item.brandDrawImage) : '',
            qdsHbLogoImgUrl: item.logoOriginalUrl.indexOf('http') > -1 ? item.logoOriginalUrl : this.imgPrefix + item.logoOriginalUrl,
-          tmName: item.tmName, price: item.sellPrice * 100, intCls: item.intCls, regNo: item.regNo})
+          tmName: item.tmName, price: item.sellPrice, intCls: item.intCls, regNo: item.regNo})
         })
         addRedisData({type: 'girdShareData', content: JSON.stringify(checkedBrandArr)}).then(res=>{
           if(res.code=='00000'){

@@ -288,7 +288,7 @@
             </el-table-column>
             <el-table-column prop="offerPrice" label="报价(元)" min-width="10%">
               <template slot-scope="scope">
-                <span>{{ scope.row.offerPrice ? '￥' +scope.row.offerPrice : '--' }}</span>
+                <span>{{ scope.row.offerPrice ? '￥' +scope.row.offerPrice / 100 : '--' }}</span>
               </template>
             </el-table-column>
             <el-table-column prop="buyIdeaName" label="购买意向" min-width="8%">
@@ -401,7 +401,7 @@
                     </div>
                   </div>
                   <div class="btmLine">
-                    <div class="c666">{{ brandInfo.sellPrice ? '￥ '+ brandInfo.sellPrice : '--'}}</div>
+                    <div class="c666">{{ brandInfo.sellPrice ? '￥ '+ brandInfo.sellPrice / 100 : '--'}}</div>
                     <div class="c999 csTime" :title="brandInfo.consultTime">{{ brandInfo.consultTime }}</div>
                   </div>
                 </div>
@@ -494,7 +494,7 @@
               </el-table-column>
               <el-table-column prop="offerPrice" label="报价(元)" min-width="10%">
                 <template slot-scope="scope">
-                  <span>{{ scope.row.offerPrice ? '￥' +scope.row.offerPrice : '--' }}</span>
+                  <span>{{ scope.row.offerPrice ? '￥' +scope.row.offerPrice / 100 : '--' }}</span>
                 </template>
               </el-table-column>
               <el-table-column prop="buyIdeaName" label="购买意向" min-width="10%">
@@ -626,12 +626,12 @@
               </el-table-column>
               <el-table-column prop="offerPrice" label="报价(元)" min-width="10%">
                 <template slot-scope="scope">
-                  <span>{{ scope.row.offerPrice ? '￥' +scope.row.offerPrice : '--' }}</span>
+                  <span>{{ scope.row.offerPrice ? '￥' +scope.row.offerPrice / 100 : '--' }}</span>
                 </template>
               </el-table-column>
               <el-table-column prop="sellPrice" label="定价(元)" min-width="10%">
                 <template slot-scope="scope">
-                  <span>{{ scope.row.sellPrice ? '￥' +scope.row.sellPrice : '--' }}</span>
+                  <span>{{ scope.row.sellPrice ? '￥' +scope.row.sellPrice / 100 : '--' }}</span>
                 </template>
               </el-table-column>
               <el-table-column prop="buyIdeaName" label="购买意向" min-width="8%">
@@ -1500,7 +1500,7 @@ export default {
       }
       let arr = [];
       selection.forEach(item=>{
-        arr.push({batchNo: item.batchNo, regNo: item.regNo, tmName: item.tmName, intCls: item.intCls, intClsName: item.intClsName, consultCompany: item.consultCompany, sellPrice: item.sellPrice * 100, offerPrice: item.offerPrice * 100})
+        arr.push({batchNo: item.batchNo, regNo: item.regNo, tmName: item.tmName, intCls: item.intCls, intClsName: item.intClsName, consultCompany: item.consultCompany, sellPrice: item.sellPrice, offerPrice: item.offerPrice })
       })
       this.consultCompany = selection[0].consultCompany;
       this.genCrtList = arr;

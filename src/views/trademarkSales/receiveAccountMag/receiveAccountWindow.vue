@@ -132,7 +132,7 @@
               <span class="inputText">%</span>
             </el-form-item>
             <el-form-item label="适用部门：" :key="3" prop="appDep">
-              <el-select v-model="enterpriseForm.appDep" filterable remote reserve-keyword multiple
+              <el-select v-model="enterpriseForm.appDep" filterable remote reserve-keyword multiple collapse-tags
                 placeholder="请选择可使用该账号的部门" :remote-method="depRemoteMethod" @change="handleSelect"
                 :loading="labelLoading" maxlength="30">
                 <el-option v-for="(item, index) in depOptions" :key="index" :label="item.label" :value="item.value">
@@ -473,7 +473,8 @@
         padding: 0 5px;
 
         .el-tag {
-          margin: 0;
+          margin: 0 5px 0 0;
+          height: 23px;
         }
       }
 
@@ -562,6 +563,9 @@
         border-radius: 2px;
         border: 1px solid #CCCCCC;
         padding: 8px 20px;
+      }
+      ::v-deep .el-button--default:hover {
+        border-color: #ffdcc0;
       }
 
       ::v-deep .el-button--primary {

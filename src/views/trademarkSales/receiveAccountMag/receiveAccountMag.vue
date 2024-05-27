@@ -1,6 +1,7 @@
 <template>
   <div v-loading="homeLoading" id="receiveAccountMag">
-    <div style="display: inline-block;box-sizing: border-box;padding: 10px 50px;background-color: #fff;width: 100%;">
+    <div
+      style="display: inline-block;box-sizing: border-box;padding: 10px 50px;background-color: #fff;width: 100%;box-shadow: rgba(12, 27, 50, 0.1) 0px 2px 8px -4px;">
       <div class="top-section">
         <div class="input-wrapper">
           <el-input @change="getReceivingAccountPage" class="name" size="small" placeholder="公司名称/地址/联系人等信息查询"
@@ -33,8 +34,9 @@
       <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;">
         <div class="table-wrapper">
           <div class="right-btn">
-            <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_add')"
-              @click="edit(false)"><i class="el-icon-plus"></i> 新增</el-button>
+            <el-button type="primary"
+              v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_add')" @click="edit(false)">
+              <i class="el-icon-plus"></i> 新增</el-button>
           </div>
           <el-table tooltip-effect="light" :data="tableData" style="width: 100%;color: #222;" height="calc(100% - 32px)"
             empty-text="暂无信息">
@@ -57,11 +59,13 @@
               <template slot-scope="scope">
                 <el-tooltip class="item" effect="light" :content="''+scope.row.balance / 100" placement="top-start">
                   <span
-                    style="display: inline-block;width: 100px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">
+                    style="display: inline-block;max-width: 100px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;cursor: pointer;">
                     {{ scope.row.balance? '￥' + scope.row.balance/100:'--' }}
                   </span>
                 </el-tooltip>
-                <span class="balance" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_update_balance')" @click="modifyBalance(scope.row)"></span>
+                <span class="balance"
+                  v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_update_balance')"
+                  @click="modifyBalance(scope.row)"></span>
               </template>
             </el-table-column>
             <el-table-column label="地址">
@@ -114,13 +118,15 @@
               <template slot-scope="scope">
                 <el-tooltip class="item" effect="light" :content="''+scope.row.applicableDepartmentNames"
                   placement="top-start">
-                  <span class="towRow">
+                  <span class="towRow" style="cursor: pointer;">
                     {{ scope.row.applicableDepartmentNames }}
                   </span>
                 </el-tooltip>
               </template>
             </el-table-column>
-            <el-table-column label="启用" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_enable')" width="60px" :show-overflow-tooltip="true">
+            <el-table-column label="启用"
+              v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_enable')" width="60px"
+              :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div v-if="scope.row.status==0" @click="changeAble(scope.row,1)" class="disable"></div>
                 <div v-if="scope.row.status==1" @click="changeAble(scope.row,0)" class="enable"></div>
@@ -128,8 +134,10 @@
             </el-table-column>
             <el-table-column label="操作" width="100px">
               <template slot-scope="scope">
-                <div class="edit" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_update')" @click="edit(scope.row)">编辑</div>
-                <div class="copy" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_copy')" @click="copy(scope.row)">复制</div>
+                <div class="edit" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_update')"
+                  @click="edit(scope.row)">编辑</div>
+                <div class="copy" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_receive_account_copy')"
+                  @click="copy(scope.row)">复制</div>
               </template>
             </el-table-column>
           </el-table>
@@ -455,7 +463,7 @@
       height: calc(100vh - 120px);
       box-sizing: border-box;
       padding: 13px;
-      background-color: #fff;
+      background-color: #f5f5f5;
 
       .right-btn {
         text-align: right;
@@ -510,6 +518,7 @@
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
+          padding-left: 0;
         }
 
         .applicantBox {
@@ -566,11 +575,11 @@
       display: inline-block;
       width: 14px;
       height: 14px;
+      margin-left: 10px;
       background: url(@/assets/images/tradeMarkSales/edit.png);
       background-size: 100% 100%;
       cursor: pointer;
       position: absolute;
-      right: 20px;
       top: 24px;
     }
 
@@ -587,6 +596,7 @@
     .address {
       color: #222;
       font-size: 12px;
+      cursor: pointer;
     }
 
     .disable,
@@ -649,6 +659,10 @@
   }
 
   ::v-deep .modifyBalance {
+    .el-dialog {
+      margin-top: 30vh !important;
+    }
+
     .modifyBalanceForm {
       box-sizing: border-box;
       padding: 34px 24px;
@@ -730,7 +744,7 @@
 
   .confirmDialog {
     ::v-deep .el-dialog {
-      margin-top: 15vh !important;
+      margin-top: 35vh !important;
     }
 
     .el-dialog__header {
@@ -747,7 +761,8 @@
       opacity: 0.8;
     }
   }
-  ::v-deep .el-dialog__title{
+
+  ::v-deep .el-dialog__title {
     font-size: 16px;
     font-family: MicrosoftYaHei;
   }

@@ -129,7 +129,9 @@
         border: 1px solid #CCCCCC;
         padding: 8px 20px;
       }
-
+      ::v-deep .el-button--default:hover {
+        border-color: #ffdcc0;
+      }
       ::v-deep .el-button--primary {
         width: 72px;
         height: 32px;

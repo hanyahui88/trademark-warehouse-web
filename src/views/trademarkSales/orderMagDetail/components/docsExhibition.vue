@@ -170,7 +170,7 @@
             self.applicantIdMap[name].indexOf("https://") > -1 ?
             self.applicantIdMap[name] :
             self.imgBaseUrl + self.applicantIdMap[name];
-          window.open(url, "_blank");
+          window.open(url, "_blank", "width=1280,height=800");
         } else {
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }

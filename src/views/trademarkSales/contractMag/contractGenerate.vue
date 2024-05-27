@@ -953,8 +953,7 @@
               margin-right: 20px;
               padding: 10px 0;
               .clsReg{
-                font-weight: 700;
-                font-size: 14px;
+                font-size: 13px;
                 color: #000;
               }
               p{
@@ -1000,6 +999,10 @@
               font-family: MicrosoftYaHei, MicrosoftYaHei;
             }
           }
+          ::v-deep .el-input.is-disabled .el-input__inner{
+            border: 1px solid #eee !important;
+            background: #fafafa !important;
+          }
           .unit{
             font-family: MicrosoftYaHei, MicrosoftYaHei;
             font-weight: bold;
@@ -1036,6 +1039,7 @@
           border-radius: 2px;
           font-size: 14px;
           color: #FFFFFF;
+          font-weight: normal;
         }
       }
       .payType{
@@ -1049,7 +1053,7 @@
       }
 
       .pay-info-bottom{
-        font-size: 12px;
+        font-size: 13px;
         color: #222222;
         position: relative;
         .pay-item{
@@ -1098,6 +1102,11 @@
           background-position: center;
         }
       }
+      ::v-deep .el-input.is-disabled .el-input__inner{
+        border: 1px solid #eee !important;
+        background: #fafafa !important;
+        color: #999999 !important;
+      }
       .receiveInfo{
         font-family: MicrosoftYaHei;
         font-size: 13px;
@@ -1135,6 +1144,15 @@
         font-size: 12px;
         margin-bottom: 20px;
         position: relative;
+        ::v-deep .el-input.is-disabled .el-input__inner{
+          border: 1px solid #eee !important;
+          background: #fafafa !important;
+          color: #999999 !important;
+        }
+        &::v-deep .el-radio-button__orig-radio:checked + .el-radio-button__inner{
+          background: #FFF0E5 !important;
+          color: #ff7200 !important;
+        }
         // display: flex;
         .label,::v-deep .el-form-item__label{
           width: 80px;
@@ -1276,6 +1294,7 @@
       .optBtn {
         background: #FF7200;
         color: #fff;
+        font-family: MicrosoftYaHei !important;
       }
       .optBtn:hover {
         background: #FF7200;
@@ -1286,6 +1305,7 @@
         border: 1px solid #CCCCCC;
         background: #fff;
         color: #333;
+        font-family: MicrosoftYaHei !important;
       }
       .goBack:hover {
         background: #FFF7F1;

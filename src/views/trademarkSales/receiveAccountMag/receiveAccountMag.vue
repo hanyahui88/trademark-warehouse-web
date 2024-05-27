@@ -166,7 +166,7 @@
       </el-form>
       <span class="dialog-footer">
         <el-button @click="modifyBalanceShow = false">取 消</el-button>
-        <el-button type="primary" @click="updateAccountBalance">确 定</el-button>
+        <el-button type="primary" @click="updateAccountBalance(balance.invoiceLimit)">确 定</el-button>
       </span>
     </el-dialog>
     <!-- 禁用收款账号 -->
@@ -337,7 +337,11 @@
         this.balance.num = row.balance / 100
         this.modifyBalanceShow = true
       },
-      async updateAccountBalance() {
+      async updateAccountBalance(invoiceLimit) {
+        if (invoiceLimit * 10000 < this.balance.num) {
+          this.$message.warning('余额不得大于账号总额');
+          return
+        }
         await updateAccountBalance({
           idStr: this.balance.id,
           balance: this.balance.num * 100

@@ -114,7 +114,7 @@
       <div style="padding-bottom: 84px;">
         <div class="section" style="position: relative;">
           <div class="section-title">开票设置</div>
-          <div class="invoiceLimitTip" v-if="balance>0">
+          <div class="invoiceLimitTip" v-if="balance>=0">
             <img src="@/assets/images/common/warning02.png" alt="" />
             <span>开票额度不能低于当前已用额度： </span>
             <span>{{ (balance/100).toFixed(2) }} 元</span>
@@ -126,7 +126,7 @@
                 @input="cleanNumberWithTwoDecimals(enterpriseForm.invoiceLimit,'invoiceLimit')" maxlength="50">
               </el-input><span class="inputText">元</span>
             </el-form-item>
-            <el-form-item label="税费：" :key="2" prop="taxRate">
+            <el-form-item label="税率：" :key="2" prop="taxRate">
               <el-input v-model="enterpriseForm.taxRate" placeholder="大于0，最多支持两位小数"
                 @input="cleanNumberWithTwoDecimals(enterpriseForm.taxRate,'taxRate')"></el-input>
               <span class="inputText">%</span>
@@ -263,7 +263,7 @@
         this.enterpriseForm.invoiceLimit = this.checkRow.invoiceLimit / 100
         this.enterpriseForm['appDep'] = []
         this.accountType = String(this.checkRow.type)
-        this.balance = this.checkRow.balance
+        this.balance = this.checkRow.invoiceLimit - this.checkRow.balance
       }
     },
     methods: {

@@ -57,7 +57,7 @@
     <div class="bottom-section">
       <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;">
         <div class="table-wrapper">
-          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="100%" empty-text="暂无信息">
+          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;color: #222;" height="100%" empty-text="暂无信息">
             <el-table-column label="交易商标" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="scope.row.showNameList">
@@ -813,7 +813,7 @@
 
           li {
             @include no-wrap;
-            color: #666;
+            color: #222;
             line-height: 30px;
           }
         }

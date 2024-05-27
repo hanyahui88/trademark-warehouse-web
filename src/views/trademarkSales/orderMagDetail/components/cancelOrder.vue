@@ -122,7 +122,7 @@
     }
 
     .content {
-      margin-top: 40px;
+      margin-top: 45px;
       padding: 0 10px;
 
       .el-form-item {
@@ -133,7 +133,9 @@
       ::v-deep .el-textarea__inner {
         font-size: 12px;
       }
-
+      ::v-deep .el-form-item__label{
+        line-height: 30px;
+      }
     }
 
     ::v-deep .el-button {

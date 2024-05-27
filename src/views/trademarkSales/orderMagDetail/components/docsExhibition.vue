@@ -265,6 +265,7 @@
         flex-direction: column;
         align-items: center;
         margin-right: 20px;
+        cursor: pointer;
 
         .fileTitle {
           font-size: 13px;

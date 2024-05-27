@@ -57,7 +57,8 @@
     <div class="bottom-section">
       <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;">
         <div class="table-wrapper">
-          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;color: #222;" height="100%" empty-text="暂无信息">
+          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;color: #222;" height="100%"
+            empty-text="暂无信息">
             <el-table-column label="交易商标" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="scope.row.showNameList">
@@ -112,12 +113,12 @@
                 <span v-if="scope.row.payType == 2">首尾款</span>
               </template>
             </el-table-column>
-            <el-table-column label="下单时间" :show-overflow-tooltip="true">
+            <el-table-column label="下单时间" width="180" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 {{ scope.row.createTime }}
               </template>
             </el-table-column>
-            <el-table-column label="付款状态" width="250">
+            <el-table-column label="付款状态" width="260">
               <template slot-scope="scope">
                 <span class="towRow paymentStatus">
                   <!-- 全款 -->
@@ -226,7 +227,11 @@
               <template slot-scope="scope">
                 <span class="towRow">
                   <p>{{ scope.row.flow2StateName }}</p>
-                  <p style="color: #999;">{{ scope.row.orderNo }}</p>
+                  <el-tooltip class="item" effect="light" :content="scope.row.orderNo" placement="top-start">
+                    <span class="verificationFail">
+                      <p style="color: #999;">{{ scope.row.orderNo }}</p>
+                    </span>
+                  </el-tooltip>
                 </span>
               </template>
             </el-table-column>
@@ -1001,8 +1006,6 @@
     cursor: pointer;
     min-width: 145px;
     box-sizing: border-box;
-    padding: 10px;
-    padding-left: 0;
 
     ul {
       max-width: 300px;
@@ -1010,7 +1013,7 @@
       overflow-y: scroll;
       color: #666666;
       line-height: 20px;
-      padding: 10px 20px;
+      padding: 10px;
 
       &::-webkit-scrollbar {
         width: 4px;
@@ -1029,7 +1032,8 @@
       li {
         @include no-wrap;
         color: #666;
-        line-height: 30px;
+        line-height: 23px;
+        font-size: 12px;
       }
     }
   }

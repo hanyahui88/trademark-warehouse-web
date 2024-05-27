@@ -39,7 +39,7 @@
     <div class="bottom-section">
       <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;">
         <div class="table-wrapper" ref="tableContent">
-          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="100%" empty-text="暂无信息">
+          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;color: #222;" height="100%" empty-text="暂无信息">
             <el-table-column label="生成时间" prop="createTime" min-width="15%" :show-overflow-tooltip="true"></el-table-column>
             <el-table-column label="合同编号" prop="contractNo" min-width="15%" :show-overflow-tooltip="true"></el-table-column>
             <el-table-column label="交易商标" min-width="14%">
@@ -667,7 +667,7 @@ export default {
       text-overflow: ellipsis;
       overflow: hidden;
       white-space: nowrap;
-      color: #666;
+      color: #222222;
       // line-height: 30px;
     }
   }

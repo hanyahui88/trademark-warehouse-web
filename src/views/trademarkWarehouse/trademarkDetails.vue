@@ -670,7 +670,7 @@
       fen2yuanFixed(val) {
         if (val) {
           if (val == "" || typeof Number(val) !== "number") return val;
-          return '￥' + val;
+          return '￥' + val/100;
         } else {
           return 0;
         }

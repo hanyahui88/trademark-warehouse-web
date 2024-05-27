@@ -68,8 +68,7 @@
                       {{ calculateTmInfo(item) }}
                     </li>
                   </ul>
-                  <el-popover v-if="scope.row.showNameList && scope.row.showNameList.length > 2" placement="top-start"
-                    width="100" trigger="hover" class="trade-mark-cont">
+                  <el-popover v-if="scope.row.showNameList && scope.row.showNameList.length > 2" width="100" trigger="hover" class="trade-mark-cont">
                     <div class="show-more-tm-info">
                       <ul>
                         <li v-for="(item, index) in scope.row.showNameList" :key="index" :title="calculateTmInfo(item)">

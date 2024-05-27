@@ -435,6 +435,11 @@
           width: 90px;
           border: none !important;
 
+          .el-input {
+            height: unset;
+          }
+
+
           .el-input__inner {
             border: none !important;
             height: 26px;

@@ -72,7 +72,7 @@
         <!-- 买卖方信息 -->
         <buyer-seller-info class="contentItem" :detailInfo="detailInfo"></buyer-seller-info>
         <!-- 相关文件展示 -->
-        <docs-exhibition v-if="detailInfo.orderFileList.length>0" class="contentItem" @getOrderDetail="getOrderDetail"
+        <docs-exhibition v-if="orderFileList.length>0" class="contentItem" @getOrderDetail="getOrderDetail"
           :detailInfo="detailInfo" :stepsNo="stepsNo">
         </docs-exhibition>
         <!-- 商标转让信息 -->
@@ -130,6 +130,7 @@
         detailInfo: {},
         stepsNo: 2,
         from: null,
+        orderFileList: [],
         stateMap: {
           10: 1,
           20: 2,
@@ -184,6 +185,11 @@
           if (res.success) {
             this.detailInfo = res.data
             this.stepsNo = this.stateMap[res.data.order.flow2State]
+            this.detailInfo.orderFileList.forEach(element => {
+              if ([110, 115, 125, 25, 45].indexOf(element.contractType) > -1) {
+                this.orderFileList.push(element)
+              }
+            });
           }
         })
       },

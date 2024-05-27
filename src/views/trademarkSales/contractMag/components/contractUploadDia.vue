@@ -18,7 +18,7 @@
             @mouseleave="handleMouseleave(item)">
             <div class="fileL">
               <img src="@/assets/images/tradeMarkSales/icon-success.png" alt="" />
-              <span>{{ item.name }}</span>
+              <span :title="item.name">{{ handleName(item.name) }}</span>
             </div>
             <div v-show="item.isHover" class="fileR">
               <span class="ck" @click="handleView(item)">查看</span>
@@ -78,6 +78,21 @@ export default {
   },
   methods: {
     
+    handleName(str){
+      let lastIndexOfDot = str.lastIndexOf('.');
+      if (lastIndexOfDot === -1) {  
+        console.log(str);
+        return str;
+      } else {  
+        let beforeDot = str.slice(0, lastIndexOfDot > 30 ? 30 : lastIndexOfDot);
+        let afterDot = str.slice(lastIndexOfDot);  
+        beforeDot = beforeDot + (lastIndexOfDot > 30 ? '···' : '');
+      
+        let newStr = beforeDot + afterDot;  
+        console.log(newStr); // 输出：2019_12_09_d7a78525ab7441b4bb70e224b208eb4c.jpeg（如果不需要省略号）  
+        return newStr;
+      }
+    },
     async uploadFile(file, fileUrl) {
       let params = Object.assign({}, {
         type: 15,
@@ -214,7 +229,7 @@ export default {
       width: 418px;
       height: 100px;
       background: #FFFFFF;
-      box-shadow: 0px 2px 6px 2px rgba(12,27,50,0.1);
+      border: 1px dashed #D5D5D5;
       border-radius: 2px;
 
       .upload-item-no {

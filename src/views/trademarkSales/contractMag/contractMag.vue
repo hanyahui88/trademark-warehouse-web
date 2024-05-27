@@ -58,7 +58,7 @@
                 </ul>
                 <el-popover
                   v-if="scope.row.showNameList && scope.row.showNameList.length > 2"
-                  placement="top-start"
+                  placement="left-start"
                   width="100"
                   trigger="hover"
                   class="trade-mark-cont"
@@ -484,7 +484,7 @@ export default {
             /* 替换为自定义图标的路径 */
             background-size: 10px;
             background-repeat: no-repeat;
-            background-position: center;
+            background-position: center 8px;
           }
         }
       }
@@ -695,7 +695,7 @@ export default {
         height: 10px;
       }
       &::-webkit-scrollbar-thumb {
-        background-color: $color-background;
+        background-color: #e4e4e4;
         border-radius: 5px;
       }
       &::-webkit-scrollbar-track {

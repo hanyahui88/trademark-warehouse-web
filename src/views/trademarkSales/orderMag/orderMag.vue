@@ -605,6 +605,7 @@
 
           .el-input {
             line-height: 30px;
+            height: unset;
           }
 
           .el-input__inner {

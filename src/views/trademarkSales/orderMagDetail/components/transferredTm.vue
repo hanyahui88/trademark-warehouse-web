@@ -92,6 +92,7 @@
         }
 
         .company {
+          font-weight: normal;
           display: inline-block;
           font-size: 13px;
           color: #999999;

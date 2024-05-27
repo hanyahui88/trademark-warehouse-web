@@ -22,7 +22,7 @@
     <div class="content">
       <div style="width: 100%;display: flex;overflow: auto;box-sizing: border-box;">
         <div v-for="(item, index) in detailInfo.order.showDtoList" :key="index"
-          style="display: flex;margin-bottom: 10px;">
+          style="display: flex;">
           <div class="upload-box" v-for="(brandItem, index) in item.tmInfoList" :key="index">
             <span v-if="imgKey">
               <el-upload :disabled="from == 'approvedFunds'" v-show="!applicantIdMap[brandItem.regNo]"

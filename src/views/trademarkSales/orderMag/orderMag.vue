@@ -918,4 +918,8 @@
     font-size: 16px;
     font-family: MicrosoftYaHei;
   }
+
+  ::v-deep .el-input__suffix {
+    line-height: 27px;
+  }
 </style>

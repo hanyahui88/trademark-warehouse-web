@@ -514,7 +514,7 @@
       position: absolute;
       z-index: 2;
       left: 354px;
-      top: 50px;
+      top: 45px;
 
       img {
         display: inline-block;

@@ -481,7 +481,7 @@
             url.indexOf("http://") > -1 ||
             url.indexOf("https://") > -1 ?
             url : self.imgBaseUrl + url;
-          window.open(urlNew, "_blank","width=1280,height=800");
+          window.open(urlNew, "_blank", "width=1280,height=800");
         } else {
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }
@@ -1139,5 +1139,9 @@
     width: 72px;
     height: 32px;
     padding: 5px 0;
+  }
+
+  ::v-deep .el-input__suffix {
+    line-height: 27px;
   }
 </style>

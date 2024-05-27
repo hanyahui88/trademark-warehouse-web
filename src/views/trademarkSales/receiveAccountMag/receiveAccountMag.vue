@@ -4,7 +4,7 @@
       style="display: inline-block;box-sizing: border-box;padding: 10px 50px;background-color: #fff;width: 100%;box-shadow: rgba(12, 27, 50, 0.1) 0px 2px 8px -4px;">
       <div class="top-section">
         <div class="input-wrapper">
-          <el-input @change="getReceivingAccountPage" class="name" size="small" placeholder="公司名称/地址/联系人等信息查询"
+          <el-input @change="getReceivingAccountPage" class="name" size="small" placeholder="公司名称/地址/联系人/税率等信息查询"
             v-model="input1">
             <i slot="suffix" class="search" @click="getReceivingAccountPage"></i>
           </el-input>
@@ -82,7 +82,7 @@
                 <div class="custom-div">{{ scope.row.idNumber }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="费率" width="80" :show-overflow-tooltip="true">
+            <el-table-column label="税率" width="80" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 {{ scope.row.taxRate? scope.row.taxRate + '%':'--' }}
               </template>

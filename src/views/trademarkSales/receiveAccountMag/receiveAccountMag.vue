@@ -492,6 +492,7 @@
           width: 34px;
           height: 18px;
           line-height: 14px;
+          margin-top: 4px;
         }
 
         .companyNameTag-company {

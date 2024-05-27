@@ -436,7 +436,7 @@
     ::v-deep .el-form-item__label {
       font-weight: 400;
       font-size: 13px;
-      color: #666;
+      color: #333;
     }
 
     ::v-deep .el-input__inner {

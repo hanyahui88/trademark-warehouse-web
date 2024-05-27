@@ -814,12 +814,12 @@
           li {
             @include no-wrap;
             color: #222;
-            line-height: 30px;
+            line-height: 23px;
           }
         }
 
         .tm-info-cont-only {
-          height: 60px;
+          height: 46px;
         }
 
         .show-all-record {

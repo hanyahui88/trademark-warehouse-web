@@ -28,7 +28,7 @@
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item class="idNumber" label="统一社会信用代码：" prop="idNumber">
-                <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的企业税号" maxlength="18"></el-input>
+                <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的统一社会信用代码" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -564,6 +564,7 @@
         border: 1px solid #CCCCCC;
         padding: 8px 20px;
       }
+
       ::v-deep .el-button--default:hover {
         border-color: #ffdcc0;
       }

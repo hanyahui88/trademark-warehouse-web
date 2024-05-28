@@ -445,7 +445,7 @@ export default {
         margin-right: 6px;
         border: 1px solid #DDDDDD;
         border-radius: 2px;
-        height: 27px;
+        height: 30px;
         line-height: 26px;
         background: #fff;
 
@@ -459,20 +459,27 @@ export default {
           font-family: MicrosoftYaHei;
           font-weight: 400;
           color: #999999;
-          padding: 0 0 0 8px;
-          // line-height: 28px;
+          padding: 0 8px;
+          line-height: 28px;
         }
 
         .selectWra {
           width: 90px;
           border: none !important;
 
+          .el-input {
+            line-height: 30px;
+            height: unset;
+          }
+
           .el-input__inner {
             border: none !important;
-            height: 26px;
-            line-height: 28px;
+            height: 30px;
+            line-height: 30px;
             font-size: 12px !important;
             padding-left: 10px;
+            position: relative;
+            top: -1px;
           }
 
           .el-select__caret {
@@ -484,7 +491,7 @@ export default {
             /* 替换为自定义图标的路径 */
             background-size: 10px;
             background-repeat: no-repeat;
-            background-position: center 8px;
+            background-position: center;
           }
         }
       }

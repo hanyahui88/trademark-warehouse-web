@@ -790,7 +790,7 @@
             this.categoryOptions = res.data;
           }
         });
-        this.brokerInfo.userAvatarBase64 = await this.renderOss2Base(this.prefix + this.brokerInfo.userAvatar)
+        this.brokerInfo.userAvatarBase64 = await this.renderOss2Base(this.brokerInfo.userAvatar ? this.prefix + this.brokerInfo.userAvatar : '')
         if (this.brokerInfo && this.brokerInfo.name) {
           this.users = this.brokerInfo.name;
         }

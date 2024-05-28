@@ -60,7 +60,7 @@
                 <el-tooltip class="item" effect="light" :content="''+scope.row.balance / 100" placement="top-start">
                   <span
                     style="display: inline-block;max-width: 100px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;cursor: pointer;">
-                    {{ scope.row.balance? '￥' + scope.row.balance/100:'--' }}
+                    {{ '￥' + scope.row.balance/100 }}
                   </span>
                 </el-tooltip>
                 <span class="balance"

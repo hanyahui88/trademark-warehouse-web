@@ -366,12 +366,10 @@
         });
       },
       async updateReceivingAccount() {
-        this.enterpriseForm.invoiceLimit *= 100
-        let params = {
-          ...this.enterpriseForm,
-          type: this.accountType,
-          applicableDepartments: ''
-        }
+        let params = {}
+        Object.assign(params, this.enterpriseForm)
+        params['invoiceLimit'] *= 100
+        params['type'] = this.accountType
         params['applicableDepartments'] = this.enterpriseForm.appDep.join(',')
         delete params.appDep
         await updateReceivingAccount(params).then(res => {
@@ -382,12 +380,10 @@
         })
       },
       async addReceivingAccount() {
-        this.enterpriseForm.invoiceLimit *= 100
-        let params = {
-          ...this.enterpriseForm,
-          type: this.accountType,
-          applicableDepartments: ''
-        }
+        let params = {}
+        Object.assign(params, this.enterpriseForm)
+        params['invoiceLimit'] *= 100
+        params['type'] = this.accountType
         params['applicableDepartments'] = this.enterpriseForm.appDep.join(',')
         delete params.appDep
         await addReceivingAccount(params).then(res => {

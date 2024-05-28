@@ -114,7 +114,7 @@
       <div style="padding-bottom: 84px;">
         <div class="section" style="position: relative;">
           <div class="section-title">开票设置</div>
-          <div class="invoiceLimitTip" v-if="balance>=0">
+          <div class="invoiceLimitTip" v-if="balance>=0 && radioDisabled">
             <img src="@/assets/images/common/warning02.png" alt="" />
             <span>开票额度不能低于当前已用额度： </span>
             <span>{{ (balance/100).toFixed(2) }} 元</span>
@@ -337,7 +337,7 @@
         this.$emit('closeDialog')
       },
       save() {
-        if (this.enterpriseForm.invoiceLimit < (this.balance/100)) {
+        if (this.enterpriseForm.invoiceLimit < (this.balance / 100)) {
           this.$message.closeAll()
           this.$message.warning(`开票额度不能低于当前已用额度：${(this.balance/100).toFixed(2)} 元`);
           return

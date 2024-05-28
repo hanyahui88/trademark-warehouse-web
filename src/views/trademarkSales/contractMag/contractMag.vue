@@ -397,6 +397,9 @@ export default {
       padding: 10px;
       background-color: #fafafa;
 
+      ::v-deep .el-input__suffix {
+        line-height: 27px;
+      }
       ::v-deep .input-wrapper {
         display: flex;
         align-items: center;

@@ -337,6 +337,11 @@
         this.$emit('closeDialog')
       },
       save() {
+        if (this.enterpriseForm.invoiceLimit < (this.balance/100)) {
+          this.$message.closeAll()
+          this.$message.warning(`开票额度不能低于当前已用额度：${(this.balance/100).toFixed(2)} 元`);
+          return
+        }
         if (this.enterpriseForm.taxRate <= 0 && !(this.enterpriseForm.taxRate == '')) {
           this.$message.closeAll()
           this.$message.warning('税费必须大于0，最多支持两位小数');

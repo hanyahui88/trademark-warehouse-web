@@ -71,10 +71,12 @@
 
     <div class="section bottom">
       <el-button @click="windowClose">返回</el-button>
+      <el-button class="cancelReseBut" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_delete')"
+        @click="cancelReseInfoA()">删除</el-button>
       <el-button class="cancelReseBut" v-if="cancelReseInfoFlag" @click="cancelReseInfo()">取消预留</el-button>
     </div>
 
-    <!-- 删除员工 -->
+    <!-- 取消预留 -->
     <el-dialog :visible.sync="removeTagFlag" width="380px" center :show-close="false" class="confirmDialog  ">
       <div class="content-wrapper">
         <img src="@/assets/images/common/warning.png" alt="" />
@@ -88,13 +90,28 @@
         <div class="btn" @click="cancelReseById()">确 认</div>
       </div>
     </el-dialog>
+    <!-- 删除记录 -->
+    <el-dialog :visible.sync="removeTagFlagA" width="380px" center :show-close="false" class="confirmDialog  ">
+      <div class="content-wrapper">
+        <img src="@/assets/images/common/warning.png" alt="" />
+        <div>
+          <div class="title">删除咨询</div>
+          <div class="text">此操作将删除当前所选的咨询记录，确认删除？</div>
+        </div>
+      </div>
+      <div class="btn-wrapper">
+        <div class="btn cancel" @click="removeTagFlagA = false">取 消</div>
+        <div class="btn" @click="deleteConsult()">确 认</div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
   import {
     getConsultById,
-    cancelReservation
+    cancelReservation,
+    deleteConsult
   } from '@/apis/trademarkSales/consultMag';
   import {
     sysDict,
@@ -107,6 +124,7 @@
       return {
         detailData: {},
         removeTagFlag: false,
+        removeTagFlagA: false,
         homeLoading: true,
         consultSource: [],
         consultIdea: [],
@@ -194,6 +212,9 @@
       cancelReseInfo() {
         this.removeTagFlag = true
       },
+      cancelReseInfoA() {
+        this.removeTagFlagA = true
+      },
       async cancelReseById() {
         this.cancelReservation()
       },
@@ -209,6 +230,20 @@
           }
         })
       },
+      async deleteConsult() {
+        let params = {
+          batchNo: this.$route.query.batchNo
+        }
+        await deleteConsult(params).then(res => {
+          if (res.success) {
+            this.removeTagFlagA = false
+            this.$message.success('删除成功');
+            this.windowClose()
+          }
+        }).catch(err => {
+          this.windowClose()
+        })
+      }
     },
   };
 </script>

@@ -1186,7 +1186,7 @@
           that.maxPageNum = Math.ceil(that.multiBrand.length / that.pageSize);
           let yuShu = that.multiBrand.length % that.pageSize;
           if(yuShu == 0){
-            that.pageNo = that.pageNo - 1;
+            that.pageNo = that.pageNo - 1 <= 0 ? 1 : that.pageNo - 1;
           }
           let startIndex = (that.pageNo - 1) * that.pageSize;
           let endIdx = that.pageNo * that.pageSize;

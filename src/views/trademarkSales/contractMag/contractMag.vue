@@ -402,13 +402,13 @@ export default {
         align-items: center;
 
         .name {
-          height: 29px;
+          height: 30px;
           .el-input__inner {
             box-sizing: border-box;
             padding: 5px;
             border: 1px solid #ccc;
             width: 355px;
-            height: 29px;
+            height: 31px;
             font-size: 12px;
             margin-right: 10px;
             padding-right: 30px;
@@ -417,8 +417,8 @@ export default {
           .search {
             width: 30px;
             text-align: center;
-            height: 28px;
-            line-height: 28px;
+            height: 30px;
+            line-height: 30px;
             cursor: pointer;
             position: absolute;
             right: 5px;

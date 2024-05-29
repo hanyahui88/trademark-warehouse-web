@@ -31,7 +31,7 @@
     </div>
 
     <div class="bottom-section">
-      <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;">
+      <span style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;background-color: #fff;">
         <div class="table-wrapper">
           <div class="right-btn">
             <el-button type="primary"

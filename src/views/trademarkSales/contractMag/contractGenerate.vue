@@ -540,7 +540,7 @@
             })
             let dataInfo = res.data;
 
-            that.contractProperty = dataInfo.contract.contractProperty ? dataInfo.contract.contractProperty : 1;
+            that.contractProperty = dataInfo.contract.contractProperty;
             that.orderNo = dataInfo.contract.orderNo;
             that.curContractProperty = dataInfo.contract.contractProperty ? dataInfo.contract.contractProperty : 1;
 
@@ -806,7 +806,7 @@
         }
       },
       handleCloseContractTmpDia(){
-        this.curContractProperty = '';
+        this.curContractProperty = 1;
         this.showContractTmpDiaVisible = false;
       },
       handleSaveContractTmpDia(){

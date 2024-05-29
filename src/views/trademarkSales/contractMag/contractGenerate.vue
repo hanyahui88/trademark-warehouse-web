@@ -540,9 +540,9 @@
             })
             let dataInfo = res.data;
 
-            that.contractProperty = dataInfo.contract.contractProperty;
+            that.contractProperty = dataInfo.contract.contractProperty ? dataInfo.contract.contractProperty : 1;
             that.orderNo = dataInfo.contract.orderNo;
-            that.curContractProperty = dataInfo.contract.contractProperty;
+            that.curContractProperty = dataInfo.contract.contractProperty ? dataInfo.contract.contractProperty : 1;
 
             that.totalPrice = dataInfo.contract.buyerTotal / 100;
             that.payType = dataInfo.contract.payType;

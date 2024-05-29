@@ -480,7 +480,7 @@
       totalPrice:{
         handler(val){
           this.$nextTick(()=>{
-            val = val.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
+            this.totalPrice = this.totalPrice.toString().replace(/[^0-9]/g, '');
             this.buyerPayTypeInfo.buyerFirstCharge = this.payType==2 && this.firstChargeChecked == 1 ? this.buyerPayTypeInfo.buyerFirstCharge :this.totalPrice / 2;
             this.buyerPayTypeInfo.buyerFinalCharge = this.payType==2 && this.firstChargeChecked == 1 ? Number(val) - this.buyerPayTypeInfo.buyerFirstCharge : this.totalPrice / 2;
             sessionStorage.setItem('deepCloneFirstBuy',JSON.parse(JSON.stringify(this.buyerPayTypeInfo)).buyerFirstCharge)

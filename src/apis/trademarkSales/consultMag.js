@@ -131,3 +131,7 @@ export const savePayOrderFile = (params) => {
 export const updateOrderStatus = (params) => {
   return request.post(prefix + '/order/updateOrderStatus', params);
 };
+//查询合同附件
+export const queryContractAttachment = (params) => {
+  return request.post(prefix + '/contractAttachment/queryContractAttachment', params);
+};

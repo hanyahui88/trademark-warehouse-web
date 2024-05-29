@@ -295,7 +295,8 @@
   import base from '@/utils/js/base';
   import {
     getOrderPageList,
-    verificationOrder
+    verificationOrder,
+    queryContractAttachment
   } from '@/apis/trademarkSales/consultMag';
   import {
     mapState
@@ -417,13 +418,22 @@
       calculateTmInfo(ele) {
         return ele.name + '-' + ele.intCls + '类';
       },
-      modifyContractData(row) {
-        this.$store.commit(`userInfo/${type.setCurPagePath}`, 'brand_sell_contract');
-        this.$router.push({
-          path: '/contractGenerate',
-          query: {
-            contractNo: row.contractNo,
-            type: 'edit'
+      async modifyContractData(row) {
+        let params = {
+          contractNo: row.contractNo
+        }
+        await queryContractAttachment(params).then(res => {
+          if (res.success) {
+            let hasUrl = false
+            res.data.forEach(element => {
+              if (element.contractType == 5 && element.roleType == 1) {
+                window.open(element.contractUrl, "_blank");
+                hasUrl = true
+              }
+            });
+            if(!hasUrl){
+              this.$message.warning('暂无合同文件');
+            }
           }
         })
       },

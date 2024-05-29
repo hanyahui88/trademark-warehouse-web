@@ -156,7 +156,7 @@
         <img src="@/assets/images/common/warning.png" alt="" />
         <div>
           <div class="title">操作提醒</div>
-          <div class="text">此操作将删除当前合同，删除后不可恢复，确认删除？</div>
+          <div class="text">此操作将删除当前合同及订单，删除后不可恢复，确认删除？</div>
         </div>
       </div>
       <div class="btn-wrapper">

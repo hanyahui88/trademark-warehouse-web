@@ -188,7 +188,13 @@ export default{
       this.previewFileUrl = require('@/assets/images/tradeMarkSales/zhanwei.png');
       this.brandTransZrFile = '';
       this.brandWordFile = '';
-      this.$router.go(-1);
+      this.$router.push({
+        path: '/contractGenerate',
+        query: {
+          contractNo: this.contractNo,
+          type: 'edit'
+        }
+      })
     },
     handleGenerateContract(){
       this.homeLoading = true;

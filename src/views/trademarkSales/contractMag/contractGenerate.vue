@@ -70,7 +70,6 @@
               size="mini"
               class="input-pay"
               readonly
-              oninput="value=value.replace(/[^\d]/g,'')"
             ></el-input>
             <el-input
               v-if="payType!=1"
@@ -78,7 +77,6 @@
               :disabled="payType==2 && firstChargeChecked == 1"
               size="mini"
               class="input-pay"
-              oninput="value=value.replace(/[^\d]/g,'')"
             ></el-input>
           </span>
           元， 到款
@@ -117,7 +115,6 @@
               v-model="buyerPayTypeInfo.buyerFinalCharge"
               size="mini"
               class="input-pay"
-              oninput="value=value.replace(/[^\d]/g,'')"
             ></el-input>
           </span>
           元
@@ -483,6 +480,7 @@
       totalPrice:{
         handler(val){
           this.$nextTick(()=>{
+            val = val.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
             this.buyerPayTypeInfo.buyerFirstCharge = this.payType==2 && this.firstChargeChecked == 1 ? this.buyerPayTypeInfo.buyerFirstCharge :this.totalPrice / 2;
             this.buyerPayTypeInfo.buyerFinalCharge = this.payType==2 && this.firstChargeChecked == 1 ? Number(val) - this.buyerPayTypeInfo.buyerFirstCharge : this.totalPrice / 2;
             sessionStorage.setItem('deepCloneFirstBuy',JSON.parse(JSON.stringify(this.buyerPayTypeInfo)).buyerFirstCharge)
@@ -496,12 +494,12 @@
         handler(newVal){
           if(this.handleType=='assign' || this.payType==2 && this.firstChargeChecked == 1){return}
           var totalPrice = +this.totalPrice;
-          var newVal = +newVal;
-          if(newVal > totalPrice){
+          newVal = newVal.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
+          if(newVal >= totalPrice){
             this.buyerPayTypeInfo.buyerFirstCharge = totalPrice;
           }
           this.$nextTick(()=>{
-            this.buyerPayTypeInfo.buyerFinalCharge = totalPrice - newVal;
+            this.buyerPayTypeInfo.buyerFinalCharge = newVal >= totalPrice ? 0 : totalPrice - newVal;
             sessionStorage.setItem('deepCloneFirstBuy',this.buyerPayTypeInfo.buyerFirstCharge)
           })
           
@@ -512,12 +510,12 @@
         handler(newVal){
           if(this.handleType=='assign'){return}
           var totalPrice = +this.totalPrice;
-          var newVal = +newVal;
+          newVal = newVal.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
           this.$nextTick(()=>{
-            if(newVal > totalPrice){
+            if(newVal >= totalPrice){
               this.buyerPayTypeInfo.buyerFinalCharge = totalPrice;
             }
-            this.buyerPayTypeInfo.buyerFirstCharge = this.payType==2 && this.firstChargeChecked == 1 ? this.buyerPayTypeInfo.buyerFirstCharge : totalPrice - newVal;
+            this.buyerPayTypeInfo.buyerFirstCharge = this.payType==2 && this.firstChargeChecked == 1 ? this.buyerPayTypeInfo.buyerFirstCharge : (newVal >= totalPrice ? 0 : totalPrice - newVal);
             sessionStorage.setItem('deepCloneFirstBuy',this.buyerPayTypeInfo.buyerFirstCharge)
           })
           

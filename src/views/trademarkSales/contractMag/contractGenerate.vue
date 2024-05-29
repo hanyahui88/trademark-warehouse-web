@@ -480,7 +480,7 @@
       totalPrice:{
         handler(val){
           this.$nextTick(()=>{
-            val = +val.match(/^\d{0,9}(\.\d{0,2})?/)[0];
+            val = val.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
             this.buyerPayTypeInfo.buyerFirstCharge = this.payType==2 && this.firstChargeChecked == 1 ? this.buyerPayTypeInfo.buyerFirstCharge :this.totalPrice / 2;
             this.buyerPayTypeInfo.buyerFinalCharge = this.payType==2 && this.firstChargeChecked == 1 ? Number(val) - this.buyerPayTypeInfo.buyerFirstCharge : this.totalPrice / 2;
             sessionStorage.setItem('deepCloneFirstBuy',JSON.parse(JSON.stringify(this.buyerPayTypeInfo)).buyerFirstCharge)
@@ -494,7 +494,7 @@
         handler(newVal){
           if(this.handleType=='assign' || this.payType==2 && this.firstChargeChecked == 1){return}
           var totalPrice = +this.totalPrice;
-          var newVal = +newVal.match(/^\d{0,9}(\.\d{0,2})?/)[0];
+          newVal = newVal.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
           if(newVal >= totalPrice){
             this.buyerPayTypeInfo.buyerFirstCharge = totalPrice;
           }
@@ -510,7 +510,7 @@
         handler(newVal){
           if(this.handleType=='assign'){return}
           var totalPrice = +this.totalPrice;
-          var newVal = +newVal.match(/^\d{0,9}(\.\d{0,2})?/)[0];
+          newVal = newVal.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
           this.$nextTick(()=>{
             if(newVal >= totalPrice){
               this.buyerPayTypeInfo.buyerFinalCharge = totalPrice;

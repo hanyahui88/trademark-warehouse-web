@@ -18,7 +18,7 @@
             <span class="label">审核状态</span>
             <el-select @change="getContractListData" v-model="auditType" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
-              <el-option label="未提交" value="1"></el-option>
+              <el-option label="待上传" value="1"></el-option>
               <el-option label="待审核" value="2"></el-option>
               <el-option label="已审核" value="3"></el-option>
               <el-option label="未通过" value="4"></el-option>
@@ -95,7 +95,7 @@
             </el-table-column>
             <el-table-column label="审核状态" width="105px">
               <template slot-scope="scope">
-                <span v-if="scope.row.status == 1" class="wtj">未提交</span>
+                <span v-if="scope.row.status == 1" class="wtj">待上传</span>
                 <span v-else-if="scope.row.status == 2" class="dsh">待审核</span>
                 <span v-else-if="scope.row.status == 3" class="ytg">已通过</span>
                 <div v-else-if="scope.row.status == 4" class="wtgWra">

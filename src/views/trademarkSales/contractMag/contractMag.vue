@@ -255,7 +255,7 @@ export default {
         pageNo: this.homePagination.pageNo,
         pageSize: this.homePagination.pageSize,
         payType: this.payType,
-        auditType: this.auditType,
+        status: this.auditType,
         contractProperty: this.contractProperty,
         vague: this.vague,
       }).then(res => {

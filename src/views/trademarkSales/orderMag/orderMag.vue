@@ -128,8 +128,8 @@
                       {{ scope.row.items[0]['payTime'] }}
                       线下支付</span>
                     <span v-if="scope.row.items[0]['verificationState'] == 2">
-                      <el-tooltip class="item" effect="light" :content="scope.row.items[0]['verificationFailReason']"
-                        placement="top-start">
+                      <el-tooltip popper-class="item VFTooltip" effect="light" :content="scope.row.items[0]['verificationFailReason']"
+                        placement="top">
                         <span class="verificationFail">
                           <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
                           核款失败
@@ -165,8 +165,8 @@
                       <span v-if="scope.row.items[0]['payState'] == 0" style="color: #999;">
                         <span style="margin-left: 10px;" v-if="scope.row.items[0]['verificationState'] == 1">无</span>
                         <span v-if="scope.row.items[0]['verificationState'] == 2">
-                          <el-tooltip class="item" effect="light"
-                            :content="scope.row.items[0]['verificationFailReason']" placement="top-start">
+                          <el-tooltip popper-class="item VFTooltip" effect="light"
+                            :content="scope.row.items[0]['verificationFailReason']" placement="top">
                             <span class="verificationFail">
                               <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
                               核款失败
@@ -202,8 +202,8 @@
                           v-if="scope.row.items[1]['verificationState'] == 0 && scope.row.items[1]['contractUrl'] == null"
                           style="margin-left: 10px;">无</span>
                         <span v-if="scope.row.items[1]['verificationState'] == 2">
-                          <el-tooltip class="item" effect="light"
-                            :content="scope.row.items[1]['verificationFailReason']" placement="top-start">
+                          <el-tooltip popper-class="item VFTooltip" effect="light"
+                            :content="scope.row.items[1]['verificationFailReason']" placement="top">
                             <span class="verificationFail">
                               <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
                               核款失败
@@ -935,5 +935,12 @@
 
   ::v-deep .el-input__suffix {
     line-height: 27px;
+  }
+</style>
+<style>
+  .VFTooltip {
+    display: inline-block;
+    max-width: 50%;
+    line-height: 18px;
   }
 </style>

@@ -9,27 +9,27 @@
           <div class="prependSelect">
             <span class="label">付款形式</span>
             <el-select @change="getContractListData" v-model="payType" placeholder="请选择" size="small" class="selectWra">
-              <el-option label="全部" value=""></el-option>
-              <el-option label="全款" value="1"></el-option>
-              <el-option label="首尾款" value="2"></el-option>
+              <el-option label="全部" :value="null"></el-option>
+              <el-option label="全款" :value="1"></el-option>
+              <el-option label="首尾款" :value="2"></el-option>
             </el-select>
           </div>
           <div class="prependSelect">
             <span class="label">审核状态</span>
             <el-select @change="getContractListData" v-model="auditType" placeholder="请选择" size="small" class="selectWra">
-              <el-option label="全部" value=""></el-option>
-              <el-option label="待上传" value="1"></el-option>
-              <el-option label="待审核" value="2"></el-option>
-              <el-option label="已审核" value="3"></el-option>
-              <el-option label="未通过" value="4"></el-option>
+              <el-option label="全部" :value="null"></el-option>
+              <el-option label="待上传" :value="1"></el-option>
+              <el-option label="待审核" :value="2"></el-option>
+              <el-option label="已审核" :value="3"></el-option>
+              <el-option label="未通过" :value="4"></el-option>
             </el-select>
           </div>
           <div class="prependSelect">
             <span class="label">合同模板</span>
             <el-select @change="getContractListData" v-model="contractProperty" placeholder="请选择" size="small" class="selectWra">
-              <el-option label="全部" value=""></el-option>
-              <el-option label="自有" value="1"></el-option>
-              <el-option label="对方" value="2"></el-option>
+              <el-option label="全部" :value="null"></el-option>
+              <el-option label="自有" :value="1"></el-option>
+              <el-option label="对方" :value="2"></el-option>
             </el-select>
           </div>
         </div>
@@ -212,9 +212,9 @@ export default {
       baseUrl: 'https://tm-other.oss-cn-beijing.aliyuncs.com/',
       pdf: pdf,
       vague: '',
-      payType: "",
-      auditType: "",
-      contractProperty: "",
+      payType: null,
+      auditType: null,
+      contractProperty: null,
       tableData: [],
       watchUrl: '',
       homePagination: {

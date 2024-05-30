@@ -63,7 +63,7 @@
           :detailInfo="detailInfo" @getOrderDetail="getOrderDetail">
         </tm-notary-data>
         <!-- 商标转让信息 -->
-        <tm-transfer-data v-if="stepsNo == 4" class="contentItem" @getOrderDetail="getOrderDetail" ref="tmtransferdata"
+        <tm-transfer-data v-if="stepsNo == 4" class="contentItem" :stepsNo="stepsNo" @getOrderDetail="getOrderDetail" ref="tmtransferdata"
           :detailInfo="detailInfo"></tm-transfer-data>
         <!-- 订单信息 -->
         <order-info @getOrderDetail="getOrderDetail" class="contentItem" :detailInfo="detailInfo"></order-info>
@@ -76,7 +76,7 @@
           :detailInfo="detailInfo" :stepsNo="stepsNo">
         </docs-exhibition>
         <!-- 商标转让信息 -->
-        <tm-transfer-data v-if="stepsNo == 5|| stepsNo == 6" class="contentItem" @getOrderDetail="getOrderDetail"
+        <tm-transfer-data v-if="stepsNo == 5|| stepsNo == 6" :stepsNo="stepsNo" class="contentItem" @getOrderDetail="getOrderDetail"
           :detailInfo="detailInfo">
         </tm-transfer-data>
       </div>

@@ -8,7 +8,7 @@
         请上传公证书
         <span class="tipStyA">上传文件 2M 以内，支持PNG、JPG、PDF格式，如有多份请自行添加上传</span>
       </div>
-      <div class="tip tipStyC" v-if="true">
+      <div class="tip tipStyC" v-if="stepsNo == 4">
         <img src="@/assets/images/common/warning04.png" alt="" />
         请上传《商标转让申请受理通知书》
         <span class="tipStyA">上传文件 2M 以内，支持PNG、JPG、PDF格式</span>
@@ -21,8 +21,7 @@
     </div>
     <div class="content">
       <div style="width: 100%;display: flex;overflow: auto;box-sizing: border-box;">
-        <div v-for="(item, index) in detailInfo.order.showDtoList" :key="index"
-          style="display: flex;">
+        <div v-for="(item, index) in detailInfo.order.showDtoList" :key="index" style="display: flex;">
           <div class="upload-box" v-for="(brandItem, index) in item.tmInfoList" :key="index">
             <span v-if="imgKey">
               <el-upload :disabled="from == 'approvedFunds'" v-show="!applicantIdMap[brandItem.regNo]"
@@ -79,7 +78,13 @@
         default: () => {
           return {}
         }
-      }
+      },
+      stepsNo: {
+        type: Number,
+        default: () => {
+          return 1
+        }
+      },
     },
     name: '',
     components: {},

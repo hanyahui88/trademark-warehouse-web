@@ -1,52 +1,51 @@
 <template>
   <!-- 买卖方信息 -->
   <div id="buyerSellerInfo">
-    <div class="BSItem" v-if="detailInfo.seller">
+    <div class="BSItem" v-if="detailInfo.buyer">
       <div class="itemTitle">
         买方
+        <div class="titleType" :class="detailInfo.buyer.ownerType == 0?'titleTypeA':'titleTypeB'">
+          {{detailInfo.buyer.ownerType == 0?'个人':'公司'}}
+        </div>
+      </div>
+      <div class="itemInfo">
+        <div class="infoTitle" v-if="detailInfo.buyer.ownerType == 0">
+          {{ detailInfo.buyer.name }}{{ detailInfo.buyer.idCard?' - '+detailInfo.buyer.idCard:'' }}
+        </div>
+        <div class="infoTitle" v-if="detailInfo.buyer.ownerType == 1">
+          {{ detailInfo.buyer.name }}
+        </div>
+        <div class="infoTel">
+          {{detailInfo.buyer.contactTel}}{{ detailInfo.buyer.contactName?' - '+detailInfo.buyer.contactName:'' }}
+        </div>
+        <div class="address">
+          {{detailInfo.buyer.address}}
+        </div>
+      </div>
+    </div>
+    <div class="BSItem" v-if="detailInfo.seller">
+      <div class="itemTitle">
+        卖方
         <div class="titleType" :class="detailInfo.seller.ownerType == 0?'titleTypeA':'titleTypeB'">
           {{detailInfo.seller.ownerType == 0?'个人':'公司'}}
         </div>
       </div>
       <div class="itemInfo">
         <div class="infoTitle" v-if="detailInfo.seller.ownerType == 0">
-          {{ detailInfo.seller.name }} - {{ detailInfo.seller.idCard }}
+          {{ detailInfo.seller.name }}{{ detailInfo.seller.idCard?' - '+detailInfo.seller.idCard:'' }}
         </div>
         <div class="infoTitle" v-if="detailInfo.seller.ownerType == 1">
           {{ detailInfo.seller.name }}
         </div>
         <div class="infoTel">
-          {{detailInfo.seller.contactTel}} - {{detailInfo.seller.contactName}}
+          {{detailInfo.seller.contactTel}}{{detailInfo.seller.contactName?' - '+detailInfo.seller.contactName:''}}
         </div>
         <div class="address">
           {{detailInfo.seller.address}}
         </div>
       </div>
     </div>
-    <div class="BSItem" v-if="detailInfo.buyer">
-      <div class="itemTitle">
-        卖方
-        <div class="titleType" :class="detailInfo.buyer.ownerType == 0?'titleTypeA':'titleTypeB'">
-          {{detailInfo.buyer.ownerType == 0?'个人':'公司'}}
-        </div>
-      </div>
-      <div class="itemInfo">
-        <div class="infoTitle" v-if="detailInfo.seller.ownerType == 0">
-          {{ detailInfo.seller.name }} - {{ detailInfo.seller.idCard }}
-        </div>
-        <div class="infoTitle" v-if="detailInfo.seller.ownerType == 1">
-          {{ detailInfo.seller.name }}
-        </div>
-        <div class="infoTel">
-          {{detailInfo.buyer.contactTel}} - {{detailInfo.buyer.contactName}}
-        </div>
-        <div class="address">
-          {{detailInfo.seller.address}}
-        </div>
-      </div>
-    </div>
-    <div class="BSItem"
-      v-if="detailInfo.payOrder && detailInfo.payOrder.length > 0">
+    <div class="BSItem" v-if="detailInfo.payOrder && detailInfo.payOrder.length > 0">
       <div class="itemTitle">
         收款主体
       </div>

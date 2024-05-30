@@ -135,8 +135,8 @@
                     <span v-if="
                           scope.row.items[0]['verificationState'] == 2
                         ">
-                      <el-tooltip class="item" effect="light" :content="scope.row.items[0]['verificationFailReason']"
-                        placement="top-start">
+                      <el-tooltip popper-class="item VFTooltip" effect="light" :content="scope.row.items[0]['verificationFailReason']"
+                        placement="top">
                         <span class="verificationFail">
                           <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
                           核款失败
@@ -167,8 +167,8 @@
                       <span v-if="
                             scope.row.items[0]['verificationState'] == 2
                           ">
-                        <el-tooltip class="item" effect="light" :content="scope.row.items[0]['verificationFailReason']"
-                          placement="top-start">
+                        <el-tooltip popper-class="item VFTooltip" effect="light" :content="scope.row.items[0]['verificationFailReason']"
+                          placement="top">
                           <span class="verificationFail">
                             <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
                             核款失败
@@ -199,8 +199,8 @@
                       <span v-if="
                             scope.row.items[1]['verificationState'] == 2
                           ">
-                        <el-tooltip class="item" effect="light" :content="scope.row.items[1]['verificationFailReason']"
-                          placement="top-start">
+                        <el-tooltip popper-class="item VFTooltip" effect="light" :content="scope.row.items[1]['verificationFailReason']"
+                          placement="top">
                           <span class="verificationFail">
                             <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
                             核款失败
@@ -270,7 +270,7 @@
           class="demo-ruleForm" label-position="left">
           <el-form-item label="失败原因" prop="desc">
             <el-input type="textarea" placeholder="请输入原因，200字以内..." :autosize="{ minRows: 4, maxRows: 6 }"
-              v-model="ruleForm.desc"></el-input>
+              v-model="ruleForm.desc" maxlength="200" show-word-limit></el-input>
           </el-form-item>
         </el-form>
       </div>
@@ -1157,5 +1157,19 @@
 
   ::v-deep .el-input__suffix {
     line-height: 27px;
+  }
+  ::v-deep .demo-ruleForm{
+    .el-input__count{
+      display: inline-block;
+      height: 20px;
+      line-height: 20px;
+    }
+  }
+</style>
+<style>
+  .VFTooltip {
+    display: inline-block;
+    max-width: 50%;
+    line-height: 18px;
   }
 </style>

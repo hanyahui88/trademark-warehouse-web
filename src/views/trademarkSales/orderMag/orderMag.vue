@@ -397,10 +397,12 @@
         return ele.name + '-' + ele.intCls + '类';
       },
       async modifyContractData(row) {
+        this.homeLoading = true
         let params = {
           contractNo: row.contractNo
         }
         await queryContractAttachment(params).then(res => {
+          this.homeLoading = false
           if (res.success) {
             let hasUrl = false
             res.data.forEach(element => {
@@ -409,7 +411,7 @@
                 hasUrl = true
               }
             });
-            if(!hasUrl){
+            if (!hasUrl) {
               this.$message.warning('暂无合同文件');
             }
           }

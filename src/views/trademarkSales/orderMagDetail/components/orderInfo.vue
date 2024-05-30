@@ -3,9 +3,9 @@
   <div id="orderInfo" v-if="detailInfo.order">
     <div class="itemTitle">
       <span class="title">订单信息</span>
-      <div class="tip tipStyB" v-if="detailInfo.order.notarizationType == 0">
+      <div class="tip tipStyB">
         <img src="@/assets/images/common/warning03.png" alt="" />
-        请注意：该订单不做公证
+        请注意：该订单<span v-if="detailInfo.order.notarizationType == 0">不</span>包公证
       </div>
       <div class="orderInfoTitleR">
         <span>{{ encrptPhone(detailInfo.order.phone) }}</span>

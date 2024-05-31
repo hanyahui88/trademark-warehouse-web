@@ -10,16 +10,30 @@
       </div>
       <div class="itemInfo">
         <div class="infoTitle" v-if="detailInfo.buyer.ownerType == 0">
-          {{ detailInfo.buyer.name }}{{ detailInfo.buyer.idCard?' - '+detailInfo.buyer.idCard:'' }}
+          <el-tooltip class="item" effect="light"
+            :content="detailInfo.buyer.name+(detailInfo.buyer.idCard?' - '+detailInfo.buyer.idCard:'')"
+            placement="top-start">
+            <span
+              style="cursor: pointer;">{{ detailInfo.buyer.name }}{{ detailInfo.buyer.idCard?' - '+detailInfo.buyer.idCard:'' }}</span>
+          </el-tooltip>
         </div>
         <div class="infoTitle" v-if="detailInfo.buyer.ownerType == 1">
-          {{ detailInfo.buyer.name }}
+          <el-tooltip class="item" effect="light" :content="detailInfo.buyer.name" placement="top-start">
+            <span style="cursor: pointer;">{{ detailInfo.buyer.name }}</span>
+          </el-tooltip>
         </div>
         <div class="infoTel">
-          {{detailInfo.buyer.contactTel}}{{ detailInfo.buyer.contactName?' - '+detailInfo.buyer.contactName:'' }}
+          <el-tooltip class="item" effect="light"
+            :content="detailInfo.buyer.contactTel+(detailInfo.buyer.contactName?' - '+detailInfo.buyer.contactName:'')"
+            placement="top-start">
+            <span
+              style="cursor: pointer;">{{detailInfo.buyer.contactTel}}{{ detailInfo.buyer.contactName?' - '+detailInfo.buyer.contactName:'' }}</span>
+          </el-tooltip>
         </div>
         <div class="address">
-          {{detailInfo.buyer.address}}
+          <el-tooltip class="item" effect="light" :content="detailInfo.buyer.address" placement="top-start">
+            <span style="cursor: pointer;">{{detailInfo.buyer.address}}</span>
+          </el-tooltip>
         </div>
       </div>
     </div>
@@ -32,16 +46,30 @@
       </div>
       <div class="itemInfo">
         <div class="infoTitle" v-if="detailInfo.seller.ownerType == 0">
-          {{ detailInfo.seller.name }}{{ detailInfo.seller.idCard?' - '+detailInfo.seller.idCard:'' }}
+          <el-tooltip class="item" effect="light"
+            :content="detailInfo.seller.name+(detailInfo.seller.idCard?' - '+detailInfo.seller.idCard:'')"
+            placement="top-start">
+            <span
+              style="cursor: pointer;">{{ detailInfo.seller.name }}{{ detailInfo.seller.idCard?' - '+detailInfo.seller.idCard:'' }}</span>
+          </el-tooltip>
         </div>
         <div class="infoTitle" v-if="detailInfo.seller.ownerType == 1">
-          {{ detailInfo.seller.name }}
+          <el-tooltip class="item" effect="light" :content="detailInfo.seller.name" placement="top-start">
+            <span style="cursor: pointer;">{{ detailInfo.seller.name }}</span>
+          </el-tooltip>
         </div>
         <div class="infoTel">
-          {{detailInfo.seller.contactTel}}{{detailInfo.seller.contactName?' - '+detailInfo.seller.contactName:''}}
+          <el-tooltip class="item" effect="light"
+            :content="detailInfo.seller.contactTel+(detailInfo.seller.contactName?' - '+detailInfo.seller.contactName:'')"
+            placement="top-start">
+            <span
+              style="cursor: pointer;">{{detailInfo.seller.contactTel}}{{detailInfo.seller.contactName?' - '+detailInfo.seller.contactName:''}}</span>
+          </el-tooltip>
         </div>
         <div class="address">
-          {{detailInfo.seller.address}}
+          <el-tooltip class="item" effect="light" :content="detailInfo.seller.address" placement="top-start">
+            <span style="cursor: pointer;">{{detailInfo.seller.address}}</span>
+          </el-tooltip>
         </div>
       </div>
     </div>
@@ -51,7 +79,9 @@
       </div>
       <div class="itemInfo">
         <div class="infoTitle">
-          {{detailInfo.payOrder[0].receiveName }}
+          <el-tooltip class="item" effect="light" :content="detailInfo.payOrder[0].receiveName" placement="top-start">
+            <span style="cursor: pointer;">{{detailInfo.payOrder[0].receiveName }}</span>
+          </el-tooltip>
         </div>
       </div>
     </div>
@@ -145,6 +175,18 @@
           overflow: hidden;
           white-space: nowrap;
           text-overflow: ellipsis;
+        }
+
+        .infoTitle,
+        .infoTel,
+        .address {
+          span {
+            display: inline-block;
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+          }
         }
       }
     }

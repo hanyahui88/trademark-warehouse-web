@@ -135,8 +135,8 @@
                     <span v-if="
                           scope.row.items[0]['verificationState'] == 2
                         ">
-                      <el-tooltip popper-class="item VFTooltip" effect="light" :content="scope.row.items[0]['verificationFailReason']"
-                        placement="top">
+                      <el-tooltip popper-class="item VFTooltip" effect="light"
+                        :content="scope.row.items[0]['verificationFailReason']" placement="top">
                         <span class="verificationFail">
                           <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
                           核款失败
@@ -167,8 +167,8 @@
                       <span v-if="
                             scope.row.items[0]['verificationState'] == 2
                           ">
-                        <el-tooltip popper-class="item VFTooltip" effect="light" :content="scope.row.items[0]['verificationFailReason']"
-                          placement="top">
+                        <el-tooltip popper-class="item VFTooltip" effect="light"
+                          :content="scope.row.items[0]['verificationFailReason']" placement="top">
                           <span class="verificationFail">
                             <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
                             核款失败
@@ -199,8 +199,8 @@
                       <span v-if="
                             scope.row.items[1]['verificationState'] == 2
                           ">
-                        <el-tooltip popper-class="item VFTooltip" effect="light" :content="scope.row.items[1]['verificationFailReason']"
-                          placement="top">
+                        <el-tooltip popper-class="item VFTooltip" effect="light"
+                          :content="scope.row.items[1]['verificationFailReason']" placement="top">
                           <span class="verificationFail">
                             <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
                             核款失败
@@ -440,6 +440,14 @@
         })
       },
       async confirmReceipt() {
+        if (this.Approp == 0) {
+          this.$message.warning('请选择核款意见');
+          return false
+        }
+        if (this.Approp == 2 && this.ruleForm.desc == '') {
+          this.$message.warning('请填写核款失败原因');
+          return false
+        }
         this.homeLoading = true
         await verificationOrder({
           orderNo: this.verificationOrderNo,
@@ -1158,8 +1166,9 @@
   ::v-deep .el-input__suffix {
     line-height: 27px;
   }
-  ::v-deep .demo-ruleForm{
-    .el-input__count{
+
+  ::v-deep .demo-ruleForm {
+    .el-input__count {
       display: inline-block;
       height: 20px;
       line-height: 20px;

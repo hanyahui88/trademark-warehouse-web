@@ -263,28 +263,27 @@
             }
           }
         }
+        // 《商标转让申请受理通知书》必须全部上传完成
+        if (this.stepsNo == 4) {
+          let fileNum = 0
+          let fileNumNew = 0
+          this.detailInfo.order.showDtoList.forEach(element => {
+            element.tmInfoList.forEach(el => {
+              fileNum++
+            });
+          });
+          this.detailInfo.orderFileList.forEach(element => {
+            if (element.contractType == 85) {
+              fileNumNew++
+            }
+          });
+          if (fileNum != fileNumNew) {
+            this.$message.warning('必须上传所有商标的《商标转让申请受理通知书》')
+            return
+          }
+        }
         this.updateOrderStatus()
         document.documentElement.scrollTop = document.body.scrollTop = 0;
-        // 《商标转让申请受理通知书》必须全部上传完成
-        // if (this.stepsNo == 4) {
-        //   let fileNum = 0
-        //   let fileNumNew = 0
-        //   this.detailInfo.order.showDtoList.forEach(element => {
-        //     element.tmInfoList.forEach(el => {
-        //       fileNum++
-        //     });
-        //   });
-        //   this.detailInfo.orderFileList.forEach(element => {
-        //     if (element.contractType == 85) {
-        //       fileNumNew++
-        //     }
-        //   });
-        //   if (fileNum == fileNumNew) {
-        //     this.updateOrderStatus()
-        //   } else {
-        //     this.$message.warning('必须上传所有商标的《商标转让申请受理通知书》')
-        //   }
-        // }
       },
       handleWindowFocus() {
         this.getOrderDetail()

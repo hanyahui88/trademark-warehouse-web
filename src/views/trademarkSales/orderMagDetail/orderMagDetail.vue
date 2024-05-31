@@ -47,9 +47,10 @@
         </div>
         <div class="statusTips" v-if="stepsNo ==6" style="display: flex;justify-content: center;flex-direction: row;">
           <img src="@/assets/images/tradeMarkSales/fail-large.png" alt="" />
-          <span class="tipsText" style="line-height: 60px;text-align: left;">
+          <span class="tipsText"
+            style="line-height: normal;text-align: left;display: flex;flex-direction: column;justify-content: space-evenly;">
             <p style="height: 20px;">订单已取消</p>
-            <p style="height: 20px;color: #FF6655;font-size: 12px;font-weight: normal;">
+            <p style="color: #FF6655;font-size: 12px;font-weight: normal;line-height: 20px;">
               {{ detailInfo.order.orderCancelReason }}</p>
           </span>
         </div>
@@ -63,8 +64,8 @@
           :detailInfo="detailInfo" @getOrderDetail="getOrderDetail">
         </tm-notary-data>
         <!-- 商标转让信息 -->
-        <tm-transfer-data v-if="stepsNo == 4" class="contentItem" :stepsNo="stepsNo" @getOrderDetail="getOrderDetail" ref="tmtransferdata"
-          :detailInfo="detailInfo"></tm-transfer-data>
+        <tm-transfer-data v-if="stepsNo == 4" class="contentItem" :stepsNo="stepsNo" @getOrderDetail="getOrderDetail"
+          ref="tmtransferdata" :detailInfo="detailInfo"></tm-transfer-data>
         <!-- 订单信息 -->
         <order-info @getOrderDetail="getOrderDetail" class="contentItem" :detailInfo="detailInfo"></order-info>
         <!-- 转让商标信息 -->
@@ -76,8 +77,8 @@
           :detailInfo="detailInfo" :stepsNo="stepsNo">
         </docs-exhibition>
         <!-- 商标转让信息 -->
-        <tm-transfer-data v-if="stepsNo == 5|| stepsNo == 6" :stepsNo="stepsNo" class="contentItem" @getOrderDetail="getOrderDetail"
-          :detailInfo="detailInfo">
+        <tm-transfer-data v-if="stepsNo == 5|| stepsNo == 6" :stepsNo="stepsNo" class="contentItem"
+          @getOrderDetail="getOrderDetail" :detailInfo="detailInfo">
         </tm-transfer-data>
       </div>
     </div>

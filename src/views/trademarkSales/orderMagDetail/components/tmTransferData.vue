@@ -245,7 +245,6 @@
           contractUrl: res.data,
           contractTypeName: "商标转让申请受理通知书",
           roleType: 1,
-          orderNo: this.detailInfo.order.orderNo,
           regNo: item
         }
         saveOneContractFile(param);

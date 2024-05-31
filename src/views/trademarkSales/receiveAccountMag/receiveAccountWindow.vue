@@ -155,7 +155,7 @@
   import {
     addReceivingAccount,
     updateReceivingAccount,
-    getDepartmentTreeByUserId
+    getDepartmentTree
   } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
@@ -286,7 +286,7 @@
       },
       async depRemoteMethod(query) {
         this.bankNameLoading = true;
-        await getDepartmentTreeByUserId({
+        await getDepartmentTree({
           pageNo: 1,
           pageSize: 50,
           type: '',

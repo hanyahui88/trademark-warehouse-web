@@ -105,6 +105,10 @@ export const updateAccountStatus = (params) => {
 export const updateAccountBalance = (params) => {
   return request.post(prefix + '/receivingAccount/updateAccountBalance', params);
 };
+//选择部门列表
+export const getDepartmentTree = (params) => {
+  return request.post(prefix + '/department/getDepartmentTree', params);
+};
 
 // 订单管理
 //查询分页订单列表

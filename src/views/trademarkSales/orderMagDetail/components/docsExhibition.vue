@@ -22,7 +22,7 @@
               <img class="file-img" :src="pdf" alt="" v-else />
               <div class="upload-hove-loading">
                 <p @click="onPreview(item.id,item.contractType)">查看大图</p>
-                <p v-if="from == 'list'" @click="againUpload(item.id)">重新上传</p>
+                <p v-if="from == 'list'&&item.contractType!=110&&item.contractType!=115&&item.contractType!=125" @click="againUpload(item.id)">重新上传</p>
               </div>
             </div>
           </span>

@@ -754,7 +754,7 @@
         if(_this.payType==2){//分批首尾付款时
           var srFirstPrice = +_this.buyerPayTypeInfo.buyerFirstCharge;
           var srFinalPrice = +_this.buyerPayTypeInfo.buyerFinalCharge;
-          if(srFirstPrice+srFinalPrice!=_this.totalPrice){
+          if(srFirstPrice+srFinalPrice!=_this.totalPrice || srFirstPrice < 0 || srFinalPrice < 0){
             this.$message.error('请填写正确的首款与尾款金额');
             return;
           }

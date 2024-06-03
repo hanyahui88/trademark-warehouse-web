@@ -73,7 +73,7 @@
       <div class="loadingDiaCon">
         <div class="wra">
           <div class="loading-spinner"></div>
-          <div class="txt">合同生成中</div>
+          <div class="txt">合同生成中，请稍后...</div>
         </div>
       </div>
     </el-dialog>
@@ -440,7 +440,7 @@ export default {
       width: 50px;
       height: 50px;
       animation: spin 1s linear infinite;
-      margin-left: 5px;
+      margin: 0 auto;
     }
 
     @keyframes spin {

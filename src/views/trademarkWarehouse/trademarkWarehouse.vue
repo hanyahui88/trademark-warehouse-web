@@ -1936,22 +1936,30 @@ let CHECKED_CON_MAP = new Map();
       confirmRisk(){
         Object.assign(this.checkedConditionObj, this.popoverNumObj);
         if(this.checkedConditionObj.brandApplicantMin != null || this.checkedConditionObj.brandApplicantMax != null){
-          this.setSearchCondition('brandApplicant', `商标申请量: ${this.checkedConditionObj.brandApplicantMin || ''} - ${this.checkedConditionObj.brandApplicantMax || ''}`, false, 0, 1);
+          let obj = {dictLabel: `商标申请量: ${this.checkedConditionObj.brandApplicantMin || ''} - ${this.checkedConditionObj.brandApplicantMax || ''}`,dictValue: `${this.checkedConditionObj.brandApplicantMin || ''};${this.checkedConditionObj.brandApplicantMax || ''}`};
+          this.setSearchCondition('brandApplicant', obj);
+          // this.setSearchCondition('brandApplicant', `商标申请量: ${this.checkedConditionObj.brandApplicantMin || ''} - ${this.checkedConditionObj.brandApplicantMax || ''}`, false, 0, 1);
         } else {
           this.handleCloseCon('brandApplicant');
         }
         if(this.checkedConditionObj.brandRegMin != null || this.checkedConditionObj.brandRegMax != null){
-          this.setSearchCondition('brandReg', `商标注册量: ${this.checkedConditionObj.brandRegMin || ''} - ${this.checkedConditionObj.brandRegMax || ''}`, false, 0, 1);
+          let obj = {dictLabel: `商标注册量: ${this.checkedConditionObj.brandRegMin || ''} - ${this.checkedConditionObj.brandRegMax || ''}`,dictValue: `${this.checkedConditionObj.brandRegMin || ''};${this.checkedConditionObj.brandRegMax || ''}`};
+          this.setSearchCondition('brandReg', obj);
+          // this.setSearchCondition('brandReg', `商标注册量: ${this.checkedConditionObj.brandRegMin || ''} - ${this.checkedConditionObj.brandRegMax || ''}`, false, 0, 1);
         } else {
           this.handleCloseCon('brandReg');
         }
         if(this.checkedConditionObj.brandTransferMin != null || this.checkedConditionObj.brandTransferMax != null){
-          this.setSearchCondition('brandTransfer', `商标转让量: ${this.checkedConditionObj.brandTransferMin || ''} - ${this.checkedConditionObj.brandTransferMax || ''}`, false, 0, 1);
+          let obj = {dictLabel: `商标转让量: ${this.checkedConditionObj.brandTransferMin || ''} - ${this.checkedConditionObj.brandTransferMax || ''}`,dictValue: `${this.checkedConditionObj.brandTransferMin || ''};${this.checkedConditionObj.brandTransferMax || ''}`};
+          this.setSearchCondition('brandTransfer', obj);
+          // this.setSearchCondition('brandTransfer', `商标转让量: ${this.checkedConditionObj.brandTransferMin || ''} - ${this.checkedConditionObj.brandTransferMax || ''}`, false, 0, 1);
         } else {
           this.handleCloseCon('brandTransfer');
         }
         if(this.checkedConditionObj.brandIncreaseMin != null || this.checkedConditionObj.brandIncreaseMax != null){
-          this.setSearchCondition('brandIncrease', `商标补正量: ${this.checkedConditionObj.brandIncreaseMin || ''} - ${this.checkedConditionObj.brandIncreaseMax || ''}`, false, 0, 1);
+          let obj = {dictLabel: `商标补正量: ${this.checkedConditionObj.brandIncreaseMin || ''} - ${this.checkedConditionObj.brandIncreaseMax || ''}`,dictValue: `${this.checkedConditionObj.brandIncreaseMin || ''};${this.checkedConditionObj.brandIncreaseMax || ''}`};
+          this.setSearchCondition('brandIncrease', obj);
+          // this.setSearchCondition('brandIncrease', `商标补正量: ${this.checkedConditionObj.brandIncreaseMin || ''} - ${this.checkedConditionObj.brandIncreaseMax || ''}`, false, 0, 1);
         } else {
           this.handleCloseCon('brandIncrease');
         }

@@ -278,7 +278,7 @@
             }
           });
           if (fileNum != fileNumNew) {
-            this.$message.warning('必须上传所有商标的《商标转让申请受理通知书》')
+            this.$message.warning('请先上传交易商标《商标转让申请受理通知书》')
             return
           }
         }

@@ -1,0 +1,51 @@
+.itemTitle {
+  font-weight: bold;
+  font-size: 14px;
+  color: #222222;
+  margin-bottom: 16px;
+  display: inline-block;
+
+  .title {
+    float: left;
+  }
+
+  .tip {
+    float: left;
+    font-size: 12px;
+    font-weight: normal;
+
+    img {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      vertical-align: sub;
+      margin-left: 15px;
+    }
+  }
+
+  .tipStyA {
+    color: #999999;
+  }
+
+  .tipStyB {
+    color: #FF9900;
+  }
+
+  .tipStyC {
+    color: #222222;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 2px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #fefefe;
+}

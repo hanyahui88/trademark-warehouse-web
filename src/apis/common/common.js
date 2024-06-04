@@ -12,6 +12,10 @@ export const getTopMenuTree = (params) => {
 export const getUserRoleData = (params) => {
   return request.post(prefix + '/menu/getUserRoleData',params)
 };
+// 获取本系统用户信息
+export const getUserInfo = (params) => {
+  return request.post(prefix + 'user/getUserInfo',params)
+};
 
 // 获取灰度账号
 export const queryConstantOptimizeInfo = (params) => {

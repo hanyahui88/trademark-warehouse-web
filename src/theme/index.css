@@ -9095,6 +9095,7 @@
     .el-menu--horizontal .el-menu-item:not(.is-disabled):hover,
     .el-menu--horizontal .el-menu-item:not(.is-disabled):focus {
       outline: none;
+      background-color: #F5F7FA;
       color: #333; }
     .el-menu--horizontal > .el-menu-item.is-active {
       border-bottom: 2px solid #ff7200;

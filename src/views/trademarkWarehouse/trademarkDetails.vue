@@ -58,10 +58,14 @@
             <el-descriptions title="" :column="1">
               <el-descriptions-item label="关键日期">
                 <span class="keyDate">{{detailObj.appDate }}申请</span>
-                <span class="keyDate">{{detailObj.announcementDate }}初审 <span
-                    @click="openFile(detailObj.announcementImgUrl)">{{detailObj.regIssue }}公告</span></span>
-                <span class="keyDate">{{detailObj.regDate }}注册 <span
-                    @click="openFile(detailObj.regImgUrl)">{{ detailObj.announcementIssue }}公告</span></span>
+                <span class="keyDate">{{detailObj.announcementDate }}初审
+                  <span class="disable" v-if="!detailObj.announcementImgUrl" >{{detailObj.announcementIssue }}公告</span>
+                  <span v-if="detailObj.announcementImgUrl" @click="openFile(detailObj.announcementImgUrl)">{{detailObj.announcementIssue }}公告</span>
+                </span>
+                <span class="keyDate">{{detailObj.regDate }}注册
+                  <span class="disable" v-if="!detailObj.regImgUrl" >{{ detailObj.regIssue }}公告</span>
+                  <span v-if="detailObj.regImgUrl" @click="openFile(detailObj.regImgUrl)">{{ detailObj.regIssue }}公告</span>
+                </span>
                 <span class="keyDate">{{detailObj.invalidDate }}失效</span>
               </el-descriptions-item>
               <el-descriptions-item label="适用范围">
@@ -670,7 +674,7 @@
       fen2yuanFixed(val) {
         if (val) {
           if (val == "" || typeof Number(val) !== "number") return val;
-          return '￥' + val;
+          return '￥' + val/100;
         } else {
           return 0;
         }
@@ -1147,6 +1151,10 @@
       color: #0099FF;
       text-decoration: underline;
       cursor: pointer;
+    }
+    .disable{
+      color: #ccc;
+      cursor: no-drop;
     }
   }
 

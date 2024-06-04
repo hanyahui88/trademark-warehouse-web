@@ -107,14 +107,15 @@
     .basicSettingTable {
       margin-left: 10px;
       padding: 10px;
-      padding-right: 40px;
+      padding-right: 35px;
       box-sizing: border-box;
       background: #fff;
       width: 100%;
       font-size: 12px;
     }
   }
-  ::v-deep .el-table th.el-table__cell{
+
+  ::v-deep .el-table th.el-table__cell {
     background-color: #fff;
   }
 </style>

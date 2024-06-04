@@ -3,7 +3,7 @@
     <div class="section">
       <div class="shadow"></div>
       <div class="section-title">咨询信息</div>
-      <el-form :model="form" ref="form" :rules="rules" label-width="90px">
+      <el-form :model="form" ref="form" :rules="rules" label-width="90px" label-position="left">
         <el-row>
           <el-col :span="24">
             <el-form-item label="咨询内容：" prop="consultContent">
@@ -58,12 +58,12 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="销售员：" prop="userName">
-              <span style="font-size: 13px;">{{ form.userName }}</span>
+            <el-form-item class="addMargin" label="销售员：" prop="userNameStr">
+              <span style="font-size: 13px;">{{ form.userNameStr }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="咨询时间：" prop="consultTime">
+            <el-form-item class="addMargin" label="咨询时间：" prop="consultTime">
               <el-date-picker v-model="form.consultTime" type="datetime" placeholder="选择日期"
                 value-format="yyyy-MM-dd HH:mm:ss" format="yyyy-MM-dd HH:mm:ss">
               </el-date-picker>
@@ -118,7 +118,7 @@
         <el-table-column align="center" prop="regNo" label="申请号"></el-table-column>
         <el-table-column align="center" prop="sellPrice" label="定价(元)">
           <template slot-scope="scope">
-            {{ scope.row.sellPrice ? scope.row.sellPrice + ' 元' : '--' }}
+            {{ scope.row.sellPrice ? scope.row.sellPrice / 100 + ' 元' : '--' }}
           </template>
         </el-table-column>
         <el-table-column align="center" prop="offerPrice" label="报价(元)">
@@ -166,13 +166,13 @@
     </div>
     <div class="section">
       <div class="section-title">跟进计划</div>
-      <el-form :model="form" ref="followForm" :rules="rules" label-width="100px">
+      <el-form label-position="left" :model="form" ref="followForm" :rules="rules" label-width="100px">
         <el-form-item label="跟进日期：" prop="followTime">
           <el-date-picker class="followUpDate" v-model="form.followTime" value-format="yyyy-MM-dd" format="yyyy-MM-dd"
             :picker-options="pickerOptions" type="date" placeholder="选择日期">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="跟进内容：" prop="followContent">
+        <el-form-item class="addMargin" label="跟进内容：" prop="followContent">
           <el-input type="textarea" class="followUpContent" v-model="form.followContent" maxlength="200"
             placeholder="请输入，200字以内" show-word-limit></el-input>
         </el-form-item>
@@ -215,7 +215,7 @@
           buyIdea: '1',
           consultName: '',
           contactMethod: '',
-          userName: this.loginUserName,
+          userNameStr: this.loginUserName,
           consultTime: this.getCurrentTime(),
           followTime: '',
           followContent: '',
@@ -299,8 +299,8 @@
       }),
       discount(row) {
         return (row) => {
-          if (row.offerPrice && row.sellPrice) {
-            return ((row.offerPrice / (row.sellPrice)) * 10).toFixed(2) + '折'
+          if (row.offerPrice && row.sellPrice/100) {
+            return ((row.offerPrice / (row.sellPrice/100)) * 10).toFixed(2) + '折'
           } else {
             return '--'
           }
@@ -500,9 +500,9 @@
             consultStage: Number(element.consultationStage),
             regNo: element.regNo,
             intCls: element.intCls,
-            sellPrice: element.sellPrice * 100,
+            sellPrice: element.sellPrice,
             offerPrice: element.offerPrice * 100,
-            discount: element.offerPrice ? ((element.offerPrice / (element.sellPrice)) * 10).toFixed(
+            discount: element.offerPrice ? ((element.offerPrice / (element.sellPrice/100)) * 10).toFixed(
               2) : '',
             consultDay: element.consultDay ? element.consultDay : '',
           });
@@ -877,6 +877,10 @@
 
   ::v-deep .consultationStage .el-input__icon {
     line-height: 32px;
+  }
+
+  ::v-deep .addMargin .el-form-item__label {
+    padding-left: 10px;
   }
 </style>
 <style lang='scss'>

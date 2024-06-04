@@ -58,8 +58,8 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item class="addMargin" label="销售员：" prop="userName">
-              <span style="font-size: 13px;">{{ form.userName }}</span>
+            <el-form-item class="addMargin" label="销售员：" prop="userNameStr">
+              <span style="font-size: 13px;">{{ form.userNameStr }}</span>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -215,7 +215,7 @@
           buyIdea: '1',
           consultName: '',
           contactMethod: '',
-          userName: this.loginUserName,
+          userNameStr: this.loginUserName,
           consultTime: this.getCurrentTime(),
           followTime: '',
           followContent: '',

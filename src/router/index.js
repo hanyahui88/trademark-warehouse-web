@@ -1,19 +1,15 @@
-import Vue from "vue"
-import VueRouter from "vue-router"
-import trademarkWarehouse from "./routes/trademarkWarehouse"
-import nineGridShare from "@/router/routes/nineGridShare"
-import orgManage from "./routes/orgManage"
-import trademarkSales from "./routes/trademarkSales"
+import Vue from 'vue'
+import VueRouter from 'vue-router'
+import trademarkWarehouse from './routes/trademarkWarehouse'
+import nineGridShare from '@/router/routes/nineGridShare';
+import orgManage from './routes/orgManage'
+import trademarkSales from './routes/trademarkSales'
 
-import * as type from "@/store/mutation-types"
-import base from "@/utils/js/base"
-import store from "@/store"
-import {
-  getTopMenuTree,
-  queryConstantOptimizeInfo,
-  getUserRoleData,
-} from "@/apis/common/common"
-import { getLoginInfo } from "@/apis/common/common"
+import * as type from "@/store/mutation-types";
+import base from '@/utils/js/base';
+import store from '@/store';
+import { getTopMenuTree, queryConstantOptimizeInfo, getUserRoleData, getUserInfo } from '@/apis/common/common';
+import { getLoginInfo } from '@/apis/common/common';
 
 Vue.use(VueRouter)
 
@@ -124,21 +120,31 @@ async function getLoginInfoByToken(token) {
       initLoginInfo()
       return
     }
-    let rer = await getUserRoleData()
-    if (rer.code == "00000") {
-      store.commit(`userInfo/${type.setRolePermissionList}`, rer.data.menuList)
-      let arr = []
-      rer.data.departmentDtoList &&
-        rer.data.departmentDtoList.forEach((item) => {
-          arr.push(item.idStr)
-        })
-      store.commit(`userInfo/${type.setRoleDepartmentId}`, arr.join(","))
+    let rer = await getUserRoleData();
+    let reu = await getUserInfo();
+    if(rer.code=='00000'){
+      store.commit(`userInfo/${type.setRolePermissionList}`, rer.data.menuList);
+      let arr = [];
+      rer.data.departmentDtoList && rer.data.departmentDtoList.forEach(item=>{
+        arr.push(item.idStr);
+      })
+      store.commit(`userInfo/${type.setRoleDepartmentId}`, arr.join(','));
     } else {
       if (rer.subCode == 10001 && rer.subMessage.indexOf("token") > -1) {
         window.parent.postMessage("logout", "*")
       }
       initLoginInfo()
       return
+    }
+    if(reu.code=='00000'){
+      console.log(reu.data);
+      store.commit(`userInfo/${type.setRoleInfo}`, reu.data || {});
+    } else {
+      if(reu.subCode == 10001 && reu.subMessage.indexOf('token')>-1){
+        window.parent.postMessage("logout", "*");
+      }
+      initLoginInfo();
+      return;
     }
   } else {
     if (subCode == 10001 && subMessage.indexOf("token") > -1) {

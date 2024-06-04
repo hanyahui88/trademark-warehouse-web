@@ -81,7 +81,7 @@
     <!-- 添加员工 -->
     <el-dialog :title="addEmployeeTitle" :visible.sync="addEmployeeFlag" width="30%" :before-close="handleClose">
       <div>
-        <el-form ref="form" :model="addEmployeeForm" label-width="100px">
+        <el-form label-position="left" ref="form" :model="addEmployeeForm" label-width="100px">
           <el-form-item label="员工姓名：" prop="employeeName" :rules="[
               { required: true, message: '员工姓名不能为空', trigger: 'blur' },
             ]">
@@ -102,7 +102,7 @@
             ]">
             <el-input type="password" v-model="addEmployeeForm.confirmPassword"></el-input>
           </el-form-item>
-          <el-form-item label="邮箱：" prop="email" :rules="[
+          <el-form-item class="addMargin" label="邮箱：" prop="email" :rules="[
             { type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] },
           ]">
             <el-input v-model="addEmployeeForm.email"></el-input>
@@ -115,7 +115,7 @@
               </el-option>
             </el-select>
           </el-form-item>
-          <el-form-item label="所属岗位：">
+          <el-form-item class="addMargin" label="所属岗位：">
             <el-select v-model="addEmployeeForm.position" placeholder="请选择所属岗位">
               <el-option v-for="(item, index) in menuList" :key="index" :label="item.name" :value="item.idStr">
               </el-option>
@@ -942,5 +942,8 @@
   }
   ::v-deep .is-leaf::before {
     opacity: 0;
+  }
+  ::v-deep .addMargin .el-form-item__label {
+    padding-left: 10px;
   }
 </style>

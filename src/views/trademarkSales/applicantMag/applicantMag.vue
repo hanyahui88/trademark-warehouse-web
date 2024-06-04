@@ -1,6 +1,7 @@
 <template>
   <div id="applicantMag" v-loading="homeLoading">
-    <div style="display: inline-block;box-sizing: border-box;padding: 10px 40px;background-color: #fff;width: 100%;box-shadow: 0 2px 8px -4px rgba(12, 27, 50, 0.1);">
+    <div
+      style="display: inline-block;box-sizing: border-box;padding: 10px 40px;background-color: #fff;width: 100%;box-shadow: 0 2px 8px -4px rgba(12, 27, 50, 0.1);">
       <div class="top-section">
         <div class="input-wrapper">
           <el-input @change="getSaleApplicantPage" class="name" size="small" placeholder="申请人名称/地址/联系人等信息查询"
@@ -26,7 +27,8 @@
             <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_applicant_add')"
               @click="edit(false)"><i class="addA"></i> 新增</el-button>
           </div>
-          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="inherit" empty-text="暂无信息">
+          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="calc(100% - 32px)"
+            empty-text="暂无信息">
             <el-table-column label="申请人名称" width="220" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="applicantBox">
@@ -47,7 +49,7 @@
                 {{ scope.row.postalCode }}
               </template>
             </el-table-column>
-            <el-table-column label="税号" width="200" :show-overflow-tooltip="true">
+            <el-table-column label="统一社会信用代码" width="200" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="custom-div">{{ scope.row.idNumber }}</div>
               </template>
@@ -99,9 +101,7 @@
           </el-table>
         </div>
         <div class="pagination">
-          <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange"
-            :current-page="currentPage" :page-sizes="[10, 20, 30, 40]" :page-size="pageSize"
-            layout="total, sizes, prev, pager, next, jumper" :total="pageTotal"></el-pagination>
+          <g-pagination :query-params="labelPagination" @handlePaginationChange="handlePaginationChange"></g-pagination>
         </div>
       </span>
     </div>
@@ -119,6 +119,7 @@
 </template>
 
 <script>
+  import GPagination from '@/components/g-pagination';
   import pdf from "@/assets/images/common/icon-pdf.png";
   import applicantWindow from './applicantWindow.vue';
   import {
@@ -127,6 +128,7 @@
   import {
     mapState
   } from 'vuex';
+  import _validate from "@/utils/js/validate.js";
   export default {
     data() {
       return {
@@ -136,12 +138,14 @@
         applicantWindowShow: false,
         tableData: [],
         watchUrl: '',
-        currentPage: 1,
-        pageSize: 20,
         dialogTitle: '',
         imgShow: false,
         checkRow: null,
-        pageTotal: 0,
+        labelPagination: {
+          pageSize: 20,
+          pageNo: 1,
+          total: 0
+        },
         homeLoading: false,
       };
     },
@@ -149,6 +153,7 @@
       this.getSaleApplicantPage()
     },
     components: {
+      GPagination,
       applicantWindow
     },
     computed: {
@@ -160,24 +165,19 @@
       async getSaleApplicantPage() {
         this.homeLoading = true
         await getSaleApplicantPage({
-          pageNo: this.currentPage,
-          pageSize: this.pageSize,
+          pageNo: this.labelPagination.pageNo,
+          pageSize: this.labelPagination.pageSize,
           type: this.nature,
           variable: this.input1,
         }).then(res => {
           this.homeLoading = false
           if (res.success) {
-            this.pageTotal = res.data.total
+            this.labelPagination.total = res.data.total
             this.tableData = res.data.records;
           }
         })
       },
-      handleSizeChange(val) {
-        this.pageSize = val;
-        this.getSaleApplicantPage()
-      },
-      handleCurrentChange(val) {
-        this.currentPage = val;
+      handlePaginationChange() {
         this.getSaleApplicantPage()
       },
       edit(row) {
@@ -191,23 +191,15 @@
         this.applicantWindowShow = true;
       },
       watchThis(url) {
-        if (url.indexOf('.pdf') == -1) {
-          this.watchUrl = url
-          this.imgShow = true
+        let self = this;
+        if (!_validate.checkEmpty(url)) {
+          let urlNew =
+            url.indexOf("http://") > -1 ||
+            url.indexOf("https://") > -1 ?
+            url : self.imgBaseUrl + url;
+          window.open(urlNew, "_blank");
         } else {
-          let httpsUrl = url.replace('http://', 'https://')
-          fetch(httpsUrl)
-            .then(response => response.blob()) // 获取Blob对象
-            .then(blob => {
-              const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
-              const link = document.createElement('a'); // 创建a标签
-              link.href = objectUrl;
-              link.download = '证照信息'; // 设置下载的文件名
-              document.body.appendChild(link); // 将a标签添加到DOM中
-              link.click(); // 触发点击事件，开始下载
-              document.body.removeChild(link); // 下载完成后移除a标签
-            })
-            .catch(error => console.error(error));
+          _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }
       },
       closeDialog() {
@@ -233,6 +225,7 @@
 
         .name {
           height: 29px;
+
           .el-input__inner {
             box-sizing: border-box;
             padding: 5px;
@@ -336,7 +329,8 @@
           width: 100px;
           height: 32px;
           padding: 8px;
-          .addA{
+
+          .addA {
             display: inline-block;
             width: 12px;
             height: 12px;

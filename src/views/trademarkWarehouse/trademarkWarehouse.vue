@@ -604,6 +604,9 @@
               <div v-else-if="column.prop == 'regNo'" class="ellipsis" style="cursor: pointer;text-decoration: underline;" @click="goodsDetail(scope.row)">
                 {{ scope.row[column.prop] || '--' }}
               </div>
+              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'sellPrice'">
+                {{ scope.row[column.prop] ? scope.row[column.prop] / 100 : '--' }}
+              </div>
               <div v-else class="ellipsis" :title="scope.row[column.prop]">{{ scope.row[column.prop] || '--' }}</div>
             </template>
           </el-table-column>
@@ -939,18 +942,19 @@ let CHECKED_CON_MAP = new Map();
     },
     watch: {
       colOptions1(valArr) {
+        var that = this;
         localStorage.setItem('whHomeFieldList_'+document.domain, JSON.stringify(valArr));
-        var arr = this.colSelect1.filter(i => valArr.indexOf(i) < 0); // 未选中
-        this.colData1.filter(i => {
+        var arr = that.colSelect1.filter(i => valArr.indexOf(i) < 0); // 未选中
+        that.colData1.filter(i => {
           if (arr.indexOf(i.label) != -1) {
             i.show = false;
-            this.$nextTick(() => {
-              this.$refs.tableDataRef1.doLayout();
+            that.$nextTick(() => {
+              that.$refs.tableDataRef1.doLayout();
             });
           } else {
             i.show = true;
-            this.$nextTick(() => {
-              this.$refs.tableDataRef1.doLayout();
+            that.$nextTick(() => {
+              that.$refs.tableDataRef1.doLayout();
             });
           }
         });
@@ -1171,6 +1175,9 @@ let CHECKED_CON_MAP = new Map();
           // _this.colOptions1.push(_this.colData1[i].label);
         }
         this.colOptions1 = newArr;
+        this.$nextTick(() => {
+          this.$refs.tableDataRef1.doLayout();
+        });
       },
       setTableHeight(type) {
         let tableDom = this.$refs.tableContent;
@@ -1929,22 +1936,30 @@ let CHECKED_CON_MAP = new Map();
       confirmRisk(){
         Object.assign(this.checkedConditionObj, this.popoverNumObj);
         if(this.checkedConditionObj.brandApplicantMin != null || this.checkedConditionObj.brandApplicantMax != null){
-          this.setSearchCondition('brandApplicant', `商标申请量: ${this.checkedConditionObj.brandApplicantMin || ''} - ${this.checkedConditionObj.brandApplicantMax || ''}`, false, 0, 1);
+          let obj = {dictLabel: `商标申请量: ${this.checkedConditionObj.brandApplicantMin || ''} - ${this.checkedConditionObj.brandApplicantMax || ''}`,dictValue: `${this.checkedConditionObj.brandApplicantMin || ''};${this.checkedConditionObj.brandApplicantMax || ''}`};
+          this.setSearchCondition('brandApplicant', obj);
+          // this.setSearchCondition('brandApplicant', `商标申请量: ${this.checkedConditionObj.brandApplicantMin || ''} - ${this.checkedConditionObj.brandApplicantMax || ''}`, false, 0, 1);
         } else {
           this.handleCloseCon('brandApplicant');
         }
         if(this.checkedConditionObj.brandRegMin != null || this.checkedConditionObj.brandRegMax != null){
-          this.setSearchCondition('brandReg', `商标注册量: ${this.checkedConditionObj.brandRegMin || ''} - ${this.checkedConditionObj.brandRegMax || ''}`, false, 0, 1);
+          let obj = {dictLabel: `商标注册量: ${this.checkedConditionObj.brandRegMin || ''} - ${this.checkedConditionObj.brandRegMax || ''}`,dictValue: `${this.checkedConditionObj.brandRegMin || ''};${this.checkedConditionObj.brandRegMax || ''}`};
+          this.setSearchCondition('brandReg', obj);
+          // this.setSearchCondition('brandReg', `商标注册量: ${this.checkedConditionObj.brandRegMin || ''} - ${this.checkedConditionObj.brandRegMax || ''}`, false, 0, 1);
         } else {
           this.handleCloseCon('brandReg');
         }
         if(this.checkedConditionObj.brandTransferMin != null || this.checkedConditionObj.brandTransferMax != null){
-          this.setSearchCondition('brandTransfer', `商标转让量: ${this.checkedConditionObj.brandTransferMin || ''} - ${this.checkedConditionObj.brandTransferMax || ''}`, false, 0, 1);
+          let obj = {dictLabel: `商标转让量: ${this.checkedConditionObj.brandTransferMin || ''} - ${this.checkedConditionObj.brandTransferMax || ''}`,dictValue: `${this.checkedConditionObj.brandTransferMin || ''};${this.checkedConditionObj.brandTransferMax || ''}`};
+          this.setSearchCondition('brandTransfer', obj);
+          // this.setSearchCondition('brandTransfer', `商标转让量: ${this.checkedConditionObj.brandTransferMin || ''} - ${this.checkedConditionObj.brandTransferMax || ''}`, false, 0, 1);
         } else {
           this.handleCloseCon('brandTransfer');
         }
         if(this.checkedConditionObj.brandIncreaseMin != null || this.checkedConditionObj.brandIncreaseMax != null){
-          this.setSearchCondition('brandIncrease', `商标补正量: ${this.checkedConditionObj.brandIncreaseMin || ''} - ${this.checkedConditionObj.brandIncreaseMax || ''}`, false, 0, 1);
+          let obj = {dictLabel: `商标补正量: ${this.checkedConditionObj.brandIncreaseMin || ''} - ${this.checkedConditionObj.brandIncreaseMax || ''}`,dictValue: `${this.checkedConditionObj.brandIncreaseMin || ''};${this.checkedConditionObj.brandIncreaseMax || ''}`};
+          this.setSearchCondition('brandIncrease', obj);
+          // this.setSearchCondition('brandIncrease', `商标补正量: ${this.checkedConditionObj.brandIncreaseMin || ''} - ${this.checkedConditionObj.brandIncreaseMax || ''}`, false, 0, 1);
         } else {
           this.handleCloseCon('brandIncrease');
         }
@@ -2756,9 +2771,9 @@ let CHECKED_CON_MAP = new Map();
         }
         let checkedBrandArr = [];
         this.multipleSelection1.forEach(item=>{
-          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: item.brandDrawImage && item.brandDrawImage.indexOf('http') > -1 ? item.brandDrawImage : this.toBaseUrl + item.brandDrawImage,
+          checkedBrandArr.push({id: item.idStr, qdsLogoImgUrl: item.brandDrawImage ? (item.brandDrawImage.indexOf('http') > -1 ? item.brandDrawImage : this.toBaseUrl + item.brandDrawImage) : '',
            qdsHbLogoImgUrl: item.logoOriginalUrl.indexOf('http') > -1 ? item.logoOriginalUrl : this.imgPrefix + item.logoOriginalUrl,
-          tmName: item.tmName, price: item.sellPrice * 100, intCls: item.intCls, regNo: item.regNo})
+          tmName: item.tmName, price: item.sellPrice, intCls: item.intCls, regNo: item.regNo})
         })
         addRedisData({type: 'girdShareData', content: JSON.stringify(checkedBrandArr)}).then(res=>{
           if(res.code=='00000'){

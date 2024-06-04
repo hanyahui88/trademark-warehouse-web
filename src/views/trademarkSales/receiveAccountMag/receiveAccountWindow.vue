@@ -32,7 +32,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="联系人：" prop="contactName">
+              <el-form-item class="addMargin" label="联系人：" prop="contactName">
                 <el-input v-model="enterpriseForm.contactName" placeholder="请输入，15字以内" maxlength="15"></el-input>
               </el-form-item>
             </el-col>
@@ -44,7 +44,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="联系人电话：" prop="contactPhone">
+              <el-form-item class="addMargin" label="联系人电话：" prop="contactPhone">
                 <el-input v-model="enterpriseForm.contactPhone" placeholder="请输入"></el-input>
               </el-form-item>
             </el-col>
@@ -199,16 +199,6 @@
           idNumber: [{
             required: true,
             message: '请输入统一社会信用代码/身份证号',
-            trigger: 'blur'
-          }],
-          contactName: [{
-            required: true,
-            message: '请输入联系人',
-            trigger: 'blur'
-          }],
-          contactPhone: [{
-            required: true,
-            message: '请输入联系人电话',
             trigger: 'blur'
           }],
           bankName: [{

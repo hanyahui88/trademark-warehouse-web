@@ -117,6 +117,11 @@ export default {
     this.userPhone = urlParams.get('userPhone');
     this.get()
   },
+  mounted() {
+    document.addEventListener('touchmove', function (e) {
+      e.preventDefault();
+    }, { passive: false }); // 注意：passive 设置为 false 以确保可以调用 preventDefault
+  },
   methods: {
     get() {
       axios.post('https://apre-qds.quandashi.com/warehouse/common/getRedisDataList', {
@@ -317,7 +322,7 @@ export default {
 </script>
 
 <style scoped>
-*{
+* {
   box-sizing: border-box;
 }
 .container {

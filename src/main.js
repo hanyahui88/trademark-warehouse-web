@@ -13,7 +13,10 @@ import VueClipboard from 'vue-clipboard2';
 import download from 'downloadjs';
 import base from '@/utils/js/base';
 import "./theme/index.css";
+import Vant from 'vant';
+import 'vant/lib/index.css';
 
+Vue.use(Vant);
 VueClipboard.config.autoSetContainer = true;
 
 Vue.use(VueClipboard)

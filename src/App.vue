@@ -5,7 +5,7 @@
     :class="{'app-white': whiteBgRouter.includes($route.path)}"
   >
     <home-header v-if="!noHeaderRouter.includes($route.path)"></home-header>
-    <div class="render-payload">
+    <div :class="($route.path).includes('wechat-grid-share')?'':'render-payload'">
       <router-view></router-view>
     </div>
   </div>
@@ -21,7 +21,7 @@ export default {
   data() {
     return {
       whiteBgRouter: ['/nineGridShare'], // 背景为白色的
-      noHeaderRouter: ['/otherData', '/trademarkDetails', '/nineGridShare','/consRecEntry'], // 没有头部
+      noHeaderRouter: ['/otherData', '/trademarkDetails', '/nineGridShare', '/consRecEntry', '/wechat-grid-share'], // 没有头部
     }
   },
   computed: {
@@ -30,30 +30,30 @@ export default {
     }),
   },
   watch: {
-    $route(newVal){
+    $route(newVal) {
       let main = this.$refs.main;
       console.log(newVal);
-      main.scrollTo(0,0);
+      main.scrollTo(0, 0);
     }
   },
   methods: {
 
-    backTop(){
-      var target = 0,leader = 0,timer = null;
+    backTop() {
+      var target = 0, leader = 0, timer = null;
       clearInterval(timer);
-      timer = setInterval(function(){
+      timer = setInterval(function () {
         // target 目标值 leader初始时是滚动的高度
-        var step = (target - leader)/10;
+        var step = (target - leader) / 10;
         // 如果大于0向上取整小于0向下取整
         step = step > 0 ? Math.ceil(step) : Math.floor(step);
         // leader发生改变
         leader = leader + step;
         // 返回到哪一个地方
-        window.scrollTo(0,leader);
+        window.scrollTo(0, leader);
         if (leader == target) {
-        clearInterval(timer);
+          clearInterval(timer);
         }
-      },30)
+      }, 30)
     },
 
   }

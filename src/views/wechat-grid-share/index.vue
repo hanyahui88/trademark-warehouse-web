@@ -229,7 +229,6 @@ export default {
         return accumulator;
       }, []);
       this.list = listTemp
-      console.log(listTemp)
     },
     sortObjects(array, orderBy, orderDirection) {
       const direction = orderDirection === 'asc' ? 1 : -1;
@@ -429,15 +428,14 @@ export default {
 .container .scroll-view .part-box .grid-item-box .grid-item .logo-box {
   width: 23.47vw;
   height: 23.47vw;
-  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .container .scroll-view .part-box .grid-item-box .grid-item .logo-box .logo {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  position: absolute;
-  top: 0;
-  left: 0;
+  max-width: 100%;
+  height: auto;
+  flex-shrink: 0;
 }
 
 .container .scroll-view .part-box .grid-item-box .grid-item .name {

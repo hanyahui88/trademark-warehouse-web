@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="20px" height="20px" viewBox="0 0 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>预览</title>
+    <defs>
+        <rect id="path-1" x="0" y="0" width="20" height="20"></rect>
+    </defs>
+    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="九宫格分享h5" transform="translate(-220, -844)">
+            <g id="编组-28备份" transform="translate(0, 823)">
+                <g id="预览" transform="translate(220, 21)">
+                    <mask id="mask-2" fill="white">
+                        <use xlink:href="#path-1"></use>
+                    </mask>
+                    <g id="蒙版"></g>
+                    <g id="编组-29" mask="url(#mask-2)">
+                        <g transform="translate(3, 6)" id="椭圆形">
+                            <path d="M7,8 C10.8659932,8 14,5.69276242 14,4 C14,2.30723758 10.8659932,0 7,0 C3.13400675,0 0,2.30723758 0,4 C0,5.69276242 3.13400675,8 7,8 Z" stroke="#666666" stroke-width="1.33333333" fill="none"></path>
+                            <circle stroke="none" fill="#666666" fill-rule="evenodd" cx="7" cy="4" r="1.45557931"></circle>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

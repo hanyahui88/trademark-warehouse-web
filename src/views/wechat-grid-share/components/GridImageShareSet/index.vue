@@ -21,20 +21,20 @@
           <div class="layout">
               <div class="input-number">
                   <div class="reduce" @click="reduceRow">
-                      <img src="@/assets/images/wechat-grid-share/icon-cut-num.png" class="icon" />
+                      <img src="@/assets/images/wechat-grid-share/icon-cut-num.svg" class="icon" />
                   </div>
                   <div class="value">{{configObj.row}} 行</div>
                   <div class="add" @click="addRow">
-                      <img src="@/assets/images/wechat-grid-share/icon-add-num.png" class="icon" />
+                      <img src="@/assets/images/wechat-grid-share/icon-add-num.svg" class="icon" />
                   </div>
               </div>
               <div class="input-number">
                   <div class="reduce" @click="reduceCol">
-                      <img src="@/assets/images/wechat-grid-share/icon-cut-num.png" class="icon" />
+                      <img src="@/assets/images/wechat-grid-share/icon-cut-num.svg" class="icon" />
                   </div>
                   <div class="value">{{configObj.col}} 列</div>
                   <div class="add" @click="addCol">
-                      <img src="@/assets/images/wechat-grid-share/icon-add-num.png" class="icon" />
+                      <img src="@/assets/images/wechat-grid-share/icon-add-num.svg" class="icon" />
                   </div>
               </div>
           </div>

@@ -11,7 +11,9 @@
               <div class="sub-title">{{gridConfig.title}}</div>
               <div class="grid-item-box" :style="`--realCol:${gridConfig.realCol}`">
                 <div class="grid-item" v-for="(subItem) in item" :key="subItem.idStr">
-                    <div class="logo" :style="{'background-image': `url('${subItem.brandDrawImage || subItem.defaultBrandDrawImage}')`}"></div>
+                    <div class="logo-box">
+                     <img class="logo" :src="subItem.brandDrawImage || subItem.defaultBrandDrawImage" alt="" />
+                    </div>
                     <div class="name" v-if="gridConfig.showItemInfo[0]['checked']">{{subItem.tmName}}</div>
                     <div class="type" v-if="gridConfig.showItemInfo[1]['checked']">{{subItem.intClsName}}</div>
                     <div class="regNo" v-if="gridConfig.showItemInfo[2]['checked']">{{subItem.regNo}}</div>
@@ -19,7 +21,7 @@
                 </div>
               </div>
               <div class="contact-info" v-if="gridConfig.showItemInfo[4]['checked']">
-                <img src="@/assets/images/wechat-grid-share/icon-orange-phone.png" class="icon" />
+                <img src="@/assets/images/wechat-grid-share/icon-orange-phone.svg" class="icon" />
                 <div class="label">联系方式：</div>
                 <div class="value">{{gridConfig.users}}-</div>
                 <div class="value">{{gridConfig.phoneNo}}</div>
@@ -29,12 +31,12 @@
     </div>
     <div class="footer">
         <div class="copy" @click="openCopyDialog">
-          <img src="@/assets/images/wechat-grid-share/icon-grid-copy.png" class="icon" />
+          <img src="@/assets/images/wechat-grid-share/icon-grid-copy.svg" class="icon" />
             复制商标名
         </div>
         <div class="line"></div>
         <div class="preview" @click="startShotToImage">
-            <img src="@/assets/images/wechat-grid-share/icon-grid-review.png" class="icon" />
+            <img src="@/assets/images/wechat-grid-share/icon-grid-review.svg" class="icon" />
             预览及下载
         </div>
     </div>
@@ -108,6 +110,7 @@ export default {
       showCopyDialog: false,
       copyContent: '',
       showSetDialog: false,
+      shotStatus: false,
     }
   },
   created() {
@@ -277,16 +280,13 @@ export default {
         forbidClick: true,
         duration: 0
       });
-
       const promises = this.list.map(async (item, index) => {
         let element = document.getElementById("part-box" + index);
-        return html2canvas(element, { scale: 5, useCORS: true, allowTaint: true })
+        return html2canvas(element, { scale: 3, dpi: 300, useCORS: true, allowTaint: true })
           .then(canvas => {
             return canvas.toDataURL("image/png");
           })
           .catch(error => {
-            loading.clear();
-            _this.$toast('生成失败，请重试')
             throw error;
           });
       });
@@ -295,8 +295,8 @@ export default {
         ImagePreview(imageUrls)
         loading.clear();
       } catch (error) {
-        _this.$toast('生成失败，请重试')
         loading.clear();
+        _this.$toast('生成失败，请重试')
       }
     },
     openCopyDialog() {
@@ -328,7 +328,6 @@ export default {
   flex-direction: column;
   background: #f9f9f9;
 }
-
 .main-title {
   background-color: #fff;
   text-align: center;
@@ -427,12 +426,18 @@ export default {
   margin: 0 1.33vw 1.33vw 0;
 }
 
-.container .scroll-view .part-box .grid-item-box .grid-item .logo {
+.container .scroll-view .part-box .grid-item-box .grid-item .logo-box {
   width: 23.47vw;
   height: 23.47vw;
-  background-size: contain;
-  background-position: center center;
-  background-repeat: no-repeat;
+  position: relative;
+}
+.container .scroll-view .part-box .grid-item-box .grid-item .logo-box .logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
 .container .scroll-view .part-box .grid-item-box .grid-item .name {

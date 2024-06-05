@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16px" height="16px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>形状结合备份</title>
+    <defs>
+        <rect id="path-1" x="0" y="0" width="16" height="16"></rect>
+    </defs>
+    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="九宫格设置" transform="translate(-30, -274)">
+            <g id="形状结合备份" transform="translate(30, 274)">
+                <mask id="mask-2" fill="white">
+                    <use xlink:href="#path-1"></use>
+                </mask>
+                <g id="蒙版"></g>
+                <path d="M8.73666667,2.23666667 L8.73666667,13.7633333 C8.73666667,14.1701831 8.40684977,14.5 8,14.5 C7.59315023,14.5 7.26333333,14.1701831 7.26333333,13.7633333 L7.26333333,2.23666667 C7.26333333,1.8298169 7.59315023,1.5 8,1.5 C8.40684977,1.5 8.73666667,1.8298169 8.73666667,2.23666667 Z" id="形状结合" fill="#999999" mask="url(#mask-2)" transform="translate(8, 8) rotate(-90) translate(-8, -8)"></path>
+            </g>
+        </g>
+    </g>
+</svg>

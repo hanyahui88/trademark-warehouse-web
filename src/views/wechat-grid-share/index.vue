@@ -5,7 +5,6 @@
           <div class="value">{{gridConfig.title}}</div>
           <div class="set" @click="openSetDialog">设置</div>
       </div>
-      <a href="https://lab.alipay.com/user/guide/onlinePay.htm">跳转支付宝</a>
     <div class="scroll-view">
         <div v-for="(item,index) in list" :key="index">
           <div class="part-box" :style="`--realCol:${gridConfig.realCol}`" :id="`part-box${index}`">

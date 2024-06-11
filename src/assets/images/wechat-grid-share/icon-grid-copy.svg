@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="20px" height="20px" viewBox="0 0 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>复制</title>
+    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="九宫格分享h5" transform="translate(-61, -844)">
+            <g id="编组-28备份" transform="translate(0, 823)">
+                <g id="复制" transform="translate(61, 21)">
+                    <rect id="蒙版" x="0" y="0" width="20" height="20"></rect>
+                    <path d="M6.75095114,5.41025092 L6.75095114,4.97531893 C6.75095114,4.54869257 7.09680015,4.20284356 7.52342651,4.20284356 L14.8986512,4.20284356 C15.3252776,4.20284356 15.6711266,4.54869257 15.6711266,4.97531893 L15.6711266,12.3505436 C15.6711266,12.77717 15.3252776,13.123019 14.8986512,13.123019 L14.7204191,13.123019" id="路径" stroke="#666666" stroke-width="1.33333333"></path>
+                    <rect id="矩形备份-5" stroke="#666666" stroke-width="1.33333333" x="4.32887342" y="7.34657102" width="8.45058542" height="8.45058542" rx="0.833333313"></rect>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

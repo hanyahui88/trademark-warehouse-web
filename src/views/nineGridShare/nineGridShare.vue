@@ -609,7 +609,10 @@
           this.pageNo = 1;
           this.maxPageNum = Math.ceil(this.total / this.pageSize);
           if (val == "default") {
+            console.log(this.multiBrand);
             // this.deepCloneBrandList = JSON.parse(JSON.stringify(this.multiBrand));
+            let filterArr = this.deepCloneBrandList.filter(bObj => this.multiBrand.some(aObj => aObj.id == bObj.id));
+            this.multiBrand = filterArr;
           } else if (val == "tmName") {
             // let arr = JSON.parse(JSON.stringify(this.multiBrand));
             this.sortChinese(this.multiBrand, "tmName");

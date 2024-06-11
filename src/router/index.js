@@ -8,7 +8,7 @@ import trademarkSales from './routes/trademarkSales'
 import * as type from "@/store/mutation-types";
 import base from '@/utils/js/base';
 import store from '@/store';
-import { getTopMenuTree, queryConstantOptimizeInfo, getUserRoleData } from '@/apis/common/common';
+import { getTopMenuTree, queryConstantOptimizeInfo, getUserRoleData, getUserInfo } from '@/apis/common/common';
 import { getLoginInfo } from '@/apis/common/common';
 
 Vue.use(VueRouter)
@@ -102,6 +102,7 @@ async function getLoginInfoByToken(token) {
       return;
     }
     let rer = await getUserRoleData();
+    let reu = await getUserInfo();
     if(rer.code=='00000'){
       store.commit(`userInfo/${type.setRolePermissionList}`, rer.data.menuList);
       let arr = [];
@@ -111,6 +112,16 @@ async function getLoginInfoByToken(token) {
       store.commit(`userInfo/${type.setRoleDepartmentId}`, arr.join(','));
     } else {
       if(rer.subCode == 10001 && rer.subMessage.indexOf('token')>-1){
+        window.parent.postMessage("logout", "*");
+      }
+      initLoginInfo();
+      return;
+    }
+    if(reu.code=='00000'){
+      console.log(reu.data);
+      store.commit(`userInfo/${type.setRoleInfo}`, reu.data || {});
+    } else {
+      if(reu.subCode == 10001 && reu.subMessage.indexOf('token')>-1){
         window.parent.postMessage("logout", "*");
       }
       initLoginInfo();

@@ -91,7 +91,7 @@ export default {
   .header {
     width: 100%;
     height: 48px;
-    padding: 8px 40px;
+    padding: 2px 40px;
     box-sizing: border-box;
     background-color: #fff;
     box-shadow: 0px 0px 6px 0px rgba(11, 17, 60, 0.1);

@@ -8,6 +8,7 @@ const userInfo = {
         rolePermissionList: [], // 功能列表
         roleDepartmentId: '', // 部门id
         warehouseLoginInfoOffice: {},
+        roleInfo: {},
         commonInfo: {
           storageWhAgencyId: null,
           storageWhAgencyName: null,
@@ -31,6 +32,9 @@ const userInfo = {
       },
       
       
+      [type.setRoleInfo](state, payload) {
+        state.roleInfo = payload;
+      },
       [type.setLoginInfoOffice](state, payload) {
         state.warehouseLoginInfoOffice = payload;
       },

@@ -1,6 +1,7 @@
 <template>
   <div v-loading="homeLoading" id="customerMag">
-    <div style="display: inline-block;box-sizing: border-box;padding: 10px 40px;background-color: #fff;width: 100%;box-shadow: 0 2px 8px -4px rgba(12, 27, 50, 0.1);">
+    <div
+      style="display: inline-block;box-sizing: border-box;padding: 10px 40px;background-color: #fff;width: 100%;box-shadow: 0 2px 8px -4px rgba(12, 27, 50, 0.1);">
       <div class="top-section">
         <div class="input-wrapper">
           <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="标签/公司名称/地址/联系人等信息查询"
@@ -26,7 +27,7 @@
             <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
               @click="edit(false)"><i class="addA"></i> 新增</el-button>
           </div>
-          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="inherit" empty-text="暂无信息">
+          <el-table tooltip-effect="light" :data="tableData" style="width: 100%;" height="calc(100% - 32px)" empty-text="暂无信息">
             <el-table-column label="公司名称" width="280" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="applicantBox">
@@ -47,7 +48,7 @@
                 {{ scope.row.address }}
               </template>
             </el-table-column>
-            <el-table-column label="税号" width="220" :show-overflow-tooltip="true">
+            <el-table-column label="统一社会信用代码" width="220" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="custom-div">{{ scope.row.idNumber }}</div>
               </template>
@@ -88,9 +89,7 @@
           </el-table>
         </div>
         <div class="pagination">
-          <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange"
-            :current-page="currentPage" :page-sizes="[10, 20, 30, 40]" :page-size="pageSize"
-            layout="total, sizes, prev, pager, next, jumper" :total="pageTotal"></el-pagination>
+          <g-pagination :query-params="labelPagination" @handlePaginationChange="handlePaginationChange"></g-pagination>
         </div>
       </span>
     </div>
@@ -102,6 +101,7 @@
 </template>
 
 <script>
+  import GPagination from '@/components/g-pagination';
   import base from '@/utils/js/base';
   import customerWindow from './customerWindow.vue';
   import {
@@ -117,11 +117,13 @@
         nature: "",
         customerWindowShow: false,
         tableData: [],
-        currentPage: 1,
-        pageSize: 20,
         dialogTitle: '',
         checkRow: null,
-        pageTotal: 0,
+        labelPagination: {
+          pageSize: 20,
+          pageNo: 1,
+          total: 0
+        },
         homeLoading: true,
       };
     },
@@ -129,6 +131,7 @@
       this.getSaleCustomerPage()
     },
     components: {
+      GPagination,
       customerWindow
     },
     computed: {
@@ -137,26 +140,21 @@
       }),
     },
     methods: {
-      handleSizeChange(val) {
-        this.pageSize = val;
-        this.getSaleCustomerPage()
-      },
-      handleCurrentChange(val) {
-        this.currentPage = val;
+      handlePaginationChange() {
         this.getSaleCustomerPage()
       },
       async getSaleCustomerPage() {
         this.homeLoading = true
         await getSaleCustomerPage({
-          pageNo: this.currentPage,
-          pageSize: this.pageSize,
+          pageNo: this.labelPagination.pageNo,
+          pageSize: this.labelPagination.pageSize,
           type: this.nature,
           variable: this.input1,
         }).then(res => {
           this.homeLoading = false
           if (res.success) {
             this.tableData = res.data.records;
-            this.pageTotal = res.data.total
+            this.labelPagination.total = res.data.total
           }
         })
       },
@@ -401,6 +399,10 @@
       padding: 10px 30px;
       background-color: #fff;
     }
+  }
+
+  ::v-deep .el-table .cell {
+    font-size: 12px;
   }
 
   .contactsInfo {

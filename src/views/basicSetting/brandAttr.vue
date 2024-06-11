@@ -33,7 +33,7 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column prop="address" label="操作" width="80">
+      <el-table-column prop="address" label="操作" width="120">
         <template slot-scope="scope">
           <el-button style="padding-right: 60px;" type="text" size="small" @click="edit(scope.row)">编辑</el-button>
         </template>
@@ -45,13 +45,13 @@
     <el-dialog :title="editFlag ?'编辑商标属性': '添加商标属性'" :visible.sync="editBrandAttrFlag" width="30%"
       :before-close="editBrandAttrClose">
       <div>
-        <el-form ref="form" :model="editBrandAttrForm" label-width="100px">
+        <el-form label-position="left" ref="form" :model="editBrandAttrForm" label-width="100px">
           <el-form-item label="名称：" prop="name" :rules="[
             { required: true, message: '商标属性名称不能为空', trigger: 'blur' },
           ]">
             <el-input v-model="editBrandAttrForm.name" placeholder="请输入15字以内" maxlength="15" show-word-limit></el-input>
           </el-form-item>
-          <el-form-item v-if="!editFlag" label="展示状态：">
+          <el-form-item v-if="!editFlag" class="addMargin" label="展示状态：">
             <el-select v-model="editBrandAttrForm.status" placeholder="请选择">
               <el-option label="展示" value="1"></el-option>
               <el-option label="隐藏" value="0"></el-option>
@@ -233,6 +233,9 @@
 
   .brandAttr {
     height: calc(100% - 20px);
+    display: inline-block;
+    width: 100%;
+
     .tableAdd {
       float: right;
 
@@ -246,7 +249,6 @@
 
     .tableInfo {
       padding-top: 10px;
-      width: 100%;
 
       .showStatus {
         cursor: pointer;
@@ -276,5 +278,24 @@
 
   .el-select {
     width: 100%;
+  }
+
+  ::v-deep .el-table {
+    width: 100%;
+
+    .el-table__header-wrapper table,
+    .el-table__body-wrapper table {
+      width: 100% !important;
+    }
+
+    .el-table__body,
+    .el-table__footer,
+    .el-table__header {
+      table-layout: auto;
+    }
+  }
+
+  ::v-deep .addMargin .el-form-item__label {
+    padding-left: 10px;
   }
 </style>

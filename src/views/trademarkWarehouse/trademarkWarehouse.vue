@@ -1242,7 +1242,8 @@ let CHECKED_CON_MAP = new Map();
           sort: that.sort,
           departmentId: that.roleDepartmentId || this.$store.state.userInfo.roleDepartmentId,
           pageNo: that.homePagination.pageNo,
-          pageSize: that.homePagination.pageSize
+          pageSize: that.homePagination.pageSize,
+          userIdStr: that.warehouseLoginInfoOffice.userId
         }
         getWarehousePageList(params).then(res=>{
           that.homeLoading = false;
@@ -1256,9 +1257,10 @@ let CHECKED_CON_MAP = new Map();
         var that = this;
         let params = {
           ...this.checkedConditionObj,
-          departmentId: this.roleDepartmentId || this.$store.state.userInfo.roleDepartmentId,
+          departmentId: that.roleDepartmentId || that.$store.state.userInfo.roleDepartmentId,
           pageNo: 1,
-          pageSize: 999
+          pageSize: 999,
+          userIdStr: that.warehouseLoginInfoOffice.userId
         }
         getWarehouseFieldCount(params).then(res=>{
           if(res.code=='00000'){

@@ -10,9 +10,12 @@
           <div class="part-box" :style="`--realCol:${gridConfig.realCol}`" :id="`part-box${index}`">
               <div class="sub-title">{{gridConfig.title}}</div>
               <div class="grid-item-box" :style="`--realCol:${gridConfig.realCol}`">
-                <div class="grid-item" v-for="(subItem) in item" :key="subItem.idStr">
+                <div class="grid-item" v-for="(subItem,subIndex) in item" :key="subItem.idStr">
+                    <div class="delete-btn" v-if="!shotStatus" :class="{'hide-for-screenshot':shotStatus}" @click="deleteItem(index,subIndex)" >
+                      <img src="@/assets/images/wechat-grid-share/delete.svg"/>
+                    </div>
                     <div class="logo-box">
-                     <img class="logo" :src="subItem.brandDrawImage || subItem.defaultBrandDrawImage" alt="" />
+                      <img class="logo" :src="subItem.brandDrawImage || subItem.defaultBrandDrawImage" alt="" />
                     </div>
                     <div class="name" v-if="gridConfig.showItemInfo[0]['checked']">{{subItem.tmName}}</div>
                     <div class="type" v-if="gridConfig.showItemInfo[1]['checked']">{{subItem.intClsName}}</div>
@@ -141,6 +144,11 @@ export default {
         this.configList()
         this.handleTitle(res.data.data)
       })
+    },
+    deleteItem(index, subIndex) {
+      let positionIndex = (index) * this.gridConfig.row * this.gridConfig.realCol + (subIndex)
+      this.originList.splice(positionIndex, 1)
+      this.configList()
     },
     centToYuan(cents) {
       if (typeof cents !== 'number' || isNaN(cents) || !isFinite(cents) || cents == 0) {
@@ -272,31 +280,36 @@ export default {
     closeSetDialog() {
       this.showSetDialog = false
     },
-    async startShotToImage() {
+    startShotToImage() {
       let _this = this
+      _this.shotStatus = true
       const loading = Toast({
         type: 'loading',
         forbidClick: true,
         duration: 0
       });
-      const promises = this.list.map(async (item, index) => {
-        let element = document.getElementById("part-box" + index);
-        return html2canvas(element, { scale: 3, dpi: 300, useCORS: true, allowTaint: true })
-          .then(canvas => {
-            return canvas.toDataURL("image/png");
-          })
-          .catch(error => {
-            throw error;
-          });
-      });
-      try {
-        const imageUrls = await Promise.all(promises);
-        ImagePreview(imageUrls)
-        loading.clear();
-      } catch (error) {
-        loading.clear();
-        _this.$toast('生成失败，请重试')
-      }
+      this.$nextTick(async () => {
+        const promises = this.list.map(async (item, index) => {
+          let element = document.getElementById("part-box" + index);
+          return html2canvas(element, { scale: 3, dpi: 300, useCORS: true, allowTaint: true })
+            .then(canvas => {
+              return canvas.toDataURL("image/png");
+            })
+            .catch(error => {
+              throw error;
+            });
+        });
+        try {
+          const imageUrls = await Promise.all(promises);
+          ImagePreview(imageUrls)
+          loading.clear();
+          _this.shotStatus = false
+        } catch (error) {
+          loading.clear();
+          _this.shotStatus = false
+          _this.$toast('生成失败，请重试')
+        }
+      })
     },
     openCopyDialog() {
       const uniqueTmNames = [...new Set(this.originList.map(item => item.tmName))];
@@ -318,6 +331,10 @@ export default {
 <style scoped>
 * {
   box-sizing: border-box;
+}
+.hide-for-screenshot {
+  position: static;
+  display: none !important;
 }
 .container {
   width: 100vw;
@@ -411,6 +428,7 @@ export default {
 }
 
 .container .scroll-view .part-box .grid-item-box .grid-item {
+  position: relative;
   width: 28.8vw;
   min-width: 28.8vw;
   max-width: 28.8vw;
@@ -424,7 +442,17 @@ export default {
   text-align: center;
   margin: 0 1.33vw 1.33vw 0;
 }
-
+.container .scroll-view .part-box .grid-item-box .grid-item .delete-btn {
+  position: absolute;
+  width: 4.27vw;
+  height: 4.27vw;
+  top: 1.07vw;
+  right: 1.07vw;
+}
+.container .scroll-view .part-box .grid-item-box .grid-item .delete-btn img {
+  width: 100%;
+  height: 100%;
+}
 .container .scroll-view .part-box .grid-item-box .grid-item .logo-box {
   width: 23.47vw;
   height: 23.47vw;

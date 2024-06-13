@@ -322,7 +322,7 @@
         this.$refs[formName].validate(async (valid) => {
           if (valid) {
             let params = {
-              departmentId: this.roleDepartmentId,
+              departmentId: this.form.org,
               name: this.form.name
 
             }

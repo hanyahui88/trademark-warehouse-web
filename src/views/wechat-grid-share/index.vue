@@ -472,7 +472,7 @@ export default {
   font-weight: bold;
   font-size: 3.2vw;
   color: #222222;
-  line-height: 6.4vw;
+  line-height: 2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -485,7 +485,7 @@ export default {
   font-weight: 400;
   font-size: 3.2vw;
   color: #666666;
-  line-height: 3.2vw;
+  line-height: 1.01;
   margin-top: 1.33vw;
   white-space: nowrap;
   overflow: hidden;

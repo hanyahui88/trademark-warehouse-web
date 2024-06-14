@@ -331,6 +331,7 @@ export default {
 <style scoped>
 * {
   box-sizing: border-box;
+  font-family: system-ui, -apple-system, "Helvetica Neue", sans-serif;
 }
 .hide-for-screenshot {
   position: static;

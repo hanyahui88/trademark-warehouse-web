@@ -403,16 +403,38 @@ export default {
 }
 
 .container .scroll-view .part-box {
+  position: relative;
   width: calc(var(--realCol) * 30.13vw + 4vw);
-  background: #fcf7f1;
+  background: #FFF6ED;
   border-radius: 0.8vw;
   padding: 2.67vw 1.33vw 4.27vw 2.67vw;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
-
+.container .scroll-view .part-box::before,
+.container .scroll-view .part-box::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 25vw;
+  height: 30vw;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.container .scroll-view .part-box::before {
+  top: 0;
+  left: 0;
+  background-image: url("~@/assets/images/wechat-grid-share/bg-top.png");
+}
+.container .scroll-view .part-box::after {
+  bottom: 0;
+  right: 0;
+  background-image: url("~@/assets/images/wechat-grid-share/bg-bottom.png");
+}
 .container .scroll-view .part-box .sub-title {
+  position: relative;
+  z-index: 2;
   width: calc(var(--realCol) * 30.13vw);
   font-weight: bold;
   font-size: 3.73vw;
@@ -423,6 +445,8 @@ export default {
 }
 
 .container .scroll-view .part-box .grid-item-box {
+   position: relative;
+  z-index: 2;
   width: calc(var(--realCol) * 30.13vw);
   display: flex;
   flex-wrap: wrap;
@@ -491,7 +515,7 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.container .scroll-view .part-box .grid-item-box .grid-item .type{
+.container .scroll-view .part-box .grid-item-box .grid-item .type {
   margin-top: 1vw;
 }
 .container .scroll-view .part-box .contact-info {

@@ -154,13 +154,13 @@ export default {
       if (typeof cents !== 'number' || isNaN(cents) || !isFinite(cents) || cents == 0) {
         return ''
       } else {
-        return (cents / 100).toFixed(2)
+        return Number((cents / 100).toFixed(2))
       }
     },
     handleTitle(arr) {
       var clsArr = [];
       arr.forEach(item => {
-        clsArr.push(+item.intCls);
+        clsArr.push(item.intCls);
       });
       const newArr = [];
       const obj = {};
@@ -436,7 +436,7 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 2.67vw 2.67vw 3.2vw;
+  padding: 2.67vw 2.67vw 2vw;
   background: #ffffff;
   border-radius: 1.6vw;
   border: 1px solid #fdebdb;
@@ -472,7 +472,7 @@ export default {
   font-weight: bold;
   font-size: 3.2vw;
   color: #222222;
-  line-height: 2;
+  line-height: 6.4vw;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -485,13 +485,15 @@ export default {
   font-weight: 400;
   font-size: 3.2vw;
   color: #666666;
-  line-height: 1.01;
-  margin-top: 1.33vw;
+  line-height: 4.53vw;
+  margin-top: 0.1vw;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
+.container .scroll-view .part-box .grid-item-box .grid-item .type{
+  margin-top: 1vw;
+}
 .container .scroll-view .part-box .contact-info {
   display: flex;
   align-items: center;

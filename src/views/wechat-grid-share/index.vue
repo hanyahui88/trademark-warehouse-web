@@ -125,7 +125,7 @@ export default {
   },
   methods: {
     get() {
-      axios.post('https://apre-qds.quandashi.com/warehouse/common/getRedisDataList', {
+      axios.post('https://qds.quandashi.com/warehouse/common/getRedisDataList', {
         agencyId: 15991,
         agencyName: "广东中圆知识产权有限公司",
         userIde: this.userIde,

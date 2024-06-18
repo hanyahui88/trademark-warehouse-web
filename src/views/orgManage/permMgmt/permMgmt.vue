@@ -674,6 +674,27 @@
     padding: 20px;
     box-sizing: border-box;
     background-color: #fff;
+
+
+      .operaPerm {
+        display: flex;
+        overflow: auto;
+      }
+
+      /*滑动条*/
+      .operaPerm::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+
+      .operaPerm::-webkit-scrollbar-track {
+        background-color: #fefefe;
+      }
+
+      .operaPerm::-webkit-scrollbar-thumb {
+        background-color: #EBECED;
+        border-radius: 4px;
+      }
   }
 
 

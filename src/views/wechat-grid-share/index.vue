@@ -479,8 +479,8 @@ export default {
   height: 100%;
 }
 .container .scroll-view .part-box .grid-item-box .grid-item .logo-box {
-  width: 23.47vw;
-  height: 23.47vw;
+  width: 24vw;
+  height: 24vw;
   display: flex;
   align-items: center;
   justify-content: center;

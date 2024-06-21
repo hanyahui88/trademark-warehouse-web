@@ -216,17 +216,18 @@ export default {
       } else {
         this.$set(this.gridConfig, 'realCol', col)
       }
-      let listTemp = JSON.parse(JSON.stringify(this.originList))
+      let listTemp = [...this.originList]
       let groupSize = this.gridConfig.col * this.gridConfig.row
+      // 同名多类
+      if (this.gridConfig.filterSameName) {
+        listTemp = this.filterClasses(listTemp)
+      }
       // 排序
       let sortObj = this.gridConfig.brandSort.filter(item => item.checked)
       if (sortObj[0].orderBy) {
         listTemp = this.sortObjects(listTemp, sortObj[0].orderBy, sortObj[0].direction)
       }
-      // 同名多类
-      if (this.gridConfig.filterSameName) {
-        listTemp = this.filterClasses(listTemp)
-      }
+      this.originList = listTemp
       // 行列分组
       listTemp = listTemp.reduce((accumulator, currentValue, currentIndex) => {
         const groupIndex = Math.floor(currentIndex / groupSize);
@@ -405,7 +406,7 @@ export default {
 .container .scroll-view .part-box {
   position: relative;
   width: calc(var(--realCol) * 30.13vw + 4vw);
-  background: #FFF6ED;
+  background: #fff6ed;
   border-radius: 0.8vw;
   padding: 2.67vw 1.33vw 4.27vw 2.67vw;
   display: flex;
@@ -445,7 +446,7 @@ export default {
 }
 
 .container .scroll-view .part-box .grid-item-box {
-   position: relative;
+  position: relative;
   z-index: 2;
   width: calc(var(--realCol) * 30.13vw);
   display: flex;

@@ -218,14 +218,14 @@ export default {
       }
       let listTemp = [...this.originList]
       let groupSize = this.gridConfig.col * this.gridConfig.row
+      // 同名多类
+      if (this.gridConfig.filterSameName) {
+        listTemp = this.filterClasses(listTemp)
+      }
       // 排序
       let sortObj = this.gridConfig.brandSort.filter(item => item.checked)
       if (sortObj[0].orderBy) {
         listTemp = this.sortObjects(listTemp, sortObj[0].orderBy, sortObj[0].direction)
-      }
-      // 同名多类
-      if (this.gridConfig.filterSameName) {
-        listTemp = this.filterClasses(listTemp)
       }
       this.originList = listTemp
       // 行列分组

@@ -125,7 +125,7 @@ export default {
   },
   methods: {
     get() {
-      axios.post('https://qds.quandashi.com/warehouse/common/getRedisDataList', {
+      axios.post('https://apre-qds.quandashi.com/warehouse/common/getRedisDataList', {
         agencyId: 15991,
         agencyName: "广东中圆知识产权有限公司",
         userIde: this.userIde,
@@ -218,14 +218,14 @@ export default {
       }
       let listTemp = [...this.originList]
       let groupSize = this.gridConfig.col * this.gridConfig.row
+      // 同名多类
+      if (this.gridConfig.filterSameName) {
+        listTemp = this.filterClasses(listTemp)
+      }
       // 排序
       let sortObj = this.gridConfig.brandSort.filter(item => item.checked)
       if (sortObj[0].orderBy) {
         listTemp = this.sortObjects(listTemp, sortObj[0].orderBy, sortObj[0].direction)
-      }
-      // 同名多类
-      if (this.gridConfig.filterSameName) {
-        listTemp = this.filterClasses(listTemp)
       }
       this.originList = listTemp
       // 行列分组

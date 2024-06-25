@@ -90,6 +90,21 @@
               <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
                 <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel" :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
               </el-select>
+
+              <div class="upload-wrapper" slot="append" style="margin-right: 20px;">
+                <el-upload
+                  ref="qlUpload"
+                  class="img-camera"
+                  action=""
+                  :auto-upload="false"
+                  :on-change="onCertificateChange"
+                  :show-file-list="false"
+                >
+                  <img class="img" src="@/assets/images/trademarkWarehouse/icon-search-active.png" alt="" />
+                </el-upload>
+              </div>
+
+
               <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt="" @click="handleSelIpt()" />
             </el-input>
 
@@ -290,7 +305,7 @@
                   >
                   <div class="diyFilterIptPopoverWrapper">
                     <div class="diyFilterIptCon">
-                      <el-input v-if="column.prop == 'regNo'" v-model="diyRegNoIpt" class="diyFilterIpt" placeholder="支持多个，逗号分隔..." size="small"></el-input>
+                      <el-input v-if="column.prop == 'regNo'" type="textarea" v-model="diyRegNoIpt" class="diyFilterIpt" placeholder="支持多个，逗号分隔..." size="small" :autosize="{ minRows: 4, maxRows: 4}"></el-input>
                       <el-input v-if="column.prop == 'brandDefinition'" v-model="diyBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                       <el-input v-if="column.prop == 'scope'" v-model="diyScopeIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                       <el-input v-if="column.prop == 'remark'" v-model="diyRemarkIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
@@ -685,10 +700,13 @@
 
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
+    <!-- 图形检索 -->
+    <picture-cropper-dia :show-visible="showImageCropper" :initial-img="initialImg" @closeDialog="closeDialog" @reChoosePic="reChoosePic" @updateSuccess="handleCutPicture"></picture-cropper-dia>
   </div>
 </template>
 <script>
 import base from '@/utils/js/base';
+import PictureCropperDia from './components/pictureCropperDia.vue'
 import GPagination from '@/components/g-pagination';
 import NiceAllTypeDialog from "./components/niceAllTypeDialog.vue";
 import BatchRemarkDia from "./components/batchRemarkDia.vue";
@@ -701,7 +719,7 @@ import pdf from "@/assets/images/common/icon-pdf.png";
 import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
 
-import { sysDict, addRedisData } from '@/apis/common/common';
+import { sysDict, addRedisData, imgUpload, getRegNosByBase64 } from '@/apis/common/common';
 import { getWarehousePageList, getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition, getBrandEncryptionKey } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 let CHECKED_CON_MAP = new Map();
   export default {
@@ -715,9 +733,13 @@ let CHECKED_CON_MAP = new Map();
       BatchLabelDia,
       BatchUploadDia,
       BatchExportDia,
+      PictureCropperDia,
     },
     data() {
       return {
+        prefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
+        initialImg: null,  // 本地图片用require,链接地址不用
+        showImageCropper: false,
         homeLoading: false,
         homePagination: {
           pageSize: 20,
@@ -1755,7 +1777,7 @@ let CHECKED_CON_MAP = new Map();
         this.brandStructOpts.forEach(item=>{
           this.$set(item,'active',false);
         })
-        
+
         this.checkedConditionObj.upOrDown = null;
         this.colData1.forEach(col=>{
           this.$set(col,'curSelect',null);
@@ -1764,7 +1786,7 @@ let CHECKED_CON_MAP = new Map();
         this.attrNameOpts.forEach(item=>{
           this.$set(item,'active',false);
         })
-        
+
 
         this.checkedConditionObj.relateAttrId = null;
         this.colData1.forEach(col=>{
@@ -2417,6 +2439,7 @@ let CHECKED_CON_MAP = new Map();
         this.showBatchAddLabelDiaVisible = false;
         this.showBatchAttrDiaVisible = false;
         this.showBatchExportDiaVisible = false;
+        this.showImageCropper = false;
       },
       refreshWarehouseList(){
         this.homePagination.pageNo = 1;
@@ -2785,6 +2808,90 @@ let CHECKED_CON_MAP = new Map();
         })
         // this.$store.commit(`warehouse/${type.SET_SELECTED_BRAND_ARR}`, checkedBrandArr);
 
+      },
+
+      async onCertificateChange(file) {
+        let type = ["jpg", "jpeg", "png"];
+        const suffix = file.name.substring(file.name.lastIndexOf(".") + 1);
+        const isType = type.includes(suffix);
+        const isLimit = file.size / 1024 < 300; //小于300kb,参照权搜
+        if (!isType) {
+          this.$toast.showToast(`上传文件只能是 ${type.join(",")} 格式!`);
+          return
+        }
+        if (!isLimit) {
+          this.$toast.showToast(`请上传小于300KB的图片!`);
+          return
+        }
+        let { code, subCode, data, subMessage } = await this.uploadFile(file);
+        if (code == 9091 && subCode == 10002) {
+          if (data.urls[0].length > 0) {
+            this.showImageCropper = true;
+            this.initialImg = this.prefix + data.urls[0];
+          } else {
+            this.$toast.showToast("上传失败");
+          }
+        } else {
+          this.$toast.showToast(subMessage);
+        }
+      },
+      async uploadFile(file) {
+        let params = Object.assign({}, this.baseQueryParams, {
+          chunk: 0,
+          chunks: 1,
+          type: 15,
+          name: file.name,
+          fileSize: file.raw.size,
+          file: file.raw,
+          timestamp: new Date().getTime(),
+          sign: new Date().getTime()
+        });
+        let res = await imgUpload(params);
+        return res;
+      },
+      reChoosePic(){
+        this.closeDialog();
+        this.$refs["qlUpload"].$refs["upload-inner"].handleClick();
+      },
+      handleCutPicture(data){
+        this.searchBrandByPicture(data)
+        this.showImageCropper = false;
+      },
+      async searchBrandByPicture(img){
+        this.imgStr = img;
+        // TODO
+        let params = Object.assign({}, this.baseQueryParams, {
+          chunk: 0,
+          chunks: 1,
+          "imageData": img.split(";base64,")[1],
+          '检索模型': this.modalType,
+          "topN": 500,
+          "是否为标源检索": 1,
+          timestamp: new Date().getTime(),
+          sign: new Date().getTime()
+        });
+        console.log("🚀 ~ searchBrandByPicture ~ regRes:", params)
+        // let regRes = await getRegNosByBase64(params)
+        // let arr = [];
+        // if(regRes.code=='9091' && regRes.data && regRes.data.list){
+        //   regRes.data.list.forEach(item=>{
+        //     arr.push(item.tmId);
+        //   })
+        //   this.$nextTick(()=>{
+        //     this.imageRegNos = arr.join(',');
+        //     this.reSetPaginationParams();
+        //     this.queryBrandSourceList(
+        //       Object.assign({}, this.checkedConditionObj, {
+        //         vague: this.tempVague,
+        //         goods: this.tempGoods,
+        //         pageNo: 1,
+        //         pageSize: this.paginationParams.pageSize,
+        //       })
+        //     );
+        //   })
+        // } else {
+        //   this.$toast.showToast(regRes.subMessage)
+        // }
       },
     },
   }
@@ -3936,6 +4043,14 @@ let CHECKED_CON_MAP = new Map();
 .el-select-dropdown {
   margin-top: 3px !important;
 }
-
-
+.diyFilterIptCon{
+  .el-textarea__inner::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .el-textarea__inner::-webkit-scrollbar-thumb {
+    background-color: #E5E5E5;
+    border-radius: 6px;
+  }
+}
 </style>

@@ -51,6 +51,10 @@
                     <span class="TMAssignStus">已转让{{detailObj.brandTransferNum?detailObj.brandTransferNum:'0' }}件</span>
                     <span
                       class="TMAssignStus">转让补正{{detailObj.brandIncreaseNum?detailObj.brandIncreaseNum:'0' }}件</span>
+                    <span
+                      class="TMAssignStus">转让中数量{{detailObj.brandIncreaseNum?detailObj.brandIncreaseNum:'0' }}件</span>
+                    <span
+                      class="TMAssignStus">已售数量{{detailObj.brandIncreaseNum?detailObj.brandIncreaseNum:'0' }}件</span>
                   </div>
                 </el-tooltip>
               </el-descriptions-item>

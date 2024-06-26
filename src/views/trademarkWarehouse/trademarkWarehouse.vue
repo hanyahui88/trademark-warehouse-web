@@ -85,14 +85,22 @@
           </div>
         </div>
         <div class="flex conditionContent">
-          <div class="mainCondition">
-            <el-input size="small" placeholder="请输入关键内容，多个请用逗号分隔，回车即可搜索" v-model="vague" class="vagueIpt mixIpt" @keyup.enter.native="handleSelIpt()">
-              <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
-                <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel" :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
-              </el-select>
-              <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt="" @click="handleSelIpt()" />
+          <div class="associatSearch">
+            商标名包含：<el-input size="small" placeholder="请输入关键内容，逗号分隔，回车即可搜索" v-model="vague" class="seacBox" @keyup.enter.native="handleSelIpt()">
             </el-input>
-
+            且 商标名不包含：<el-input size="small" placeholder="请输入" v-model="vague" class="seacBox" @keyup.enter.native="handleSelIpt()">
+            </el-input>
+            且 申请人名：<el-input size="small" placeholder="请输入" v-model="vague" class="seacBox" @keyup.enter.native="handleSelIpt()">
+            </el-input>
+            <div class="associatSearchIcon" @click="handleSelIpt()">
+              <img src="@/assets/images/trademarkWarehouse/icon-search-white.png" class="searchBtn" alt="" />
+            </div>
+            <div class="graphicRetrieval">
+              <img src="@/assets/images/trademarkWarehouse/camera.png" class="searchBtn" alt="" />
+              图形检索
+            </div>
+          </div>
+          <div class="mainCondition">
             <div class="prependSelect">
               <span class="label">效果图</span>
               <el-select v-model="checkedConditionObj.isEffectPicture" @change="changeCondition('isEffectPicture')" placeholder="请选择" size="small" class="selectWra">
@@ -3213,8 +3221,8 @@ let CHECKED_CON_MAP = new Map();
 
       .conditionContent{
         display: flex;
-        justify-content: space-between;
-        align-items: center;
+        flex-direction: column;
+        align-items: flex-start;
         margin-top: 10px;
         .mainCondition{
           display: flex;
@@ -3305,7 +3313,7 @@ let CHECKED_CON_MAP = new Map();
             margin-right: 6px;
             border: 1px solid #DDDDDD;
             border-radius: 2px;
-            height: 30px;
+            height: 28px;
             line-height: 28px;
             background: #fff;
             margin-bottom: 6px;
@@ -3318,7 +3326,7 @@ let CHECKED_CON_MAP = new Map();
               font-weight: 400;
               color: #999999;
               padding: 0 8px;
-              line-height: 30px;
+              line-height: 28px;
             }
             .selectWra{
               width: 90px;
@@ -3346,8 +3354,8 @@ let CHECKED_CON_MAP = new Map();
             margin-right: 6px;
             margin-bottom: 6px;
             font-size: 12px;
-            height: 30px;
-            line-height: 30px;
+            height: 28px;
+            line-height: 28px;
             border: 1px solid #e6e6e6;
             border-radius: 2px;
             display: inline-block;
@@ -3361,6 +3369,79 @@ let CHECKED_CON_MAP = new Map();
           .actPopText{
             color: #FF7200;
             // border: 1px solid #FF7200;
+          }
+        }
+        .associatSearch{
+          border: 1px solid #DDDDDD;
+          border-right: none;
+          display: flex;
+          background-color: #fff;
+          font-weight: 400;
+          font-size: 12px;
+          color: #333333;
+          line-height: 28px;
+          height: 28px;
+          margin-bottom: 10px;
+          box-sizing: border-box;
+          padding: 0 0 0 8px;
+          position: relative;
+          .seacBox{
+            width: 150px;
+            ::v-deep .el-input__inner{
+              display: inline-block;
+              width: 150px;
+              height: 26px;
+              font-size: 12px;
+              border: none !important;
+              padding-left: 0;
+            }
+          }
+          .seacBox:nth-of-type(1){
+            width: 250px;
+            ::v-deep .el-input__inner{
+              width: 250px;
+            }
+          }
+          .associatSearchIcon{
+            display: inline-block;
+            width: 40px;
+            height: 28px;
+            position: absolute;
+            right: -30px;
+            top: -1px;
+            padding-top: 4px;
+            box-sizing: border-box;
+            background: #FF9900;
+            border-radius: 0px 2px 2px 0px;
+            text-align: center;
+            cursor: pointer;
+            img{
+              display: inline-block;
+              width: 18px;
+              height: 18px;
+            }
+          }
+          .graphicRetrieval{
+            display: inline-block;
+            width: 100px;
+            height: 28px;
+            line-height: 28px;
+            background: #FF9900;
+            border-radius: 2px;
+            position: absolute;
+            right: -140px;
+            font-weight: 400;
+            font-size: 13px;
+            color: #FFFFFF;
+            padding-left: 14px;
+            box-sizing: border-box;
+            cursor: pointer;
+            .searchBtn{
+              display: inline-block;
+              width: 16px;
+              height: 16px;
+              vertical-align: sub;
+            }
           }
         }
       }

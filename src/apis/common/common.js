@@ -82,5 +82,5 @@ export function getRegion(params) {
 }
 // 图形检索_返回所有数据
 export const getRegNosByBase64 = (params) => {
-  return request.post(bsPreFix + 'brand/图形检索_返回所有数据', params);
+  return request.post(bsPreFix + '/brand/图形检索_返回所有数据', params);
 };

@@ -95,7 +95,7 @@
             <div class="associatSearchIcon" @click="handleSelIpt()">
               <img src="@/assets/images/trademarkWarehouse/icon-search-white.png" class="searchBtn" alt="" />
             </div>
-            <div class="graphicRetrieval">
+            <div class="graphicRetrieval" @click="showImageCropper=true">
               <img src="@/assets/images/trademarkWarehouse/camera.png" class="searchBtn" alt="" />
               图形检索
             </div>
@@ -227,7 +227,7 @@
     </div>
 
 
-
+<!--
     <div class="upload-wrapper" slot="append" style="margin-right: 20px;">
       <el-upload
         ref="qlUpload"
@@ -239,7 +239,7 @@
       >
         <img class="img" src="@/assets/images/trademarkWarehouse/icon-search-active.png" alt="" />
       </el-upload>
-    </div>
+    </div> -->
 
 
 
@@ -750,7 +750,7 @@
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
     <!-- 图形检索 -->
-    <picture-cropper-dia :show-visible="showImageCropper" :initial-img="initialImg" @closeDialog="closeDialog" @reChoosePic="reChoosePic" @updateSuccess="handleCutPicture"></picture-cropper-dia>
+    <picture-cropper-dia :show-visible="showImageCropper" @closeDialog="closeDialog"></picture-cropper-dia>
   </div>
 </template>
 <script>
@@ -768,7 +768,7 @@ import pdf from "@/assets/images/common/icon-pdf.png";
 import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
 
-import { sysDict, addRedisData, imgUpload, getRegNosByBase64 } from '@/apis/common/common';
+import { sysDict, addRedisData } from '@/apis/common/common';
 import { getWarehousePageList, getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition, getBrandEncryptionKey } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 let CHECKED_CON_MAP = new Map();
   export default {
@@ -786,7 +786,6 @@ let CHECKED_CON_MAP = new Map();
     },
     data() {
       return {
-        prefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
         initialImg: null,  // 本地图片用require,链接地址不用
         showImageCropper: false,
         homeLoading: false,
@@ -2895,90 +2894,6 @@ let CHECKED_CON_MAP = new Map();
         // this.$store.commit(`warehouse/${type.SET_SELECTED_BRAND_ARR}`, checkedBrandArr);
 
       },
-
-      async onCertificateChange(file) {
-        let type = ["jpg", "jpeg", "png"];
-        const suffix = file.name.substring(file.name.lastIndexOf(".") + 1);
-        const isType = type.includes(suffix);
-        const isLimit = file.size / 1024 < 300; //小于300kb,参照权搜
-        if (!isType) {
-          this.$toast.showToast(`上传文件只能是 ${type.join(",")} 格式!`);
-          return
-        }
-        if (!isLimit) {
-          this.$toast.showToast(`请上传小于300KB的图片!`);
-          return
-        }
-        let { code, subCode, data, subMessage } = await this.uploadFile(file);
-        if (code == 9091 && subCode == 10002) {
-          if (data.urls[0].length > 0) {
-            this.showImageCropper = true;
-            this.initialImg = this.prefix + data.urls[0];
-          } else {
-            this.$toast.showToast("上传失败");
-          }
-        } else {
-          this.$toast.showToast(subMessage);
-        }
-      },
-      async uploadFile(file) {
-        let params = Object.assign({}, this.baseQueryParams, {
-          chunk: 0,
-          chunks: 1,
-          type: 15,
-          name: file.name,
-          fileSize: file.raw.size,
-          file: file.raw,
-          timestamp: new Date().getTime(),
-          sign: new Date().getTime()
-        });
-        let res = await imgUpload(params);
-        return res;
-      },
-      reChoosePic(){
-        this.closeDialog();
-        this.$refs["qlUpload"].$refs["upload-inner"].handleClick();
-      },
-      handleCutPicture(data){
-        this.searchBrandByPicture(data)
-        this.showImageCropper = false;
-      },
-      async searchBrandByPicture(img){
-        this.imgStr = img;
-        // TODO
-        let params = Object.assign({}, this.baseQueryParams, {
-          chunk: 0,
-          chunks: 1,
-          "imageData": img.split(";base64,")[1],
-          '检索模型': this.modalType,
-          "topN": 500,
-          "是否为标源检索": 1,
-          timestamp: new Date().getTime(),
-          sign: new Date().getTime()
-        });
-        console.log("🚀 ~ searchBrandByPicture ~ regRes:", params)
-        // let regRes = await getRegNosByBase64(params)
-        // let arr = [];
-        // if(regRes.code=='9091' && regRes.data && regRes.data.list){
-        //   regRes.data.list.forEach(item=>{
-        //     arr.push(item.tmId);
-        //   })
-        //   this.$nextTick(()=>{
-        //     this.imageRegNos = arr.join(',');
-        //     this.reSetPaginationParams();
-        //     this.queryBrandSourceList(
-        //       Object.assign({}, this.checkedConditionObj, {
-        //         vague: this.tempVague,
-        //         goods: this.tempGoods,
-        //         pageNo: 1,
-        //         pageSize: this.paginationParams.pageSize,
-        //       })
-        //     );
-        //   })
-        // } else {
-        //   this.$toast.showToast(regRes.subMessage)
-        // }
-      },
     },
   }
 </script>
@@ -3379,8 +3294,8 @@ let CHECKED_CON_MAP = new Map();
           font-weight: 400;
           font-size: 12px;
           color: #333333;
-          line-height: 28px;
-          height: 28px;
+          line-height: 30px;
+          height: 30px;
           margin-bottom: 10px;
           box-sizing: border-box;
           padding: 0 0 0 8px;
@@ -3405,7 +3320,7 @@ let CHECKED_CON_MAP = new Map();
           .associatSearchIcon{
             display: inline-block;
             width: 40px;
-            height: 28px;
+            height: 30px;
             position: absolute;
             right: -30px;
             top: -1px;
@@ -3424,8 +3339,8 @@ let CHECKED_CON_MAP = new Map();
           .graphicRetrieval{
             display: inline-block;
             width: 100px;
-            height: 28px;
-            line-height: 28px;
+            height: 30px;
+            line-height: 30px;
             background: #FF9900;
             border-radius: 2px;
             position: absolute;

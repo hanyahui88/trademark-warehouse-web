@@ -61,7 +61,7 @@ export default {
       otherIpt: '',
       reason: '',
       reasonOpts: [
-        {dictLabel: '请选择下架原图',dictValue: ''},
+        {dictLabel: '请选择下架原因',dictValue: ''},
         {dictLabel: '交易成功',dictValue: '交易成功'},
         {dictLabel: '官方核准转让',dictValue: '官方核准转让'},
         {dictLabel: '主体有风险',dictValue: '主体有风险'},
@@ -97,7 +97,7 @@ export default {
       this.otherIpt = '';
       this.$emit('closeDialog');
     },
-    
+
   }
 }
 </script>
@@ -121,7 +121,7 @@ export default {
     line-height: 20px;
     padding: 12px 20px 12px;
   }
-  
+
 
   .fs{
     align-items: flex-start !important;

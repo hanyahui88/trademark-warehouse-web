@@ -90,21 +90,6 @@
               <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
                 <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel" :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
               </el-select>
-
-              <div class="upload-wrapper" slot="append" style="margin-right: 20px;">
-                <el-upload
-                  ref="qlUpload"
-                  class="img-camera"
-                  action=""
-                  :auto-upload="false"
-                  :on-change="onCertificateChange"
-                  :show-file-list="false"
-                >
-                  <img class="img" src="@/assets/images/trademarkWarehouse/icon-search-active.png" alt="" />
-                </el-upload>
-              </div>
-
-
               <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt="" @click="handleSelIpt()" />
             </el-input>
 
@@ -233,6 +218,25 @@
       </div>
     </div>
 
+
+
+    <div class="upload-wrapper" slot="append" style="margin-right: 20px;">
+      <el-upload
+        ref="qlUpload"
+        class="img-camera"
+        action=""
+        :auto-upload="false"
+        :on-change="onCertificateChange"
+        :show-file-list="false"
+      >
+        <img class="img" src="@/assets/images/trademarkWarehouse/icon-search-active.png" alt="" />
+      </el-upload>
+    </div>
+
+
+
+
+
     <div class="main-content">
       <div class="toolBars">
         <div class="toolBarsLeft"></div>
@@ -305,7 +309,7 @@
                   >
                   <div class="diyFilterIptPopoverWrapper">
                     <div class="diyFilterIptCon">
-                      <el-input v-if="column.prop == 'regNo'" type="textarea" v-model="diyRegNoIpt" class="diyFilterIpt" placeholder="支持多个，逗号分隔..." size="small" :autosize="{ minRows: 4, maxRows: 4}"></el-input>
+                      <el-input v-if="column.prop == 'regNo'" type="textarea" v-model="diyRegNoIpt" class="diyFilterIpt diyRegNoIptSty" placeholder="支持多个，逗号分隔..." size="small" :autosize="{ minRows: 4, maxRows: 4}"></el-input>
                       <el-input v-if="column.prop == 'brandDefinition'" v-model="diyBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                       <el-input v-if="column.prop == 'scope'" v-model="diyScopeIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                       <el-input v-if="column.prop == 'remark'" v-model="diyRemarkIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
@@ -380,6 +384,43 @@
                   <div class="diyMulPopoverWrapper">
                     <div v-if="attrNameOpts.length > 0" class="diyMulCon">
                       <div v-for="(mul) in attrNameOpts" :key="mul.dictValue" class="mulDictLabel"
+                      :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}</div>
+                    </div>
+                    <div v-else class="diyMulCon">
+                      <div class="nd">暂无数据</div>
+                    </div>
+                    <div class="footer">
+                      <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
+                      <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
+                    </div>
+                  </div>
+                  <span slot="reference" class="colHeadPpText" @click.stop="showDiyFilterPop(column)">
+                    {{ column.label }}
+                    <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
+                  </span>
+                </el-popover>
+
+                <!-- <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,column)">
+                  <el-option
+                    v-for="item in attrNameOpts"
+                    :key="item.dictValue"
+                    :label="item.dictLabel"
+                    :value="item.dictValue"
+                  >
+                  </el-option>
+                </el-select> -->
+              </div>
+              <div v-else-if="column.prop == 'reasonDelist'">
+                <el-popover
+                  :ref="'diyPopover' + column.prop"
+                  placement="bottom"
+                  width="200"
+                  :visible.sync="column.showDiyFilter"
+                  @show="() => showDiyFilterPop(column)"
+                  @hide="() => hideDiyFilterPop(column)">
+                  <div class="diyMulPopoverWrapper">
+                    <div v-if="reasonDelistOpts.length > 0" class="diyMulCon">
+                      <div v-for="(mul) in reasonDelistOpts" :key="mul.dictValue" class="mulDictLabel"
                       :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}</div>
                     </div>
                     <div v-else class="diyMulCon">
@@ -613,7 +654,7 @@
                 </span>
                 <span v-else>--</span>
               </div>
-              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark'">
+              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark' || column.prop == 'reasonDelist'">
                 {{ scope.row[column.prop] || '--' }}
               </div>
               <div v-else-if="column.prop == 'regNo'" class="ellipsis" style="cursor: pointer;text-decoration: underline;" @click="goodsDetail(scope.row)">
@@ -849,6 +890,14 @@ let CHECKED_CON_MAP = new Map();
           {dictLabel: '有释义',dictValue: 1},
           {dictLabel: '无释义',dictValue: 0}
         ],
+        reasonDelistOpts:[
+          {dictLabel: '交易成功',dictValue: 1},
+          {dictLabel: '官方核准转让',dictValue: 2},
+          {dictLabel: '主体有风险',dictValue: 3},
+          {dictLabel: '商标被异议',dictValue: 4},
+          {dictLabel: '商标被撤三',dictValue: 5},
+          {dictLabel: '其他',dictValue: 6},
+        ],
         applicantTypeOpts: [],
 
         riskPopoverVisible: false,
@@ -915,6 +964,7 @@ let CHECKED_CON_MAP = new Map();
           {label: '适用范围',prop: 'scope',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '所属群组',prop: 'goodCode',width: "180",isFixed:false,sortable: false, align:'left',show: false},
           {label: '所属标签',prop: 'labelNames',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '下架原因',prop: 'reasonDelist',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '商标属性',prop: 'attrName', width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '所属仓库',prop: 'storeName', width: "120",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '申请人名',prop: 'applicantName',width: "150",isFixed:false,sortable: false, align:'left',show: false},
@@ -1345,10 +1395,18 @@ let CHECKED_CON_MAP = new Map();
             let arr = res.data.records;
             arr.forEach(item =>{
               if(item.status){
-                that.attrNameOpts.push({
-                  dictLabel: item.name,
-                  dictValue: item.idStr
-                })
+                if(item.name=="超值"||item.name=="优选"||item.name=="高端"){
+                  that.attrNameOpts.push({
+                    active: true,
+                    dictLabel: item.name,
+                    dictValue: item.idStr
+                  })
+                }else{
+                  that.attrNameOpts.push({
+                    dictLabel: item.name,
+                    dictValue: item.idStr
+                  })
+                }
               }
             })
             // that.attrNameOpts.unshift({ dictValue: null, dictLabel: '商标属性' })
@@ -2258,6 +2316,26 @@ let CHECKED_CON_MAP = new Map();
           //   let obj = {dictLabel: `商标属性: ${str}`, dictValue: column.curSelect}
           //   this.setSearchCondition('attrName', obj);
           // }
+        }else if(column.prop == "reasonDelist"){
+          let arr1 = [];
+          let arr2 = [];
+          if(this.checkedConditionArr.length > 0){
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'statusName');
+          }
+          this.reasonDelistOpts.forEach(item=>{
+            if(item.active && item.active == true){
+              arr1.push(item.dictValue);
+              arr2.push(item.dictLabel);
+            }
+          })
+
+          this.checkedConditionObj.statusName = arr1;
+          if(arr1 && arr1.length > 0){
+            let obj = {dictLabel: `法律状态: ${arr2.join('、')}`, dictValue: arr1.join('、')}
+            this.setSearchCondition('statusName', obj, false, 1);
+          } else {
+            this.handleCloseCon('statusName', 1);
+          }
         }
         this.$nextTick(()=>{
           this.hideDiyFilterPop(column);
@@ -4052,5 +4130,8 @@ let CHECKED_CON_MAP = new Map();
     background-color: #E5E5E5;
     border-radius: 6px;
   }
+}
+.diyRegNoIptSty textarea{
+  resize: none;
 }
 </style>

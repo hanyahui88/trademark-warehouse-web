@@ -63,7 +63,10 @@
                     :style="{color: item.id == selectedHistoryCondition ? '#ff7200' : '#222'}"
                     @click="changeSelCondition(item)"
                   >
-                    {{ item.conditionName }}
+                    <div class="filter-li">
+                      {{ item.conditionName }}
+                      <img @click.stop="deleteFilter(item)" src="@/assets/images/common/delete.png" alt=""/>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -741,6 +744,20 @@
         <img :src="imgUrl" alt="" />
       </div>
     </el-dialog>
+    <!-- 删除保存筛选 -->
+    <el-dialog :visible.sync="removeTagFlag" width="380px" center :show-close="false" class="confirmDialog">
+      <div class="content-wrapper">
+        <img src="@/assets/images/common/warning.png" alt="" />
+        <div>
+          <div class="title">删除筛选</div>
+          <div class="text">此操作将删除已保存的筛选，确认删除？</div>
+        </div>
+      </div>
+      <div class="btn-wrapper">
+        <div class="btn cancel" @click="removeTagFlag = false">取 消</div>
+        <div class="btn" @click="deleteById()">确 认</div>
+      </div>
+    </el-dialog>
 
     <batch-remark-dia :show-visible="showBatchRemarkDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-remark-dia>
     <batch-up-down-dia :show-visible="showBatchUDDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-up-down-dia>
@@ -786,6 +803,8 @@ let CHECKED_CON_MAP = new Map();
     },
     data() {
       return {
+        removeTagFlag:false,
+        deleteFilterObj:null,
         initialImg: null,  // 本地图片用require,链接地址不用
         showImageCropper: false,
         homeLoading: false,
@@ -2894,11 +2913,19 @@ let CHECKED_CON_MAP = new Map();
         // this.$store.commit(`warehouse/${type.SET_SELECTED_BRAND_ARR}`, checkedBrandArr);
 
       },
+      deleteFilter(item){
+        this.deleteFilterObj = item
+        this.removeTagFlag=true
+      },
+      deleteById(){
+        console.log(this.deleteFilterObj);
+      }
     },
   }
 </script>
 
 <style lang='scss' scoped>
+  @import '@/assets/scss/elementSelf.scss';
   .trademarkWarehouse {
     // padding: 1px 20px;
     background: #fff;
@@ -3663,6 +3690,16 @@ let CHECKED_CON_MAP = new Map();
         &:hover {
           background: #F6F6F6;
           border-radius: 4px;
+        }
+        .filter-li{
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          img{
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+          }
         }
       }
     }

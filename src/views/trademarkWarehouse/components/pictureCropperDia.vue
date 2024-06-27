@@ -229,7 +229,7 @@ export default {
       this.showImageCropper = false;
     },
     async searchBrandByPicture(img){
-      this.imgStr = img;
+      this.$emit("changeImgStr",img)
       // TODO
       let params = Object.assign({}, this.baseQueryParams, {
         chunk: 0,

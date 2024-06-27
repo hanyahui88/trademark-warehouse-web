@@ -279,13 +279,14 @@
               </div>
             </el-upload> -->
             <el-upload v-show="!designSketch" ref="designSketch" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'designSketch')" :auto-upload="false"
-              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" style="position: relative;">
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
                   <span>上传文件</span>
                 </div>
               </div>
+              <span class="fileFoot noSourceUpl" v-if="!leftOrigin" @click="designSketchUpload()">没有源件，立即上传</span>
             </el-upload>
             <div class="upload-item upload-hover" v-show="designSketch">
               <img class="file-img" :src="
@@ -301,7 +302,7 @@
                 <p @click="againUpload('designSketch')">重传</p>
               </div>
             </div>
-            <span class="fileFoot" @click="openOrigin('leftOrigin')">查看源件</span>
+            <span class="fileFoot" v-if="leftOrigin" @click="openOrigin('leftOrigin')">查看源件</span>
           </div>
           <div class="upload-box">
             <span class="fileTitle">应用效果图</span>
@@ -325,13 +326,14 @@
             </el-upload> -->
 
             <el-upload v-show="!appEffect" ref="appEffect" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'appEffect')" :auto-upload="false"
-              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" style="position: relative;">
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
                   <span>上传文件</span>
                 </div>
               </div>
+              <span class="fileFoot noSourceUpl" v-if="!rightOrigin" @click="appEffectUpload()">没有源件，立即上传</span>
             </el-upload>
             <div class="upload-item upload-hover" v-show="appEffect">
               <img class="file-img" :src="
@@ -347,8 +349,8 @@
                 <p @click="againUpload('appEffect')">重传</p>
               </div>
             </div>
-            <span class="fileFoot" @click="openOrigin('rightOrigin')">查看源件</span>
-          </div>
+            <span class="fileFoot" v-if="rightOrigin" @click="openOrigin('rightOrigin')">查看源件</span>
+            </div>
         </div>
       </div>
       <div class="right-section">
@@ -709,6 +711,14 @@
           }
         }
       },
+      designSketchUpload(){
+        console.log(this.$refs.designSketch)
+        this.$refs.designSketch.submit()
+      },
+      appEffectUpload(){
+        console.log(this.$refs.appEffect)
+        this.$refs.appEffect.submit()
+      },
     },
   };
 </script>
@@ -887,7 +897,7 @@
 
           .upload-box {
             width: unset;
-            margin-right: 23px;
+            margin-right: 36px;
 
             .upload-item {
               width: 94px;
@@ -997,6 +1007,12 @@
         &:hover{
           color: #FF7200;
         }
+      }
+      .noSourceUpl{
+        width: 120px;
+        position: absolute;
+        bottom: -26px;
+        left: -10px;
       }
 
       .upload-item {

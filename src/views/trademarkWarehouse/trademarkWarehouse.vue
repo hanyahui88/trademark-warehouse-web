@@ -129,6 +129,12 @@
               </el-select>
             </div>
             <div class="prependSelect">
+              <span class="label">备注</span>
+              <el-select v-model="checkedConditionObj.isRemark" @change="changeCondition('isBrandDefinition')" placeholder="请选择" size="small" class="selectWra">
+                <el-option v-for="item in remarkOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
+              </el-select>
+            </div>
+            <div class="prependSelect">
               <span class="label">主体类型</span>
               <el-select v-model="checkedConditionObj.applicantType" @change="changeCondition('applicantType')" placeholder="请选择" size="small" class="selectWra">
                 <el-option v-for="item in applicantTypeOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
@@ -708,6 +714,30 @@
       </div>
     </div>
 
+    <div v-if="imgStr" id="search-img" v-commonDrag class="search-img-box">
+      <div class="img-title">搜索原图 <img class="closeImg" @click="closePicture()" src="@/assets/images/common/icon-close-ccc.png" alt="" /></div>
+      <div class="img-bottom-box">
+        <el-upload
+          action=""
+          ref="qlUpload"
+          :auto-upload="false"
+          :on-change="onCertificateChange"
+          :show-file-list="false">
+          <div id="reUploadCover" class="before-upload" @mouseover="handleMouseover" @mouseleave="handleMouseleave">
+            <img alt="" class="upload-img" :src="imgStr" />
+            <div class="mouseoverBox" v-if="showHoverPayload" @click.stop="reUploadCover()">
+              <span class="reLoadBtn" @click.stop="reUploadCover()">重新上传</span>
+            </div>
+          </div>
+        </el-upload>
+        <div class="tab">
+          <a href="javascript:void(0)" :class="{ active: modalType == 0 }" @click="changeModal(0)">模型A</a>
+          <a href="javascript:void(0)" :class="{ active: modalType == 1 }" @click="changeModal(1)">模型B</a>
+          <a href="javascript:void(0)" :class="{ active: modalType == '卡通' }" @click="changeModal('卡通')">模型C(卡通)</a>
+        </div>
+      </div>
+      <p class="tip">*模型算法影响对比结果</p>
+    </div>
     <el-dialog
       v-loading="homeLoading"
       :visible.sync="showSaveConditionDiaVisible"
@@ -785,7 +815,7 @@ import pdf from "@/assets/images/common/icon-pdf.png";
 import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
 
-import { sysDict, addRedisData } from '@/apis/common/common';
+import { sysDict, addRedisData, getRegNosByBase64, imgUpload } from '@/apis/common/common';
 import { getWarehousePageList, getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition, getBrandEncryptionKey } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 let CHECKED_CON_MAP = new Map();
   export default {
@@ -803,6 +833,19 @@ let CHECKED_CON_MAP = new Map();
     },
     data() {
       return {
+        // imgStr: "https://tm-logo.quandashi.com/color/1db7bc22/0b2f1d8f/cd6b2c25/2129e4d8/logo.jpg?time=1719453479811",
+        imgStr: null,
+        baseQueryParams: {
+          appKey: 'quandashi4106565062',
+          signMethod: 'md5',
+          inputType: 1,
+          v: '1.0',
+          executor: "140fcf1dfb9b6368d33e1d16d14fcad3",
+          inputType: 1,
+          format: 'json',
+        },
+        modalType: 0,
+        showHoverPayload: false,
         removeTagFlag:false,
         deleteFilterObj:null,
         initialImg: null,  // 本地图片用require,链接地址不用
@@ -834,6 +877,7 @@ let CHECKED_CON_MAP = new Map();
           sameTmNameType: null,
           regYear: null,
           isBrandDefinition: null,
+          isRemark: null,
           applicantType: null,
 
           brandApplicantMin: null,
@@ -866,6 +910,7 @@ let CHECKED_CON_MAP = new Map();
           struct: [],
           upOrDown: null,
           relateAttrId: [],
+          downReasons: [],
 
           brandChineseNumType: [],
           brandEnglishNumType: [],
@@ -915,6 +960,11 @@ let CHECKED_CON_MAP = new Map();
           {dictLabel: '全部',dictValue: null},
           {dictLabel: '有释义',dictValue: 1},
           {dictLabel: '无释义',dictValue: 0}
+        ],
+        remarkOpts: [
+          {dictLabel: '全部',dictValue: null},
+          {dictLabel: '有备注',dictValue: 1},
+          {dictLabel: '无备注',dictValue: 0}
         ],
         reasonDelistOpts:[
           {dictLabel: '交易成功',dictValue: 1},
@@ -2355,7 +2405,7 @@ let CHECKED_CON_MAP = new Map();
             }
           })
 
-          this.checkedConditionObj.statusName = arr1;
+          this.checkedConditionObj.downReasons = arr2;
           if(arr1 && arr1.length > 0){
             let obj = {dictLabel: `法律状态: ${arr2.join('、')}`, dictValue: arr1.join('、')}
             this.setSearchCondition('statusName', obj, false, 1);
@@ -2919,7 +2969,100 @@ let CHECKED_CON_MAP = new Map();
       },
       deleteById(){
         console.log(this.deleteFilterObj);
-      }
+      },
+      changeImgStr(img){
+        this.imgStr = img
+      },
+      async onCertificateChange(file) {
+        let type = ["jpg", "jpeg", "png"];
+        const suffix = file.name.substring(file.name.lastIndexOf(".") + 1);
+        const isType = type.includes(suffix);
+        const isLimit = file.size / 1024 < 300;//小于300kb,参照权搜
+        if (!isType) {
+          this.$toast.showToast(`上传文件只能是 ${type.join(",")} 格式!`);
+          return
+        }
+        if (!isLimit) {
+          this.$toast.showToast(`请上传小于300KB的图片!`);
+          return
+        }
+        let { code, subCode, data, subMessage } = await this.uploadFile(file);
+        if (code == 9091 && subCode == 10002) {
+          if (data.urls[0].length > 0) {
+            this.showImageCropper = true;
+            this.initialImg = this.prefix + data.urls[0];
+          } else {
+            this.$toast.showToast("上传失败");
+          }
+        } else {
+          this.$toast.showToast(subMessage);
+        }
+      },
+      async searchBrandByPicture(img){
+        this.imgStr = img;
+        // TODO
+        let params = Object.assign({}, this.baseQueryParams, {
+          chunk: 0,
+          chunks: 1,
+          "imageData": img.split(";base64,")[1],
+          '检索模型': this.modalType,
+          "topN": 500,
+          "是否为标源检索": 1,
+          timestamp: new Date().getTime(),
+          sign: new Date().getTime()
+        });
+        let regRes = await getRegNosByBase64(params)
+        let arr = [];
+        if(regRes.code=='9091' && regRes.data && regRes.data.list){
+          regRes.data.list.forEach(item=>{
+            arr.push(item.tmId);
+          })
+          this.$nextTick(()=>{
+            this.imageRegNos = arr.join(',');
+            this.reSetPaginationParams();
+            this.queryBrandSourceList(
+              Object.assign({}, this.checkedConditionObj, {
+                vague: this.tempVague,
+                goods: this.tempGoods,
+                pageNo: 1,
+                pageSize: this.paginationParams.pageSize,
+              })
+            );
+          })
+        } else {
+          this.$toast.showToast(regRes.subMessage)
+        }
+      },
+      handleMouseover() {
+        this.showHoverPayload = true;
+      },
+      handleMouseleave() {
+        this.showHoverPayload = false;
+      },
+      changeModal(num){
+        this.modalType = num;
+        this.searchBrandByPicture(this.imgStr);
+      },
+      reUploadCover() {
+        this.showImageCropper = true;
+      },
+      async uploadFile(file) {
+        if(file.raw){
+          this.fileRawSize = file.raw.size;
+        }
+        let params = Object.assign({}, this.baseQueryParams, {
+          chunk: 0,
+          chunks: 1,
+          type: 15,
+          name: file.name,
+          fileSize: this.fileRawSize,
+          file: file.raw,
+          timestamp: new Date().getTime(),
+          sign: new Date().getTime()
+        });
+        let res = await imgUpload(params);
+        return res;
+      },
     },
   }
 </script>
@@ -3372,6 +3515,7 @@ let CHECKED_CON_MAP = new Map();
             border-radius: 2px;
             position: absolute;
             right: -140px;
+            top: -1px;
             font-weight: 400;
             font-size: 13px;
             color: #FFFFFF;
@@ -4166,5 +4310,129 @@ let CHECKED_CON_MAP = new Map();
 }
 .diyRegNoIptSty textarea{
   resize: none;
+}
+.search-img-box {
+  position: fixed;
+  top: 340px;
+  right: 100px;
+  width: 200px;
+  background: #f9f9f9;
+  box-shadow: 0px 2px 6px 2px #eff0f6;
+  border: 1px solid #ffbb7f;
+  border-radius: 2px;
+  padding: 0 10px 10px;
+  font-size: 12px;
+  font-family: MicrosoftYaHei;
+  color: #999999;
+  text-align: center;
+  //cursor: pointer;
+  z-index: 110;
+
+  .img-title {
+    cursor: move;
+    font-size: 14px;
+    color: #222222;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    position: relative;
+    .closeImg{
+      position: absolute;
+      right: 0;
+      top: 6px;
+      cursor: pointer;
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  .img-bottom-box{
+    position: relative;
+    .mouseoverBox{
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 200px;
+      height: 200px;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      .reLoadBtn{
+        width: 80px;
+        height: 30px;
+        line-height: 30px;
+        text-align: center;
+        border-radius: 2px;
+        border: 1px solid #FFFFFF;
+        color: #fff;
+        font-size: 12px;
+      }
+    }
+  }
+  .upload-hover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, .6);
+    .hover-reload, .hover-zoom {
+      width: 100%;
+      height: 100%;
+      height: 20px;
+      line-height: 20px;
+      color: #fff;
+      font-size: $font-size-small;
+      text-align: center;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  }
+
+  .el-upload {
+    width: 100%;
+  }
+
+  .before-upload{
+    width: 200px;
+    height: 200px;
+  }
+  .upload-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .tab {
+    margin-top: 10px;
+    margin-bottom: 8px;
+
+    a {
+      display: inline-block;
+      padding: 0px 4px;
+      line-height: 24px;
+      background: #FFFFFF;
+      border: 1px solid #E5E5E5;
+      font-size: 13px;
+      color: #666666;
+      text-align: center;
+
+      &:nth-child(1) {
+        border-right: 0;
+      }
+
+      &.active {
+        background: #FFF0E5;
+        border: 1px solid #FF7200;
+        color: #FF7200;
+      }
+    }
+
+  }
 }
 </style>

@@ -89,12 +89,18 @@
         </div>
         <div class="flex conditionContent">
           <div class="associatSearch">
-            商标名包含：<el-input size="small" placeholder="请输入关键内容，逗号分隔，回车即可搜索" v-model="vague" class="seacBox" @keyup.enter.native="handleSelIpt()">
-            </el-input>
-            且 商标名不包含：<el-input size="small" placeholder="请输入" v-model="vague" class="seacBox" @keyup.enter.native="handleSelIpt()">
-            </el-input>
-            且 申请人名：<el-input size="small" placeholder="请输入" v-model="vague" class="seacBox" @keyup.enter.native="handleSelIpt()">
-            </el-input>
+            <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
+              <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel" :label="item.dictLabel" :value="item.dictValue" style="width: 152px;"></el-option>
+            </el-select>
+            <span v-if="iptType==3">
+              名称包含：<el-input size="small" placeholder="请输入关键内容，逗号分隔，回车即可搜索" v-model="vague" class="seacBox" @keyup.enter.native="handleSelIpt()">
+              </el-input>
+              且 名称不含：<el-input size="small" placeholder="请输入关键内容，逗号分隔，回车即可搜索" v-model="vague" class="seacBox" @keyup.enter.native="handleSelIpt()">
+              </el-input>
+            </span>
+            <span v-else>
+              <el-input size="small" placeholder="请输入关键内容，逗号分隔，回车即可搜索" v-model="vague" class="seacBox seacBoxOnly" @keyup.enter.native="handleSelIpt()"></el-input>
+            </span>
             <div class="associatSearchIcon" @click="handleSelIpt()">
               <img src="@/assets/images/trademarkWarehouse/icon-search-white.png" class="searchBtn" alt="" />
             </div>
@@ -540,7 +546,7 @@
                   :visible.sync="column.showDiyFilter"
                   @show="() => showDiyFilterPop(column)"
                   @hide="() => hideDiyFilterPop(column)">
-                  <div class="diyLnPopoverWrapper">
+                  <div class="diyLnPopoverWrapper" style="position: relative;">
                     <div class="lnWra">
                       <el-select v-model="selLnArr" size="small" class="lnIptWr" multiple collapse-tags filterable popper-class="myOption"
                         :popper-append-to-body="true" placeholder="标签关键字" :filter-method="lnFilterMethod">
@@ -556,12 +562,8 @@
                         </el-option>
                       </el-select>
                     </div>
-                    <div class="footer">
+                    <div class="footer" style="padding-bottom: 0;">
                       <span class="txt">已选</span>
-                      <span>
-                        <span class="resetBtn" @click="resetDiyLn(column)">重置</span>
-                        <span class="confirmBtn" @click="confirmDiyLnPop(column)">确认</span>
-                      </span>
                     </div>
                     <div class="selectLnWra">
                       <div class="selectLnCon">
@@ -570,6 +572,12 @@
                           <img src="@/assets/images/trademarkWarehouse/icon-del.png" @click="delLnItem(sel,index)" alt="" />
                         </span>
                       </div>
+                    </div>
+                    <div class="footer labelNamesFooter">
+                      <span>
+                        <span class="resetBtn" @click="resetDiyLn(column)">重置</span>
+                        <span class="confirmBtn" @click="confirmDiyLnPop(column)">确认</span>
+                      </span>
                     </div>
 
                   </div>
@@ -715,7 +723,7 @@
     </div>
 
     <div v-if="imgStr" id="search-img" v-commonDrag class="search-img-box">
-      <div class="img-title">搜索原图 <img class="closeImg" @click="closePicture()" src="@/assets/images/common/icon-close-ccc.png" alt="" /></div>
+      <div class="img-title">检索原图 <img class="closeImg" @click="closePicture()" src="@/assets/images/common/icon-close-ccc.png" alt="" /></div>
       <div class="img-bottom-box">
         <el-upload
           action=""
@@ -730,13 +738,7 @@
             </div>
           </div>
         </el-upload>
-        <div class="tab">
-          <a href="javascript:void(0)" :class="{ active: modalType == 0 }" @click="changeModal(0)">模型A</a>
-          <a href="javascript:void(0)" :class="{ active: modalType == 1 }" @click="changeModal(1)">模型B</a>
-          <a href="javascript:void(0)" :class="{ active: modalType == '卡通' }" @click="changeModal('卡通')">模型C(卡通)</a>
-        </div>
       </div>
-      <p class="tip">*模型算法影响对比结果</p>
     </div>
     <el-dialog
       v-loading="homeLoading"
@@ -844,7 +846,6 @@ let CHECKED_CON_MAP = new Map();
           inputType: 1,
           format: 'json',
         },
-        modalType: 0,
         showHoverPayload: false,
         removeTagFlag:false,
         deleteFilterObj:null,
@@ -942,7 +943,7 @@ let CHECKED_CON_MAP = new Map();
         },
 
         iptType: '1',
-        iptTypeOptions: [{ dictValue: '1', dictLabel: '商标名包含' },{ dictValue: '2', dictLabel: '商标名不包含' },{ dictValue: '3', dictLabel: '申请人名' }],
+        iptTypeOptions: [{ dictValue: '1', dictLabel: '商标名包含' },{ dictValue: '2', dictLabel: '商标名不含' },{ dictValue: '3', dictLabel: '商标名包含且不含' },{ dictValue: '4', dictLabel: '申请人名' }],
         vague: '',
 
         isEffectPictureOpts: [
@@ -1197,14 +1198,16 @@ let CHECKED_CON_MAP = new Map();
               if(checkedGroupH > 36){
                 this.setTableHeight();
                 if(this.screenWidth >= 1575){
-                  this.setSearchContentHeight(180);
+                  this.setSearchContentHeight(220);
+                  // this.setSearchContentHeight(180);
                 } else {
                   this.setSearchContentHeight(220);
                 }
               } else {
                 this.setTableHeight('default');
                 if(this.screenWidth >= 1575){
-                  this.setSearchContentHeight(115);
+                  this.setSearchContentHeight(150);
+                  // this.setSearchContentHeight(115);
                 } else {
                   this.setSearchContentHeight(150);
                 }
@@ -1213,7 +1216,8 @@ let CHECKED_CON_MAP = new Map();
               if(this.isOpen){
                 this.setTableHeight('default');
                 if(this.screenWidth >= 1575){
-                  this.setSearchContentHeight(115);
+                  this.setSearchContentHeight(150);
+                  // this.setSearchContentHeight(115);
                 } else {
                   this.setSearchContentHeight(150);
                 }
@@ -1226,7 +1230,8 @@ let CHECKED_CON_MAP = new Map();
             if(this.isOpen){
               this.setTableHeight('default');
               if(this.screenWidth >= 1575){
-                this.setSearchContentHeight(115);
+                this.setSearchContentHeight(150);
+                // this.setSearchContentHeight(115);
               } else {
                 this.setSearchContentHeight(150);
               }
@@ -1274,14 +1279,16 @@ let CHECKED_CON_MAP = new Map();
           if(checkedGroupH > 36){
             this.setTableHeight();
             if(this.screenWidth >= 1575){
-              this.setSearchContentHeight(180);
+              this.setSearchContentHeight(220);
+              // this.setSearchContentHeight(180);
             } else {
               this.setSearchContentHeight(220);
             }
           } else {
             this.setTableHeight('default');
             if(this.screenWidth >= 1575){
-              this.setSearchContentHeight(115);
+              this.setSearchContentHeight(150);
+              // this.setSearchContentHeight(115);
             } else {
               this.setSearchContentHeight(150);
             }
@@ -1328,8 +1335,14 @@ let CHECKED_CON_MAP = new Map();
         });
       },
       setTableHeight(type) {
-        let tableDom = this.$refs.tableContent;
-        if (tableDom) {
+        if(this.$refs.tableContent){
+          let tableDom = this.$refs.tableContent;
+          // 筛选部分始终保持两行宽度
+          tableDom.style.height = 'calc(100vh - 290px)';
+        }
+
+        if (false) {
+        // if (tableDom) {
           if(type == 'default'){
             if(this.screenWidth >= 1575){
               tableDom.style.height = 'calc(100vh - 255px)';
@@ -1338,11 +1351,6 @@ let CHECKED_CON_MAP = new Map();
             }
           } else if(type == 'init'){
             tableDom.style.height = 'calc(100vh - 200px)';
-            // if(this.screenWidth >= 1575){
-            //   tableDom.style.height = 'calc(100vh - 255px)';
-            // } else {
-            //   tableDom.style.height = 'calc(100vh - 290px)';
-            // }
           } else {
             if(this.screenWidth >= 1575){
               tableDom.style.height = 'calc(100vh - 320px)';
@@ -2998,50 +3006,11 @@ let CHECKED_CON_MAP = new Map();
           this.$toast.showToast(subMessage);
         }
       },
-      async searchBrandByPicture(img){
-        this.imgStr = img;
-        // TODO
-        let params = Object.assign({}, this.baseQueryParams, {
-          chunk: 0,
-          chunks: 1,
-          "imageData": img.split(";base64,")[1],
-          '检索模型': this.modalType,
-          "topN": 500,
-          "是否为标源检索": 1,
-          timestamp: new Date().getTime(),
-          sign: new Date().getTime()
-        });
-        let regRes = await getRegNosByBase64(params)
-        let arr = [];
-        if(regRes.code=='9091' && regRes.data && regRes.data.list){
-          regRes.data.list.forEach(item=>{
-            arr.push(item.tmId);
-          })
-          this.$nextTick(()=>{
-            this.imageRegNos = arr.join(',');
-            this.reSetPaginationParams();
-            this.queryBrandSourceList(
-              Object.assign({}, this.checkedConditionObj, {
-                vague: this.tempVague,
-                goods: this.tempGoods,
-                pageNo: 1,
-                pageSize: this.paginationParams.pageSize,
-              })
-            );
-          })
-        } else {
-          this.$toast.showToast(regRes.subMessage)
-        }
-      },
       handleMouseover() {
         this.showHoverPayload = true;
       },
       handleMouseleave() {
         this.showHoverPayload = false;
-      },
-      changeModal(num){
-        this.modalType = num;
-        this.searchBrandByPicture(this.imgStr);
       },
       reUploadCover() {
         this.showImageCropper = true;
@@ -3410,7 +3379,7 @@ let CHECKED_CON_MAP = new Map();
               font-family: MicrosoftYaHei;
               font-weight: 400;
               color: #999999;
-              padding: 0 8px;
+              padding: 0 0 0 8px;
               line-height: 28px;
             }
             .selectWra{
@@ -3471,21 +3440,24 @@ let CHECKED_CON_MAP = new Map();
           padding: 0 0 0 8px;
           position: relative;
           .seacBox{
-            width: 150px;
+            width: 265px;
             ::v-deep .el-input__inner{
               display: inline-block;
-              width: 150px;
+              width: 265px;
               height: 26px;
               font-size: 12px;
               border: none !important;
               padding-left: 0;
             }
           }
-          .seacBox:nth-of-type(1){
-            width: 250px;
+          .seacBox:nth-of-type(2){
+            width: 386px;
             ::v-deep .el-input__inner{
-              width: 250px;
+              width: 376px;
             }
+          }
+          .seacBoxOnly{
+            width: 790px;
           }
           .associatSearchIcon{
             display: inline-block;
@@ -3529,6 +3501,19 @@ let CHECKED_CON_MAP = new Map();
               vertical-align: sub;
             }
           }
+          .graphicRetrieval:hover,
+          .associatSearchIcon:hover{
+            background: #FF7200;
+          }
+        }
+      }
+      .iptType{
+        width: 142px;
+        &::v-deep .el-input__inner {
+          height: 26px !important;
+          line-height: 26px !important;
+          border: none !important;
+          padding-left: 0;
         }
       }
     }
@@ -3840,9 +3825,15 @@ let CHECKED_CON_MAP = new Map();
           justify-content: space-between;
           align-items: center;
           img{
-            display: inline-block;
+            display: none;
             width: 20px;
             height: 20px;
+            margin-right: 10px;
+          }
+        }
+        .filter-li:hover{
+          img{
+            display: inline-block;
           }
         }
       }
@@ -4233,7 +4224,7 @@ let CHECKED_CON_MAP = new Map();
   .selectLnWra{
     margin-top: 5px;
     padding: 10px 15px;
-    max-height: 105px;
+    max-height: 165px;
     overflow: auto;
     box-sizing: border-box;
     &::-webkit-scrollbar {
@@ -4315,7 +4306,8 @@ let CHECKED_CON_MAP = new Map();
   position: fixed;
   top: 340px;
   right: 100px;
-  width: 200px;
+  width: 150px;
+  box-sizing: border-box;
   background: #f9f9f9;
   box-shadow: 0px 2px 6px 2px #eff0f6;
   border: 1px solid #ffbb7f;
@@ -4330,29 +4322,34 @@ let CHECKED_CON_MAP = new Map();
 
   .img-title {
     cursor: move;
-    font-size: 14px;
+    font-size: 12px;
     color: #222222;
-    padding-top: 8px;
-    padding-bottom: 8px;
+    padding-top: 14px;
+    padding-bottom: 10px;
     position: relative;
     .closeImg{
       position: absolute;
       right: 0;
       top: 6px;
       cursor: pointer;
-      width: 15px;
-      height: 15px;
+      width: 12px;
+      height: 12px;
     }
   }
 
   .img-bottom-box{
     position: relative;
+    #reUploadCover{
+      display: inline-block;
+      width: 130px;
+      height: 130px;
+    }
     .mouseoverBox{
       position: absolute;
       left: 0;
       top: 0;
-      width: 200px;
-      height: 200px;
+      width: 130px;
+      height: 130px;
       background: rgba(0,0,0,0.5);
       display: flex;
       justify-content: center;
@@ -4432,7 +4429,14 @@ let CHECKED_CON_MAP = new Map();
         color: #FF7200;
       }
     }
-
   }
+}
+.labelNamesFooter{
+  width: 100%;
+  position: absolute;
+  display: flex;
+  bottom: 0;
+  justify-content: space-evenly !important;
+  box-sizing: border-box;
 }
 </style>

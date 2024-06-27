@@ -41,23 +41,25 @@
         </div>
       </div>
       <div class="footer">
-        <el-button class="normalBtn btn" size="small" @click="handleCloseDialog()">
-          <a :href="downloadTemplateUrl"> 下载模板</a>
-        </el-button>
-        <el-upload
-          ref="upload"
-          class="upload-demo"
-          action="doUpload"
-          :limit="1"
-          :disabled="requested"
-          :file-list="templateFileList"
-          :before-upload="uploadRecord"
-        >
+        <span class="batchUplBtn" @click="batchUpl">导入历史</span>
+        <span style="display: flex;">
+          <el-button class="normalBtn btn" size="small" @click="handleCloseDialog()">
+            <a :href="downloadTemplateUrl"> 下载模板</a>
+            </el-button>
+            <el-upload
+            ref="upload"
+            class="upload-demo"
+            action="doUpload"
+            :limit="1"
+            :disabled="requested"
+            :file-list="templateFileList"
+            :before-upload="uploadRecord"
+            >
           <el-button slot="trigger" v-preventReClick="2000" :loading="requested" class="mainBtn btn" size="small">上传</el-button>
-        </el-upload>
+          </el-upload>
+      </span>
       </div>
     </div>
-    
   </el-dialog>
 </template>
 <script>
@@ -122,7 +124,7 @@ export default {
       let ext = file.name.split('.').pop();
       let pictExt = ['zip'];
       let brandExt = ['xls', 'xlsx', 'zip'];
-      
+
       const isLt50M = file.size / 1024 / 1024 < 50;
       const isLt3M = file.size / 1024 / 1024 < 3;
       if (this.fileType == 'image' && !pictExt.includes(ext)) {
@@ -171,7 +173,7 @@ export default {
             that.batchAddDialogVisible = false;
             that.$message.success('上传成功');
             that.innerVisible = true;
-          } 
+          }
         }).catch((e) => {
           that.requested = false
           that.$message.error("文件上传失败，请重新上传");
@@ -197,7 +199,10 @@ export default {
       var that = this;
       that.innerVisible = false;
       this.$emit('closeUploadDialog','refresh');
-    }
+    },
+    batchUpl(){
+      this.$emit('openImportHistoryListDia');
+    },
   }
 }
 </script>
@@ -248,7 +253,7 @@ export default {
       opacity: 0.8;
     }
   }
-  
+
   .tipInfo{
     padding: 12px 15px;
     width: 100%;
@@ -278,11 +283,22 @@ export default {
 
   .footer{
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     margin-top: 15px;
     .btn{
       width: 120px;
       margin-left: 15px;
+    }
+    .batchUplBtn{
+      margin-left: 10px;
+      color: #999;
+      text-decoration: underline;
+      position: relative;
+      top: 10px;
+      cursor: pointer;
+    }
+    .batchUplBtn:hover{
+      color: #ff7200;
     }
   }
   .successWra{

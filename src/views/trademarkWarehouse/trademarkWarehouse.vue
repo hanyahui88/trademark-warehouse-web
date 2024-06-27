@@ -3,7 +3,8 @@
     <div class="searchCondition" ref="searchContent">
       <div class="condition-wrapper" ref="conWrapper">
         <div class="flex" style="position: relative;">
-          <div class="conditionTitle">筛选条件：</div>
+        {{ importHistoryListVisible }}
+        <div class="conditionTitle">筛选条件：</div>
           <div class="condition-info" :class="isOpen?'openedInfo':'closedInfo'">
 
             <div class="conditionList">
@@ -93,9 +94,9 @@
               <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel" :label="item.dictLabel" :value="item.dictValue" style="width: 152px;"></el-option>
             </el-select>
             <span v-if="iptType==3">
-              名称包含：<el-input size="small" placeholder="请输入关键内容，逗号分隔，回车即可搜索" v-model="vague" class="seacBox" @keyup.enter.native="handleSelIpt()">
+              名称包含：<el-input size="small" placeholder="请输入关键内容，逗号分隔，回车即可搜索" v-model="vagueA" class="seacBox" @keyup.enter.native="handleSelIpt()">
               </el-input>
-              且 名称不含：<el-input size="small" placeholder="请输入关键内容，逗号分隔，回车即可搜索" v-model="vague" class="seacBox" @keyup.enter.native="handleSelIpt()">
+              且 名称不含：<el-input size="small" placeholder="请输入关键内容，逗号分隔，回车即可搜索" v-model="vagueB" class="seacBox" @keyup.enter.native="handleSelIpt()">
               </el-input>
             </span>
             <span v-else>
@@ -796,8 +797,9 @@
     <batch-label-dia :show-visible="showBatchAddLabelDiaVisible" :id-str-list="idStrList" :cls="intClsList[0]+''" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-label-dia>
     <batch-attr-dia :show-visible="showBatchAttrDiaVisible" :id-str-list="idStrList" :batch-type="batchType" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-attr-dia>
 
-    <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
+    <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList" @openImportHistoryListDia="openImportHistoryListDia"></batch-upload-dia>
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
+    <import-history-list-dia :dia-visible="importHistoryListVisible"></import-history-list-dia>
     <!-- 图形检索 -->
     <picture-cropper-dia :show-visible="showImageCropper" @closeDialog="closeDialog"></picture-cropper-dia>
   </div>
@@ -813,6 +815,7 @@ import BatchAttrDia from './components/batchAttrDia';
 import BatchLabelDia from './components/batchLabelDia';
 import BatchUploadDia from './components/batchUploadDia';
 import BatchExportDia from './components/batchExportDia';
+import importHistoryListDia from './components/importHistoryListDia';
 import pdf from "@/assets/images/common/icon-pdf.png";
 import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
@@ -832,10 +835,12 @@ let CHECKED_CON_MAP = new Map();
       BatchUploadDia,
       BatchExportDia,
       PictureCropperDia,
+      importHistoryListDia,
     },
     data() {
       return {
         // imgStr: "https://tm-logo.quandashi.com/color/1db7bc22/0b2f1d8f/cd6b2c25/2129e4d8/logo.jpg?time=1719453479811",
+        importHistoryListVisible:false,
         imgStr: null,
         baseQueryParams: {
           appKey: 'quandashi4106565062',
@@ -945,6 +950,8 @@ let CHECKED_CON_MAP = new Map();
         iptType: '1',
         iptTypeOptions: [{ dictValue: '1', dictLabel: '商标名包含' },{ dictValue: '2', dictLabel: '商标名不含' },{ dictValue: '3', dictLabel: '商标名包含且不含' },{ dictValue: '4', dictLabel: '申请人名' }],
         vague: '',
+        vagueA: '',
+        vagueB: '',
 
         isEffectPictureOpts: [
           {dictLabel: '全部',dictValue: null},
@@ -1580,6 +1587,8 @@ let CHECKED_CON_MAP = new Map();
         }
         if (type == 'containVague') {
           this.vague = "";
+          this.vagueA = "";
+          this.vagueB = "";
           this.iptType = '1';
           this.checkedConditionObj.hasBrandName = null;
           this.checkedConditionObj.noHasBrandName = null;
@@ -1861,6 +1870,8 @@ let CHECKED_CON_MAP = new Map();
         }
 
         this.vague = "";
+        this.vagueA = "";
+        this.vagueB = "";
         this.iptType = '1';
         this.checkedConditionObj.hasBrandName = null;
         this.checkedConditionObj.noHasBrandName = null;
@@ -2022,7 +2033,12 @@ let CHECKED_CON_MAP = new Map();
             this.checkedConditionObj.noHasBrandName = null;
             this.checkedConditionObj.applicantNames = this.vague;
           }
-          let str = this.iptTypeOptions.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + this.vague;
+          let str = ''
+          if(this.iptType == 3){
+            str = '商标名称包含: ' + this.vagueA + ' 且 不包含: ' + this.vagueB;
+          }else{
+            str = this.iptTypeOptions.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + this.vague;
+          }
           let obj = {dictLabel: str, dictValue: this.iptType + ';' + this.vague};
           this.setSearchCondition('containVague', obj);
         } else {
@@ -3032,6 +3048,10 @@ let CHECKED_CON_MAP = new Map();
         let res = await imgUpload(params);
         return res;
       },
+      openImportHistoryListDia(){
+        this.showBatchUploadDiaVisible = false
+        this.importHistoryListVisible = true
+      }
     },
   }
 </script>

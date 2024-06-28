@@ -332,7 +332,7 @@
                   >
                   <div class="diyFilterIptPopoverWrapper">
                     <div class="diyFilterIptCon">
-                      <el-input v-if="column.prop == 'regNo'" type="textarea" v-model="diyRegNoIpt" class="diyFilterIpt diyRegNoIptSty" placeholder="支持多个，逗号分隔..." size="small" :autosize="{ minRows: 4, maxRows: 4}"></el-input>
+                      <el-input v-if="column.prop == 'regNo'" type="textarea" v-model="diyRegNoIpt" class="diyFilterIpt diyRegNoIptSty" placeholder="请输入筛选内容，多项换行符分割" size="small" :autosize="{ minRows: 4, maxRows: 4}"></el-input>
                       <el-input v-if="column.prop == 'brandDefinition'" v-model="diyBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                       <el-input v-if="column.prop == 'scope'" v-model="diyScopeIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                       <el-input v-if="column.prop == 'remark'" v-model="diyRemarkIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
@@ -820,7 +820,7 @@ import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
 
 import { sysDict, addRedisData, getRegNosByBase64, imgUpload } from '@/apis/common/common';
-import { getWarehousePageList, getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition, getBrandEncryptionKey } from '@/apis/trademarkWarehouse/trademarkWarehouse';
+import { getWarehousePageList, getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition, getBrandEncryptionKey, batchRemove } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 let CHECKED_CON_MAP = new Map();
   export default {
     name: '',
@@ -839,6 +839,7 @@ let CHECKED_CON_MAP = new Map();
     data() {
       return {
         // imgStr: "https://tm-logo.quandashi.com/color/1db7bc22/0b2f1d8f/cd6b2c25/2129e4d8/logo.jpg?time=1719453479811",
+        brandAttrDictValue: [],
         importHistoryListVisible:false,
         imgStr: null,
         baseQueryParams: {
@@ -1269,7 +1270,6 @@ let CHECKED_CON_MAP = new Map();
       this.getBaseAttrListFn();
       this.getBaseLabelListFn();
       this.getWarehouseFieldCountFn();
-      this.getList();
       this.$nextTick(()=>{
         this.setTableHeight('default');
       })
@@ -1477,10 +1477,10 @@ let CHECKED_CON_MAP = new Map();
         this.homePagination = params;
         this.getList();
       },
-      getBaseAttrListFn(){
+      async getBaseAttrListFn(){
         var that = this;
         that.attrNameOpts = [];
-        getBaseAttrList({pageNo: 1, pageSize: 999}).then(res=>{
+        await getBaseAttrList({pageNo: 1, pageSize: 999}).then(res=>{
           if(res.code=='00000'){
             let arr = res.data.records;
             arr.forEach(item =>{
@@ -1491,6 +1491,7 @@ let CHECKED_CON_MAP = new Map();
                     dictLabel: item.name,
                     dictValue: item.idStr
                   })
+                  this.brandAttrDictValue.push(item.idStr)
                 }else{
                   that.attrNameOpts.push({
                     dictLabel: item.name,
@@ -1499,6 +1500,9 @@ let CHECKED_CON_MAP = new Map();
                 }
               }
             })
+            this.checkedConditionArr=[ { "dictLabel": "商标属性: 高端、优选、超值", "dictValue": this.brandAttrDictValue.join('、'), "type": "attrName" } ]
+            this.checkedConditionObj['relateAttrId'] = this.brandAttrDictValue
+            this.getList();
             // that.attrNameOpts.unshift({ dictValue: null, dictLabel: '商标属性' })
           }
         })
@@ -2261,7 +2265,7 @@ let CHECKED_CON_MAP = new Map();
       },
       setHeaderIpt(column){
         if(column.prop == 'regNo'){
-          this.checkedConditionObj.regNos = this.diyRegNoIpt || null;
+          this.checkedConditionObj.regNos = this.diyRegNoIpt.split('\n').join(',') || null;
           if(this.diyRegNoIpt){
             let obj = {dictLabel: `申请号: ${this.diyRegNoIpt}`, dictValue: this.diyRegNoIpt}
             this.setSearchCondition('regNo', obj);
@@ -3002,8 +3006,17 @@ let CHECKED_CON_MAP = new Map();
         this.deleteFilterObj = item
         this.removeTagFlag=true
       },
-      deleteById(){
-        console.log(this.deleteFilterObj);
+      async deleteById(){
+        let params = {
+          id: this.deleteFilterObj.id
+        }
+        await batchRemove(params).then(res => {
+          if (res.success) {
+            this.removeTagFlag=false
+            this.$message.success('删除成功');
+            this.getConditionListFn();
+          }
+        })
       },
       changeImgStr(img){
         this.imgStr = img

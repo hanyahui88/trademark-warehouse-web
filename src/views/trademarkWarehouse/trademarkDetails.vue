@@ -481,10 +481,8 @@
                 this.applicantIdMap['pCert'] = element.idStr;
               } else if (element.attachmentType == '3') {
                 this.rightOrigin = element.attachmentUrl;
-                console.log("🚀 ~ getAttachmentListByWarehouseId ~ element.attachmentUrl:", element.attachmentUrl)
               } else if (element.attachmentType == '4') {
                 this.leftOrigin = element.attachmentUrl;
-                console.log("🚀 ~ getAttachmentListByWarehouseId ~ element.attachmentUrl:", element.attachmentUrl)
               }
             });
           }

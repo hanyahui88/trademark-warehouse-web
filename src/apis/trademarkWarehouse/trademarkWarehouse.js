@@ -89,4 +89,7 @@ export const saveAttachment = (params) => {
 export const getOperateLoglist = (params) => {
   return request.post(prefix + '/operateLog/getOperateLogList', params);
 };
-
+// 根据id批量逻辑删除
+export const batchRemove = (params) => {
+  return request.post(prefix + '/condition/removeById', params);
+};

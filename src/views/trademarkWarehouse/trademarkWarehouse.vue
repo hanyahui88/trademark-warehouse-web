@@ -136,7 +136,7 @@
             </div>
             <div class="prependSelect">
               <span class="label">备注</span>
-              <el-select v-model="checkedConditionObj.isRemark" @change="changeCondition('isBrandDefinition')" placeholder="请选择" size="small" class="selectWra">
+              <el-select v-model="checkedConditionObj.isRemark" @change="changeCondition('isRemark')" placeholder="请选择" size="small" class="selectWra">
                 <el-option v-for="item in remarkOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
               </el-select>
             </div>
@@ -2028,6 +2028,10 @@ let CHECKED_CON_MAP = new Map();
             this.checkedConditionObj.noHasBrandName = this.vague;
             this.checkedConditionObj.applicantNames = null;
           } else if(this.iptType==3){
+            this.checkedConditionObj.hasBrandName = this.vagueA;
+            this.checkedConditionObj.noHasBrandName = this.vagueB;
+            this.checkedConditionObj.applicantNames = null;
+          } else if(this.iptType==4){
             this.checkedConditionObj.hasBrandName = null;
             this.checkedConditionObj.noHasBrandName = null;
             this.checkedConditionObj.applicantNames = this.vague;
@@ -2089,7 +2093,15 @@ let CHECKED_CON_MAP = new Map();
           } else {
             this.handleCloseCon('applicantType');
           }
-         }
+        } else if(type=='isRemark'){
+          let str = this.remarkOpts.filter(ele => ele.dictValue == this.checkedConditionObj.isRemark)[0].dictLabel;
+          if(this.checkedConditionObj.isRemark !== null){
+            let obj = {dictLabel: str, dictValue: this.checkedConditionObj.isRemark};
+            this.setSearchCondition(type , obj);
+          } else {
+            this.handleCloseCon('isRemark');
+          }
+        }
       },
 
       showRiskPopoverVisible(){
@@ -3480,6 +3492,9 @@ let CHECKED_CON_MAP = new Map();
           }
           .seacBoxOnly{
             width: 790px;
+            ::v-deep .el-input__inner{
+              width: 790px;
+            }
           }
           .associatSearchIcon{
             display: inline-block;

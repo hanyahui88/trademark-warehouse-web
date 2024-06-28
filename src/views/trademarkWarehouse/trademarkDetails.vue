@@ -52,9 +52,9 @@
                     <span
                       class="TMAssignStus">转让补正{{detailObj.brandIncreaseNum?detailObj.brandIncreaseNum:'0' }}件</span>
                     <span
-                      class="TMAssignStus">转让中数量{{detailObj.brandIncreaseNum?detailObj.brandIncreaseNum:'0' }}件</span>
+                      class="TMAssignStus">转让中数量{{detailObj.transferNum?detailObj.transferNum:'0' }}件</span>
                     <span
-                      class="TMAssignStus">已售数量{{detailObj.brandIncreaseNum?detailObj.brandIncreaseNum:'0' }}件</span>
+                      class="TMAssignStus">已售数量{{detailObj.sellerNum?detailObj.sellerNum:'0' }}件</span>
                   </div>
                 </el-tooltip>
               </el-descriptions-item>
@@ -286,7 +286,6 @@
                   <span>上传文件</span>
                 </div>
               </div>
-              <span class="fileFoot noSourceUpl" v-if="!leftOrigin" @click="designSketchUpload()">没有源件，立即上传</span>
             </el-upload>
             <div class="upload-item upload-hover" v-show="designSketch">
               <img class="file-img" :src="
@@ -303,6 +302,12 @@
               </div>
             </div>
             <span class="fileFoot" v-if="leftOrigin" @click="openOrigin('leftOrigin')">查看源件</span>
+            <span class="fileFoot" v-if="!leftOrigin" @click="designSketchUpload()">
+              <el-upload ref="designSketchSource" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'designSketchSource')" :auto-upload="false"
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
+              <span style="text-decoration: underline;">没有源件，立即上传</span>
+              </el-upload>
+            </span>
           </div>
           <div class="upload-box">
             <span class="fileTitle">应用效果图</span>
@@ -333,7 +338,6 @@
                   <span>上传文件</span>
                 </div>
               </div>
-              <span class="fileFoot noSourceUpl" v-if="!rightOrigin" @click="appEffectUpload()">没有源件，立即上传</span>
             </el-upload>
             <div class="upload-item upload-hover" v-show="appEffect">
               <img class="file-img" :src="
@@ -350,7 +354,13 @@
               </div>
             </div>
             <span class="fileFoot" v-if="rightOrigin" @click="openOrigin('rightOrigin')">查看源件</span>
-            </div>
+            <span class="fileFoot" v-if="!rightOrigin"  @click="appEffectUpload()">
+              <el-upload ref="appEffectSource" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'appEffectSource')" :auto-upload="false"
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
+              <span style="text-decoration: underline;">没有源件，立即上传</span>
+              </el-upload>
+            </span>
+          </div>
         </div>
       </div>
       <div class="right-section">
@@ -471,8 +481,10 @@
                 this.applicantIdMap['pCert'] = element.idStr;
               } else if (element.attachmentType == '3') {
                 this.rightOrigin = element.attachmentUrl;
+                console.log("🚀 ~ getAttachmentListByWarehouseId ~ element.attachmentUrl:", element.attachmentUrl)
               } else if (element.attachmentType == '4') {
                 this.leftOrigin = element.attachmentUrl;
+                console.log("🚀 ~ getAttachmentListByWarehouseId ~ element.attachmentUrl:", element.attachmentUrl)
               }
             });
           }
@@ -554,6 +566,24 @@
                 }
                 this.save(params)
                 break;
+              case 'designSketchSource':
+                self.designSketchSource = res.data;
+                params['attachmentType'] = 4;
+                params['attachmentName'] = '图样效果图源件';
+                if (self.applicantIdMap['designSketchSource']) {
+                  params['idStr'] = self.applicantIdMap['designSketchSource'];
+                }
+                this.save(params)
+                break;
+              case 'appEffectSource':
+                self.appEffectSource = res.data;
+                params['attachmentType'] = 3;
+                params['attachmentName'] = '应用效果图源件';
+                if (self.applicantIdMap['appEffectSource']) {
+                  params['idStr'] = self.applicantIdMap['appEffectSource'];
+                }
+                this.save(params)
+                break;
               default:
                 break;
             }
@@ -564,6 +594,7 @@
         }
         setTimeout(() => {
           this.getOperateLoglist();
+          this.getAttachmentListByWarehouseId();
         }, 5000);
         self.$refs[name].clearFiles();
       },
@@ -712,11 +743,9 @@
         }
       },
       designSketchUpload(){
-        console.log(this.$refs.designSketch)
         this.$refs.designSketch.submit()
       },
       appEffectUpload(){
-        console.log(this.$refs.appEffect)
         this.$refs.appEffect.submit()
       },
     },
@@ -1007,12 +1036,6 @@
         &:hover{
           color: #FF7200;
         }
-      }
-      .noSourceUpl{
-        width: 120px;
-        position: absolute;
-        bottom: -26px;
-        left: -10px;
       }
 
       .upload-item {

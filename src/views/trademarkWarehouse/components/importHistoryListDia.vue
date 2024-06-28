@@ -35,7 +35,6 @@
     computed: {},
     watch: {
       diaVisible(val) {
-        console.log("🚀 ~ diaVisible ~ val:", val)
         this.showRemark = val;
         if(val){
           // this.getDownloadTemplateFile();
@@ -47,7 +46,7 @@
     methods: {
       // 关闭弹窗
       handleCloseDialog() {
-        // this.$emit('closeUploadDialog');
+        this.$emit('closeImpHisDialog');
         this.showRemark = false;
       },
     },

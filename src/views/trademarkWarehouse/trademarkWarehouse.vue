@@ -3,7 +3,6 @@
     <div class="searchCondition" ref="searchContent">
       <div class="condition-wrapper" ref="conWrapper">
         <div class="flex" style="position: relative;">
-        {{ importHistoryListVisible }}
         <div class="conditionTitle">筛选条件：</div>
           <div class="condition-info" :class="isOpen?'openedInfo':'closedInfo'">
 
@@ -799,7 +798,7 @@
 
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList" @openImportHistoryListDia="openImportHistoryListDia"></batch-upload-dia>
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
-    <import-history-list-dia :dia-visible="importHistoryListVisible"></import-history-list-dia>
+    <import-history-list-dia :dia-visible="importHistoryListVisible" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
     <!-- 图形检索 -->
     <picture-cropper-dia :show-visible="showImageCropper" @closeDialog="closeDialog"></picture-cropper-dia>
   </div>
@@ -858,7 +857,7 @@ let CHECKED_CON_MAP = new Map();
         showImageCropper: false,
         homeLoading: false,
         homePagination: {
-          pageSize: 20,
+          pageSize: 100,
           pageNo: 1,
           total: 0
         },
@@ -3051,7 +3050,10 @@ let CHECKED_CON_MAP = new Map();
       openImportHistoryListDia(){
         this.showBatchUploadDiaVisible = false
         this.importHistoryListVisible = true
-      }
+      },
+      closeImpHisDialog(){
+        this.importHistoryListVisible = false
+      },
     },
   }
 </script>

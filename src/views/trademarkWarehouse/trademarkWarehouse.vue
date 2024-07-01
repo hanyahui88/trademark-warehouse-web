@@ -1133,7 +1133,8 @@ let CHECKED_CON_MAP = new Map();
                 } else {
                   this.setTableHeight('default');
                   if(this.screenWidth >= 1575){
-                    this.setSearchContentHeight(115);
+                    this.setSearchContentHeight(150);
+                    // this.setSearchContentHeight(115);
                   } else {
                     this.setSearchContentHeight(150);
                   }

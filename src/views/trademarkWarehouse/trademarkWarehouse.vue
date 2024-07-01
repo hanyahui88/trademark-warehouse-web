@@ -800,7 +800,7 @@
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
     <import-history-list-dia :dia-visible="importHistoryListVisible" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
     <!-- 图形检索 -->
-    <picture-cropper-dia :show-visible="showImageCropper" @closeDialog="closeDialog"></picture-cropper-dia>
+    <picture-cropper-dia :show-visible="showImageCropper" @closeDialog="closeDialog" @searchListByTmid="searchListByTmid"></picture-cropper-dia>
   </div>
 </template>
 <script>
@@ -819,7 +819,7 @@ import pdf from "@/assets/images/common/icon-pdf.png";
 import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
 
-import { sysDict, addRedisData, getRegNosByBase64, imgUpload } from '@/apis/common/common';
+import { sysDict, addRedisData, imgUpload } from '@/apis/common/common';
 import { getWarehousePageList, getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition, getBrandEncryptionKey, batchRemove } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 let CHECKED_CON_MAP = new Map();
   export default {
@@ -839,11 +839,12 @@ let CHECKED_CON_MAP = new Map();
     data() {
       return {
         // imgStr: "https://tm-logo.quandashi.com/color/1db7bc22/0b2f1d8f/cd6b2c25/2129e4d8/logo.jpg?time=1719453479811",
+        imgStr: null,
+        searchTmids:'',
         getBaseLabelListFnThrot:false,
         chosenGroupIds: [],
         brandAttrDictValue: [],
         importHistoryListVisible:false,
-        imgStr: null,
         baseQueryParams: {
           appKey: 'quandashi4106565062',
           signMethod: 'md5',
@@ -1410,6 +1411,9 @@ let CHECKED_CON_MAP = new Map();
           pageSize: that.homePagination.pageSize,
           userIdStr: that.warehouseLoginInfoOffice.userId
         }
+        if(this.searchTmids.length>0){
+          params['searchTmids'] = this.searchTmids
+        }
         getWarehousePageList(params).then(res=>{
           that.homeLoading = false;
           if(res.code=='00000'){
@@ -1426,6 +1430,9 @@ let CHECKED_CON_MAP = new Map();
           pageNo: 1,
           pageSize: 999,
           userIdStr: that.warehouseLoginInfoOffice.userId
+        }
+        if(this.searchTmids.length>0){
+          params['searchTmids'] = this.searchTmids
         }
         getWarehouseFieldCount(params).then(res=>{
           if(res.code=='00000'){
@@ -3105,6 +3112,25 @@ let CHECKED_CON_MAP = new Map();
       },
       closeImpHisDialog(){
         this.importHistoryListVisible = false
+      },
+      searchListByTmid(tmid,imgUrl){
+        this.homePagination.pageNo = 1;
+        this.homePagination.pageSize = 100;
+        this.searchTmids = tmid
+        this.showImageCropper = false
+        this.imgStr = imgUrl
+        this.getWarehouseFieldCountFn();
+        this.getList()
+      },
+      closePicture(){
+        this.showImageCropper = false;
+        this.initialImg = null;
+        this.imgStr = null;
+        this.searchTmids = '';
+        this.homePagination.pageNo = 1;
+        this.homePagination.pageSize = 100;
+        this.getWarehouseFieldCountFn();
+        this.getList()
       },
     },
   }

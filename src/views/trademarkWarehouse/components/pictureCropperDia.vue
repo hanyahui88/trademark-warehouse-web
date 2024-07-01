@@ -248,16 +248,8 @@ export default {
           arr.push(item.tmId);
         })
         this.$nextTick(()=>{
-          this.imageRegNos = arr.join(',');
-          this.reSetPaginationParams();
-          this.queryBrandSourceList(
-            Object.assign({}, this.checkedConditionObj, {
-              vague: this.tempVague,
-              goods: this.tempGoods,
-              pageNo: 1,
-              pageSize: this.paginationParams.pageSize,
-            })
-          );
+          let imageRegNos = arr.join(',');
+          this.$emit('searchListByTmid',imageRegNos,this.initialImg)
         })
       } else {
         this.$toast.showToast(regRes.subMessage)

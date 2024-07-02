@@ -1802,7 +1802,12 @@ let CHECKED_CON_MAP = new Map();
           this.checkedConditionObj.intCls = intCls;
           this.checkedConditionObj.terms = terms;
         }
-
+        if(type=='reasonDelist'){
+          this.checkedConditionObj.downReasons = []
+          this.reasonDelistOpts.forEach(item=>{
+            this.$set(item,'active',false);
+          })
+        }
 
 
         this.$nextTick(()=>{
@@ -1893,6 +1898,7 @@ let CHECKED_CON_MAP = new Map();
       },
       // 清除所有查询条件
       deletedAllSearchCondition(clearHis) {
+        this.chosenGroupIds = []
         this.checkedConditionArr = [];
         if(clearHis!=1){
           this.selectedHistoryCondition = '';
@@ -1909,6 +1915,7 @@ let CHECKED_CON_MAP = new Map();
         this.checkedConditionObj.noHasBrandName = null;
         this.checkedConditionObj.applicantNames = null;
 
+        this.checkedConditionObj.downReasons = []
         this.checkedConditionObj.intCls = [];
         this.checkedConditionObj.terms = [];
         this.checkedSmallType = [];
@@ -2026,6 +2033,7 @@ let CHECKED_CON_MAP = new Map();
       },
 
       changeTypes(payload){
+        this.chosenGroupIds = []
         this.checkedSmallType = payload
         if(this.checkedConditionArr.length > 0){
           this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != '45types');
@@ -2469,7 +2477,7 @@ let CHECKED_CON_MAP = new Map();
           let arr1 = [];
           let arr2 = [];
           if(this.checkedConditionArr.length > 0){
-            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'statusName');
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'reasonDelist');
           }
           this.reasonDelistOpts.forEach(item=>{
             if(item.active && item.active == true){
@@ -2481,9 +2489,9 @@ let CHECKED_CON_MAP = new Map();
           this.checkedConditionObj.downReasons = arr2;
           if(arr1 && arr1.length > 0){
             let obj = {dictLabel: `法律状态: ${arr2.join('、')}`, dictValue: arr1.join('、')}
-            this.setSearchCondition('statusName', obj, false, 1);
+            this.setSearchCondition('reasonDelist', obj, false, 1);
           } else {
-            this.handleCloseCon('statusName', 1);
+            this.handleCloseCon('reasonDelist', 1);
           }
         }
         this.$nextTick(()=>{

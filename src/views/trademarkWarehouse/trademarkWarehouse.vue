@@ -1127,7 +1127,7 @@ let CHECKED_CON_MAP = new Map();
                 if(checkedGroupH > 36){
                   this.setTableHeight();
                   if(this.screenWidth >= 1575){
-                    this.setSearchContentHeight(180);
+                    this.setSearchContentHeight(220);
                   } else {
                     this.setSearchContentHeight(220);
                   }
@@ -1145,7 +1145,7 @@ let CHECKED_CON_MAP = new Map();
               if(this.isOpen){
                 this.setTableHeight('default');
                 if(this.screenWidth >= 1575){
-                  this.setSearchContentHeight(115);
+                  this.setSearchContentHeight(150);
                 } else {
                   this.setSearchContentHeight(150);
                 }
@@ -1158,7 +1158,7 @@ let CHECKED_CON_MAP = new Map();
             if(this.isOpen){
               this.setTableHeight('default');
               if(this.screenWidth >= 1575){
-                this.setSearchContentHeight(115);
+                this.setSearchContentHeight(150);
               } else {
                 this.setSearchContentHeight(150);
               }

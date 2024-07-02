@@ -115,8 +115,9 @@
         this.showRemark = false;
       },
       handleDownload(errorPath){
-        // let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${errorPath}`;
-        let url = `https://tm-other.oss-cn-beijing.aliyuncs.com/${errorPath}`;
+        var that = this;
+        let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${errorPath}`;
+        // let url = `https://tm-other.oss-cn-beijing.aliyuncs.com/${errorPath}`;
         // let url = errorPath;
         // 创建一个隐藏的<a>标签
         var link = document.createElement('a');

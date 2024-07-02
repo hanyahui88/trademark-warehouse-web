@@ -800,7 +800,7 @@
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
     <import-history-list-dia :dia-visible="importHistoryListVisible" :file-type="fileType" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
     <!-- 图形检索 -->
-    <picture-cropper-dia :show-visible="showImageCropper" @closeDialog="closeDialog"></picture-cropper-dia>
+    <picture-cropper-dia :show-visible="showImageCropper" @closeDialog="closeDialog" @searchListByTmid="searchListByTmid"></picture-cropper-dia>
   </div>
 </template>
 <script>
@@ -819,7 +819,7 @@ import pdf from "@/assets/images/common/icon-pdf.png";
 import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
 
-import { sysDict, addRedisData, getRegNosByBase64, imgUpload } from '@/apis/common/common';
+import { sysDict, addRedisData, imgUpload } from '@/apis/common/common';
 import { getWarehousePageList, getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition, getBrandEncryptionKey, batchRemove } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 let CHECKED_CON_MAP = new Map();
   export default {
@@ -839,9 +839,12 @@ let CHECKED_CON_MAP = new Map();
     data() {
       return {
         // imgStr: "https://tm-logo.quandashi.com/color/1db7bc22/0b2f1d8f/cd6b2c25/2129e4d8/logo.jpg?time=1719453479811",
+        imgStr: null,
+        searchTmids:'',
+        getBaseLabelListFnThrot:false,
+        chosenGroupIds: [],
         brandAttrDictValue: [],
         importHistoryListVisible:false,
-        imgStr: null,
         baseQueryParams: {
           appKey: 'quandashi4106565062',
           signMethod: 'md5',
@@ -1131,7 +1134,8 @@ let CHECKED_CON_MAP = new Map();
                 } else {
                   this.setTableHeight('default');
                   if(this.screenWidth >= 1575){
-                    this.setSearchContentHeight(115);
+                    this.setSearchContentHeight(150);
+                    // this.setSearchContentHeight(115);
                   } else {
                     this.setSearchContentHeight(150);
                   }
@@ -1407,6 +1411,9 @@ let CHECKED_CON_MAP = new Map();
           pageSize: that.homePagination.pageSize,
           userIdStr: that.warehouseLoginInfoOffice.userId
         }
+        if(this.searchTmids.length>0){
+          params['searchTmids'] = this.searchTmids
+        }
         getWarehousePageList(params).then(res=>{
           that.homeLoading = false;
           if(res.code=='00000'){
@@ -1423,6 +1430,9 @@ let CHECKED_CON_MAP = new Map();
           pageNo: 1,
           pageSize: 999,
           userIdStr: that.warehouseLoginInfoOffice.userId
+        }
+        if(this.searchTmids.length>0){
+          params['searchTmids'] = this.searchTmids
         }
         getWarehouseFieldCount(params).then(res=>{
           if(res.code=='00000'){
@@ -1510,18 +1520,28 @@ let CHECKED_CON_MAP = new Map();
       getBaseLabelListFn(){
         var that = this;
         that.labelNameOpts = [];
-        getBaseLabelList({pageNo: 1, pageSize: 999}).then(res=>{
-          if(res.code=='00000'){
-            let arr = res.data.records;
-            arr.forEach(item =>{
-              that.labelNameOpts.push({
-                dictLabel: item.name,
-                dictValue: item.idStr
+        let params = {
+          pageNo: 1, pageSize: 999,
+        }
+        if(this.chosenGroupIds.length>0){
+          params['brandCategoryNum'] = [...new Set(this.chosenGroupIds)].join(',')
+        }
+        if(!this.getBaseLabelListFnThrot){
+          getBaseLabelList(params).then(res=>{
+            this.getBaseLabelListFnThrot = false
+            if(res.code=='00000'){
+              let arr = res.data.records;
+              arr.forEach(item =>{
+                that.labelNameOpts.push({
+                  dictLabel: item.name,
+                  dictValue: item.idStr
+                })
               })
-            })
-            this.dcLabelNameOpts = JSON.parse(JSON.stringify(this.labelNameOpts))
-          }
-        })
+              this.dcLabelNameOpts = JSON.parse(JSON.stringify(this.labelNameOpts))
+            }
+          })
+        }
+        this.getBaseLabelListFnThrot = true
       },
 
       querySearchCondition(){
@@ -1760,7 +1780,16 @@ let CHECKED_CON_MAP = new Map();
         }
         if(type=='45types'){
           let intCls = [],terms = [];
+          let index = 0
           this.checkedSmallType = this.checkedSmallType.filter(item => item != curItem.dictValue)
+          if(curItem.dictLabel.indexOf('类')==-1){
+            index = this.chosenGroupIds.indexOf(curItem.dictLabel.substring(0, 2))
+          }else{
+            index = this.chosenGroupIds.indexOf(curItem.dictValue)
+          }
+          if(index>=0){
+            this.chosenGroupIds.splice(index,1)
+          }
           this.checkedSmallType.forEach(item=>{
             if(item.length > 3){
               let obj = {dictLabel: item, dictValue: item, active: true}
@@ -2004,11 +2033,13 @@ let CHECKED_CON_MAP = new Map();
         let intCls = [],terms = [];
         this.checkedSmallType.forEach(item=>{
           if(item.length > 3){
+            this.chosenGroupIds.push(item.substring(0, 2))
             let obj = {dictLabel: item.substring(0, 2) +' ' + item, dictValue: item, active: true}
             this.setSearchCondition('45types', obj, true, 0, 1);
             terms.push(item);
           } else {
             let onj2 = {dictLabel: this.cgList.filter(cg=>cg.dictValue == Number(item))[0].dictLabel, dictValue: Number(item), active: true};
+            this.chosenGroupIds.push(onj2.dictValue)
             this.setSearchCondition('45types', onj2, true, 0, 1);
             intCls.push(Number(item));
           }
@@ -2239,6 +2270,9 @@ let CHECKED_CON_MAP = new Map();
             this.$refs['diyPopover' + item.prop] && this.$refs['diyPopover' + item.prop].length > 0 && this.$refs['diyPopover' + item.prop][0].doClose();
           }
         })
+        if(column.prop == 'labelNames'){
+          this.getBaseLabelListFn();
+        }
         this.$nextTick(()=>{
           this.$set(column, 'showDiyFilter', true)
         })
@@ -3081,6 +3115,25 @@ let CHECKED_CON_MAP = new Map();
       closeImpHisDialog(){
         this.fileType = '';
         this.importHistoryListVisible = false
+      },
+      searchListByTmid(tmid,imgUrl){
+        this.homePagination.pageNo = 1;
+        this.homePagination.pageSize = 100;
+        this.searchTmids = tmid
+        this.showImageCropper = false
+        this.imgStr = imgUrl
+        this.getWarehouseFieldCountFn();
+        this.getList()
+      },
+      closePicture(){
+        this.showImageCropper = false;
+        this.initialImg = null;
+        this.imgStr = null;
+        this.searchTmids = '';
+        this.homePagination.pageNo = 1;
+        this.homePagination.pageSize = 100;
+        this.getWarehouseFieldCountFn();
+        this.getList()
       },
     },
   }

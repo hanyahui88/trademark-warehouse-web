@@ -798,7 +798,7 @@
 
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList" @openImportHistoryListDia="openImportHistoryListDia"></batch-upload-dia>
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
-    <import-history-list-dia :dia-visible="importHistoryListVisible" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
+    <import-history-list-dia :dia-visible="importHistoryListVisible" :file-type="fileType" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
     <!-- 图形检索 -->
     <picture-cropper-dia :show-visible="showImageCropper" @closeDialog="closeDialog"></picture-cropper-dia>
   </div>
@@ -2693,8 +2693,8 @@ let CHECKED_CON_MAP = new Map();
           this.$message.warning('请选择要操作的数据');
           return
         }
-        if (this.multipleSelection1.length > 300) {
-          this.$message.warning('最多选择300个商标');
+        if (this.multipleSelection1.length > 1000) {
+          this.$message.warning('最多选择1000个商标');
           return;
         }
         this.showBatchExportDiaVisible = true;
@@ -3072,11 +3072,14 @@ let CHECKED_CON_MAP = new Map();
         let res = await imgUpload(params);
         return res;
       },
-      openImportHistoryListDia(){
+      openImportHistoryListDia(payload){
+        console.log(payload);
+        this.fileType = payload;
         this.showBatchUploadDiaVisible = false
         this.importHistoryListVisible = true
       },
       closeImpHisDialog(){
+        this.fileType = '';
         this.importHistoryListVisible = false
       },
     },

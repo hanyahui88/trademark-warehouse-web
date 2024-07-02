@@ -3,7 +3,7 @@
     v-loading="loading"
     v-dialogDrag
     :visible.sync="showRemark"
-    width="540px"
+    width="570px"
     top="25vh"
     :title="fileType=='image' ? '批量导入图片' : '批量导入商标'"
     :show-close="true"
@@ -28,14 +28,16 @@
         <div v-if="fileType=='image'">
           <p>1、图样效果图：放置在【pattern】文件夹下并用商标号命名(如47836782.jpg);</p>
           <p>2、应用效果图：放置在【application】文件夹下并用商标号命名(如47836782.jpg);</p>
-          <p>3、纸质版注册证：放置在【certificate】文件夹下并用商标号命名(如47836782.jpg);</p>
-          <p>4、电子版注册证：放置在【elecertificate】文件夹下并用商标号命名(如47836782.jpg);</p>
-          <p>5、以压缩包的方式导入，支持ZIP格式;</p>
-          <p>6、图片格式支持：JPG、PNG。</p>
+          <p>3、图样效果图源文件：放置在【pattern-src】文件夹下并用商标号命名(如47836782.ai);</p>
+          <p>4、应用效果图源文件：放置在【application-src】文件夹下并用商标号命名(如47836782.ai);</p>
+          <p>5、纸质版注册证：放置在【certificate】文件夹下并用商标号命名(如47836782.jpg);</p>
+          <p>6、电子版注册证：放置在【elecertificate】文件夹下并用商标号命名(如47836782.pdf);</p>
+          <p>7、以压缩包的方式导入，支持ZIP格式;</p>
+          <p>8、图片格式支持：JPG、PNG。</p>
         </div>
         <div v-if="fileType=='brand'">
-          <p>1、下载模板并根据模板要求填写内容</p>
-          <p>2、如需上传图片，请使用模板压缩包方式上传，包括Excel和对应需上传的图片；</p>
+          <p>1、下载模板并根据模板要求填写内容;</p>
+          <p>2、如需上传图片，请使用模板压缩包方式上传，包括Excel和对应需上传的图片;</p>
           <p>3、如无需上传图片，可直接上传Excel文件，为保证导入效率；</p>
           <p>4、单张图片文件需小于2M，Excel文件需小于3M，单次上传压缩包文件需小于50M,为保障导入效率，建议单张样图200K以下，200张左右，Excel建议在1000条以下。</p>
         </div>
@@ -201,7 +203,8 @@ export default {
       this.$emit('closeUploadDialog','refresh');
     },
     batchUpl(){
-      this.$emit('openImportHistoryListDia');
+      var that = this;
+      this.$emit('openImportHistoryListDia',that.fileType);
     },
   }
 }

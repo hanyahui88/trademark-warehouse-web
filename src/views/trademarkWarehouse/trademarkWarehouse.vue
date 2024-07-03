@@ -3,7 +3,7 @@
     <div class="searchCondition" ref="searchContent">
       <div class="condition-wrapper" ref="conWrapper">
         <div class="flex" style="position: relative;">
-          <div class="conditionTitle">筛选条件：</div>
+        <div class="conditionTitle">筛选条件：</div>
           <div class="condition-info" :class="isOpen?'openedInfo':'closedInfo'">
 
             <div class="conditionList">
@@ -63,7 +63,10 @@
                     :style="{color: item.id == selectedHistoryCondition ? '#ff7200' : '#222'}"
                     @click="changeSelCondition(item)"
                   >
-                    {{ item.conditionName }}
+                    <div class="filter-li">
+                      {{ item.conditionName }}
+                      <img @click.stop="deleteFilter(item)" src="@/assets/images/common/delete.png" alt=""/>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -85,14 +88,28 @@
           </div>
         </div>
         <div class="flex conditionContent">
+          <div class="associatSearch">
+            <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
+              <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel" :label="item.dictLabel" :value="item.dictValue" style="width: 152px;"></el-option>
+            </el-select>
+            <span v-if="iptType==3">
+              名称包含：<el-input size="small" placeholder="请输入关键内容，逗号分隔，回车即可搜索" v-model="vagueA" class="seacBox" @keyup.enter.native="handleSelIpt()">
+              </el-input>
+              且 名称不含：<el-input size="small" placeholder="请输入关键内容，逗号分隔，回车即可搜索" v-model="vagueB" class="seacBox" @keyup.enter.native="handleSelIpt()">
+              </el-input>
+            </span>
+            <span v-else>
+              <el-input size="small" placeholder="请输入关键内容，逗号分隔，回车即可搜索" v-model="vague" class="seacBox seacBoxOnly" @keyup.enter.native="handleSelIpt()"></el-input>
+            </span>
+            <div class="associatSearchIcon" @click="handleSelIpt()">
+              <img src="@/assets/images/trademarkWarehouse/icon-search-white.png" class="searchBtn" alt="" />
+            </div>
+            <div class="graphicRetrieval" @click="showImageCropper=true">
+              <img src="@/assets/images/trademarkWarehouse/camera.png" class="searchBtn" alt="" />
+              图形检索
+            </div>
+          </div>
           <div class="mainCondition">
-            <el-input size="small" placeholder="请输入关键内容，多个请用逗号分隔，回车即可搜索" v-model="vague" class="vagueIpt mixIpt" @keyup.enter.native="handleSelIpt()">
-              <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
-                <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel" :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
-              </el-select>
-              <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt="" @click="handleSelIpt()" />
-            </el-input>
-
             <div class="prependSelect">
               <span class="label">效果图</span>
               <el-select v-model="checkedConditionObj.isEffectPicture" @change="changeCondition('isEffectPicture')" placeholder="请选择" size="small" class="selectWra">
@@ -115,6 +132,12 @@
               <span class="label">品牌释义</span>
               <el-select v-model="checkedConditionObj.isBrandDefinition" @change="changeCondition('isBrandDefinition')" placeholder="请选择" size="small" class="selectWra">
                 <el-option v-for="item in isBrandDefinitionOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
+              </el-select>
+            </div>
+            <div class="prependSelect">
+              <span class="label">备注</span>
+              <el-select v-model="checkedConditionObj.isRemark" @change="changeCondition('isRemark')" placeholder="请选择" size="small" class="selectWra">
+                <el-option v-for="item in remarkOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
               </el-select>
             </div>
             <div class="prependSelect">
@@ -218,6 +241,25 @@
       </div>
     </div>
 
+
+<!--
+    <div class="upload-wrapper" slot="append" style="margin-right: 20px;">
+      <el-upload
+        ref="qlUpload"
+        class="img-camera"
+        action=""
+        :auto-upload="false"
+        :on-change="onCertificateChange"
+        :show-file-list="false"
+      >
+        <img class="img" src="@/assets/images/trademarkWarehouse/icon-search-active.png" alt="" />
+      </el-upload>
+    </div> -->
+
+
+
+
+
     <div class="main-content">
       <div class="toolBars">
         <div class="toolBarsLeft"></div>
@@ -290,7 +332,7 @@
                   >
                   <div class="diyFilterIptPopoverWrapper">
                     <div class="diyFilterIptCon">
-                      <el-input v-if="column.prop == 'regNo'" v-model="diyRegNoIpt" class="diyFilterIpt" placeholder="支持多个，逗号分隔..." size="small"></el-input>
+                      <el-input v-if="column.prop == 'regNo'" type="textarea" v-model="diyRegNoIpt" class="diyFilterIpt diyRegNoIptSty" placeholder="请输入筛选内容，多项换行符分割" size="small" :autosize="{ minRows: 4, maxRows: 4}"></el-input>
                       <el-input v-if="column.prop == 'brandDefinition'" v-model="diyBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                       <el-input v-if="column.prop == 'scope'" v-model="diyScopeIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                       <el-input v-if="column.prop == 'remark'" v-model="diyRemarkIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
@@ -365,6 +407,43 @@
                   <div class="diyMulPopoverWrapper">
                     <div v-if="attrNameOpts.length > 0" class="diyMulCon">
                       <div v-for="(mul) in attrNameOpts" :key="mul.dictValue" class="mulDictLabel"
+                      :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}</div>
+                    </div>
+                    <div v-else class="diyMulCon">
+                      <div class="nd">暂无数据</div>
+                    </div>
+                    <div class="footer">
+                      <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
+                      <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
+                    </div>
+                  </div>
+                  <span slot="reference" class="colHeadPpText" @click.stop="showDiyFilterPop(column)">
+                    {{ column.label }}
+                    <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
+                  </span>
+                </el-popover>
+
+                <!-- <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,column)">
+                  <el-option
+                    v-for="item in attrNameOpts"
+                    :key="item.dictValue"
+                    :label="item.dictLabel"
+                    :value="item.dictValue"
+                  >
+                  </el-option>
+                </el-select> -->
+              </div>
+              <div v-else-if="column.prop == 'reasonDelist'">
+                <el-popover
+                  :ref="'diyPopover' + column.prop"
+                  placement="bottom"
+                  width="200"
+                  :visible.sync="column.showDiyFilter"
+                  @show="() => showDiyFilterPop(column)"
+                  @hide="() => hideDiyFilterPop(column)">
+                  <div class="diyMulPopoverWrapper">
+                    <div v-if="reasonDelistOpts.length > 0" class="diyMulCon">
+                      <div v-for="(mul) in reasonDelistOpts" :key="mul.dictValue" class="mulDictLabel"
                       :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}</div>
                     </div>
                     <div v-else class="diyMulCon">
@@ -467,7 +546,7 @@
                   :visible.sync="column.showDiyFilter"
                   @show="() => showDiyFilterPop(column)"
                   @hide="() => hideDiyFilterPop(column)">
-                  <div class="diyLnPopoverWrapper">
+                  <div class="diyLnPopoverWrapper" style="position: relative;">
                     <div class="lnWra">
                       <el-select v-model="selLnArr" size="small" class="lnIptWr" multiple collapse-tags filterable popper-class="myOption"
                         :popper-append-to-body="true" placeholder="标签关键字" :filter-method="lnFilterMethod">
@@ -483,12 +562,8 @@
                         </el-option>
                       </el-select>
                     </div>
-                    <div class="footer">
+                    <div class="footer" style="padding-bottom: 0;">
                       <span class="txt">已选</span>
-                      <span>
-                        <span class="resetBtn" @click="resetDiyLn(column)">重置</span>
-                        <span class="confirmBtn" @click="confirmDiyLnPop(column)">确认</span>
-                      </span>
                     </div>
                     <div class="selectLnWra">
                       <div class="selectLnCon">
@@ -497,6 +572,12 @@
                           <img src="@/assets/images/trademarkWarehouse/icon-del.png" @click="delLnItem(sel,index)" alt="" />
                         </span>
                       </div>
+                    </div>
+                    <div class="footer labelNamesFooter">
+                      <span>
+                        <span class="resetBtn" @click="resetDiyLn(column)">重置</span>
+                        <span class="confirmBtn" @click="confirmDiyLnPop(column)">确认</span>
+                      </span>
                     </div>
 
                   </div>
@@ -598,7 +679,7 @@
                 </span>
                 <span v-else>--</span>
               </div>
-              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark'">
+              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark' || column.prop == 'reasonDelist'">
                 {{ scope.row[column.prop] || '--' }}
               </div>
               <div v-else-if="column.prop == 'regNo'" class="ellipsis" style="cursor: pointer;text-decoration: underline;" @click="goodsDetail(scope.row)">
@@ -641,6 +722,24 @@
       </div>
     </div>
 
+    <div v-if="imgStr" id="search-img" v-commonDrag class="search-img-box">
+      <div class="img-title">检索原图 <img class="closeImg" @click="closePicture()" src="@/assets/images/common/icon-close-ccc.png" alt="" /></div>
+      <div class="img-bottom-box">
+        <el-upload
+          action=""
+          ref="qlUpload"
+          :auto-upload="false"
+          :on-change="onCertificateChange"
+          :show-file-list="false">
+          <div id="reUploadCover" class="before-upload" @mouseover="handleMouseover" @mouseleave="handleMouseleave">
+            <img alt="" class="upload-img" :src="imgStr" />
+            <div class="mouseoverBox" v-if="showHoverPayload" @click.stop="reUploadCover()">
+              <span class="reLoadBtn" @click.stop="reUploadCover()">重新上传</span>
+            </div>
+          </div>
+        </el-upload>
+      </div>
+    </div>
     <el-dialog
       v-loading="homeLoading"
       :visible.sync="showSaveConditionDiaVisible"
@@ -677,18 +776,36 @@
         <img :src="imgUrl" alt="" />
       </div>
     </el-dialog>
+    <!-- 删除保存筛选 -->
+    <el-dialog :visible.sync="removeTagFlag" width="380px" center :show-close="false" class="confirmDialog">
+      <div class="content-wrapper">
+        <img src="@/assets/images/common/warning.png" alt="" />
+        <div>
+          <div class="title">删除筛选</div>
+          <div class="text">此操作将删除已保存的筛选，确认删除？</div>
+        </div>
+      </div>
+      <div class="btn-wrapper">
+        <div class="btn cancel" @click="removeTagFlag = false">取 消</div>
+        <div class="btn" @click="deleteById()">确 认</div>
+      </div>
+    </el-dialog>
 
     <batch-remark-dia :show-visible="showBatchRemarkDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-remark-dia>
     <batch-up-down-dia :show-visible="showBatchUDDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-up-down-dia>
     <batch-label-dia :show-visible="showBatchAddLabelDiaVisible" :id-str-list="idStrList" :cls="intClsList[0]+''" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-label-dia>
     <batch-attr-dia :show-visible="showBatchAttrDiaVisible" :id-str-list="idStrList" :batch-type="batchType" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-attr-dia>
 
-    <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
+    <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList" @openImportHistoryListDia="openImportHistoryListDia"></batch-upload-dia>
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
+    <import-history-list-dia :dia-visible="importHistoryListVisible" :file-type="fileType" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
+    <!-- 图形检索 -->
+    <picture-cropper-dia :show-visible="showImageCropper" @closeDialog="closeDialog" @searchListByTmid="searchListByTmid"></picture-cropper-dia>
   </div>
 </template>
 <script>
 import base from '@/utils/js/base';
+import PictureCropperDia from './components/pictureCropperDia.vue'
 import GPagination from '@/components/g-pagination';
 import NiceAllTypeDialog from "./components/niceAllTypeDialog.vue";
 import BatchRemarkDia from "./components/batchRemarkDia.vue";
@@ -697,12 +814,13 @@ import BatchAttrDia from './components/batchAttrDia';
 import BatchLabelDia from './components/batchLabelDia';
 import BatchUploadDia from './components/batchUploadDia';
 import BatchExportDia from './components/batchExportDia';
+import importHistoryListDia from './components/importHistoryListDia';
 import pdf from "@/assets/images/common/icon-pdf.png";
 import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
 
-import { sysDict, addRedisData } from '@/apis/common/common';
-import { getWarehousePageList, getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition, getBrandEncryptionKey } from '@/apis/trademarkWarehouse/trademarkWarehouse';
+import { sysDict, addRedisData, imgUpload } from '@/apis/common/common';
+import { getWarehousePageList, getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition, getBrandEncryptionKey, batchRemove } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 let CHECKED_CON_MAP = new Map();
   export default {
     name: '',
@@ -715,12 +833,35 @@ let CHECKED_CON_MAP = new Map();
       BatchLabelDia,
       BatchUploadDia,
       BatchExportDia,
+      PictureCropperDia,
+      importHistoryListDia,
     },
     data() {
       return {
+        // imgStr: "https://tm-logo.quandashi.com/color/1db7bc22/0b2f1d8f/cd6b2c25/2129e4d8/logo.jpg?time=1719453479811",
+        imgStr: null,
+        searchTmids:'',
+        getBaseLabelListFnThrot:false,
+        chosenGroupIds: [],
+        brandAttrDictValue: [],
+        importHistoryListVisible:false,
+        baseQueryParams: {
+          appKey: 'quandashi4106565062',
+          signMethod: 'md5',
+          inputType: 1,
+          v: '1.0',
+          executor: "140fcf1dfb9b6368d33e1d16d14fcad3",
+          inputType: 1,
+          format: 'json',
+        },
+        showHoverPayload: false,
+        removeTagFlag:false,
+        deleteFilterObj:null,
+        initialImg: null,  // 本地图片用require,链接地址不用
+        showImageCropper: false,
         homeLoading: false,
         homePagination: {
-          pageSize: 20,
+          pageSize: 100,
           pageNo: 1,
           total: 0
         },
@@ -745,6 +886,7 @@ let CHECKED_CON_MAP = new Map();
           sameTmNameType: null,
           regYear: null,
           isBrandDefinition: null,
+          isRemark: null,
           applicantType: null,
 
           brandApplicantMin: null,
@@ -777,6 +919,7 @@ let CHECKED_CON_MAP = new Map();
           struct: [],
           upOrDown: null,
           relateAttrId: [],
+          downReasons: [],
 
           brandChineseNumType: [],
           brandEnglishNumType: [],
@@ -808,8 +951,10 @@ let CHECKED_CON_MAP = new Map();
         },
 
         iptType: '1',
-        iptTypeOptions: [{ dictValue: '1', dictLabel: '商标名包含' },{ dictValue: '2', dictLabel: '商标名不包含' },{ dictValue: '3', dictLabel: '申请人名' }],
+        iptTypeOptions: [{ dictValue: '1', dictLabel: '商标名包含' },{ dictValue: '2', dictLabel: '商标名不含' },{ dictValue: '3', dictLabel: '商标名包含且不含' },{ dictValue: '4', dictLabel: '申请人名' }],
         vague: '',
+        vagueA: '',
+        vagueB: '',
 
         isEffectPictureOpts: [
           {dictLabel: '全部',dictValue: null},
@@ -826,6 +971,19 @@ let CHECKED_CON_MAP = new Map();
           {dictLabel: '全部',dictValue: null},
           {dictLabel: '有释义',dictValue: 1},
           {dictLabel: '无释义',dictValue: 0}
+        ],
+        remarkOpts: [
+          {dictLabel: '全部',dictValue: null},
+          {dictLabel: '有备注',dictValue: 1},
+          {dictLabel: '无备注',dictValue: 0}
+        ],
+        reasonDelistOpts:[
+          {dictLabel: '交易成功',dictValue: 1},
+          {dictLabel: '官方核准转让',dictValue: 2},
+          {dictLabel: '主体有风险',dictValue: 3},
+          {dictLabel: '商标被异议',dictValue: 4},
+          {dictLabel: '商标被撤三',dictValue: 5},
+          {dictLabel: '其他',dictValue: 6},
         ],
         applicantTypeOpts: [],
 
@@ -893,6 +1051,7 @@ let CHECKED_CON_MAP = new Map();
           {label: '适用范围',prop: 'scope',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '所属群组',prop: 'goodCode',width: "180",isFixed:false,sortable: false, align:'left',show: false},
           {label: '所属标签',prop: 'labelNames',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '下架原因',prop: 'reasonDelist',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '商标属性',prop: 'attrName', width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '所属仓库',prop: 'storeName', width: "120",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '申请人名',prop: 'applicantName',width: "150",isFixed:false,sortable: false, align:'left',show: false},
@@ -968,14 +1127,15 @@ let CHECKED_CON_MAP = new Map();
                 if(checkedGroupH > 36){
                   this.setTableHeight();
                   if(this.screenWidth >= 1575){
-                    this.setSearchContentHeight(180);
+                    this.setSearchContentHeight(220);
                   } else {
                     this.setSearchContentHeight(220);
                   }
                 } else {
                   this.setTableHeight('default');
                   if(this.screenWidth >= 1575){
-                    this.setSearchContentHeight(115);
+                    this.setSearchContentHeight(150);
+                    // this.setSearchContentHeight(115);
                   } else {
                     this.setSearchContentHeight(150);
                   }
@@ -985,7 +1145,7 @@ let CHECKED_CON_MAP = new Map();
               if(this.isOpen){
                 this.setTableHeight('default');
                 if(this.screenWidth >= 1575){
-                  this.setSearchContentHeight(115);
+                  this.setSearchContentHeight(150);
                 } else {
                   this.setSearchContentHeight(150);
                 }
@@ -998,7 +1158,7 @@ let CHECKED_CON_MAP = new Map();
             if(this.isOpen){
               this.setTableHeight('default');
               if(this.screenWidth >= 1575){
-                this.setSearchContentHeight(115);
+                this.setSearchContentHeight(150);
               } else {
                 this.setSearchContentHeight(150);
               }
@@ -1049,14 +1209,16 @@ let CHECKED_CON_MAP = new Map();
               if(checkedGroupH > 36){
                 this.setTableHeight();
                 if(this.screenWidth >= 1575){
-                  this.setSearchContentHeight(180);
+                  this.setSearchContentHeight(220);
+                  // this.setSearchContentHeight(180);
                 } else {
                   this.setSearchContentHeight(220);
                 }
               } else {
                 this.setTableHeight('default');
                 if(this.screenWidth >= 1575){
-                  this.setSearchContentHeight(115);
+                  this.setSearchContentHeight(150);
+                  // this.setSearchContentHeight(115);
                 } else {
                   this.setSearchContentHeight(150);
                 }
@@ -1065,7 +1227,8 @@ let CHECKED_CON_MAP = new Map();
               if(this.isOpen){
                 this.setTableHeight('default');
                 if(this.screenWidth >= 1575){
-                  this.setSearchContentHeight(115);
+                  this.setSearchContentHeight(150);
+                  // this.setSearchContentHeight(115);
                 } else {
                   this.setSearchContentHeight(150);
                 }
@@ -1078,7 +1241,8 @@ let CHECKED_CON_MAP = new Map();
             if(this.isOpen){
               this.setTableHeight('default');
               if(this.screenWidth >= 1575){
-                this.setSearchContentHeight(115);
+                this.setSearchContentHeight(150);
+                // this.setSearchContentHeight(115);
               } else {
                 this.setSearchContentHeight(150);
               }
@@ -1110,7 +1274,6 @@ let CHECKED_CON_MAP = new Map();
       this.getBaseAttrListFn();
       this.getBaseLabelListFn();
       this.getWarehouseFieldCountFn();
-      this.getList();
       this.$nextTick(()=>{
         this.setTableHeight('default');
       })
@@ -1126,14 +1289,16 @@ let CHECKED_CON_MAP = new Map();
           if(checkedGroupH > 36){
             this.setTableHeight();
             if(this.screenWidth >= 1575){
-              this.setSearchContentHeight(180);
+              this.setSearchContentHeight(220);
+              // this.setSearchContentHeight(180);
             } else {
               this.setSearchContentHeight(220);
             }
           } else {
             this.setTableHeight('default');
             if(this.screenWidth >= 1575){
-              this.setSearchContentHeight(115);
+              this.setSearchContentHeight(150);
+              // this.setSearchContentHeight(115);
             } else {
               this.setSearchContentHeight(150);
             }
@@ -1180,8 +1345,14 @@ let CHECKED_CON_MAP = new Map();
         });
       },
       setTableHeight(type) {
-        let tableDom = this.$refs.tableContent;
-        if (tableDom) {
+        if(this.$refs.tableContent){
+          let tableDom = this.$refs.tableContent;
+          // 筛选部分始终保持两行宽度
+          tableDom.style.height = 'calc(100vh - 290px)';
+        }
+
+        if (false) {
+        // if (tableDom) {
           if(type == 'default'){
             if(this.screenWidth >= 1575){
               tableDom.style.height = 'calc(100vh - 255px)';
@@ -1190,11 +1361,6 @@ let CHECKED_CON_MAP = new Map();
             }
           } else if(type == 'init'){
             tableDom.style.height = 'calc(100vh - 200px)';
-            // if(this.screenWidth >= 1575){
-            //   tableDom.style.height = 'calc(100vh - 255px)';
-            // } else {
-            //   tableDom.style.height = 'calc(100vh - 290px)';
-            // }
           } else {
             if(this.screenWidth >= 1575){
               tableDom.style.height = 'calc(100vh - 320px)';
@@ -1245,6 +1411,9 @@ let CHECKED_CON_MAP = new Map();
           pageSize: that.homePagination.pageSize,
           userIdStr: that.warehouseLoginInfoOffice.userId
         }
+        if(this.searchTmids.length>0){
+          params['regNosByGraphSearch'] = this.searchTmids
+        }
         getWarehousePageList(params).then(res=>{
           that.homeLoading = false;
           if(res.code=='00000'){
@@ -1261,6 +1430,9 @@ let CHECKED_CON_MAP = new Map();
           pageNo: 1,
           pageSize: 999,
           userIdStr: that.warehouseLoginInfoOffice.userId
+        }
+        if(this.searchTmids.length>0){
+          params['regNosByGraphSearch'] = this.searchTmids
         }
         getWarehouseFieldCount(params).then(res=>{
           if(res.code=='00000'){
@@ -1315,20 +1487,32 @@ let CHECKED_CON_MAP = new Map();
         this.homePagination = params;
         this.getList();
       },
-      getBaseAttrListFn(){
+      async getBaseAttrListFn(){
         var that = this;
         that.attrNameOpts = [];
-        getBaseAttrList({pageNo: 1, pageSize: 999}).then(res=>{
+        await getBaseAttrList({pageNo: 1, pageSize: 999}).then(res=>{
           if(res.code=='00000'){
             let arr = res.data.records;
             arr.forEach(item =>{
               if(item.status){
-                that.attrNameOpts.push({
-                  dictLabel: item.name,
-                  dictValue: item.idStr
-                })
+                if(item.name=="超值"||item.name=="优选"||item.name=="高端"){
+                  that.attrNameOpts.push({
+                    active: true,
+                    dictLabel: item.name,
+                    dictValue: item.idStr
+                  })
+                  this.brandAttrDictValue.push(item.idStr)
+                }else{
+                  that.attrNameOpts.push({
+                    dictLabel: item.name,
+                    dictValue: item.idStr
+                  })
+                }
               }
             })
+            this.checkedConditionArr=[ { "dictLabel": "商标属性: 高端、优选、超值", "dictValue": this.brandAttrDictValue.join('、'), "type": "attrName" } ]
+            this.checkedConditionObj['relateAttrId'] = this.brandAttrDictValue
+            this.getList();
             // that.attrNameOpts.unshift({ dictValue: null, dictLabel: '商标属性' })
           }
         })
@@ -1336,18 +1520,28 @@ let CHECKED_CON_MAP = new Map();
       getBaseLabelListFn(){
         var that = this;
         that.labelNameOpts = [];
-        getBaseLabelList({pageNo: 1, pageSize: 999}).then(res=>{
-          if(res.code=='00000'){
-            let arr = res.data.records;
-            arr.forEach(item =>{
-              that.labelNameOpts.push({
-                dictLabel: item.name,
-                dictValue: item.idStr
+        let params = {
+          pageNo: 1, pageSize: 999,
+        }
+        if(this.chosenGroupIds.length>0){
+          params['brandCategoryNum'] = [...new Set(this.chosenGroupIds)].join(',')
+        }
+        if(!this.getBaseLabelListFnThrot){
+          getBaseLabelList(params).then(res=>{
+            this.getBaseLabelListFnThrot = false
+            if(res.code=='00000'){
+              let arr = res.data.records;
+              arr.forEach(item =>{
+                that.labelNameOpts.push({
+                  dictLabel: item.name,
+                  dictValue: item.idStr
+                })
               })
-            })
-            this.dcLabelNameOpts = JSON.parse(JSON.stringify(this.labelNameOpts))
-          }
-        })
+              this.dcLabelNameOpts = JSON.parse(JSON.stringify(this.labelNameOpts))
+            }
+          })
+        }
+        this.getBaseLabelListFnThrot = true
       },
 
       querySearchCondition(){
@@ -1416,6 +1610,8 @@ let CHECKED_CON_MAP = new Map();
         }
         if (type == 'containVague') {
           this.vague = "";
+          this.vagueA = "";
+          this.vagueB = "";
           this.iptType = '1';
           this.checkedConditionObj.hasBrandName = null;
           this.checkedConditionObj.noHasBrandName = null;
@@ -1584,7 +1780,16 @@ let CHECKED_CON_MAP = new Map();
         }
         if(type=='45types'){
           let intCls = [],terms = [];
+          let index = 0
           this.checkedSmallType = this.checkedSmallType.filter(item => item != curItem.dictValue)
+          if(curItem.dictLabel.indexOf('类')==-1){
+            index = this.chosenGroupIds.indexOf(curItem.dictLabel.substring(0, 2))
+          }else{
+            index = this.chosenGroupIds.indexOf(curItem.dictValue)
+          }
+          if(index>=0){
+            this.chosenGroupIds.splice(index,1)
+          }
           this.checkedSmallType.forEach(item=>{
             if(item.length > 3){
               let obj = {dictLabel: item, dictValue: item, active: true}
@@ -1597,7 +1802,12 @@ let CHECKED_CON_MAP = new Map();
           this.checkedConditionObj.intCls = intCls;
           this.checkedConditionObj.terms = terms;
         }
-
+        if(type=='reasonDelist'){
+          this.checkedConditionObj.downReasons = []
+          this.reasonDelistOpts.forEach(item=>{
+            this.$set(item,'active',false);
+          })
+        }
 
 
         this.$nextTick(()=>{
@@ -1688,6 +1898,7 @@ let CHECKED_CON_MAP = new Map();
       },
       // 清除所有查询条件
       deletedAllSearchCondition(clearHis) {
+        this.chosenGroupIds = []
         this.checkedConditionArr = [];
         if(clearHis!=1){
           this.selectedHistoryCondition = '';
@@ -1697,11 +1908,14 @@ let CHECKED_CON_MAP = new Map();
         }
 
         this.vague = "";
+        this.vagueA = "";
+        this.vagueB = "";
         this.iptType = '1';
         this.checkedConditionObj.hasBrandName = null;
         this.checkedConditionObj.noHasBrandName = null;
         this.checkedConditionObj.applicantNames = null;
 
+        this.checkedConditionObj.downReasons = []
         this.checkedConditionObj.intCls = [];
         this.checkedConditionObj.terms = [];
         this.checkedSmallType = [];
@@ -1755,7 +1969,7 @@ let CHECKED_CON_MAP = new Map();
         this.brandStructOpts.forEach(item=>{
           this.$set(item,'active',false);
         })
-        
+
         this.checkedConditionObj.upOrDown = null;
         this.colData1.forEach(col=>{
           this.$set(col,'curSelect',null);
@@ -1764,7 +1978,7 @@ let CHECKED_CON_MAP = new Map();
         this.attrNameOpts.forEach(item=>{
           this.$set(item,'active',false);
         })
-        
+
 
         this.checkedConditionObj.relateAttrId = null;
         this.colData1.forEach(col=>{
@@ -1819,6 +2033,7 @@ let CHECKED_CON_MAP = new Map();
       },
 
       changeTypes(payload){
+        this.chosenGroupIds = []
         this.checkedSmallType = payload
         if(this.checkedConditionArr.length > 0){
           this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != '45types');
@@ -1826,11 +2041,13 @@ let CHECKED_CON_MAP = new Map();
         let intCls = [],terms = [];
         this.checkedSmallType.forEach(item=>{
           if(item.length > 3){
+            this.chosenGroupIds.push(item.substring(0, 2))
             let obj = {dictLabel: item.substring(0, 2) +' ' + item, dictValue: item, active: true}
             this.setSearchCondition('45types', obj, true, 0, 1);
             terms.push(item);
           } else {
             let onj2 = {dictLabel: this.cgList.filter(cg=>cg.dictValue == Number(item))[0].dictLabel, dictValue: Number(item), active: true};
+            this.chosenGroupIds.push(onj2.dictValue)
             this.setSearchCondition('45types', onj2, true, 0, 1);
             intCls.push(Number(item));
           }
@@ -1854,11 +2071,20 @@ let CHECKED_CON_MAP = new Map();
             this.checkedConditionObj.noHasBrandName = this.vague;
             this.checkedConditionObj.applicantNames = null;
           } else if(this.iptType==3){
+            this.checkedConditionObj.hasBrandName = this.vagueA;
+            this.checkedConditionObj.noHasBrandName = this.vagueB;
+            this.checkedConditionObj.applicantNames = null;
+          } else if(this.iptType==4){
             this.checkedConditionObj.hasBrandName = null;
             this.checkedConditionObj.noHasBrandName = null;
             this.checkedConditionObj.applicantNames = this.vague;
           }
-          let str = this.iptTypeOptions.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + this.vague;
+          let str = ''
+          if(this.iptType == 3){
+            str = '商标名称包含: ' + this.vagueA + ' 且 不包含: ' + this.vagueB;
+          }else{
+            str = this.iptTypeOptions.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + this.vague;
+          }
           let obj = {dictLabel: str, dictValue: this.iptType + ';' + this.vague};
           this.setSearchCondition('containVague', obj);
         } else {
@@ -1910,7 +2136,15 @@ let CHECKED_CON_MAP = new Map();
           } else {
             this.handleCloseCon('applicantType');
           }
-         }
+        } else if(type=='isRemark'){
+          let str = this.remarkOpts.filter(ele => ele.dictValue == this.checkedConditionObj.isRemark)[0].dictLabel;
+          if(this.checkedConditionObj.isRemark !== null){
+            let obj = {dictLabel: str, dictValue: this.checkedConditionObj.isRemark};
+            this.setSearchCondition(type , obj);
+          } else {
+            this.handleCloseCon('isRemark');
+          }
+        }
       },
 
       showRiskPopoverVisible(){
@@ -2044,6 +2278,9 @@ let CHECKED_CON_MAP = new Map();
             this.$refs['diyPopover' + item.prop] && this.$refs['diyPopover' + item.prop].length > 0 && this.$refs['diyPopover' + item.prop][0].doClose();
           }
         })
+        if(column.prop == 'labelNames'){
+          this.getBaseLabelListFn();
+        }
         this.$nextTick(()=>{
           this.$set(column, 'showDiyFilter', true)
         })
@@ -2070,7 +2307,7 @@ let CHECKED_CON_MAP = new Map();
       },
       setHeaderIpt(column){
         if(column.prop == 'regNo'){
-          this.checkedConditionObj.regNos = this.diyRegNoIpt || null;
+          this.checkedConditionObj.regNos = this.diyRegNoIpt.split('\n').join(',') || null;
           if(this.diyRegNoIpt){
             let obj = {dictLabel: `申请号: ${this.diyRegNoIpt}`, dictValue: this.diyRegNoIpt}
             this.setSearchCondition('regNo', obj);
@@ -2236,6 +2473,26 @@ let CHECKED_CON_MAP = new Map();
           //   let obj = {dictLabel: `商标属性: ${str}`, dictValue: column.curSelect}
           //   this.setSearchCondition('attrName', obj);
           // }
+        }else if(column.prop == "reasonDelist"){
+          let arr1 = [];
+          let arr2 = [];
+          if(this.checkedConditionArr.length > 0){
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'reasonDelist');
+          }
+          this.reasonDelistOpts.forEach(item=>{
+            if(item.active && item.active == true){
+              arr1.push(item.dictValue);
+              arr2.push(item.dictLabel);
+            }
+          })
+
+          this.checkedConditionObj.downReasons = arr2;
+          if(arr1 && arr1.length > 0){
+            let obj = {dictLabel: `法律状态: ${arr2.join('、')}`, dictValue: arr1.join('、')}
+            this.setSearchCondition('reasonDelist', obj, false, 1);
+          } else {
+            this.handleCloseCon('reasonDelist', 1);
+          }
         }
         this.$nextTick(()=>{
           this.hideDiyFilterPop(column);
@@ -2417,6 +2674,7 @@ let CHECKED_CON_MAP = new Map();
         this.showBatchAddLabelDiaVisible = false;
         this.showBatchAttrDiaVisible = false;
         this.showBatchExportDiaVisible = false;
+        this.showImageCropper = false;
       },
       refreshWarehouseList(){
         this.homePagination.pageNo = 1;
@@ -2477,8 +2735,8 @@ let CHECKED_CON_MAP = new Map();
           this.$message.warning('请选择要操作的数据');
           return
         }
-        if (this.multipleSelection1.length > 300) {
-          this.$message.warning('最多选择300个商标');
+        if (this.multipleSelection1.length > 1000) {
+          this.$message.warning('最多选择1000个商标');
           return;
         }
         this.showBatchExportDiaVisible = true;
@@ -2786,11 +3044,111 @@ let CHECKED_CON_MAP = new Map();
         // this.$store.commit(`warehouse/${type.SET_SELECTED_BRAND_ARR}`, checkedBrandArr);
 
       },
+      deleteFilter(item){
+        this.deleteFilterObj = item
+        this.removeTagFlag=true
+      },
+      async deleteById(){
+        let params = {
+          id: this.deleteFilterObj.id
+        }
+        await batchRemove(params).then(res => {
+          if (res.success) {
+            this.removeTagFlag=false
+            this.$message.success('删除成功');
+            this.getConditionListFn();
+          }
+        })
+      },
+      changeImgStr(img){
+        this.imgStr = img
+      },
+      async onCertificateChange(file) {
+        let type = ["jpg", "jpeg", "png"];
+        const suffix = file.name.substring(file.name.lastIndexOf(".") + 1);
+        const isType = type.includes(suffix);
+        const isLimit = file.size / 1024 < 300;//小于300kb,参照权搜
+        if (!isType) {
+          this.$toast.showToast(`上传文件只能是 ${type.join(",")} 格式!`);
+          return
+        }
+        if (!isLimit) {
+          this.$toast.showToast(`请上传小于300KB的图片!`);
+          return
+        }
+        let { code, subCode, data, subMessage } = await this.uploadFile(file);
+        if (code == 9091 && subCode == 10002) {
+          if (data.urls[0].length > 0) {
+            this.showImageCropper = true;
+            this.initialImg = this.prefix + data.urls[0];
+          } else {
+            this.$toast.showToast("上传失败");
+          }
+        } else {
+          this.$toast.showToast(subMessage);
+        }
+      },
+      handleMouseover() {
+        this.showHoverPayload = true;
+      },
+      handleMouseleave() {
+        this.showHoverPayload = false;
+      },
+      reUploadCover() {
+        this.showImageCropper = true;
+      },
+      async uploadFile(file) {
+        if(file.raw){
+          this.fileRawSize = file.raw.size;
+        }
+        let params = Object.assign({}, this.baseQueryParams, {
+          chunk: 0,
+          chunks: 1,
+          type: 15,
+          name: file.name,
+          fileSize: this.fileRawSize,
+          file: file.raw,
+          timestamp: new Date().getTime(),
+          sign: new Date().getTime()
+        });
+        let res = await imgUpload(params);
+        return res;
+      },
+      openImportHistoryListDia(payload){
+        console.log(payload);
+        this.fileType = payload;
+        this.showBatchUploadDiaVisible = false
+        this.importHistoryListVisible = true
+      },
+      closeImpHisDialog(){
+        this.fileType = '';
+        this.importHistoryListVisible = false
+      },
+      searchListByTmid(tmid,imgUrl){
+        this.homePagination.pageNo = 1;
+        this.homePagination.pageSize = 100;
+        this.searchTmids = tmid
+        this.showImageCropper = false
+        this.imgStr = imgUrl
+        this.getWarehouseFieldCountFn();
+        this.getList()
+      },
+      closePicture(){
+        this.showImageCropper = false;
+        this.initialImg = null;
+        this.imgStr = null;
+        this.searchTmids = '';
+        this.homePagination.pageNo = 1;
+        this.homePagination.pageSize = 100;
+        this.getWarehouseFieldCountFn();
+        this.getList()
+      },
     },
   }
 </script>
 
 <style lang='scss' scoped>
+  @import '@/assets/scss/elementSelf.scss';
   .trademarkWarehouse {
     // padding: 1px 20px;
     background: #fff;
@@ -3028,8 +3386,8 @@ let CHECKED_CON_MAP = new Map();
 
       .conditionContent{
         display: flex;
-        justify-content: space-between;
-        align-items: center;
+        flex-direction: column;
+        align-items: flex-start;
         margin-top: 10px;
         .mainCondition{
           display: flex;
@@ -3120,7 +3478,7 @@ let CHECKED_CON_MAP = new Map();
             margin-right: 6px;
             border: 1px solid #DDDDDD;
             border-radius: 2px;
-            height: 30px;
+            height: 28px;
             line-height: 28px;
             background: #fff;
             margin-bottom: 6px;
@@ -3132,8 +3490,8 @@ let CHECKED_CON_MAP = new Map();
               font-family: MicrosoftYaHei;
               font-weight: 400;
               color: #999999;
-              padding: 0 8px;
-              line-height: 30px;
+              padding: 0 0 0 8px;
+              line-height: 28px;
             }
             .selectWra{
               width: 90px;
@@ -3161,8 +3519,8 @@ let CHECKED_CON_MAP = new Map();
             margin-right: 6px;
             margin-bottom: 6px;
             font-size: 12px;
-            height: 30px;
-            line-height: 30px;
+            height: 28px;
+            line-height: 28px;
             border: 1px solid #e6e6e6;
             border-radius: 2px;
             display: inline-block;
@@ -3177,6 +3535,99 @@ let CHECKED_CON_MAP = new Map();
             color: #FF7200;
             // border: 1px solid #FF7200;
           }
+        }
+        .associatSearch{
+          border: 1px solid #DDDDDD;
+          border-right: none;
+          display: flex;
+          background-color: #fff;
+          font-weight: 400;
+          font-size: 12px;
+          color: #333333;
+          line-height: 30px;
+          height: 30px;
+          margin-bottom: 10px;
+          box-sizing: border-box;
+          padding: 0 0 0 8px;
+          position: relative;
+          .seacBox{
+            width: 265px;
+            ::v-deep .el-input__inner{
+              display: inline-block;
+              width: 265px;
+              height: 26px;
+              font-size: 12px;
+              border: none !important;
+              padding-left: 0;
+            }
+          }
+          .seacBox:nth-of-type(2){
+            width: 386px;
+            ::v-deep .el-input__inner{
+              width: 376px;
+            }
+          }
+          .seacBoxOnly{
+            width: 790px;
+            ::v-deep .el-input__inner{
+              width: 790px;
+            }
+          }
+          .associatSearchIcon{
+            display: inline-block;
+            width: 40px;
+            height: 30px;
+            position: absolute;
+            right: -30px;
+            top: -1px;
+            padding-top: 4px;
+            box-sizing: border-box;
+            background: #FF9900;
+            border-radius: 0px 2px 2px 0px;
+            text-align: center;
+            cursor: pointer;
+            img{
+              display: inline-block;
+              width: 18px;
+              height: 18px;
+            }
+          }
+          .graphicRetrieval{
+            display: inline-block;
+            width: 100px;
+            height: 30px;
+            line-height: 30px;
+            background: #FF9900;
+            border-radius: 2px;
+            position: absolute;
+            right: -140px;
+            top: -1px;
+            font-weight: 400;
+            font-size: 13px;
+            color: #FFFFFF;
+            padding-left: 14px;
+            box-sizing: border-box;
+            cursor: pointer;
+            .searchBtn{
+              display: inline-block;
+              width: 16px;
+              height: 16px;
+              vertical-align: sub;
+            }
+          }
+          .graphicRetrieval:hover,
+          .associatSearchIcon:hover{
+            background: #FF7200;
+          }
+        }
+      }
+      .iptType{
+        width: 142px;
+        &::v-deep .el-input__inner {
+          height: 26px !important;
+          line-height: 26px !important;
+          border: none !important;
+          padding-left: 0;
         }
       }
     }
@@ -3482,6 +3933,22 @@ let CHECKED_CON_MAP = new Map();
         &:hover {
           background: #F6F6F6;
           border-radius: 4px;
+        }
+        .filter-li{
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          img{
+            display: none;
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+          }
+        }
+        .filter-li:hover{
+          img{
+            display: inline-block;
+          }
         }
       }
     }
@@ -3871,7 +4338,7 @@ let CHECKED_CON_MAP = new Map();
   .selectLnWra{
     margin-top: 5px;
     padding: 10px 15px;
-    max-height: 105px;
+    max-height: 165px;
     overflow: auto;
     box-sizing: border-box;
     &::-webkit-scrollbar {
@@ -3936,6 +4403,154 @@ let CHECKED_CON_MAP = new Map();
 .el-select-dropdown {
   margin-top: 3px !important;
 }
+.diyFilterIptCon{
+  .el-textarea__inner::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .el-textarea__inner::-webkit-scrollbar-thumb {
+    background-color: #E5E5E5;
+    border-radius: 6px;
+  }
+}
+.diyRegNoIptSty textarea{
+  resize: none;
+}
+.search-img-box {
+  position: fixed;
+  top: 340px;
+  right: 100px;
+  width: 150px;
+  box-sizing: border-box;
+  background: #f9f9f9;
+  box-shadow: 0px 2px 6px 2px #eff0f6;
+  border: 1px solid #ffbb7f;
+  border-radius: 2px;
+  padding: 0 10px 10px;
+  font-size: 12px;
+  font-family: MicrosoftYaHei;
+  color: #999999;
+  text-align: center;
+  //cursor: pointer;
+  z-index: 110;
 
+  .img-title {
+    cursor: move;
+    font-size: 12px;
+    color: #222222;
+    padding-top: 14px;
+    padding-bottom: 10px;
+    position: relative;
+    .closeImg{
+      position: absolute;
+      right: 0;
+      top: 6px;
+      cursor: pointer;
+      width: 12px;
+      height: 12px;
+    }
+  }
 
+  .img-bottom-box{
+    position: relative;
+    #reUploadCover{
+      display: inline-block;
+      width: 130px;
+      height: 130px;
+    }
+    .mouseoverBox{
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 130px;
+      height: 130px;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      .reLoadBtn{
+        width: 80px;
+        height: 30px;
+        line-height: 30px;
+        text-align: center;
+        border-radius: 2px;
+        border: 1px solid #FFFFFF;
+        color: #fff;
+        font-size: 12px;
+      }
+    }
+  }
+  .upload-hover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, .6);
+    .hover-reload, .hover-zoom {
+      width: 100%;
+      height: 100%;
+      height: 20px;
+      line-height: 20px;
+      color: #fff;
+      font-size: $font-size-small;
+      text-align: center;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  }
+
+  .el-upload {
+    width: 100%;
+  }
+
+  .before-upload{
+    width: 200px;
+    height: 200px;
+  }
+  .upload-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .tab {
+    margin-top: 10px;
+    margin-bottom: 8px;
+
+    a {
+      display: inline-block;
+      padding: 0px 4px;
+      line-height: 24px;
+      background: #FFFFFF;
+      border: 1px solid #E5E5E5;
+      font-size: 13px;
+      color: #666666;
+      text-align: center;
+
+      &:nth-child(1) {
+        border-right: 0;
+      }
+
+      &.active {
+        background: #FFF0E5;
+        border: 1px solid #FF7200;
+        color: #FF7200;
+      }
+    }
+  }
+}
+.labelNamesFooter{
+  width: 100%;
+  position: absolute;
+  display: flex;
+  bottom: 0;
+  justify-content: space-evenly !important;
+  box-sizing: border-box;
+}
 </style>

@@ -1412,7 +1412,7 @@ let CHECKED_CON_MAP = new Map();
           userIdStr: that.warehouseLoginInfoOffice.userId
         }
         if(this.searchTmids.length>0){
-          params['searchTmids'] = this.searchTmids
+          params['regNosByGraphSearch'] = this.searchTmids
         }
         getWarehousePageList(params).then(res=>{
           that.homeLoading = false;
@@ -1432,7 +1432,7 @@ let CHECKED_CON_MAP = new Map();
           userIdStr: that.warehouseLoginInfoOffice.userId
         }
         if(this.searchTmids.length>0){
-          params['searchTmids'] = this.searchTmids
+          params['regNosByGraphSearch'] = this.searchTmids
         }
         getWarehouseFieldCount(params).then(res=>{
           if(res.code=='00000'){

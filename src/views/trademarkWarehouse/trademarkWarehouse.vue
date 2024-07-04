@@ -1344,17 +1344,11 @@ let CHECKED_CON_MAP = new Map();
         });
       },
       setTableHeight(type) {
-        if(this.$refs.tableContent){
-          let tableDom = this.$refs.tableContent;
-          // 筛选部分始终保持两行宽度
-          tableDom.style.height = 'calc(100vh - 290px)';
-        }
-
-        if (false) {
-        // if (tableDom) {
+        let tableDom = this.$refs.tableContent;
+        if (tableDom) {
           if(type == 'default'){
             if(this.screenWidth >= 1575){
-              tableDom.style.height = 'calc(100vh - 255px)';
+              tableDom.style.height = 'calc(100vh - 288px)';
             } else {
               tableDom.style.height = 'calc(100vh - 290px)';
             }
@@ -1362,7 +1356,7 @@ let CHECKED_CON_MAP = new Map();
             tableDom.style.height = 'calc(100vh - 200px)';
           } else {
             if(this.screenWidth >= 1575){
-              tableDom.style.height = 'calc(100vh - 320px)';
+              tableDom.style.height = 'calc(100vh - 358px)';
             } else {
               tableDom.style.height = 'calc(100vh - 360px)';
             }
@@ -1524,23 +1518,23 @@ let CHECKED_CON_MAP = new Map();
         }
         if(this.chosenGroupIds.length>0){
           params['brandCategoryNum'] = [...new Set(this.chosenGroupIds)].join(',')
-        }
-        if(!this.getBaseLabelListFnThrot){
-          getBaseLabelList(params).then(res=>{
-            this.getBaseLabelListFnThrot = false
-            if(res.code=='00000'){
-              let arr = res.data.records;
-              arr.forEach(item =>{
-                that.labelNameOpts.push({
-                  dictLabel: item.name,
-                  dictValue: item.idStr
+          if(!this.getBaseLabelListFnThrot){
+            getBaseLabelList(params).then(res=>{
+              this.getBaseLabelListFnThrot = false
+              if(res.code=='00000'){
+                let arr = res.data.records;
+                arr.forEach(item =>{
+                  that.labelNameOpts.push({
+                    dictLabel: item.name,
+                    dictValue: item.idStr
+                  })
                 })
-              })
-              this.dcLabelNameOpts = JSON.parse(JSON.stringify(this.labelNameOpts))
-            }
-          })
+                this.dcLabelNameOpts = JSON.parse(JSON.stringify(this.labelNameOpts))
+              }
+            })
+          }
+          this.getBaseLabelListFnThrot = true
         }
-        this.getBaseLabelListFnThrot = true
       },
 
       querySearchCondition(){

@@ -433,7 +433,7 @@
                   </el-option>
                 </el-select> -->
               </div>
-              <div v-else-if="column.prop == 'reasonDelist'">
+              <div v-else-if="column.prop == 'downReason'">
                 <el-popover
                   :ref="'diyPopover' + column.prop"
                   placement="bottom"
@@ -679,7 +679,7 @@
                 </span>
                 <span v-else>--</span>
               </div>
-              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark' || column.prop == 'reasonDelist'">
+              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark' || column.prop == 'downReason'">
                 {{ scope.row[column.prop] || '--' }}
               </div>
               <div v-else-if="column.prop == 'regNo'" class="ellipsis" style="cursor: pointer;text-decoration: underline;" @click="goodsDetail(scope.row)">
@@ -1050,7 +1050,7 @@ let CHECKED_CON_MAP = new Map();
           {label: '适用范围',prop: 'scope',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '所属群组',prop: 'goodCode',width: "180",isFixed:false,sortable: false, align:'left',show: false},
           {label: '所属标签',prop: 'labelNames',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
-          {label: '下架原因',prop: 'reasonDelist',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '下架原因',prop: 'downReason',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '商标属性',prop: 'attrName', width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '所属仓库',prop: 'storeName', width: "120",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '申请人名',prop: 'applicantName',width: "150",isFixed:false,sortable: false, align:'left',show: false},
@@ -1795,7 +1795,7 @@ let CHECKED_CON_MAP = new Map();
           this.checkedConditionObj.intCls = intCls;
           this.checkedConditionObj.terms = terms;
         }
-        if(type=='reasonDelist'){
+        if(type=='downReason'){
           this.checkedConditionObj.downReasons = []
           this.reasonDelistOpts.forEach(item=>{
             this.$set(item,'active',false);
@@ -2466,11 +2466,11 @@ let CHECKED_CON_MAP = new Map();
           //   let obj = {dictLabel: `商标属性: ${str}`, dictValue: column.curSelect}
           //   this.setSearchCondition('attrName', obj);
           // }
-        }else if(column.prop == "reasonDelist"){
+        }else if(column.prop == "downReason"){
           let arr1 = [];
           let arr2 = [];
           if(this.checkedConditionArr.length > 0){
-            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'reasonDelist');
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'downReason');
           }
           this.reasonDelistOpts.forEach(item=>{
             if(item.active && item.active == true){
@@ -2482,9 +2482,9 @@ let CHECKED_CON_MAP = new Map();
           this.checkedConditionObj.downReasons = arr2;
           if(arr1 && arr1.length > 0){
             let obj = {dictLabel: `法律状态: ${arr2.join('、')}`, dictValue: arr1.join('、')}
-            this.setSearchCondition('reasonDelist', obj, false, 1);
+            this.setSearchCondition('downReason', obj, false, 1);
           } else {
-            this.handleCloseCon('reasonDelist', 1);
+            this.handleCloseCon('downReason', 1);
           }
         }
         this.$nextTick(()=>{

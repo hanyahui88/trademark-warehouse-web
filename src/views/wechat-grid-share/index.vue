@@ -124,8 +124,19 @@ export default {
     this.get()
   },
   methods: {
+    getProxyUrl(env) {
+      let proxyMap = {
+        pre: 'https://apre-qds.quandashi.com',
+        test: 'https://test-qds.quandashi.com',
+        pro: 'https://qds.quandashi.com'
+      }
+      if (env) {
+        return proxyMap[env];
+      }
+      return 'https://apre-qds.quandashi.com';
+    },
     get() {
-      axios.post('https://qds.quandashi.com/warehouse/common/getRedisDataList', {
+      axios.post(this.getProxyUrl(process.env.PROXY_URL)+'/warehouse/common/getRedisDataList', {
         agencyId: 15991,
         agencyName: "广东中圆知识产权有限公司",
         userIde: this.userIde,

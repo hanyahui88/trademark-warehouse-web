@@ -838,7 +838,6 @@ let CHECKED_CON_MAP = new Map();
     },
     data() {
       return {
-        // imgStr: "https://tm-logo.quandashi.com/color/1db7bc22/0b2f1d8f/cd6b2c25/2129e4d8/logo.jpg?time=1719453479811",
         imgStr: null,
         searchTmids:'',
         getBaseLabelListFnThrot:false,
@@ -4419,7 +4418,7 @@ let CHECKED_CON_MAP = new Map();
 .search-img-box {
   position: fixed;
   top: 340px;
-  right: 100px;
+  right: 14px;
   width: 150px;
   box-sizing: border-box;
   background: #f9f9f9;

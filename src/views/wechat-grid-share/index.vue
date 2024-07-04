@@ -125,7 +125,19 @@ export default {
   },
   methods: {
     get() {
-      axios.post('https://qds.quandashi.com/warehouse/common/getRedisDataList', {
+      const baseUrlMap = new Map([
+        ["localhost", `https://apre-qds.quandashi.com`],
+        ["wh.quandashi.com", "https://qds.quandashi.com"]
+      ]);
+
+      //如果有上面的几个走上面几个，没有的话走默认，可扩展性强一些
+      const rootbBaseUrl = baseUrlMap.get(location.hostname) ?
+        baseUrlMap.get(location.hostname) :
+        location.hostname.indexOf("apre") > -1 ?
+        "https://apre-qds.quandashi.com" :
+        "https://qds.quandashi.com";
+
+      axios.post(rootbBaseUrl+'/warehouse/common/getRedisDataList', {
         agencyId: 15991,
         agencyName: "广东中圆知识产权有限公司",
         userIde: this.userIde,

@@ -95,6 +95,7 @@
         return fullDate;
       },
       getHistoryList(){
+        console.log(this.fileType);
         let params = {
           pageNo: 1,
           pageSize: 5,

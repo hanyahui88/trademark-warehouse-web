@@ -433,7 +433,7 @@
                   </el-option>
                 </el-select> -->
               </div>
-              <div v-else-if="column.prop == 'reasonDelist'">
+              <div v-else-if="column.prop == 'downReason'">
                 <el-popover
                   :ref="'diyPopover' + column.prop"
                   placement="bottom"
@@ -679,7 +679,7 @@
                 </span>
                 <span v-else>--</span>
               </div>
-              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark' || column.prop == 'reasonDelist'">
+              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark' || column.prop == 'downReason'">
                 {{ scope.row[column.prop] || '--' }}
               </div>
               <div v-else-if="column.prop == 'regNo'" class="ellipsis" style="cursor: pointer;text-decoration: underline;" @click="goodsDetail(scope.row)">
@@ -798,7 +798,7 @@
 
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList" @openImportHistoryListDia="openImportHistoryListDia"></batch-upload-dia>
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
-    <import-history-list-dia :dia-visible="importHistoryListVisible" :file-type="fileType" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
+    <import-history-list-dia :dia-visible="importHistoryListVisible" :file-type="fileTypeHis" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
     <!-- 图形检索 -->
     <picture-cropper-dia :show-visible="showImageCropper" @closeDialog="closeDialog" @searchListByTmid="searchListByTmid"></picture-cropper-dia>
   </div>
@@ -982,7 +982,7 @@ let CHECKED_CON_MAP = new Map();
           {dictLabel: '主体有风险',dictValue: 3},
           {dictLabel: '商标被异议',dictValue: 4},
           {dictLabel: '商标被撤三',dictValue: 5},
-          {dictLabel: '其他',dictValue: 6},
+          {dictLabel: '其它',dictValue: 6},
         ],
         applicantTypeOpts: [],
 
@@ -1050,7 +1050,7 @@ let CHECKED_CON_MAP = new Map();
           {label: '适用范围',prop: 'scope',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '所属群组',prop: 'goodCode',width: "180",isFixed:false,sortable: false, align:'left',show: false},
           {label: '所属标签',prop: 'labelNames',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
-          {label: '下架原因',prop: 'reasonDelist',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
+          {label: '下架原因',prop: 'downReason',width: "180",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '商标属性',prop: 'attrName', width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '所属仓库',prop: 'storeName', width: "120",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '申请人名',prop: 'applicantName',width: "150",isFixed:false,sortable: false, align:'left',show: false},
@@ -1085,6 +1085,7 @@ let CHECKED_CON_MAP = new Map();
         showBatchUploadDiaVisible: false,
         showBatchExportDiaVisible:false,
         fileType: '',
+        fileTypeHis: '',
 
         screenWidth: '',
         screenHeight: '',
@@ -1344,17 +1345,11 @@ let CHECKED_CON_MAP = new Map();
         });
       },
       setTableHeight(type) {
-        if(this.$refs.tableContent){
-          let tableDom = this.$refs.tableContent;
-          // 筛选部分始终保持两行宽度
-          tableDom.style.height = 'calc(100vh - 290px)';
-        }
-
-        if (false) {
-        // if (tableDom) {
+        let tableDom = this.$refs.tableContent;
+        if (tableDom) {
           if(type == 'default'){
             if(this.screenWidth >= 1575){
-              tableDom.style.height = 'calc(100vh - 255px)';
+              tableDom.style.height = 'calc(100vh - 288px)';
             } else {
               tableDom.style.height = 'calc(100vh - 290px)';
             }
@@ -1362,7 +1357,7 @@ let CHECKED_CON_MAP = new Map();
             tableDom.style.height = 'calc(100vh - 200px)';
           } else {
             if(this.screenWidth >= 1575){
-              tableDom.style.height = 'calc(100vh - 320px)';
+              tableDom.style.height = 'calc(100vh - 358px)';
             } else {
               tableDom.style.height = 'calc(100vh - 360px)';
             }
@@ -1524,23 +1519,23 @@ let CHECKED_CON_MAP = new Map();
         }
         if(this.chosenGroupIds.length>0){
           params['brandCategoryNum'] = [...new Set(this.chosenGroupIds)].join(',')
-        }
-        if(!this.getBaseLabelListFnThrot){
-          getBaseLabelList(params).then(res=>{
-            this.getBaseLabelListFnThrot = false
-            if(res.code=='00000'){
-              let arr = res.data.records;
-              arr.forEach(item =>{
-                that.labelNameOpts.push({
-                  dictLabel: item.name,
-                  dictValue: item.idStr
+          if(!this.getBaseLabelListFnThrot){
+            getBaseLabelList(params).then(res=>{
+              this.getBaseLabelListFnThrot = false
+              if(res.code=='00000'){
+                let arr = res.data.records;
+                arr.forEach(item =>{
+                  that.labelNameOpts.push({
+                    dictLabel: item.name,
+                    dictValue: item.idStr
+                  })
                 })
-              })
-              this.dcLabelNameOpts = JSON.parse(JSON.stringify(this.labelNameOpts))
-            }
-          })
+                this.dcLabelNameOpts = JSON.parse(JSON.stringify(this.labelNameOpts))
+              }
+            })
+          }
+          this.getBaseLabelListFnThrot = true
         }
-        this.getBaseLabelListFnThrot = true
       },
 
       querySearchCondition(){
@@ -1585,7 +1580,7 @@ let CHECKED_CON_MAP = new Map();
           }
           if(curItem){
             this.closeCheckCondition(lType, curItem, isCou);
-          } else if(lType=='statusName' || lType=='sellStatus' || lType== 'storeName'){
+          } else if(lType=='statusName' || lType=='sellStatus' || lType== 'storeName' || lType== 'downReason'){
             this.$nextTick(()=>{
               this.homePagination.pageNo = 1;
               if(isCou != 1){
@@ -1801,7 +1796,7 @@ let CHECKED_CON_MAP = new Map();
           this.checkedConditionObj.intCls = intCls;
           this.checkedConditionObj.terms = terms;
         }
-        if(type=='reasonDelist'){
+        if(type=='downReason'){
           this.checkedConditionObj.downReasons = []
           this.reasonDelistOpts.forEach(item=>{
             this.$set(item,'active',false);
@@ -2060,7 +2055,7 @@ let CHECKED_CON_MAP = new Map();
         })
       },
       handleSelIpt(){
-        if(this.vague){
+        if(this.vague||this.vagueA||this.vagueB){
           if(this.iptType==1){
             this.checkedConditionObj.hasBrandName = this.vague;
             this.checkedConditionObj.noHasBrandName = null;
@@ -2472,11 +2467,11 @@ let CHECKED_CON_MAP = new Map();
           //   let obj = {dictLabel: `商标属性: ${str}`, dictValue: column.curSelect}
           //   this.setSearchCondition('attrName', obj);
           // }
-        }else if(column.prop == "reasonDelist"){
+        }else if(column.prop == "downReason"){
           let arr1 = [];
           let arr2 = [];
           if(this.checkedConditionArr.length > 0){
-            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'reasonDelist');
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'downReason');
           }
           this.reasonDelistOpts.forEach(item=>{
             if(item.active && item.active == true){
@@ -2487,10 +2482,10 @@ let CHECKED_CON_MAP = new Map();
 
           this.checkedConditionObj.downReasons = arr2;
           if(arr1 && arr1.length > 0){
-            let obj = {dictLabel: `法律状态: ${arr2.join('、')}`, dictValue: arr1.join('、')}
-            this.setSearchCondition('reasonDelist', obj, false, 1);
+            let obj = {dictLabel: `下架原因: ${arr2.join('、')}`, dictValue: arr1.join('、')}
+            this.setSearchCondition('downReason', obj, false, 1);
           } else {
-            this.handleCloseCon('reasonDelist', 1);
+            this.handleCloseCon('downReason', 1);
           }
         }
         this.$nextTick(()=>{
@@ -3115,12 +3110,12 @@ let CHECKED_CON_MAP = new Map();
       },
       openImportHistoryListDia(payload){
         console.log(payload);
-        this.fileType = payload;
+        this.fileTypeHis = payload;
         this.showBatchUploadDiaVisible = false
         this.importHistoryListVisible = true
       },
       closeImpHisDialog(){
-        this.fileType = '';
+        this.fileTypeHis = '';
         this.importHistoryListVisible = false
       },
       searchListByTmid(tmid,imgUrl){
@@ -3623,6 +3618,7 @@ let CHECKED_CON_MAP = new Map();
       .iptType{
         width: 142px;
         &::v-deep .el-input__inner {
+          font-size: 12px !important;
           height: 26px !important;
           line-height: 26px !important;
           border: none !important;
@@ -3964,6 +3960,12 @@ let CHECKED_CON_MAP = new Map();
     &::v-deep .el-input__icon {
       line-height: 32px !important;
     }
+}
+.no-data-img img{
+  position: fixed;
+  left: calc(50% - 100px);
+  width: 200px !important;
+  height: 150px;
 }
 </style>
 <style lang="scss">

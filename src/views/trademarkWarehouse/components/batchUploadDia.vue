@@ -11,7 +11,7 @@
     class="dialogWrapper"
     @close="handleCloseDialog"
   >
-    <div class="successWra" v-if="innerVisible">
+    <!-- <div class="successWra" v-if="innerVisible">
       <div class="innerTit">
         文件处理中
         <img class="delImg" @click="delImg()" src="@/assets/images/trademarkWarehouse/icon-del.png" alt="" />
@@ -19,7 +19,27 @@
       <div class="innerContent">
         <div class="con">导入数据处理中，请稍后刷新页面查看数据处理结果。</div>
       </div>
-    </div>
+    </div> -->
+    <el-dialog
+      width="570px"
+      title=""
+      top="25vh"
+      :visible.sync="innerVisible"
+      class="innerDialogWrapper"
+      @close="delImg"
+      :show-close="false"
+      :close-on-click-modal="false"
+      append-to-body>
+      <div class="successWra">
+        <div class="innerTit">
+          文件处理中
+          <img class="delImg" @click="delImg()" src="@/assets/images/trademarkWarehouse/icon-del.png" alt="" />
+        </div>
+        <div class="innerContent">
+          <div class="con">导入数据处理中，请稍后刷新页面查看数据处理结果。</div>
+        </div>
+      </div>
+    </el-dialog>
     <div class="dialogContent">
       <div class="tipInfo">
         <div class="tipTit">
@@ -172,7 +192,7 @@ export default {
           that.loading = false;
           that.requested = false;
           if(res.code=='00000'){
-            that.batchAddDialogVisible = false;
+            that.showRemark = false;
             that.$message.success('上传成功');
             that.innerVisible = true;
           }
@@ -189,6 +209,7 @@ export default {
           that.requested = false;
           if(res.code=='00000'){
             that.$message.success('上传成功');
+            that.showRemark = true;
             that.innerVisible = true;
           }
         }).catch((e) => {
@@ -304,13 +325,19 @@ export default {
       color: #ff7200;
     }
   }
+  
+}
+.innerDialogWrapper{
+  ::v-deep .el-dialog__header {
+    padding: 0;
+  }
+  ::v-deep .el-dialog__body {
+    padding: 0;
+  }
   .successWra{
-    position: absolute;
-    width: 520px;
+    width: 570px;
     height: 300px;
     background: #fff;
-    left: 0;
-    top: 0;
     .innerTit{
       text-align: center;
       position: relative;

@@ -982,7 +982,7 @@ let CHECKED_CON_MAP = new Map();
           {dictLabel: '主体有风险',dictValue: 3},
           {dictLabel: '商标被异议',dictValue: 4},
           {dictLabel: '商标被撤三',dictValue: 5},
-          {dictLabel: '其他',dictValue: 6},
+          {dictLabel: '其它',dictValue: 6},
         ],
         applicantTypeOpts: [],
 
@@ -1579,7 +1579,7 @@ let CHECKED_CON_MAP = new Map();
           }
           if(curItem){
             this.closeCheckCondition(lType, curItem, isCou);
-          } else if(lType=='statusName' || lType=='sellStatus' || lType== 'storeName'){
+          } else if(lType=='statusName' || lType=='sellStatus' || lType== 'storeName' || lType== 'downReason'){
             this.$nextTick(()=>{
               this.homePagination.pageNo = 1;
               if(isCou != 1){
@@ -2481,7 +2481,7 @@ let CHECKED_CON_MAP = new Map();
 
           this.checkedConditionObj.downReasons = arr2;
           if(arr1 && arr1.length > 0){
-            let obj = {dictLabel: `法律状态: ${arr2.join('、')}`, dictValue: arr1.join('、')}
+            let obj = {dictLabel: `下架原因: ${arr2.join('、')}`, dictValue: arr1.join('、')}
             this.setSearchCondition('downReason', obj, false, 1);
           } else {
             this.handleCloseCon('downReason', 1);

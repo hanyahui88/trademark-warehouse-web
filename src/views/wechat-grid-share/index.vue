@@ -186,8 +186,8 @@ export default {
         return a - b;
       });
       var resArr = [];
-      if (newArr.length > 3) {
-        resArr = newArr.splice(0, 3);
+      if (newArr.length > 5) {
+        resArr = newArr.splice(0, 5);
         var str = "";
         for (var i = 0; i < resArr.length; i++) {
           //以指定字符拼接字符串
@@ -214,8 +214,14 @@ export default {
       let gridShareContactInfo = localStorage.getItem('gridShareContactInfo') ? JSON.parse(localStorage.getItem('gridShareContactInfo')) : {}
       let users = this.userName
       let phoneNo = this.userPhone
-      this.$set(this.gridConfig, 'users', gridShareContactInfo.users || users)
+      this.$set(this.gridConfig, 'brandSort', gridShareContactInfo.brandSort || this.gridConfig.brandSort)
+      this.$set(this.gridConfig, 'col', gridShareContactInfo.col || 3)
+      this.$set(this.gridConfig, 'row', gridShareContactInfo.row || 3)
+      this.$set(this.gridConfig, 'realCol', gridShareContactInfo.realCol || 3)
       this.$set(this.gridConfig, 'phoneNo', gridShareContactInfo.phoneNo || phoneNo)
+      this.$set(this.gridConfig, 'filterSameName', gridShareContactInfo.filterSameName || false)
+      this.$set(this.gridConfig, 'showItemInfo', gridShareContactInfo.showItemInfo || this.gridConfig.showItemInfo)
+      this.$set(this.gridConfig, 'users', gridShareContactInfo.users || users)
     },
     configList() {
       let brandTotal = this.originList.length

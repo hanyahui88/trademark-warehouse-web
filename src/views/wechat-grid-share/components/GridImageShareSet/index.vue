@@ -174,10 +174,7 @@ export default {
       if (!/^1[3-9]\d{9}$/.test(this.configObj.phoneNo)) {
         return Toast('联系方式格式错误');
       }
-      localStorage.setItem('gridShareContactInfo', JSON.stringify({
-        users: this.configObj.users,
-        phoneNo: this.configObj.phoneNo
-      }))
+      localStorage.setItem('gridShareContactInfo', JSON.stringify(this.configObj))
       this.$emit('submit', this.configObj)
       this.close()
     },

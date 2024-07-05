@@ -3617,7 +3617,7 @@ let CHECKED_CON_MAP = new Map();
       .iptType{
         width: 142px;
         &::v-deep .el-input__inner {
-          font-size: 12px;
+          font-size: 12px !important;
           height: 26px !important;
           line-height: 26px !important;
           border: none !important;

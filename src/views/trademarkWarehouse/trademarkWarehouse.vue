@@ -3617,6 +3617,7 @@ let CHECKED_CON_MAP = new Map();
       .iptType{
         width: 142px;
         &::v-deep .el-input__inner {
+          font-size: 12px;
           height: 26px !important;
           line-height: 26px !important;
           border: none !important;
@@ -3958,6 +3959,12 @@ let CHECKED_CON_MAP = new Map();
     &::v-deep .el-input__icon {
       line-height: 32px !important;
     }
+}
+.no-data-img img{
+  position: fixed;
+  left: calc(50% - 100px);
+  width: 200px !important;
+  height: 150px;
 }
 </style>
 <style lang="scss">

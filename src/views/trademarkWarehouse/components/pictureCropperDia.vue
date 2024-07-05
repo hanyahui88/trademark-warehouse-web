@@ -4,7 +4,7 @@
     @close="handleCloseDialog">
     <div class="dialogContent">
       <div class="tit">1.请点击下方加号上传需检索的图形</div>
-      <div class="tit">2.选择该图形中需检索的图案（如检索整张图则忽略本条）</div>
+      <div class="tit">2.把不必要的部分裁剪掉，以保证搜索结果的准确性；</div>
       <div class="tit">3.立即开始检索</div>
       <div class="operate-picture">
         <el-upload
@@ -294,7 +294,7 @@ export default {
       cursor: pointer;
       .noImg{
         display: inline-block;
-        width: 600px;
+        width: 662px;
         height: 300px;
         display: flex;
         justify-content: center;

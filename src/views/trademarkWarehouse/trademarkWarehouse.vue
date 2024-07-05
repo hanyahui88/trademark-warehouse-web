@@ -280,6 +280,7 @@
                     v-for="item in colSelect1"
                     :key="item"
                     :label="item"
+                    :disabled="disabledColArr.includes(item)"
                   >
                   </el-checkbox>
                 </el-checkbox-group>
@@ -314,7 +315,7 @@
           <template v-for="(column) in colData1">
 
           <el-table-column
-            v-if="column && column.show"
+            v-if="column && column.show" :fixed="column.isFixed"
             :label="column.label" :key="column.label" :prop="column.prop"
             :sortable="column.sortable" :align="column.align" :min-width="column.width">
             <template #header>
@@ -369,7 +370,7 @@
                       <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
                     </div>
                   </div>
-                  <span slot="reference" class="colHeadPpText" @click.stop="showDiyFilterPop(column)">
+                  <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
                     {{ column.label }}
                     <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
@@ -417,7 +418,7 @@
                       <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
                     </div>
                   </div>
-                  <span slot="reference" class="colHeadPpText" @click.stop="showDiyFilterPop(column)">
+                  <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
                     {{ column.label }}
                     <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
@@ -454,7 +455,7 @@
                       <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
                     </div>
                   </div>
-                  <span slot="reference" class="colHeadPpText" @click.stop="showDiyFilterPop(column)">
+                  <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
                     {{ column.label }}
                     <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
@@ -532,7 +533,7 @@
                       <span class="confirmBtn" @click="confirmDiySellPricePop(column)">确认</span>
                     </div>
                   </div>
-                  <span slot="reference" class="colHeadPriceText" @click.stop="showDiyFilterPop(column)">
+                  <span slot="reference" class="colHeadPriceText" @click="showDiyFilterPop(column)">
                     {{ column.label }}
                     <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
@@ -609,7 +610,7 @@
                       <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
                     </div>
                   </div>
-                  <span slot="reference" class="colHeadPpText" @click.stop="showDiyFilterPop(column)">
+                  <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
                     {{ column.label }}
                     <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
@@ -636,7 +637,7 @@
                       <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
                     </div>
                   </div>
-                  <span slot="reference" class="colHeadPriceText" @click.stop="showDiyFilterPop(column)">
+                  <span slot="reference" class="colHeadPriceText" @click="showDiyFilterPop(column)">
                     {{ column.label }}
                     <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>
@@ -663,7 +664,7 @@
                       <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
                     </div>
                   </div>
-                  <span slot="reference" class="colHeadPriceText" @click.stop="showDiyFilterPop(column)">
+                  <span slot="reference" class="colHeadPriceText" @click="showDiyFilterPop(column)">
                     {{ column.label }}
                     <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
                   </span>
@@ -693,7 +694,7 @@
           </el-table-column>
           </template>
 
-          <el-table-column label="操作" width="100" align="center">
+          <el-table-column label="操作" width="100" align="center" fixed="right">
             <template slot-scope="scope">
               <el-button
                 size="small"
@@ -718,7 +719,7 @@
     <div class="homePaginationWra">
       <div class="pageFooter">
         <div><div v-show="multipleSelection1.length > 0" class="selTot">已选<span> {{multipleSelection1.length}} </span>条记录</div></div>
-        <g-pagination :query-params="homePagination" @handlePaginationChange="handlePaginationChange"></g-pagination>
+        <g-pagination :query-params="homePagination" :user-page-sizes="[20, 50, 60, 90, 100, 300, 500, 1000]" @handlePaginationChange="handlePaginationChange"></g-pagination>
       </div>
     </div>
 
@@ -1030,10 +1031,11 @@ let CHECKED_CON_MAP = new Map();
 
         colFilterVisible: false,
         colData1: [
+          {label: '商标名称',prop: 'tmName',width: "150",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
+          {label: '申请号',prop: 'regNo',width: "120",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
           {label: '商标类别',prop: 'intClsName',width: "120",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
-          {label: '申请号',prop: 'regNo',width: "120",isFixed:false,sortable: false, align:'left',show: false,showDiyFilter: false},
           {label: '商标形式',prop: 'structName', width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
-          {label: '商标名称',prop: 'tmName',width: "150",isFixed:false,sortable: false, align:'left',show: false,showDiyFilter: false},
+          
           {label: '图样效果图',prop: 'brandDrawImage',width: "130",isFixed:false,sortable: false, align:'left',show: false},
           {label: '法律状态',prop: 'statusName', width: "110",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '销售状态',prop: 'sellStatus', width: "110",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
@@ -1062,6 +1064,7 @@ let CHECKED_CON_MAP = new Map();
         multipleSelection1: [],
         colSelect1: [],
         colOptions1: [],
+        disabledColArr: ['商标名称','申请号','商标类别'], // 禁用选择的列
 
         idStrList: [],
         intClsList: [],
@@ -1324,7 +1327,7 @@ let CHECKED_CON_MAP = new Map();
       handleTableHead1(){
         var _this = this;
         let storageWhFieldList = JSON.parse(localStorage.getItem('whHomeFieldList_'+document.domain));
-        let defaultFieldList = ["商标类别","申请号","商标形式","商标名称","图样效果图","法律状态","销售价格","品牌释义","适用范围"];
+        let defaultFieldList = ["商标名称","申请号","商标类别","商标形式","图样效果图","法律状态","销售价格","品牌释义","适用范围"];
         let newArr = storageWhFieldList && storageWhFieldList.length > 0 ? storageWhFieldList : defaultFieldList;
         for (let i = 0; i < _this.colData1.length; i++) {
           _this.colSelect1.push(_this.colData1[i].label);
@@ -1333,10 +1336,6 @@ let CHECKED_CON_MAP = new Map();
               _this.colData1[i].show = true;
             }
           }
-          // if (!_this.colData1[i].show) { //初始化不想展示的列可以放在这个条件里
-          //   continue;
-          // }
-          // _this.colOptions1.push(_this.colData1[i].label);
         }
         this.colOptions1 = newArr;
         this.$nextTick(() => {
@@ -2263,19 +2262,20 @@ let CHECKED_CON_MAP = new Map();
         // })
         // this.$set(column, 'showDiyFilter', true)
 
-        this.colData1.forEach(item=>{
+        var that = this;
+        that.colData1.forEach(item=>{
           if(column.prop == item.prop){
-            this.$set(item, 'showDiyFilter', true)
+            that.$set(item, 'showDiyFilter', true)
           } else {
-            this.$set(item, 'showDiyFilter', false)
-            this.$refs['diyPopover' + item.prop] && this.$refs['diyPopover' + item.prop].length > 0 && this.$refs['diyPopover' + item.prop][0].doClose();
+            that.$set(item, 'showDiyFilter', false)
+            that.$refs['diyPopover' + item.prop] && that.$refs['diyPopover' + item.prop].length > 0 && that.$refs['diyPopover' + item.prop][0].doClose();
           }
         })
         if(column.prop == 'labelNames'){
-          this.getBaseLabelListFn();
+          that.getBaseLabelListFn();
         }
-        this.$nextTick(()=>{
-          this.$set(column, 'showDiyFilter', true)
+        that.$nextTick(()=>{
+          that.$set(column, 'showDiyFilter', true)
         })
       },
       hideDiyFilterPop(column){

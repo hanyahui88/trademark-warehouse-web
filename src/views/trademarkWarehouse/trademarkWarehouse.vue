@@ -799,7 +799,7 @@
 
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList" @openImportHistoryListDia="openImportHistoryListDia"></batch-upload-dia>
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
-    <import-history-list-dia :dia-visible="importHistoryListVisible" :file-type="fileType" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
+    <import-history-list-dia :dia-visible="importHistoryListVisible" :file-type="fileTypeHis" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
     <!-- 图形检索 -->
     <picture-cropper-dia :show-visible="showImageCropper" @closeDialog="closeDialog" @searchListByTmid="searchListByTmid"></picture-cropper-dia>
   </div>
@@ -1088,6 +1088,7 @@ let CHECKED_CON_MAP = new Map();
         showBatchUploadDiaVisible: false,
         showBatchExportDiaVisible:false,
         fileType: '',
+        fileTypeHis: '',
 
         screenWidth: '',
         screenHeight: '',
@@ -2053,7 +2054,7 @@ let CHECKED_CON_MAP = new Map();
         })
       },
       handleSelIpt(){
-        if(this.vague){
+        if(this.vague||this.vagueA||this.vagueB){
           if(this.iptType==1){
             this.checkedConditionObj.hasBrandName = this.vague;
             this.checkedConditionObj.noHasBrandName = null;
@@ -3109,12 +3110,12 @@ let CHECKED_CON_MAP = new Map();
       },
       openImportHistoryListDia(payload){
         console.log(payload);
-        this.fileType = payload;
+        this.fileTypeHis = payload;
         this.showBatchUploadDiaVisible = false
         this.importHistoryListVisible = true
       },
       closeImpHisDialog(){
-        this.fileType = '';
+        this.fileTypeHis = '';
         this.importHistoryListVisible = false
       },
       searchListByTmid(tmid,imgUrl){

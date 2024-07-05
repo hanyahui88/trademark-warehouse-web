@@ -52,12 +52,12 @@ export default {
         document.body.removeChild(el);
         Toast('复制成功')
       } else {
-        // 对于非 iOS 设备，可能需要使用其他方法或库，如 clipboard.js  
-        // 这里只是简单示例，可能需要根据实际情况进行调整  
+        // 对于非 iOS 设备，可能需要使用其他方法或库，如 clipboard.js
+        // 这里只是简单示例，可能需要根据实际情况进行调整
         if (document.queryCommandSupported('copy')) {
           var textarea = document.createElement('textarea');
           textarea.textContent = text;
-          textarea.style.position = 'fixed'; // 避免页面滚动  
+          textarea.style.position = 'fixed'; // 避免页面滚动
           document.body.appendChild(textarea);
           textarea.select();
           try {
@@ -114,7 +114,6 @@ export default {
   font-size: 3.47vw;
   color: #222222;
   line-height: 5.33vw;
-  text-align: justify;
   background: #f8f8f8;
   border-radius: 1.6vw;
   padding: 4.27vw;

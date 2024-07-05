@@ -280,8 +280,8 @@ export default {
       let seenNames = new Set();
 
       trademarkArray.forEach(trademark => {
-        if (!seenNames.has(trademark.tmName)) {
-          seenNames.add(trademark.tmName);
+        if (!seenNames.has(trademark.tmName.replace(/[a-zA-Z]/g, ''))) {
+          seenNames.add(trademark.tmName.replace(/[a-zA-Z]/g, ''));
           filteredTrademarks.push(trademark);
         }
       });
@@ -331,10 +331,18 @@ export default {
       })
     },
     openCopyDialog() {
-      const uniqueTmNames = [...new Set(this.originList.map(item => item.tmName))];
+      let uniqueTmNames = []
       const uniqueIntCls = [...new Set(this.originList.map(item => item.intCls))]
         .map(cls => cls < 10 ? `0${cls}` : cls)
         .sort((a, b) => a - b);
+      this.originList.forEach(item => {
+        if(item.tmName=="图形"){
+          uniqueTmNames.push(item.tmName+" "+item.regNo)
+        }else{
+          uniqueTmNames.push(item.tmName)
+        }
+      })
+      uniqueTmNames = [...new Set(uniqueTmNames)]
       let copyContent = `买商标找${this.userName} ${this.userPhone} ==> {${uniqueIntCls.join('、')}}类 ${uniqueTmNames.join('，')}`;
       this.showCopyDialog = true
       this.copyContent = copyContent

@@ -800,7 +800,7 @@
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
     <import-history-list-dia :dia-visible="importHistoryListVisible" :file-type="fileTypeHis" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
     <!-- 图形检索 -->
-    <picture-cropper-dia :show-visible="showImageCropper" @closeDialog="closeDialog" @searchListByTmid="searchListByTmid"></picture-cropper-dia>
+    <picture-cropper-dia ref="pictureCropperDia" :show-visible="showImageCropper" @closeDialog="closeDialog" @searchListByTmid="searchListByTmid"></picture-cropper-dia>
   </div>
 </template>
 <script>
@@ -1799,6 +1799,12 @@ let CHECKED_CON_MAP = new Map();
         if(type=='downReason'){
           this.checkedConditionObj.downReasons = []
           this.reasonDelistOpts.forEach(item=>{
+            this.$set(item,'active',false);
+          })
+        }
+        if(type=='isRemark'){
+          this.checkedConditionObj.isRemark = null
+          this.remarkOpts.forEach(item=>{
             this.$set(item,'active',false);
           })
         }
@@ -3136,6 +3142,8 @@ let CHECKED_CON_MAP = new Map();
         this.homePagination.pageSize = 100;
         this.getWarehouseFieldCountFn();
         this.getList()
+        this.$refs['pictureCropperDia'].clearSaveImg(false);
+        this.$refs['pictureCropperDia'].clearInitialImg();
       },
     },
   }

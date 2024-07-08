@@ -32,9 +32,8 @@
         </div>
       </div>
       <div class="footer">
-        <el-button class="btn normalBtn" size="small" @click="handleReChoose()">重新选择</el-button>
-        <!-- <el-button class="btn mainBtn" size="small" @click="handleSubmit()">确认</el-button> -->
-        <el-button class="btn mainBtn" size="small" @click="sureSava()">确认</el-button>
+        <el-button class="btn normalBtn" size="small" v-if="initialImg" @click="handleReChoose()">重新选择</el-button>
+        <el-button class="btn mainBtn" size="small" @click="sureSava()">开始检索</el-button>
       </div>
     </div>
   </el-dialog>
@@ -69,6 +68,7 @@ export default {
       cropperWidth: '660px', // 裁剪图片容器宽度
       autoCropWidth: 300,
       autoCropHeight: 300,
+      saveImg:false,
 
       myCropper: null,
       afterImg: '',
@@ -149,6 +149,7 @@ export default {
       this.uploadFile(data)
     },
     sureSava() {
+      this.saveImg = true
       this.afterImg = this.myCropper.getCroppedCanvas({imageSmoothingQuality: 'high'}).toDataURL('image/jpeg')
       this.handleCutPicture(this.afterImg)
     },
@@ -172,7 +173,16 @@ export default {
     },
     // 关闭弹窗
     handleCloseDialog() {
+      this.clearInitialImg();
       this.$emit('closeDialog');
+    },
+    clearInitialImg() {
+      if(!this.saveImg){
+        this.initialImg = '';
+      }
+    },
+    clearSaveImg(flag){
+      this.saveImg = flag
     },
     async onCertificateChange(file) {
       let type = ["jpg", "jpeg", "png"];
@@ -314,11 +324,11 @@ export default {
   }
 
   .footer {
-    text-align: center;
+    text-align: right;
     margin-top: 15px;
 
     .btn {
-      width: 80px;
+      width: 120px;
     }
   }
 
@@ -328,7 +338,7 @@ export default {
     background-color: #FFF1E6;
     width: auto !important;
     padding: 10px !important;
-    min-width: 80px;
+    min-width: 120px;
 
     &:hover {
       color: #FFFFFF;
@@ -343,7 +353,7 @@ export default {
     background-color: #FF7200;
     width: auto !important;
     padding: 10px !important;
-    min-width: 80px;
+    min-width: 120px;
 
     &:hover {
       color: #FFFFFF;

@@ -186,29 +186,33 @@ export default {
         return a - b;
       });
       var resArr = [];
-      if (newArr.length > 5) {
-        resArr = newArr.splice(0, 5);
-        var str = "";
-        for (var i = 0; i < resArr.length; i++) {
-          //以指定字符拼接字符串
-          str += resArr[i] + "类、";
-        }
-        if (str.length > 0) {
-          str = str.substr(0, str.length - 1);
-        }
+      if (newArr.length == 45) {
+        this.$set(this.gridConfig, 'title', "全部类别交易商标推荐")
       } else {
-        var str = "";
-        resArr = newArr;
-        var str = "";
-        for (var i = 0; i < resArr.length; i++) {
-          //以指定字符拼接字符串
-          str += resArr[i] + "类、";
+        if (newArr.length > 5) {
+          resArr = newArr.splice(0, 5);
+          var str = "";
+          for (var i = 0; i < resArr.length; i++) {
+            //以指定字符拼接字符串
+            str += resArr[i] + "类、";
+          }
+          if (str.length > 0) {
+            str = str.substr(0, str.length - 1);
+          }
+        } else {
+          var str = "";
+          resArr = newArr;
+          var str = "";
+          for (var i = 0; i < resArr.length; i++) {
+            //以指定字符拼接字符串
+            str += resArr[i] + "类、";
+          }
+          if (str.length > 0) {
+            str = str.substr(0, str.length - 1);
+          }
         }
-        if (str.length > 0) {
-          str = str.substr(0, str.length - 1);
-        }
+        this.$set(this.gridConfig, 'title', str + "...交易商标推荐")
       }
-      this.$set(this.gridConfig, 'title', str + "...交易商标推荐")
     },
     configContactInfo() {
       let gridShareContactInfo = localStorage.getItem('gridShareContactInfo') ? JSON.parse(localStorage.getItem('gridShareContactInfo')) : {}

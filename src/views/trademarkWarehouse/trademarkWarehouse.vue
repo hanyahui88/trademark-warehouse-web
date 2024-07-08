@@ -1597,7 +1597,7 @@ let CHECKED_CON_MAP = new Map();
         this.selectedHistoryConditionName = "";
         this.selectedHistoryConditionSearch = "";
         if(curItem.dictValue){
-          this.checkedConditionArr.splice(this.checkedConditionArr.findIndex(ele => ele.dictValue == curItem.dictValue), 1);
+          this.checkedConditionArr.splice(this.checkedConditionArr.findIndex(ele => ele.type == curItem.type && ele.dictValue == curItem.dictValue), 1);
         } else {
           this.checkedConditionArr.splice(this.checkedConditionArr.findIndex(ele => ele.type == curItem.type), 1);
         }

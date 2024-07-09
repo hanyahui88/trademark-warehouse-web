@@ -45,16 +45,18 @@
                 <el-tooltip class="item" effect="light" content="" placement="bottom">
                   <i class="el-icon-warning-outline"></i>
                   <div slot="content">
-                    <span
-                      class="TMAssignStus">已申请{{detailObj.brandApplicantNum?detailObj.brandApplicantNum:'0' }}件</span>
-                    <span class="TMAssignStus">已注册{{detailObj.brandRegNum?detailObj.brandRegNum:'0' }} 件</span>
-                    <span class="TMAssignStus">已转让{{detailObj.brandTransferNum?detailObj.brandTransferNum:'0' }}件</span>
-                    <span
+                    <p style="margin-bottom: 6px;color: #333;">官方数据：<span
+                      class="TMAssignStus" style="margin-left: 0;">已申请{{detailObj.brandApplicantNum?detailObj.brandApplicantNum:'0' }}件</span>
+                      <span class="TMAssignStus">已注册{{detailObj.brandRegNum?detailObj.brandRegNum:'0' }} 件</span>
+                      <span class="TMAssignStus">已转让{{detailObj.brandTransferNum?detailObj.brandTransferNum:'0' }}件</span>
+                      <span
                       class="TMAssignStus">转让补正{{detailObj.brandIncreaseNum?detailObj.brandIncreaseNum:'0' }}件</span>
-                    <span
-                      class="TMAssignStus">转让中数量{{detailObj.transferNum?detailObj.transferNum:'0' }}件</span>
-                    <span
+                    </p>
+                    <p style="color: #333;">订单数据：<span
+                      class="TMAssignStus" style="margin-left: 0;">转让中数量{{detailObj.transferNum?detailObj.transferNum:'0' }}件</span>
+                      <span
                       class="TMAssignStus">已售数量{{detailObj.sellerNum?detailObj.sellerNum:'0' }}件</span>
+                    </p>
                   </div>
                 </el-tooltip>
               </el-descriptions-item>

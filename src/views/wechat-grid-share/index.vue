@@ -491,7 +491,7 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 2.67vw 2.67vw 2vw;
+  padding: 0 2.67vw 2vw;
   background: #ffffff;
   border-radius: 1.6vw;
   border: 1px solid #fdebdb;
@@ -504,22 +504,25 @@ export default {
   height: 4.27vw;
   top: 1.07vw;
   right: 1.07vw;
+  z-index: 2;
 }
 .container .scroll-view .part-box .grid-item-box .grid-item .delete-btn img {
   width: 100%;
   height: 100%;
 }
 .container .scroll-view .part-box .grid-item-box .grid-item .logo-box {
-  width: 24vw;
-  height: 24vw;
+  width: 26vw;
+  height: 28vw;
+  padding-top: 2vw;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 .container .scroll-view .part-box .grid-item-box .grid-item .logo-box .logo {
-  max-width: 100%;
-  height: auto;
-  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .container .scroll-view .part-box .grid-item-box .grid-item .name {

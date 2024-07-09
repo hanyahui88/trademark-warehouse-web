@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "core-js": "^3.8.3",
+    "cropperjs": "^1.6.1",
     "cross-env": "^7.0.3",
     "crypto-js": "^4.1.1",
     "downloadjs": "^1.4.7",

@@ -72,6 +72,10 @@ export const batchImportImage = (params) => {
 export const batchImport = (params) => {
   return request.postMul(prefix + '/warehouse/batchImport', params);
 };
+// 查询批量导入历史记录
+export const queryImportHistoryList = (params) => {
+  return request.post(prefix + '/warehouse/queryImportHistoryList', params);
+};
 // 商标仓库导出excel表格
 export const exportWarehouse = (params) => {
   return request.post(prefix + '/warehouse/exportWarehouse', params);
@@ -89,4 +93,7 @@ export const saveAttachment = (params) => {
 export const getOperateLoglist = (params) => {
   return request.post(prefix + '/operateLog/getOperateLogList', params);
 };
-
+// 根据id批量逻辑删除
+export const batchRemove = (params) => {
+  return request.post(prefix + '/condition/removeById', params);
+};

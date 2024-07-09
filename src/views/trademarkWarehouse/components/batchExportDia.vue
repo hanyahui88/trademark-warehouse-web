@@ -103,6 +103,9 @@ import draggable from 'vuedraggable';
           {fieldName: '来源方式',field: 'source',},
           {fieldName: '应用效果图',field: 'brandEffectImage',},
           {fieldName: '备注',field: 'remark',},
+          {fieldName: '下架原因',field: 'downReason',},
+          {fieldName: '效果图源文件',field: 'effectImageOriginal',},
+          {fieldName: '商标图样源文件',field: 'drawImageOriginal',},
         ],
         checkedArr: [],
         checkedList: [],
@@ -169,10 +172,20 @@ import draggable from 'vuedraggable';
       handleChange(value) {
         console.log(value);
       },
+      hasBrandDrawImageInField(array, fieldName, value) {
+        return array.some(obj => {
+          return obj.hasOwnProperty(fieldName) && typeof obj[fieldName] === 'string' && obj[fieldName] == value;
+        });
+      },
       handleSubmit() {
         var that = this;
         if (this.checkedList.length == 0) {
           this.$message.warning('请选择要导出的字段')
+          return
+        }
+        console.log(this.checkedList);
+        if(this.hasBrandDrawImageInField(this.checkedList, 'field', 'brandDrawImage') && this.idStrList.length > 300){
+          this.$message.warning('当前选择数据过多，无法下载图样效果图数据。若要下载图样效果图数据，请选择300条以内数据')
           return
         }
         this.loading = true;

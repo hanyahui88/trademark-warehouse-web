@@ -3128,12 +3128,12 @@ let CHECKED_CON_MAP = new Map();
         this.fileTypeHis = '';
         this.importHistoryListVisible = false
       },
-      searchListByTmid(tmid,imgUrl){
+      searchListByTmid(tmid,img){
         this.homePagination.pageNo = 1;
         this.homePagination.pageSize = 100;
         this.searchTmids = tmid
         this.showImageCropper = false
-        this.imgStr = imgUrl
+        this.imgStr = img
         this.getWarehouseFieldCountFn();
         this.getList()
       },

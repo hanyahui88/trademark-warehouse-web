@@ -132,7 +132,11 @@
         </el-table-column>
         <el-table-column align="center" prop="discount" label="折扣">
           <template slot-scope="scope">
-            {{ discount(scope.row) }}
+            <div class="tableInp">
+              <el-input v-model="scope.row.discount" placeholder="请输入" @input="handleOfferPriceByDiscount(scope.row)">
+              </el-input>
+              <span class="unit">折</span>
+            </div>
           </template>
         </el-table-column>
         <el-table-column align="center" prop="consultationStage" label="咨询阶段">
@@ -361,6 +365,18 @@
       },
       cleanNumberWithTwoDecimals(row) {
         row.offerPrice = row.offerPrice.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
+        if (row.offerPrice && row.sellPrice/100) {
+          this.$set(row, 'discount', ((row.offerPrice / (row.sellPrice/100)) * 10).toFixed(2))
+        } else {
+          this.$set(row, 'discount', '')
+        }
+      },
+      handleOfferPriceByDiscount(row){
+        row.discount = row.discount.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
+        if(row.discount > 10){
+          row.discount = 10.00;
+        }
+        row.offerPrice = (row.sellPrice/100 * row.discount / 10).toFixed(2)
       },
       delBrand(row) {
         this.tableData = this.tableData.filter(element => {
@@ -418,6 +434,9 @@
             t.tmName === obj.tmName && t.idStr === obj.idStr
           ))
         );
+        this.tableData.forEach(item=>{
+          this.$set(item,'discount',item.discount && item.discount!='--' ? item.discount : '')
+        })
         this.tooltipVisible = false;
       },
       getList() {
@@ -502,8 +521,9 @@
             intCls: element.intCls,
             sellPrice: element.sellPrice,
             offerPrice: element.offerPrice * 100,
-            discount: element.offerPrice ? ((element.offerPrice / (element.sellPrice/100)) * 10).toFixed(
-              2) : '',
+            discount: element.discount,
+            // discount: element.offerPrice ? ((element.offerPrice / (element.sellPrice/100)) * 10).toFixed(
+            //   2) : '',
             consultDay: element.consultDay ? element.consultDay : '',
           });
         })

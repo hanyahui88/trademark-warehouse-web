@@ -2003,7 +2003,7 @@
             background-color: #fff;
             margin-right: 10px;
             margin-bottom: 10px;
-            padding: 10px;
+            padding: 5px 5px 10px;
             box-sizing: border-box;
             position: relative;
 
@@ -2022,15 +2022,15 @@
             }
 
             .logo {
-              width: 150px;
-              height: 150px;
-              line-height: 150px;
+              width: 220px;
+              height: 220px;
+              line-height: 220px;
               cursor: pointer;
 
               img {
                 width: 100%;
-                line-height: 150px;
-                max-height: 150px;
+                line-height: 220px;
+                max-height: 220px;
                 vertical-align: middle;
               }
             }
@@ -2043,6 +2043,7 @@
               overflow: hidden;
               width: 100%;
               text-align: center;
+              font-size: 13px;
             }
 
             .marketPrice {

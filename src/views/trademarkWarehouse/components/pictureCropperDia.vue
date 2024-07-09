@@ -259,7 +259,7 @@ export default {
         })
         this.$nextTick(()=>{
           let imageRegNos = arr.join(',');
-          this.$emit('searchListByTmid',imageRegNos,this.initialImg)
+          this.$emit('searchListByTmid',img,this.initialImg)
         })
       } else {
         this.$toast.showToast(regRes.subMessage)

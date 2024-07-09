@@ -1964,6 +1964,10 @@ let CHECKED_CON_MAP = new Map();
         this.checkedConditionObj.scope = null;
         this.diyRemarkIpt = null;
         this.checkedConditionObj.remark = null;
+        this.checkedConditionObj.isRemark = null
+        this.remarkOpts.forEach(item=>{
+          this.$set(item,'active',false);
+        })
 
         this.checkedConditionObj.struct = [];
         this.brandStructOpts.forEach(item=>{

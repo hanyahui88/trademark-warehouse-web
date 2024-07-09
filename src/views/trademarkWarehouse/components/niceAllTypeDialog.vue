@@ -80,6 +80,11 @@ import {
                   this.$set(cls,'active',false)
                 }
               })
+            } else {
+              this.intClsListCy.forEach(cls=>{
+                this.$set(cls,'active',false)
+                this.$set(cls,'have',0)
+              })
             }
           })
         },

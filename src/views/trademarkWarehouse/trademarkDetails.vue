@@ -45,12 +45,18 @@
                 <el-tooltip class="item" effect="light" content="" placement="bottom">
                   <i class="el-icon-warning-outline"></i>
                   <div slot="content">
-                    <span
-                      class="TMAssignStus">已申请{{detailObj.brandApplicantNum?detailObj.brandApplicantNum:'0' }}件</span>
-                    <span class="TMAssignStus">已注册{{detailObj.brandRegNum?detailObj.brandRegNum:'0' }} 件</span>
-                    <span class="TMAssignStus">已转让{{detailObj.brandTransferNum?detailObj.brandTransferNum:'0' }}件</span>
-                    <span
+                    <p style="margin-bottom: 6px;color: #333;">官方数据：<span
+                      class="TMAssignStus" style="margin-left: 0;">已申请{{detailObj.brandApplicantNum?detailObj.brandApplicantNum:'0' }}件</span>
+                      <span class="TMAssignStus">已注册{{detailObj.brandRegNum?detailObj.brandRegNum:'0' }} 件</span>
+                      <span class="TMAssignStus">已转让{{detailObj.brandTransferNum?detailObj.brandTransferNum:'0' }}件</span>
+                      <span
                       class="TMAssignStus">转让补正{{detailObj.brandIncreaseNum?detailObj.brandIncreaseNum:'0' }}件</span>
+                    </p>
+                    <p style="color: #333;">订单数据：<span
+                      class="TMAssignStus" style="margin-left: 0;">转让中数量{{detailObj.transferNum?detailObj.transferNum:'0' }}件</span>
+                      <span
+                      class="TMAssignStus">已售数量{{detailObj.sellerNum?detailObj.sellerNum:'0' }}件</span>
+                    </p>
                   </div>
                 </el-tooltip>
               </el-descriptions-item>
@@ -275,7 +281,7 @@
               </div>
             </el-upload> -->
             <el-upload v-show="!designSketch" ref="designSketch" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'designSketch')" :auto-upload="false"
-              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" style="position: relative;">
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
@@ -297,7 +303,13 @@
                 <p @click="againUpload('designSketch')">重传</p>
               </div>
             </div>
-            <span class="fileFoot" @click="openOrigin('leftOrigin')">查看源件</span>
+            <span class="fileFoot" v-if="leftOrigin" @click="openOrigin('leftOrigin')">查看源件</span>
+            <span class="fileFoot" v-if="!leftOrigin" @click="designSketchUpload()">
+              <el-upload ref="designSketchSource" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'designSketchSource')" :auto-upload="false"
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
+              <span style="text-decoration: underline;">没有源件，立即上传</span>
+              </el-upload>
+            </span>
           </div>
           <div class="upload-box">
             <span class="fileTitle">应用效果图</span>
@@ -321,7 +333,7 @@
             </el-upload> -->
 
             <el-upload v-show="!appEffect" ref="appEffect" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'appEffect')" :auto-upload="false"
-              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" style="position: relative;">
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
@@ -343,7 +355,13 @@
                 <p @click="againUpload('appEffect')">重传</p>
               </div>
             </div>
-            <span class="fileFoot" @click="openOrigin('rightOrigin')">查看源件</span>
+            <span class="fileFoot" v-if="rightOrigin" @click="openOrigin('rightOrigin')">查看源件</span>
+            <span class="fileFoot" v-if="!rightOrigin"  @click="appEffectUpload()">
+              <el-upload ref="appEffectSource" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'appEffectSource')" :auto-upload="false"
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
+              <span style="text-decoration: underline;">没有源件，立即上传</span>
+              </el-upload>
+            </span>
           </div>
         </div>
       </div>
@@ -548,6 +566,24 @@
                 }
                 this.save(params)
                 break;
+              case 'designSketchSource':
+                self.designSketchSource = res.data;
+                params['attachmentType'] = 4;
+                params['attachmentName'] = '图样效果图源件';
+                if (self.applicantIdMap['designSketchSource']) {
+                  params['idStr'] = self.applicantIdMap['designSketchSource'];
+                }
+                this.save(params)
+                break;
+              case 'appEffectSource':
+                self.appEffectSource = res.data;
+                params['attachmentType'] = 3;
+                params['attachmentName'] = '应用效果图源件';
+                if (self.applicantIdMap['appEffectSource']) {
+                  params['idStr'] = self.applicantIdMap['appEffectSource'];
+                }
+                this.save(params)
+                break;
               default:
                 break;
             }
@@ -558,6 +594,7 @@
         }
         setTimeout(() => {
           this.getOperateLoglist();
+          this.getAttachmentListByWarehouseId();
         }, 5000);
         self.$refs[name].clearFiles();
       },
@@ -704,6 +741,12 @@
             });
           }
         }
+      },
+      designSketchUpload(){
+        this.$refs.designSketch.submit()
+      },
+      appEffectUpload(){
+        this.$refs.appEffect.submit()
       },
     },
   };
@@ -883,7 +926,7 @@
 
           .upload-box {
             width: unset;
-            margin-right: 23px;
+            margin-right: 36px;
 
             .upload-item {
               width: 94px;

@@ -86,7 +86,7 @@ export default class BaseRequest {
     this.http.interceptors.response.use(
       response => {
         if (response.data.code !== '00000') {
-          if (response.data.code == '9091' && response.data.subCode == '10002') {} else {
+          if (response.data.code == '9091' || response.data.subCode == '10002') {} else {
             // 其他异常情况，弹出错误提示
             if (response.data.subMessage) {
               Message.error(response.data.subMessage);

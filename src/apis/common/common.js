@@ -80,3 +80,7 @@ export const getRedisDataNoStore = (params) => {
 export function getRegion(params) {
   return request.post('https://apre-phoenix.quandashi.com/common/queryRegionsMills', params);
 }
+// 图形检索_返回所有数据
+export const getRegNosByBase64 = (params) => {
+  return request.post(bsPreFix + '/brand/图形检索_返回所有数据', params);
+};

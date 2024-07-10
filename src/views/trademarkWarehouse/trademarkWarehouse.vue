@@ -1517,7 +1517,10 @@ let CHECKED_CON_MAP = new Map();
           pageNo: 1, pageSize: 999,
         }
         if(this.chosenGroupIds.length>0){
-          params['brandCategoryNum'] = [...new Set(this.chosenGroupIds)].join(',')
+          let groupIds = [...new Set(this.chosenGroupIds)].map(element=>{
+            return element<10?'0'+element:element
+          })
+          params['brandCategoryNum'] = groupIds.join(',')
           if(!this.getBaseLabelListFnThrot){
             getBaseLabelList(params).then(res=>{
               this.getBaseLabelListFnThrot = false

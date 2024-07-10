@@ -5,7 +5,6 @@
         <div class="flex" style="position: relative;">
         <div class="conditionTitle">筛选条件：</div>
           <div class="condition-info" :class="isOpen?'openedInfo':'closedInfo'">
-
             <div class="conditionList">
               <div class="checked-group" ref="checkedGroup">
                 <span
@@ -1035,7 +1034,7 @@ let CHECKED_CON_MAP = new Map();
           {label: '申请号',prop: 'regNo',width: "120",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
           {label: '商标类别',prop: 'intClsName',width: "120",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
           {label: '商标形式',prop: 'structName', width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
-          
+
           {label: '图样效果图',prop: 'brandDrawImage',width: "130",isFixed:false,sortable: false, align:'left',show: false},
           {label: '法律状态',prop: 'statusName', width: "110",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
           {label: '销售状态',prop: 'sellStatus', width: "110",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
@@ -1093,6 +1092,7 @@ let CHECKED_CON_MAP = new Map();
         screenWidth: '',
         screenHeight: '',
         filterState: false,
+        labelNameOptsSave: [],
       };
     },
     computed: {
@@ -1531,12 +1531,37 @@ let CHECKED_CON_MAP = new Map();
                 })
                 this.dcLabelNameOpts = JSON.parse(JSON.stringify(this.labelNameOpts))
               }
+
+              //取消选择大类后，被取消的大类所属的标签也随之自动取消掉
+              this.selLnArr = []
+              let checkedConditionArr = [];
+              this.checkedConditionArr.forEach(element => {
+                if (element.type === "labelNames") {
+                  const match = this.labelNameOpts.find(item => item.dictLabel === element.dictLabel);
+                  if (match) {
+                    checkedConditionArr.push(element);
+                    this.selLnArr.push(match.dictValue)
+                  }
+                } else {
+                  checkedConditionArr.push(element);
+                }
+              });
+              this.checkedConditionArr = checkedConditionArr;
+              this.checkedConditionObj.relateLabelIds = this.selLnArr.join(',');
             })
           }
           this.getBaseLabelListFnThrot = true
+        }else{//最后一个大类清空后，删除所有标签
+          let checkedConditionArr = [];
+          this.checkedConditionArr.forEach(element => {
+            if (element.type != "labelNames") {
+              checkedConditionArr.push(element);
+            }
+          })
+          this.checkedConditionArr = checkedConditionArr;
+          this.checkedConditionObj.relateLabelIds = '';
         }
       },
-
       querySearchCondition(){
         this.regYearOpts = [];
         this.applicantTypeOpts = [];
@@ -1794,6 +1819,7 @@ let CHECKED_CON_MAP = new Map();
           })
           this.checkedConditionObj.intCls = intCls;
           this.checkedConditionObj.terms = terms;
+          this.getBaseLabelListFn();
         }
         if(type=='downReason'){
           this.checkedConditionObj.downReasons = []
@@ -2646,6 +2672,7 @@ let CHECKED_CON_MAP = new Map();
           this.getList();
           this.getWarehouseFieldCountFn();
         })
+        this.labelNameOptsSave = this.labelNameOpts.filter(element=>element.active)
       },
 
 

@@ -282,7 +282,6 @@
           item.active = true
           this.checkedSmallType = [...this.checkedSmallType]
           this.checkedSmallType.push(String(item.id<10?"0"+item.id:item.id))
-          console.log("🚀 ~ clickActive ~ item:", item.id<10)
         }
         const setData = new Set(this.checkedSmallType);
         this.checkedSmallType = [...setData];

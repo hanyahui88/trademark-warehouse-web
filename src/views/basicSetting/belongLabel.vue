@@ -274,14 +274,15 @@
       clickActive(item, index) {
         if (item.active) {
           item.active = false
-          let selectId = this.checkedSmallType.indexOf(String(item.id));
+          let selectId = this.checkedSmallType.indexOf(String(item.id<10?"0"+item.id:item.id));
           if (selectId !== -1) {
             this.checkedSmallType.splice(selectId, 1);
           }
         } else {
           item.active = true
           this.checkedSmallType = [...this.checkedSmallType]
-          this.checkedSmallType.push(String(item.id))
+          this.checkedSmallType.push(String(item.id<10?"0"+item.id:item.id))
+          console.log("🚀 ~ clickActive ~ item:", item.id<10)
         }
         const setData = new Set(this.checkedSmallType);
         this.checkedSmallType = [...setData];

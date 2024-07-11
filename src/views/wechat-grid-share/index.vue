@@ -114,6 +114,7 @@ export default {
       copyContent: '',
       showSetDialog: false,
       shotStatus: false,
+      dcFilterList: [],
     }
   },
   created() {
@@ -241,6 +242,7 @@ export default {
         this.$set(this.gridConfig, 'realCol', col)
       }
       let listTemp = [...this.originList]
+      this.dcFilterList = [...this.originList]
       let groupSize = this.gridConfig.col * this.gridConfig.row
       // 同名多类
       if (this.gridConfig.filterSameName) {
@@ -283,15 +285,32 @@ export default {
       trademarkArray.sort((a, b) => a.tmName.localeCompare(b.tmName) || a.intCls - b.intCls || a.marketPrice - b.marketPrice);
 
       let filteredTrademarks = [];
-      let seenNames = new Set();
+      const filteredMap = new Map();
+      const result = [];
 
       trademarkArray.forEach(trademark => {
-        if (!seenNames.has(trademark.tmName !='图形' && trademark.tmName.replace(/[a-zA-Z]/g, ''))) {
-          seenNames.add(trademark.tmName.replace(/[a-zA-Z]/g, ''));
-          filteredTrademarks.push(trademark);
-        }
+        if (trademark.tmName === "图形") {
+            result.push(trademark);
+          } else {
+            let tn = this.extractChineseChars(trademark.tmName);
+            let existing = filteredMap.get(tn);
+
+            // 如果没有现有记录，或者当前大类更靠前，或者大类相同但价格更低
+            if (!existing ||
+              (existing.intCls > trademark.intCls) ||
+              (existing.intCls === trademark.intCls && existing.marketPrice > trademark.marketPrice)) {
+              // 更新Map中的记录
+              filteredMap.set(tn, trademark);
+            }
+          }
       });
-      return filteredTrademarks
+      result.push(...filteredMap.values());
+
+      return result
+    },
+    extractChineseChars(str) {
+      const chineseChars = str.match(/[\u4e00-\u9fa5]+/g);
+      return chineseChars && chineseChars.length > 0 && chineseChars.join() || '';
     },
     openSetDialog() {
       this.showSetDialog = true
@@ -339,10 +358,10 @@ export default {
     },
     openCopyDialog() {
       let uniqueTmNames = []
-      const uniqueIntCls = [...new Set(this.originList.map(item => item.intCls))]
+      const uniqueIntCls = [...new Set(this.dcFilterList.map(item => item.intCls))]
         .map(cls => Number(cls) < 10 ? `0${Number(cls)}` : Number(cls))
         .sort((a, b) => a - b);
-      this.originList.forEach(item => {
+      this.dcFilterList.forEach(item => {
         if(item.tmName=="图形"){
           uniqueTmNames.push(item.tmName+" "+item.regNo)
         }else{

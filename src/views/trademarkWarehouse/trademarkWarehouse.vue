@@ -3750,6 +3750,10 @@ let CHECKED_CON_MAP = new Map();
           .el-table__body tr.current-row > td.el-table__cell{
             background-color: #ecf5ff !important;
           }
+          .el-table__fixed-right, .el-table__fixed {
+            height:auto !important;
+            bottom:15px !important;
+          }
         }
         .colHeadPpText{
           display: flex;

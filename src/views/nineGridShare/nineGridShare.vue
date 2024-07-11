@@ -1543,24 +1543,38 @@
       },
       filterClasses() {
         this.ifFiltered = !this.ifFiltered;
-        // const uniqueData = [];
-        // const tmNames = new Set();
-        // this.multiBrand.forEach(item => {
-        //   if (!tmNames.has(item.tmName) || item.tmName == '图形') {
-        //     tmNames.add(item.tmName);
-        //     uniqueData.push(item);
-        //   } else {
-        //     const existingItem = uniqueData.find(data => data.tmName === item.tmName);
-        //     if (existingItem.marketPrice > item.marketPrice) {
-        //       existingItem.marketPrice = item.marketPrice;
-        //     }
-        //   }
-        // });
+        
+        const filteredMap = new Map();  
+        // 结果数组，用于存放最终展示的商标  
+        const result = [];  
+      
+        this.multiBrand.forEach(trademark => {  
+            // 如果商标名严格等于“图形”，则直接添加到结果数组中  
+            if (trademark.tmName === "图形") {  
+                result.push(trademark);  
+            } else {  
+                // 否则，检查Map中是否有同名商标的记录  
+                let existing = filteredMap.get(trademark.tmName);  
+      
+                // 如果没有现有记录，或者当前大类更靠前，或者大类相同但价格更低  
+                if (!existing ||   
+                    (existing.intCls > trademark.intCls) ||   
+                    (existing.intCls === trademark.intCls && existing.marketPrice > trademark.marketPrice)) {  
+                    // 更新Map中的记录  
+                    filteredMap.set(trademark.tmName, trademark);  
+                }  
+                // 注意：不包含“图形”的商标不会直接添加到result数组，而是通过Map来管理  
+            }  
+        });  
+      
+        // 将Map中的记录（即处理过的非“图形”商标）添加到结果数组中  
+        result.push(...filteredMap.values());
+        let trademarkArray = result;
 
-        // 过滤掉图形商标
-        let trademarkArray = this.multiBrand.filter(trademark => !trademark.tmName.includes('图形'));
-        // 对商标进行排序，按照商标名和大类进行排序
-        trademarkArray.sort((a, b) => a.tmName.localeCompare(b.tmName) || a.intCls - b.intCls || a.marketPrice - b.marketPrice);
+        // // 过滤掉图形商标
+        // let trademarkArray = this.multiBrand.filter(trademark => !trademark.tmName.includes('图形'));
+        // // 对商标进行排序，按照商标名和大类进行排序
+        // trademarkArray.sort((a, b) => a.tmName.localeCompare(b.tmName) || a.intCls - b.intCls || a.marketPrice - b.marketPrice);
 
         let filteredTrademarks = [];
         let seenNames = new Set();
@@ -1570,7 +1584,7 @@
             //     seenNames.add(trademark.tmName);
             //     filteredTrademarks.push(trademark);
             // }
-          if (!seenNames.has(trademark.tmName.replace(/[a-zA-Z]/g, ''))) {
+          if (!seenNames.has(trademark.tmName !='图形' && trademark.tmName.replace(/[a-zA-Z]/g, ''))) {
             seenNames.add(trademark.tmName.replace(/[a-zA-Z]/g, ''));
             filteredTrademarks.push(trademark);
           }

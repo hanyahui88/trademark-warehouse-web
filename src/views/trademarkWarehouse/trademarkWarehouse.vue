@@ -3740,12 +3740,12 @@ let CHECKED_CON_MAP = new Map();
             background-color: #ffffff;
           }
           .el-table__body-wrapper::-webkit-scrollbar {
-            width: 10px;
-            height: 10px;
+            width: 12px;
+            height: 12px;
           }
           .el-table__body-wrapper::-webkit-scrollbar-thumb {
             background-color: #E5E5E5;
-            border-radius: 6px;
+            border-radius: 10px;
           }
           .el-table__body tr.current-row > td.el-table__cell{
             background-color: #ecf5ff !important;

@@ -685,7 +685,7 @@
               <div v-else-if="column.prop == 'regNo'" class="ellipsis" style="cursor: pointer;text-decoration: underline;" @click="goodsDetail(scope.row)">
                 {{ scope.row[column.prop] || '--' }}
               </div>
-              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'sellPrice'">
+              <div class="mulEllipsis" :title="scope.row[column.prop] / 100" v-else-if="column.prop == 'sellPrice'">
                 {{ scope.row[column.prop] ? scope.row[column.prop] / 100 : '--' }}
               </div>
               <div v-else class="ellipsis" :title="scope.row[column.prop]">{{ scope.row[column.prop] || '--' }}</div>

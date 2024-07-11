@@ -720,7 +720,13 @@
         } else {
           this.batchBrandList = [];
         }
-      }
+      },
+      users(val){
+        localStorage.setItem("users_wh_" + document.domain, val);
+      },
+      phoneNo(val){
+        localStorage.setItem("phoneNo_wh_" + document.domain, val);
+      },
     },
     mounted() {
       this.brokerInfo = {
@@ -796,12 +802,14 @@
           }
         });
         this.brokerInfo.userAvatarBase64 = await this.renderOss2Base(this.brokerInfo.userAvatar ? this.prefix + this.brokerInfo.userAvatar : '')
-        if (this.brokerInfo && this.brokerInfo.name) {
-          this.users = this.brokerInfo.name;
-        }
-        if (this.brokerInfo && this.brokerInfo.phone) {
-          this.phoneNo = this.brokerInfo.phone;
-        }
+        // if (this.brokerInfo && this.brokerInfo.name) {
+        //   this.users = this.brokerInfo.name;
+        // }
+        // if (this.brokerInfo && this.brokerInfo.phone) {
+        //   this.phoneNo = this.brokerInfo.phone;
+        // }
+        that.users = localStorage.getItem("users_wh_" + document.domain) || that.brokerInfo.name;
+        that.phoneNo = localStorage.getItem("phoneNo_wh_" + document.domain) || that.brokerInfo.phone;
 
         let dataInfo = await Promise.all(originalData.map((item, index) => {
           return new Promise(async function (resolve, reject) {

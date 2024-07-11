@@ -2308,7 +2308,10 @@ let CHECKED_CON_MAP = new Map();
             that.$set(item, 'showDiyFilter', true)
           } else {
             that.$set(item, 'showDiyFilter', false)
-            that.$refs['diyPopover' + item.prop] && that.$refs['diyPopover' + item.prop].length > 0 && that.$refs['diyPopover' + item.prop][0].doClose();
+            // that.$refs['diyPopover' + item.prop] && that.$refs['diyPopover' + item.prop].length > 0 && that.$refs['diyPopover' + item.prop][0].doClose();
+            that.$refs['diyPopover' + item.prop] && that.$refs['diyPopover' + item.prop].length > 0 && that.$refs['diyPopover' + item.prop].forEach(ppp=>{
+              ppp.doClose();
+            });
           }
         })
         if(column.prop == 'labelNames'){
@@ -2320,7 +2323,10 @@ let CHECKED_CON_MAP = new Map();
       },
       hideDiyFilterPop(column){
         this.$set(column, 'showDiyFilter', false)
-        this.$refs['diyPopover' + column.prop][0].doClose();
+        // this.$refs['diyPopover' + column.prop][0].doClose();
+        this.$refs['diyPopover' + column.prop] && this.$refs['diyPopover' + column.prop].forEach(item=>{
+          item.doClose();
+        })
 
       },
       resetDiyFilterPop(column){

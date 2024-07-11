@@ -160,6 +160,7 @@ export default {
     deleteItem(index, subIndex) {
       let positionIndex = (index) * this.gridConfig.row * this.gridConfig.realCol + (subIndex)
       this.originList.splice(positionIndex, 1)
+      this.handleTitle(this.originList)
       this.configList()
     },
     centToYuan(cents) {
@@ -199,6 +200,7 @@ export default {
           if (str.length > 0) {
             str = str.substr(0, str.length - 1);
           }
+          str+="..."
         } else {
           var str = "";
           resArr = newArr;
@@ -211,7 +213,7 @@ export default {
             str = str.substr(0, str.length - 1);
           }
         }
-        this.$set(this.gridConfig, 'title', str + "...交易商标推荐")
+        this.$set(this.gridConfig, 'title', str + "交易商标推荐")
       }
     },
     configContactInfo() {

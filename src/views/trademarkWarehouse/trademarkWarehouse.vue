@@ -2087,6 +2087,7 @@ let CHECKED_CON_MAP = new Map();
         this.checkedConditionObj.intCls = intCls;
         this.checkedConditionObj.terms = terms;
         this.$nextTick(()=>{
+          this.getBaseLabelListFn();
           this.homePagination.pageNo = 1;
           this.getList();
           this.getWarehouseFieldCountFn();

@@ -276,7 +276,7 @@ export default {
     },
     filterClasses(array) {
       // 过滤掉图形商标
-      let trademarkArray = array.filter(trademark => !trademark.tmName.includes('图形'));
+      let trademarkArray = array
       // 对商标进行排序，按照商标名和大类进行排序
       trademarkArray.sort((a, b) => a.tmName.localeCompare(b.tmName) || a.intCls - b.intCls || a.marketPrice - b.marketPrice);
 
@@ -284,7 +284,7 @@ export default {
       let seenNames = new Set();
 
       trademarkArray.forEach(trademark => {
-        if (!seenNames.has(trademark.tmName.replace(/[a-zA-Z]/g, ''))) {
+        if (!seenNames.has(trademark.tmName !='图形' && trademark.tmName.replace(/[a-zA-Z]/g, ''))) {
           seenNames.add(trademark.tmName.replace(/[a-zA-Z]/g, ''));
           filteredTrademarks.push(trademark);
         }
@@ -295,6 +295,7 @@ export default {
       this.showSetDialog = true
     },
     submitSetDialog(config) {
+      this.get()
       this.gridConfig = config
       this.configContactInfo()
       this.configList()
@@ -337,7 +338,7 @@ export default {
     openCopyDialog() {
       let uniqueTmNames = []
       const uniqueIntCls = [...new Set(this.originList.map(item => item.intCls))]
-        .map(cls => cls < 10 ? `0${cls}` : cls)
+        .map(cls => Number(cls) < 10 ? `0${Number(cls)}` : Number(cls))
         .sort((a, b) => a - b);
       this.originList.forEach(item => {
         if(item.tmName=="图形"){

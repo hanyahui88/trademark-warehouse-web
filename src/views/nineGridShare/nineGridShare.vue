@@ -765,6 +765,7 @@
             );
           }
         }
+        this.dcFilterList = JSON.parse(JSON.stringify(this.multiBrand));
         if(this.ifFiltered){
           this.disableFilter = true;
         }
@@ -822,7 +823,6 @@
           })
         }))
         this.multiBrand = dataInfo;
-        
           
         this.total = this.multiBrand.length;
         this.isFirstLoadPic = false;
@@ -845,6 +845,7 @@
             return p1.price - p2.price; // 按年龄降序排
           });
         }
+        this.dcFilterList = JSON.parse(JSON.stringify(this.multiBrand));
 
         this.handleTitle(this.multiBrand);
 
@@ -1549,22 +1550,20 @@
         const result = [];  
       
         this.multiBrand.forEach(trademark => {  
-            // 如果商标名严格等于“图形”，则直接添加到结果数组中  
-            if (trademark.tmName === "图形") {  
-                result.push(trademark);  
-            } else {  
-                // 否则，检查Map中是否有同名商标的记录  
-                let existing = filteredMap.get(trademark.tmName);  
-      
-                // 如果没有现有记录，或者当前大类更靠前，或者大类相同但价格更低  
-                if (!existing ||   
-                    (existing.intCls > trademark.intCls) ||   
-                    (existing.intCls === trademark.intCls && existing.marketPrice > trademark.marketPrice)) {  
-                    // 更新Map中的记录  
-                    filteredMap.set(trademark.tmName, trademark);  
-                }  
-                // 注意：不包含“图形”的商标不会直接添加到result数组，而是通过Map来管理  
+          if (trademark.tmName === "图形") {  
+            result.push(trademark);  
+          } else {  
+            let tn = this.extractChineseChars(trademark.tmName);
+            let existing = filteredMap.get(tn);  
+  
+            // 如果没有现有记录，或者当前大类更靠前，或者大类相同但价格更低  
+            if (!existing ||   
+              (existing.intCls > trademark.intCls) ||   
+              (existing.intCls === trademark.intCls && existing.marketPrice > trademark.marketPrice)) {  
+              // 更新Map中的记录  
+              filteredMap.set(tn, trademark);  
             }  
+          }  
         });  
       
         // 将Map中的记录（即处理过的非“图形”商标）添加到结果数组中  
@@ -1576,32 +1575,31 @@
         // // 对商标进行排序，按照商标名和大类进行排序
         // trademarkArray.sort((a, b) => a.tmName.localeCompare(b.tmName) || a.intCls - b.intCls || a.marketPrice - b.marketPrice);
 
-        let filteredTrademarks = [];
-        let seenNames = new Set();
+        // let filteredTrademarks = [];
+        // let seenNames = new Set();
 
-        trademarkArray.forEach(trademark => {
-            // if (!seenNames.has(trademark.tmName)) {
-            //     seenNames.add(trademark.tmName);
-            //     filteredTrademarks.push(trademark);
-            // }
-          if (!seenNames.has(trademark.tmName !='图形' && trademark.tmName.replace(/[a-zA-Z]/g, ''))) {
-            seenNames.add(trademark.tmName.replace(/[a-zA-Z]/g, ''));
-            filteredTrademarks.push(trademark);
-          }
-        });
+        // trademarkArray.forEach(trademark => {
+        //   if (!seenNames.has(trademark.tmName !='图形' && trademark.tmName.replace(/[a-zA-Z]/g, ''))) {
+        //     seenNames.add(trademark.tmName.replace(/[a-zA-Z]/g, ''));
+        //     filteredTrademarks.push(trademark);
+        //   }
+        // });
 
-        console.log(filteredTrademarks);
+        // console.log(filteredTrademarks);
         console.log(this.multiBrand);
         if(this.ifFiltered){
           this.dcFilterList = JSON.parse(JSON.stringify(this.multiBrand));
-          this.multiBrand = JSON.parse(JSON.stringify(filteredTrademarks))
+          this.multiBrand = JSON.parse(JSON.stringify(trademarkArray))
         } else{
           this.multiBrand = JSON.parse(JSON.stringify(this.dcFilterList));
         }
-        // this.multiBrand = JSON.parse(JSON.stringify(filteredTrademarks))
         this.total = this.multiBrand.length;
         this.pageNo = 1;
         this.handleBrandList();
+      },
+      extractChineseChars(str) {  
+        const chineseChars = str.match(/[\u4e00-\u9fa5]+/g);  
+        return chineseChars && chineseChars.length > 0 && chineseChars.join() || '';  
       },
       showCopyBrandNameDia(){
         this.copyBrandNameDiaVisible = true;
@@ -1611,7 +1609,7 @@
         // const uniqueTmNames = [...new Set(this.multiBrand.map(item => item.tmName))];
 
         let uniqueTmNames = []
-        this.multiBrand.forEach(item => {
+        this.dcFilterList.forEach(item => {
           if(item.tmName=="图形"){
             uniqueTmNames.push(item.tmName+" "+item.regNo)
           }else{
@@ -1621,7 +1619,7 @@
         uniqueTmNames = [...new Set(uniqueTmNames)]
 
         // 提取去重排序的大类集合并补0
-        const uniqueIntCls = [...new Set(this.multiBrand.map(item => item.intCls))]
+        const uniqueIntCls = [...new Set(this.dcFilterList.map(item => item.intCls))]
             .map(cls => cls < 10 ? `0${cls}` : cls)
             .sort((a, b) => a - b);
 

@@ -765,6 +765,7 @@
             );
           }
         }
+        this.handleTitle(this.multiBrand);
         this.dcFilterList = JSON.parse(JSON.stringify(this.multiBrand));
         if(this.ifFiltered){
           this.disableFilter = true;

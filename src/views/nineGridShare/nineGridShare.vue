@@ -846,7 +846,7 @@
         this.pageNo = 1;
         this.maxPageNum = Math.ceil(this.total / this.pageSize);
         // this.deepCloneBrandList = JSON.parse(JSON.stringify(this.multiBrand));
-        this.picShareParams.sortType = 'default';
+        // this.picShareParams.sortType = 'default';
         if (this.picShareParams.imgBgColor) {
           this.multiBrand.forEach(async item => {
             item.qdsLogoImgUrl = await this.changeImageColor(
@@ -869,7 +869,7 @@
         this.pageNo = 1;
         this.maxPageNum = Math.ceil(this.total / this.pageSize);
         // this.deepCloneBrandList = JSON.parse(JSON.stringify(this.multiBrand));
-        this.picShareParams.sortType = 'default';
+        // this.picShareParams.sortType = 'default';
         if (this.picShareParams.imgBgColor) {
           this.multiBrand.forEach(async item => {
             item.qdsLogoImgUrl = await this.changeImageColor(

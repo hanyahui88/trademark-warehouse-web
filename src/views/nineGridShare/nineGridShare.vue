@@ -2061,7 +2061,7 @@
 
         .share-footer {
           display: flex;
-          justify-content: space-between;
+          justify-content: center;
           align-items: center;
           padding: 20px 20px 30px;
 

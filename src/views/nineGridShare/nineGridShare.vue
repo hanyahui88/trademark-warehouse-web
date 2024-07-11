@@ -467,7 +467,7 @@
           isBold: false,
           showName: localStorage.getItem('wh_showName') == 1 ? true : false,
           showPrice: localStorage.getItem('wh_showPrice') == 1 ? true : false || false,
-          showRegNo: localStorage.getItem('wh_showRegNo') || false,
+          showRegNo: localStorage.getItem('wh_showRegNo') == 1 ? true : false || false,
           showCls: localStorage.getItem('wh_showCls') == 1 ? true : false || false,
           showConnect: localStorage.getItem('wh_showConnect') == 1 ? true : false || false,
           headerBgImg: "",
@@ -822,11 +822,30 @@
           })
         }))
         this.multiBrand = dataInfo;
+        
+          
         this.total = this.multiBrand.length;
         this.isFirstLoadPic = false;
         this.loadingFlag = false;
         this.pageSize = this.picShareParams.rowNum * this.picShareParams.colNum;
         this.deepCloneBrandList = JSON.parse(JSON.stringify(this.multiBrand));
+        
+        if (this.picShareParams.sortType == "default") {
+          console.log(this.multiBrand);
+          let filterArr = this.deepCloneBrandList.filter(bObj => this.multiBrand.some(aObj => aObj.id == bObj.id));
+          this.multiBrand = filterArr;
+        } else if (this.picShareParams.sortType == "tmName") {
+          this.sortChinese(this.multiBrand, "tmName");
+        } else if (this.picShareParams.sortType == "priceDown") {
+          this.multiBrand.sort((p1, p2) => {
+            return p2.price - p1.price; // 按年龄降序排
+          });
+        } else if (this.picShareParams.sortType == "priceUp") {
+          this.multiBrand.sort((p1, p2) => {
+            return p1.price - p2.price; // 按年龄降序排
+          });
+        }
+
         this.handleTitle(this.multiBrand);
 
 

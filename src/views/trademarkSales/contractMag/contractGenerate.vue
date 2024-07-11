@@ -27,6 +27,8 @@
           <el-input v-model="totalPrice" class="totalIpt" :disabled="payType==1 && firstChargeChecked == 1 || payType==2 && firstChargeChecked == 1 && finalChargeChecked == 1 || flow2State > 50" placeholder="请输入交易总额"></el-input> 
           <span class="unit"> 元</span></span>
         <el-checkbox v-model="notarizationType" :disabled="flow2State > 30" class="noNotarization">包公证</el-checkbox>
+        <el-checkbox v-model="taxationType" :disabled="flow2State > 40" class="noNotarization">包税费</el-checkbox>
+        <el-checkbox v-model="transferFeeType" :disabled="flow2State > 40" class="noNotarization">包转让费</el-checkbox>
       </div>
     </div>
     <div class="payTypeWra commonWrapper">
@@ -400,6 +402,8 @@
         showDtoList: [],
 
         notarizationType: true,
+        taxationType: true,
+        transferFeeType: true,
 
         handleType: '',
         payTypeEdited: false,
@@ -551,6 +555,8 @@
             that.flow2State = dataInfo.contract.flow2State;
 
             that.notarizationType = dataInfo.contract.notarizationType == 1 ? true : false;
+            that.taxationType = dataInfo.contract.taxationType == 1 ? true : false;
+            that.transferFeeType = dataInfo.contract.transferFeeType == 1 ? true : false;
             that.showDtoList = dataInfo.contract.showDtoList;
 
             let payInfo = dataInfo.contract && dataInfo.contract.payInfo ? JSON.parse(dataInfo.contract.payInfo) : null;
@@ -835,6 +841,8 @@
           contractNo: that.contractNo,
           contractProperty: that.curContractProperty,
           notarizationType: that.notarizationType ? 1 : 0,
+          taxationType: that.taxationType ? 1 : 0,
+          transferFeeType: that.transferFeeType ? 1 : 0,
           buyerTotal: that.totalPrice * 100,
           payType: that.payType,
 

@@ -16,9 +16,9 @@
                   <el-tab-pane label="固定价" :disabled="isCheckAll" name="fixPrice">
                   </el-tab-pane>
                 </el-tabs>
-                <el-input v-model="modifyPricePercent" :disabled="isCheckAll" class="modify-price"
-                  oninput="value=value.replace(/[^\d]/g,'')" placeholder="如2000（固定加价）或 20%(百分比加价)"
-                  @change="pricePercentChange"></el-input>&nbsp;&nbsp;
+                <el-input v-model.number="modifyPricePercent" :disabled="isCheckAll" class="modify-price" @input="validateInteger"
+                  :placeholder="activePriceName=='percent' ? '如20%(百分比加价) 或 -20%(百分比减价)' : '如2000（固定加价）' "
+                  ></el-input>&nbsp;&nbsp;
                 <span>{{ activePriceName=='percent' ? '%' : '元' }}</span>
               </div>
             </div>
@@ -43,23 +43,23 @@
             <span class="flex-normal-left">显示信息：</span>
             <div class="flex-normal-right">
               <el-button size="small" :class="picShareParams.showName ? 'actBtn' : 'norBtn'"
-                @click="picShareParams.showName = !picShareParams.showName">
+                @click="toggleInfo('showName')">
                 商标名
               </el-button>
               <el-button size="small" :class="picShareParams.showPrice ? 'actBtn' : 'norBtn'"
-                @click="picShareParams.showPrice = !picShareParams.showPrice">
+                @click="toggleInfo('showPrice')">
                 交易价
               </el-button>
               <el-button size="small" :class="picShareParams.showRegNo ? 'actBtn' : 'norBtn'"
-                @click="picShareParams.showRegNo = !picShareParams.showRegNo">
+                @click="toggleInfo('showRegNo')">
                 申请号
               </el-button>
               <el-button size="small" :class="picShareParams.showCls ? 'actBtn' : 'norBtn'"
-                @click="picShareParams.showCls = !picShareParams.showCls">
+                @click="toggleInfo('showCls')">
                 类别
               </el-button>
               <el-button size="small" :class="picShareParams.showConnect ? 'actBtn' : 'norBtn'"
-                @click="picShareParams.showConnect = !picShareParams.showConnect">
+                @click="toggleInfo('showConnect')">
                 联系方式
               </el-button>
             </div>
@@ -187,7 +187,7 @@
                 <p>{{ phoneNo }}</p>
               </div>
             </div>
-            <div class="footer-right">
+            <!-- <div class="footer-right">
               <div class="tip">
                 <span>微信扫码</span><br />
                 <span>在线询价</span>
@@ -195,7 +195,7 @@
               <div class="qrcode">
                 <img :src="brokerQrcode" alt="" />
               </div>
-            </div>
+            </div> -->
           </div>
         </div>
       </div>
@@ -265,7 +265,7 @@
                   <p>{{ phoneNo }}</p>
                 </div>
               </div>
-              <div class="footer-right">
+              <!-- <div class="footer-right">
                 <div class="tip">
                   <span>微信扫码</span><br />
                   <span>在线询价</span>
@@ -273,7 +273,7 @@
                 <div class="qrcode">
                   <img :src="brokerQrcode" alt="" />
                 </div>
-              </div>
+              </div> -->
             </div>
           </div>
           <div class="idx">
@@ -459,23 +459,23 @@
           value: 20
         }],
         picShareParams: {
-          rowNum: 5,
-          colNum: 5,
+          rowNum: localStorage.getItem('wh_rowNum') || 5,
+          colNum: localStorage.getItem('wh_colNum') || 5,
           shareName: "交易商标推荐",
           fontColor: "#000000",
           fontSize: 22,
           isBold: false,
-          showName: true,
-          showPrice: false,
-          showRegNo: false,
-          showCls: false,
-          showConnect: false,
+          showName: localStorage.getItem('wh_showName') == 1 ? true : false,
+          showPrice: localStorage.getItem('wh_showPrice') == 1 ? true : false || false,
+          showRegNo: localStorage.getItem('wh_showRegNo') || false,
+          showCls: localStorage.getItem('wh_showCls') == 1 ? true : false || false,
+          showConnect: localStorage.getItem('wh_showConnect') == 1 ? true : false || false,
           headerBgImg: "",
           headerBgImgList: [],
           bodyBgColor: "#f1f1f1",
           imgBgColor: "",
           isOriginImg: false,
-          sortType: "default"
+          sortType: localStorage.getItem('wh_sortType') || "default"
         },
         sortOptions: [{
             label: "默认",
@@ -605,6 +605,7 @@
           if (this.isFirstLoadPic) {
             return false
           }
+          localStorage.setItem('wh_sortType', val)
           this.pageSize = this.picShareParams.rowNum * this.picShareParams.colNum;
           this.pageNo = 1;
           this.maxPageNum = Math.ceil(this.total / this.pageSize);
@@ -727,7 +728,7 @@
         phone: this.roleInfo.phone,
       }
       this.handleData();
-      this.createBrokerQrcode();
+      // this.createBrokerQrcode();
 
     },
     methods: {
@@ -832,6 +833,7 @@
           return false
         }
         this.picShareParams.rowNum = val;
+        localStorage.setItem('wh_rowNum', val);
         this.pageSize = this.picShareParams.rowNum * this.picShareParams.colNum;
         this.pageNo = 1;
         this.maxPageNum = Math.ceil(this.total / this.pageSize);
@@ -854,6 +856,7 @@
           return false
         }
         this.picShareParams.colNum = val;
+        localStorage.setItem('wh_colNum', val);
         this.pageSize = this.picShareParams.rowNum * this.picShareParams.colNum;
         this.pageNo = 1;
         this.maxPageNum = Math.ceil(this.total / this.pageSize);
@@ -870,6 +873,10 @@
           });
         }
         this.handleBrandList();
+      },
+      toggleInfo(key){
+        this.picShareParams[key] = !this.picShareParams[key];
+        localStorage.setItem('wh_' + key, this.picShareParams[key] ? 1 : 0);
       },
       handleTitle(arr) {
         var clsArr = [];
@@ -888,8 +895,10 @@
           return a - b;
         });
         var resArr = [];
-        if (newArr.length > 3) {
-          resArr = newArr.splice(0, 3);
+        if(newArr.length == 45){
+          this.picShareParams.shareName = "全部交易商标推荐";
+        } else if (newArr.length > 5) {
+          resArr = newArr.splice(0, 5);
           var str = "";
           for (var i = 0; i < resArr.length; i++) {
             //以指定字符拼接字符串
@@ -912,6 +921,21 @@
             str = str.substr(0, str.length - 1);
           }
           this.picShareParams.shareName = str + "交易商标推荐";
+        }
+      },
+      validateInteger(event) {
+        // 使用正则表达式来校验用户输入
+        const regex = /^-?\d*$/;
+        if (!regex.test(event)) {
+          this.modifyPricePercent = this.modifyPricePercent.toString().replace(/[^-\d]/g, '') || 0;
+        }
+
+        if (this.activePriceName == "percent" && Number(this.modifyPricePercent) > 20) {
+          this.modifyPricePercent = 20;
+        } else if (this.activePriceName == "percent" && Number(this.modifyPricePercent) < -20) {
+          this.modifyPricePercent = -20;
+        } else if (this.activePriceName == "fixPrice" && Number(this.modifyPricePercent) > 100000) {
+          this.modifyPricePercent = 100000;
         }
       },
       // 改价加减change
@@ -1109,7 +1133,7 @@
           bodyBgColor: "#f1f1f1",
           imgBgColor: "",
           isOriginImg: true,
-          sortType: "default"
+          sortType: localStorage.getItem('wh_sortType') || "default"
         };
         this.multiPriceArr = [];
         this.currentBrandList = [];
@@ -1515,10 +1539,14 @@
         let seenNames = new Set();
 
         trademarkArray.forEach(trademark => {
-            if (!seenNames.has(trademark.tmName)) {
-                seenNames.add(trademark.tmName);
-                filteredTrademarks.push(trademark);
-            }
+            // if (!seenNames.has(trademark.tmName)) {
+            //     seenNames.add(trademark.tmName);
+            //     filteredTrademarks.push(trademark);
+            // }
+          if (!seenNames.has(trademark.tmName.replace(/[a-zA-Z]/g, ''))) {
+            seenNames.add(trademark.tmName.replace(/[a-zA-Z]/g, ''));
+            filteredTrademarks.push(trademark);
+          }
         });
 
         console.log(filteredTrademarks);
@@ -1538,25 +1566,18 @@
         this.copyBrandNameDiaVisible = true;
         this.copyBrandInfo = '';
 
-        // const groupedData = {};
-        // this.multiBrand.forEach(item => {
-        //   if (!groupedData[item.tmName]) {
-        //     groupedData[item.tmName] = [];
-        //   }
-        //   groupedData[item.tmName].push(item.intCls < 10 ? `0${item.intCls}` : item.intCls);
-        // });
-
-        // // 构建格式化字符串
-        // const formattedStrings = Object.keys(groupedData).map(tmName => {
-        //   const intClsList = groupedData[tmName];
-        //   return `${intClsList.join('、')}类 ${tmName}`;
-        // });
-
-        // 将格式化后的字符串合并为一个字符串
-        // const result = formattedStrings.join('，');
-
         // 提取去重的商标名集合
-        const uniqueTmNames = [...new Set(this.multiBrand.map(item => item.tmName))];
+        // const uniqueTmNames = [...new Set(this.multiBrand.map(item => item.tmName))];
+
+        let uniqueTmNames = []
+        this.multiBrand.forEach(item => {
+          if(item.tmName=="图形"){
+            uniqueTmNames.push(item.tmName+" "+item.regNo)
+          }else{
+            uniqueTmNames.push(item.tmName)
+          }
+        })
+        uniqueTmNames = [...new Set(uniqueTmNames)]
 
         // 提取去重排序的大类集合并补0
         const uniqueIntCls = [...new Set(this.multiBrand.map(item => item.intCls))]
@@ -1982,7 +2003,7 @@
             background-color: #fff;
             margin-right: 10px;
             margin-bottom: 10px;
-            padding: 10px;
+            padding: 5px 5px 10px;
             box-sizing: border-box;
             position: relative;
 
@@ -2001,15 +2022,15 @@
             }
 
             .logo {
-              width: 150px;
-              height: 150px;
-              line-height: 150px;
+              width: 220px;
+              height: 220px;
+              line-height: 220px;
               cursor: pointer;
 
               img {
                 width: 100%;
-                line-height: 150px;
-                max-height: 150px;
+                line-height: 220px;
+                max-height: 220px;
                 vertical-align: middle;
               }
             }
@@ -2022,6 +2043,7 @@
               overflow: hidden;
               width: 100%;
               text-align: center;
+              font-size: 13px;
             }
 
             .marketPrice {
@@ -2039,7 +2061,7 @@
 
         .share-footer {
           display: flex;
-          justify-content: space-between;
+          justify-content: center;
           align-items: center;
           padding: 20px 20px 30px;
 

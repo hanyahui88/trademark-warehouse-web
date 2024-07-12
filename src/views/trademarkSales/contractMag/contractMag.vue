@@ -53,7 +53,7 @@
                     :key="index"
                     :title="calculateTmInfo(item)"
                   >
-                    {{ calculateTmInfo(item) }} 
+                    {{ calculateTmInfo(item) }}
                   </li>
                 </ul>
                 <el-popover
@@ -119,7 +119,7 @@
                 </div>
               </template>
             </el-table-column>
-            
+
             <el-table-column label="操作" width="80px">
               <template slot-scope="scope">
                 <div v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_contract_update')" class="normalTxtBtn" @click="handleContract('edit', scope.row)">编辑合同</div>
@@ -477,8 +477,8 @@ export default {
 
           .el-input__inner {
             border: none !important;
-            height: 30px;
-            line-height: 30px;
+            height: 28px;
+            line-height: 28px;
             font-size: 12px !important;
             padding-left: 10px;
             position: relative;
@@ -511,7 +511,7 @@ export default {
         background: #fff;
         height: calc(100% - 68px);
         overflow-y: auto;
-        
+
         .bsInfo{
           display: flex;
           align-items: center;
@@ -801,7 +801,7 @@ export default {
       }
     }
   }
-  
+
 
   // tooltip黑箭头
   .el-tooltip__popper .popper__arrow {

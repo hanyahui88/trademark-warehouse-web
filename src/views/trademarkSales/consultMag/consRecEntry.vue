@@ -373,9 +373,9 @@
       },
       handleOfferPriceByDiscount(row){
         row.discount = row.discount.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
-        if(row.discount > 10){
-          row.discount = 10.00;
-        }
+        // if(row.discount > 10){
+        //   row.discount = 10.00;
+        // }
         row.offerPrice = (row.sellPrice/100 * row.discount / 10).toFixed(2)
       },
       delBrand(row) {

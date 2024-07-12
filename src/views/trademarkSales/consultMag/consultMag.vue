@@ -1536,10 +1536,18 @@ export default {
         this.showWarnDiaVisible = true;
         return
       }
-      let arr = [];
+      let arr = [], conUserId = [];
       selection.forEach(item=>{
+        conUserId.push(item.userId)
         arr.push({batchNo: item.batchNo, regNo: item.regNo, tmName: item.tmName, intCls: item.intCls, intClsName: item.intClsName, consultCompany: item.consultCompany, sellPrice: item.sellPrice, offerPrice: item.offerPrice })
       })
+      let uniqueArr = [...new Set(conUserId)];
+      if(uniqueArr.length > 1 || uniqueArr[0] != this.warehouseLoginInfoOffice.userId){
+        this.tipText = '亲~请选择自己录入的咨询记录生成合同';
+        this.hasNext = false;
+        this.showWarnDiaVisible = true;
+        return
+      }
       this.consultCompany = selection[0].consultCompany;
       this.genCrtList = arr;
       if(!this.checkPropertyEquality(selection, 'consultCompany')){

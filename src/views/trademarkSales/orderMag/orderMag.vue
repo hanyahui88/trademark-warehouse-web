@@ -622,8 +622,8 @@
 
           .el-input__inner {
             border: none !important;
-            height: 30px;
-            line-height: 30px;
+            height: 28px;
+            line-height: 28px;
             font-size: 12px !important;
             padding-left: 10px;
             position: relative;

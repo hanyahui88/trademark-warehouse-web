@@ -1030,9 +1030,9 @@ let CHECKED_CON_MAP = new Map();
 
         colFilterVisible: false,
         colData1: [
-          {label: '商标名称',prop: 'tmName',width: "150",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
-          {label: '申请号',prop: 'regNo',width: "120",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
-          {label: '商标类别',prop: 'intClsName',width: "120",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
+          {label: '商标名称',prop: 'tmName',width: "120",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
+          {label: '申请号',prop: 'regNo',width: "80",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
+          {label: '商标类别',prop: 'intClsName',width: "100",isFixed:true,sortable: false, align:'left',show: false,showDiyFilter: false},
           {label: '商标形式',prop: 'structName', width: "105",isFixed:false,sortable: false, align:'left',show: false, showDiyFilter: false},
 
           {label: '图样效果图',prop: 'brandDrawImage',width: "130",isFixed:false,sortable: false, align:'left',show: false},
@@ -1348,17 +1348,17 @@ let CHECKED_CON_MAP = new Map();
         if (tableDom) {
           if(type == 'default'){
             if(this.screenWidth >= 1575){
-              tableDom.style.height = 'calc(100vh - 288px)';
+              tableDom.style.height = 'calc(100vh - 298px)';
             } else {
-              tableDom.style.height = 'calc(100vh - 290px)';
+              tableDom.style.height = 'calc(100vh - 300px)';
             }
           } else if(type == 'init'){
-            tableDom.style.height = 'calc(100vh - 200px)';
+            tableDom.style.height = 'calc(100vh - 210px)';
           } else {
             if(this.screenWidth >= 1575){
-              tableDom.style.height = 'calc(100vh - 358px)';
+              tableDom.style.height = 'calc(100vh - 368px)';
             } else {
-              tableDom.style.height = 'calc(100vh - 360px)';
+              tableDom.style.height = 'calc(100vh - 370px)';
             }
           }
         }
@@ -3724,6 +3724,7 @@ let CHECKED_CON_MAP = new Map();
       }
       .table-content{
         font-size: $font-size-small;
+        margin-top: 6px;
         .empty{
           text-align: center;
           // padding: 70px 0 120px;
@@ -3753,7 +3754,7 @@ let CHECKED_CON_MAP = new Map();
           }
           .el-table__fixed-right, .el-table__fixed {
             height:auto !important;
-            bottom:15px !important;
+            bottom:12px !important;
           }
         }
         .colHeadPpText{

@@ -1518,7 +1518,7 @@ let CHECKED_CON_MAP = new Map();
         }
         if(this.chosenGroupIds.length>0){
           let groupIds = [...new Set(this.chosenGroupIds)].map(element=>{
-            return element<10?'0'+element:element
+            return Number(element)<10?'0'+Number(element):Number(element)
           })
           params['brandCategoryNum'] = groupIds.join(',')
           if(!this.getBaseLabelListFnThrot){

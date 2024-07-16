@@ -246,31 +246,43 @@
                 <p>{{ scope.row.intCls }} 类</p>
               </template>
             </el-table-column>
-            <el-table-column prop="consultInfo" label="咨询公司" min-width="16%">
+            <el-table-column prop="consultInfo" label="咨询公司" min-width="10%">
               <template slot-scope="scope">
                 <div class="consultInfo">
                   <div class="ellipsis" :title="scope.row.consultCompany">{{ scope.row.consultCompany }}</div>
                   <div class="tagInfo">
                     <span v-if="scope.row.companyFlag" class="companyFlag" :title="scope.row.companyFlag">{{ scope.row.companyFlag }}</span>
-                    <el-tooltip class="item" effect="light" placement="right">
-                      <div slot="content">
-                        <div class="contactsInfo">
-                          <div class="infoLine">
-                            <div class="contactsInfo-title">联系人：</div>
-                            <div class="contactsInfo-content">{{scope.row.consultName}}</div>
-                          </div>
-                          <div class="infoLine">
-                            <div class="contactsInfo-title">{{ scope.row.sourceName }}：</div>
-                            <div class="contactsInfo-content">{{ scope.row.contactMethod }}</div>
-                          </div>
-                          <div class="infoLine">
-                            <div class="contactsInfo-title">咨询内容：</div>
-                            <div class="contactsInfo-content">{{scope.row.consultContent}}</div>
+                  </div>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column prop="consultCus" label="咨询客户" min-width="15%">
+              <template slot-scope="scope">
+                <div v-if="scope.row.isOtherNormalUser == 1">--</div>
+                <div v-else>
+                  <div class="consultInfo">
+                    <div class="tagInfo">
+                      <el-tooltip class="item" effect="light" placement="right">
+                        <div slot="content">
+                          <div class="contactsInfo">
+                            <div class="infoLine">
+                              <div class="contactsInfo-title">联系人：</div>
+                              <div class="contactsInfo-content">{{scope.row.consultName}}</div>
+                            </div>
+                            <div class="infoLine">
+                              <div class="contactsInfo-title">{{ scope.row.sourceName }}：</div>
+                              <div class="contactsInfo-content">{{ scope.row.contactMethod }}</div>
+                            </div>
+                            <div class="infoLine">
+                              <div class="contactsInfo-title">咨询内容：</div>
+                              <div class="contactsInfo-content">{{scope.row.consultContent}}</div>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <div class="custom-div consultName">{{ scope.row.consultName }}</div>
-                    </el-tooltip>
+                        <div class="custom-div consultName">{{ scope.row.consultName }}</div>
+                      </el-tooltip>
+                    </div>
+                    <div style="line-height: 20px;">{{ scope.row.sourceName }}：{{ scope.row.contactMethod }}</div>
                   </div>
                 </div>
               </template>
@@ -303,7 +315,7 @@
             </el-table-column>
             <el-table-column prop="brandInfo" label="最新跟进" min-width="12%">
               <template slot-scope="scope">
-                <template v-if="scope.row.followPlanList.length == 0 && scope.row.followFeedbackList.length == 0">--</template>
+                <template v-if="scope.row.isOtherNormalUser == 1 || scope.row.followPlanList.length == 0 && scope.row.followFeedbackList.length == 0">--</template>
                 <div v-else class="flex">
                   <el-tooltip class="item" effect="light" trigger="click" placement="bottom">
                     <div slot="content">
@@ -353,8 +365,8 @@
             </el-table-column>
             <el-table-column label="操作" width="100" align="center">
               <template slot-scope="scope">
-                <span v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_feedback')" class="normalPlainBtn" @click="showFeedbackDia(scope.row)">跟进反馈</span>
-                <span v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_detail')" class="defaultPlainBtn" @click="viewDetail(scope.row)">查看详情</span>
+                <span v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_feedback')" :class="{disabledBtn: scope.row.isOtherNormalUser == 1}" class="normalPlainBtn" @click="showFeedbackDia(scope.row)">跟进反馈</span>
+                <span v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_detail')" :class="{disabledBtn: scope.row.isOtherNormalUser == 1}" class="defaultPlainBtn" @click="viewDetail(scope.row)">查看详情</span>
               </template>
             </el-table-column>
 
@@ -452,31 +464,43 @@
                   <span v-if="scope.row.followState==2" class="ygjStatus">已跟进</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="consultInfo" label="咨询公司" min-width="25%">
+              <el-table-column prop="consultInfo" label="咨询公司" min-width="10%">
                 <template slot-scope="scope">
                   <div class="consultInfo">
                     <div class="ellipsis" :title="scope.row.consultCompany">{{ scope.row.consultCompany }}</div>
                     <div class="tagInfo">
                       <span v-if="scope.row.companyFlag" class="companyFlag" :title="scope.row.companyFlag">{{ scope.row.companyFlag }}</span>
-                      <el-tooltip class="item" effect="light" placement="right">
-                        <div slot="content">
-                          <div class="contactsInfo">
-                            <div class="infoLine">
-                              <div class="contactsInfo-title">联系人：</div>
-                              <div class="contactsInfo-content">{{scope.row.consultName}}</div>
-                            </div>
-                            <div class="infoLine">
-                              <div class="contactsInfo-title">{{ scope.row.sourceName }}：</div>
-                              <div class="contactsInfo-content">{{ scope.row.contactMethod }}</div>
-                            </div>
-                            <div class="infoLine">
-                              <div class="contactsInfo-title">咨询内容：</div>
-                              <div class="contactsInfo-content">{{scope.row.consultContent}}</div>
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column prop="consultCus" label="咨询客户" min-width="15%">
+                <template slot-scope="scope">
+                  <div v-if="scope.row.isOtherNormalUser == 1">--</div>
+                  <div v-else>
+                    <div class="consultInfo">
+                      <div class="tagInfo">
+                        <el-tooltip class="item" effect="light" placement="right">
+                          <div slot="content">
+                            <div class="contactsInfo">
+                              <div class="infoLine">
+                                <div class="contactsInfo-title">联系人：</div>
+                                <div class="contactsInfo-content">{{scope.row.consultName}}</div>
+                              </div>
+                              <div class="infoLine">
+                                <div class="contactsInfo-title">{{ scope.row.sourceName }}：</div>
+                                <div class="contactsInfo-content">{{ scope.row.contactMethod }}</div>
+                              </div>
+                              <div class="infoLine">
+                                <div class="contactsInfo-title">咨询内容：</div>
+                                <div class="contactsInfo-content">{{scope.row.consultContent}}</div>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <div class="custom-div consultName">{{ scope.row.consultName }}</div>
-                      </el-tooltip>
+                          <div class="custom-div consultName">{{ scope.row.consultName }}</div>
+                        </el-tooltip>
+                      </div>
+                      <div style="line-height: 20px;">{{ scope.row.sourceName }}：{{ scope.row.contactMethod }}</div>
                     </div>
                   </div>
                 </template>
@@ -504,7 +528,7 @@
               </el-table-column>
               <el-table-column prop="brandInfo" label="最新跟进" min-width="16%">
                 <template slot-scope="scope">
-                  <template v-if="scope.row.followPlanList.length == 0 && scope.row.followFeedbackList.length == 0">--</template>
+                  <template v-if="scope.row.isOtherNormalUser == 1 || scope.row.followPlanList.length == 0 && scope.row.followFeedbackList.length == 0">--</template>
                   <div v-else class="flex">
                     <el-tooltip class="item" effect="light" trigger="click" placement="bottom">
                       <div slot="content">
@@ -554,8 +578,8 @@
               </el-table-column>
               <el-table-column label="操作" width="100" align="center">
                 <template slot-scope="scope">
-                  <span v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_feedback')" class="normalPlainBtn" @click="showFeedbackDia(scope.row)">跟进反馈</span>
-                  <span v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_detail')" class="defaultPlainBtn" @click="viewDetail(scope.row)">查看详情</span>
+                  <span v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_feedback')" :class="{disabledBtn: scope.row.isOtherNormalUser == 1}" class="normalPlainBtn" @click="showFeedbackDia(scope.row)">跟进反馈</span>
+                  <span v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_detail')" :class="{disabledBtn: scope.row.isOtherNormalUser == 1}" class="defaultPlainBtn" @click="viewDetail(scope.row)">查看详情</span>
                 </template>
               </el-table-column>
 
@@ -589,31 +613,43 @@
                   <p class="ellipsis" :title="scope.row.intClsName">{{ scope.row.intClsName }} </p>
                 </template>
               </el-table-column>
-              <el-table-column prop="consultInfo" label="咨询公司" min-width="16%">
+              <el-table-column prop="consultInfo" label="咨询公司" min-width="10%">
                 <template slot-scope="scope">
                   <div class="consultInfo">
                     <div class="ellipsis" :title="scope.row.consultCompany">{{ scope.row.consultCompany }}</div>
                     <div class="tagInfo">
                       <span v-if="scope.row.companyFlag" class="companyFlag" :title="scope.row.companyFlag">{{ scope.row.companyFlag }}</span>
-                      <el-tooltip class="item" effect="light" placement="right">
-                        <div slot="content">
-                          <div class="contactsInfo">
-                            <div class="infoLine">
-                              <div class="contactsInfo-title">联系人：</div>
-                              <div class="contactsInfo-content">{{scope.row.consultName}}</div>
-                            </div>
-                            <div class="infoLine">
-                              <div class="contactsInfo-title">{{ scope.row.sourceName }}：</div>
-                              <div class="contactsInfo-content">{{ scope.row.contactMethod }}</div>
-                            </div>
-                            <div class="infoLine">
-                              <div class="contactsInfo-title">咨询内容：</div>
-                              <div class="contactsInfo-content">{{scope.row.consultContent}}</div>
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column prop="consultCus" label="咨询客户" min-width="15%">
+                <template slot-scope="scope">
+                  <div v-if="scope.row.isOtherNormalUser == 1">--</div>
+                  <div v-else>
+                    <div class="consultInfo">
+                      <div class="tagInfo">
+                        <el-tooltip class="item" effect="light" placement="right">
+                          <div slot="content">
+                            <div class="contactsInfo">
+                              <div class="infoLine">
+                                <div class="contactsInfo-title">联系人：</div>
+                                <div class="contactsInfo-content">{{scope.row.consultName}}</div>
+                              </div>
+                              <div class="infoLine">
+                                <div class="contactsInfo-title">{{ scope.row.sourceName }}：</div>
+                                <div class="contactsInfo-content">{{ scope.row.contactMethod }}</div>
+                              </div>
+                              <div class="infoLine">
+                                <div class="contactsInfo-title">咨询内容：</div>
+                                <div class="contactsInfo-content">{{scope.row.consultContent}}</div>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <div class="custom-div consultName">{{ scope.row.consultName }}</div>
-                      </el-tooltip>
+                          <div class="custom-div consultName">{{ scope.row.consultName }}</div>
+                        </el-tooltip>
+                      </div>
+                      <div style="line-height: 20px;">{{ scope.row.sourceName }}：{{ scope.row.contactMethod }}</div>
                     </div>
                   </div>
                 </template>
@@ -641,7 +677,7 @@
               </el-table-column>
               <el-table-column prop="brandInfo" label="最新跟进" min-width="12%">
                 <template slot-scope="scope">
-                  <template v-if="scope.row.followPlanList.length == 0 && scope.row.followFeedbackList.length == 0">--</template>
+                  <template v-if="scope.row.isOtherNormalUser == 1 || scope.row.followPlanList.length == 0 && scope.row.followFeedbackList.length == 0">--</template>
                   <div v-else class="flex">
                     <el-tooltip class="item" effect="light" trigger="click" placement="bottom">
                       <div slot="content">
@@ -691,8 +727,8 @@
               </el-table-column>
               <el-table-column label="操作" width="100" align="center">
                 <template slot-scope="scope">
-                  <span v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_feedback')" class="normalPlainBtn" @click="showFeedbackDia(scope.row)">跟进反馈</span>
-                  <span v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_detail')" class="defaultPlainBtn" @click="viewDetail(scope.row)">查看详情</span>
+                  <span v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_feedback')" :class="{disabledBtn: scope.row.isOtherNormalUser == 1}" class="normalPlainBtn" @click="showFeedbackDia(scope.row)">跟进反馈</span>
+                  <span v-if="rolePermissionList.some(obj=>obj.code=='brand_sell_consult_detail')" :class="{disabledBtn: scope.row.isOtherNormalUser == 1}" class="defaultPlainBtn" @click="viewDetail(scope.row)">查看详情</span>
                 </template>
               </el-table-column>
 
@@ -1464,11 +1500,13 @@ export default {
       this.consRecEntryShow = true
     },
     showFeedbackDia(row){
+      if(row.isOtherNormalUser == 1){return}
       this.showConsultEditDia = true;
       this.idStr = row.idStr;
       this.batchNo = row.batchNo;
     },
     viewDetail (row) {
+      if(row.isOtherNormalUser == 1){return}
       this.$router.push({
         name: "consultDetail",
         query: {
@@ -1498,10 +1536,18 @@ export default {
         this.showWarnDiaVisible = true;
         return
       }
-      let arr = [];
+      let arr = [], conUserId = [];
       selection.forEach(item=>{
+        conUserId.push(item.userId)
         arr.push({batchNo: item.batchNo, regNo: item.regNo, tmName: item.tmName, intCls: item.intCls, intClsName: item.intClsName, consultCompany: item.consultCompany, sellPrice: item.sellPrice, offerPrice: item.offerPrice })
       })
+      let uniqueArr = [...new Set(conUserId)];
+      if(uniqueArr.length > 1 || uniqueArr[0] != this.warehouseLoginInfoOffice.userId){
+        this.tipText = '亲~请选择自己录入的咨询记录生成合同';
+        this.hasNext = false;
+        this.showWarnDiaVisible = true;
+        return
+      }
       this.consultCompany = selection[0].consultCompany;
       this.genCrtList = arr;
       if(!this.checkPropertyEquality(selection, 'consultCompany')){
@@ -1632,6 +1678,10 @@ export default {
     font-style: normal;
     text-decoration-line: underline;
     cursor: pointer;
+  }
+  .disabledBtn{
+    cursor: not-allowed !important;
+    color: #ccc !important;
   }
   .ellipsis{
     display: inline-block;
@@ -2096,7 +2146,7 @@ export default {
         font-family: MicrosoftYaHei;
         font-size: 12px;
         color: #666666;
-        line-height: 16px;
+        line-height: 20px;
         text-align: left;
         font-style: normal;
         text-decoration-line: underline;

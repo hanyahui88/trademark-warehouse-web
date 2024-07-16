@@ -114,6 +114,7 @@ export default {
       copyContent: '',
       showSetDialog: false,
       shotStatus: false,
+      dcFilterList: [],
     }
   },
   created() {
@@ -160,6 +161,7 @@ export default {
     deleteItem(index, subIndex) {
       let positionIndex = (index) * this.gridConfig.row * this.gridConfig.realCol + (subIndex)
       this.originList.splice(positionIndex, 1)
+      this.handleTitle(this.originList)
       this.configList()
     },
     centToYuan(cents) {
@@ -186,36 +188,47 @@ export default {
         return a - b;
       });
       var resArr = [];
-      if (newArr.length > 3) {
-        resArr = newArr.splice(0, 3);
-        var str = "";
-        for (var i = 0; i < resArr.length; i++) {
-          //以指定字符拼接字符串
-          str += resArr[i] + "类、";
-        }
-        if (str.length > 0) {
-          str = str.substr(0, str.length - 1);
-        }
+      if (newArr.length == 45) {
+        this.$set(this.gridConfig, 'title', "全部类别交易商标推荐")
       } else {
-        var str = "";
-        resArr = newArr;
-        var str = "";
-        for (var i = 0; i < resArr.length; i++) {
-          //以指定字符拼接字符串
-          str += resArr[i] + "类、";
+        if (newArr.length > 5) {
+          resArr = newArr.splice(0, 5);
+          var str = "";
+          for (var i = 0; i < resArr.length; i++) {
+            //以指定字符拼接字符串
+            str += resArr[i] + "类、";
+          }
+          if (str.length > 0) {
+            str = str.substr(0, str.length - 1);
+          }
+          str+="..."
+        } else {
+          var str = "";
+          resArr = newArr;
+          var str = "";
+          for (var i = 0; i < resArr.length; i++) {
+            //以指定字符拼接字符串
+            str += resArr[i] + "类、";
+          }
+          if (str.length > 0) {
+            str = str.substr(0, str.length - 1);
+          }
         }
-        if (str.length > 0) {
-          str = str.substr(0, str.length - 1);
-        }
+        this.$set(this.gridConfig, 'title', str + "交易商标推荐")
       }
-      this.$set(this.gridConfig, 'title', str + "...交易商标推荐")
     },
     configContactInfo() {
       let gridShareContactInfo = localStorage.getItem('gridShareContactInfo') ? JSON.parse(localStorage.getItem('gridShareContactInfo')) : {}
       let users = this.userName
       let phoneNo = this.userPhone
-      this.$set(this.gridConfig, 'users', gridShareContactInfo.users || users)
+      this.$set(this.gridConfig, 'brandSort', gridShareContactInfo.brandSort || this.gridConfig.brandSort)
+      this.$set(this.gridConfig, 'col', gridShareContactInfo.col || 3)
+      this.$set(this.gridConfig, 'row', gridShareContactInfo.row || 3)
+      this.$set(this.gridConfig, 'realCol', gridShareContactInfo.realCol || 3)
       this.$set(this.gridConfig, 'phoneNo', gridShareContactInfo.phoneNo || phoneNo)
+      this.$set(this.gridConfig, 'filterSameName', gridShareContactInfo.filterSameName || false)
+      this.$set(this.gridConfig, 'showItemInfo', gridShareContactInfo.showItemInfo || this.gridConfig.showItemInfo)
+      this.$set(this.gridConfig, 'users', gridShareContactInfo.users || users)
     },
     configList() {
       let brandTotal = this.originList.length
@@ -229,6 +242,7 @@ export default {
         this.$set(this.gridConfig, 'realCol', col)
       }
       let listTemp = [...this.originList]
+      this.dcFilterList = [...this.originList]
       let groupSize = this.gridConfig.col * this.gridConfig.row
       // 同名多类
       if (this.gridConfig.filterSameName) {
@@ -266,25 +280,43 @@ export default {
     },
     filterClasses(array) {
       // 过滤掉图形商标
-      let trademarkArray = array.filter(trademark => !trademark.tmName.includes('图形'));
+      let trademarkArray = array
       // 对商标进行排序，按照商标名和大类进行排序
       trademarkArray.sort((a, b) => a.tmName.localeCompare(b.tmName) || a.intCls - b.intCls || a.marketPrice - b.marketPrice);
 
       let filteredTrademarks = [];
-      let seenNames = new Set();
+      const filteredMap = new Map();
+      const result = [];
 
       trademarkArray.forEach(trademark => {
-        if (!seenNames.has(trademark.tmName)) {
-          seenNames.add(trademark.tmName);
-          filteredTrademarks.push(trademark);
-        }
+        if (trademark.tmName === "图形") {
+            result.push(trademark);
+          } else {
+            let tn = this.extractChineseChars(trademark.tmName);
+            let existing = filteredMap.get(tn);
+
+            // 如果没有现有记录，或者当前大类更靠前，或者大类相同但价格更低
+            if (!existing ||
+              (existing.intCls > trademark.intCls) ||
+              (existing.intCls === trademark.intCls && existing.marketPrice > trademark.marketPrice)) {
+              // 更新Map中的记录
+              filteredMap.set(tn, trademark);
+            }
+          }
       });
-      return filteredTrademarks
+      result.push(...filteredMap.values());
+
+      return result
+    },
+    extractChineseChars(str) {
+      const chineseChars = str.match(/[\u4e00-\u9fa5]+/g);
+      return chineseChars && chineseChars.length > 0 && chineseChars.join() || '';
     },
     openSetDialog() {
       this.showSetDialog = true
     },
     submitSetDialog(config) {
+      this.get()
       this.gridConfig = config
       this.configContactInfo()
       this.configList()
@@ -325,10 +357,18 @@ export default {
       })
     },
     openCopyDialog() {
-      const uniqueTmNames = [...new Set(this.originList.map(item => item.tmName))];
-      const uniqueIntCls = [...new Set(this.originList.map(item => item.intCls))]
-        .map(cls => cls < 10 ? `0${cls}` : cls)
+      let uniqueTmNames = []
+      const uniqueIntCls = [...new Set(this.dcFilterList.map(item => item.intCls))]
+        .map(cls => Number(cls) < 10 ? `0${Number(cls)}` : Number(cls))
         .sort((a, b) => a - b);
+      this.dcFilterList.forEach(item => {
+        if(item.tmName=="图形"){
+          uniqueTmNames.push(item.tmName+" "+item.regNo)
+        }else{
+          uniqueTmNames.push(item.tmName)
+        }
+      })
+      uniqueTmNames = [...new Set(uniqueTmNames)]
       let copyContent = `买商标找${this.userName} ${this.userPhone} ==> {${uniqueIntCls.join('、')}}类 ${uniqueTmNames.join('，')}`;
       this.showCopyDialog = true
       this.copyContent = copyContent
@@ -473,7 +513,7 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 2.67vw 2.67vw 2vw;
+  padding: 0 2.67vw 2vw;
   background: #ffffff;
   border-radius: 1.6vw;
   border: 1px solid #fdebdb;
@@ -486,22 +526,25 @@ export default {
   height: 4.27vw;
   top: 1.07vw;
   right: 1.07vw;
+  z-index: 2;
 }
 .container .scroll-view .part-box .grid-item-box .grid-item .delete-btn img {
   width: 100%;
   height: 100%;
 }
 .container .scroll-view .part-box .grid-item-box .grid-item .logo-box {
-  width: 24vw;
-  height: 24vw;
+  width: 26vw;
+  height: 28vw;
+  padding-top: 2vw;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 .container .scroll-view .part-box .grid-item-box .grid-item .logo-box .logo {
-  max-width: 100%;
-  height: auto;
-  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .container .scroll-view .part-box .grid-item-box .grid-item .name {

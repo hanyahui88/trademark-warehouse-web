@@ -31,7 +31,12 @@
       <el-table :data="detailData.consultBrandList" empty-text="暂无商标信息">
         <el-table-column prop="tmName" label="商标名称"></el-table-column>
         <el-table-column prop="intClsName" label="商标类别"></el-table-column>
-        <el-table-column prop="regNo" label="注册号"></el-table-column>
+        <el-table-column prop="regNo" label="注册号">
+          <template slot-scope="scope">
+            <span v-if="scope.row.isBrandDetailAuth == 1" class="textBtn" @click="goBrandInfo(scope.row)">{{ scope.row.regNo }}</span>
+            <span v-else>{{ scope.row.regNo }}</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="sellPrice" label="定价(元)">
           <template slot-scope="scope">
             {{ scope.row.sellPrice? scope.row.sellPrice/100 +' 元':'--'}}
@@ -108,6 +113,7 @@
 </template>
 
 <script>
+  import base from '@/utils/js/base';
   import {
     getConsultById,
     cancelReservation,
@@ -243,7 +249,11 @@
         }).catch(err => {
           this.windowClose()
         })
-      }
+      },
+      goBrandInfo(curBrand) {
+        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.warehouseId}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
+        window.open(brandInfoPage, '_blank', 'width=1200, height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
+      },
     },
   };
 </script>
@@ -311,6 +321,11 @@
     }
   }
 
+  .textBtn{
+    cursor: pointer;
+    color: #ff7200;
+    text-decoration: underline
+  }
   .section:nth-of-type(3) {
     margin-bottom: 72px;
   }

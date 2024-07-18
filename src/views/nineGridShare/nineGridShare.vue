@@ -621,12 +621,12 @@
           } else if (val == "priceDown") {
             // this.deepCloneBrandList = JSON.parse(JSON.stringify(this.multiBrand));
             this.multiBrand.sort((p1, p2) => {
-              return p2.price - p1.price; // 按年龄降序排
+              return Number(p2.price) - Number(p1.price); // 按年龄降序排
             });
           } else if (val == "priceUp") {
             // this.deepCloneBrandList = JSON.parse(JSON.stringify(this.multiBrand));
             this.multiBrand.sort((p1, p2) => {
-              return p1.price - p2.price; // 按年龄降序排
+              return Number(p1.price) - Number(p2.price); // 按年龄降序排
             });
           }
           if (this.picShareParams.imgBgColor) {

@@ -642,7 +642,8 @@
           }
           this.handleBrandList();
         },
-        immediate: true
+        immediate: true,
+        deep: true
       },
       "picShareParams.imgBgColor": {
         handler(val) {
@@ -1596,6 +1597,21 @@
         }
         this.total = this.multiBrand.length;
         this.pageNo = 1;
+        if (this.picShareParams.sortType == "default") {
+          let filterArr = this.deepCloneBrandList.filter(bObj => this.multiBrand.some(aObj => aObj.id == bObj.id));
+          this.multiBrand = filterArr;
+        } else if (this.picShareParams.sortType == "tmName") {
+          this.sortChinese(this.multiBrand, "tmName");
+        } else if (this.picShareParams.sortType == "priceDown") {
+          this.multiBrand.sort((p1, p2) => {
+            return p2.price - p1.price; // 按年龄降序排
+          });
+        } else if (this.picShareParams.sortType == "priceUp") {
+          this.multiBrand.sort((p1, p2) => {
+            return p1.price - p2.price; // 按年龄降序排
+          });
+        }
+
         this.handleBrandList();
       },
       extractChineseChars(str) {  

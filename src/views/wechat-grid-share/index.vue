@@ -310,7 +310,7 @@ export default {
     },
     extractChineseChars(str) {
       const chineseChars = str.match(/[\u4e00-\u9fa5]+/g);
-      return chineseChars && chineseChars.length > 0 && chineseChars.join() || '';
+      return chineseChars && chineseChars.length > 0 && chineseChars.join() || str
     },
     openSetDialog() {
       this.showSetDialog = true

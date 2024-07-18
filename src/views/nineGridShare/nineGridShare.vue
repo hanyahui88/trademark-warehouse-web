@@ -621,12 +621,12 @@
           } else if (val == "priceDown") {
             // this.deepCloneBrandList = JSON.parse(JSON.stringify(this.multiBrand));
             this.multiBrand.sort((p1, p2) => {
-              return p2.price - p1.price; // 按年龄降序排
+              return Number(p2.price) - Number(p1.price); // 按年龄降序排
             });
           } else if (val == "priceUp") {
             // this.deepCloneBrandList = JSON.parse(JSON.stringify(this.multiBrand));
             this.multiBrand.sort((p1, p2) => {
-              return p1.price - p2.price; // 按年龄降序排
+              return Number(p1.price) - Number(p2.price); // 按年龄降序排
             });
           }
           if (this.picShareParams.imgBgColor) {
@@ -642,7 +642,8 @@
           }
           this.handleBrandList();
         },
-        immediate: true
+        immediate: true,
+        deep: true
       },
       "picShareParams.imgBgColor": {
         handler(val) {
@@ -1596,11 +1597,26 @@
         }
         this.total = this.multiBrand.length;
         this.pageNo = 1;
+        if (this.picShareParams.sortType == "default") {
+          let filterArr = this.deepCloneBrandList.filter(bObj => this.multiBrand.some(aObj => aObj.id == bObj.id));
+          this.multiBrand = filterArr;
+        } else if (this.picShareParams.sortType == "tmName") {
+          this.sortChinese(this.multiBrand, "tmName");
+        } else if (this.picShareParams.sortType == "priceDown") {
+          this.multiBrand.sort((p1, p2) => {
+            return p2.price - p1.price; // 按年龄降序排
+          });
+        } else if (this.picShareParams.sortType == "priceUp") {
+          this.multiBrand.sort((p1, p2) => {
+            return p1.price - p2.price; // 按年龄降序排
+          });
+        }
+
         this.handleBrandList();
       },
       extractChineseChars(str) {  
         const chineseChars = str.match(/[\u4e00-\u9fa5]+/g);  
-        return chineseChars && chineseChars.length > 0 && chineseChars.join() || '';  
+        return chineseChars && chineseChars.length > 0 && chineseChars.join() || str;  
       },
       showCopyBrandNameDia(){
         this.copyBrandNameDiaVisible = true;

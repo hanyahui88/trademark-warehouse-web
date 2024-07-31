@@ -85,10 +85,11 @@ async function getLoginInfoByToken(token) {
   if (code == 9091 && subCode == 10002) {
     base.localStorageSet("whTokenValue", data.tokenValue) //将token存储起来
     base.localStorageSet("whTokenName", data.tokenName) //将token存储起来
+    
     let warehouseLoginInfoOffice = {
       userId: data.userId,
-      userName: data.userName,
-      userPhone: data.userPhone,
+      userName: '',
+      userPhone: '',
       userImg: "",
     }
     base.setCookie(
@@ -103,6 +104,35 @@ async function getLoginInfoByToken(token) {
       `userInfo/${type.setLoginInfoOffice}`,
       warehouseLoginInfoOffice
     )
+
+    let reu = await getUserInfo();
+    if(reu.code=='00000'){
+      store.commit(`userInfo/${type.setRoleInfo}`, reu.data || {});
+      let warehouseLoginInfoOffice = {
+        userId: data.userId,
+        userName: reu.data.name,
+        userPhone: reu.data.phone,
+        userImg: "",
+      }
+      base.setCookie(
+        "warehouseLoginInfoOffice_" + document.domain,
+        encodeURIComponent(JSON.stringify(warehouseLoginInfoOffice))
+      )
+      localStorage.setItem(
+        "warehouseLoginInfoOffice_" + document.domain,
+        encodeURIComponent(JSON.stringify(warehouseLoginInfoOffice))
+      )
+      store.commit(
+        `userInfo/${type.setLoginInfoOffice}`,
+        warehouseLoginInfoOffice
+      )
+    } else {
+      if(reu.subCode == 10001 && reu.subMessage.indexOf('token')>-1){
+        window.parent.postMessage("logout", "*");
+      }
+      initLoginInfo();
+      return;
+    }
 
     let req = await getTopMenuTree()
     if (req.code == "00000") {
@@ -121,7 +151,7 @@ async function getLoginInfoByToken(token) {
       return
     }
     let rer = await getUserRoleData();
-    let reu = await getUserInfo();
+    
     if(rer.code=='00000'){
       store.commit(`userInfo/${type.setRolePermissionList}`, rer.data.menuList);
       let arr = [];

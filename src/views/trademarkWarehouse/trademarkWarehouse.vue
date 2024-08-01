@@ -1395,6 +1395,10 @@ let CHECKED_CON_MAP = new Map();
         var that = this;
         that.homeLoading = true;
 
+        this.tableData1.forEach(element => {
+          element.brandDrawImage=''
+          element.brandEffectImage=''
+        });
         let params = {
           ...that.checkedConditionObj,
           fieldSort: that.fieldSort,
@@ -1477,10 +1481,6 @@ let CHECKED_CON_MAP = new Map();
         })
       },
       handlePaginationChange(params) {
-        this.tableData1.forEach(element => {
-          element.brandDrawImage=''
-          element.brandEffectImage=''
-        });
         this.homePagination = params;
         this.getList();
       },

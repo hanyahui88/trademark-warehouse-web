@@ -677,7 +677,7 @@
                 <span v-if="scope.row[column.prop]" class="imgItem" @click="showImg(scope.row[column.prop])">
                   <img :src="scope.row[column.prop].indexOf('.pdf') >-1 ? pdf : (scope.row[column.prop].indexOf('http') > -1 ? scope.row[column.prop] : toBaseUrl + scope.row[column.prop])" alt="" />
                 </span>
-                <span v-else class="imgItem" style="color: #ccc;text-align: center;">商标加载中...</span>
+                <span v-else>--</span>
               </div>
               <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark' || column.prop == 'downReason'">
                 {{ scope.row[column.prop] || '--' }}
@@ -1395,10 +1395,7 @@ let CHECKED_CON_MAP = new Map();
         var that = this;
         that.homeLoading = true;
 
-        this.tableData1.forEach(element => {
-          element.brandDrawImage=''
-          element.brandEffectImage=''
-        });
+        this.tableData1 = []
         let params = {
           ...that.checkedConditionObj,
           fieldSort: that.fieldSort,

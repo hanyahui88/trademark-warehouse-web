@@ -60,6 +60,7 @@ export default {
   },
   data() {
     return {
+      wgToken: '',
       userIde: '',
       userName: '',
       userPhone: '',
@@ -119,6 +120,7 @@ export default {
   },
   created() {
     const urlParams = new URLSearchParams(window.location.search);
+    this.wgToken = urlParams.get('wgToken');
     this.userIde = urlParams.get('userIde');
     this.userName = urlParams.get('userName');
     this.userPhone = urlParams.get('userPhone');
@@ -145,7 +147,7 @@ export default {
         userName: this.userName,
         userPhone: this.userPhone,
         type: 'wechatGridShare'
-      }).then(res => {
+      }, {headers: {qdsToken: this.wgToken}}).then(res => {
         res.data.data.forEach(item => {
           if (item.defaultBrandDrawImage) {
             item.defaultBrandDrawImage = this.noLogo

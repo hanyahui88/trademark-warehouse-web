@@ -1395,6 +1395,7 @@ let CHECKED_CON_MAP = new Map();
         var that = this;
         that.homeLoading = true;
 
+        this.tableData1 = []
         let params = {
           ...that.checkedConditionObj,
           fieldSort: that.fieldSort,

@@ -2060,8 +2060,10 @@ let CHECKED_CON_MAP = new Map();
         this.resetRisk();
         this.$nextTick(()=>{
           this.homePagination.pageNo = 1;
-          this.getList();
-          this.getWarehouseFieldCountFn();
+          if(clearHis!=1){
+            this.getList();
+            this.getWarehouseFieldCountFn();
+          }
         })
       },
 
@@ -2840,8 +2842,30 @@ let CHECKED_CON_MAP = new Map();
         data.forEach(item=>{
           CHECKED_CON_MAP.set(item.type, item);
           if(item.type == 'containVague'){
-            that.vague = item.dictValue.split(';')[1];
-            that.iptType = item.dictValue.split(';')[0] + '';
+            that.iptType = item.dictValue.split(';')[0]||1
+            if(that.iptType == 3){
+              this.vagueA = item.dictLabel.split(' 且 不包含: ')[0].split('商标名称包含: ')[1]||'';
+              this.vagueB = item.dictLabel.split(' 且 不包含: ')[1]||'';
+            }else{
+              this.vague = item.dictLabel;
+            }
+            if(this.iptType==1){
+              this.checkedConditionObj.hasBrandName = this.vague;
+              this.checkedConditionObj.noHasBrandName = null;
+              this.checkedConditionObj.applicantNames = null;
+            } else if(this.iptType==2){
+              this.checkedConditionObj.hasBrandName = null;
+              this.checkedConditionObj.noHasBrandName = this.vague;
+              this.checkedConditionObj.applicantNames = null;
+            } else if(this.iptType==3){
+              this.checkedConditionObj.hasBrandName = this.vagueA;
+              this.checkedConditionObj.noHasBrandName = this.vagueB;
+              this.checkedConditionObj.applicantNames = null;
+            } else if(this.iptType==4){
+              this.checkedConditionObj.hasBrandName = null;
+              this.checkedConditionObj.noHasBrandName = null;
+              this.checkedConditionObj.applicantNames = this.vague;
+            }
           } else if(item.type=='isEffectPicture'){
             this.checkedConditionObj.isEffectPicture = item.dictValue;
           } else if(item.type=='sameTmNameType'){

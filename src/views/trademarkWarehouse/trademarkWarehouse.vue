@@ -2847,7 +2847,7 @@ let CHECKED_CON_MAP = new Map();
               this.vagueA = item.dictLabel.split(' 且 不包含: ')[0].split('商标名称包含: ')[1]||'';
               this.vagueB = item.dictLabel.split(' 且 不包含: ')[1]||'';
             }else{
-              this.vague = item.dictLabel;
+              this.vague = item.dictLabel.split(': ')[1]||'';
             }
             if(this.iptType==1){
               this.checkedConditionObj.hasBrandName = this.vague;

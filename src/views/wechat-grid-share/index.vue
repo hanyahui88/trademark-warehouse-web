@@ -127,7 +127,7 @@ export default {
     this.get()
   },
   methods: {
-    get() {
+    get(hasTit) {
       const baseUrlMap = new Map([
         ["localhost", `https://apre-qds.quandashi.com`],
         ["wh.quandashi.com", "https://qds.quandashi.com"]
@@ -157,7 +157,7 @@ export default {
         this.originList = res.data.data
         this.configContactInfo()
         this.configList()
-        this.handleTitle(res.data.data)
+        this.handleTitle(res.data.data, hasTit)
       })
     },
     deleteItem(index, subIndex) {
@@ -173,7 +173,10 @@ export default {
         return Number((cents / 100).toFixed(2))
       }
     },
-    handleTitle(arr) {
+    handleTitle(arr, hasTit) {
+      if(hasTit == 1){
+        return
+      }
       var clsArr = [];
       arr.forEach(item => {
         clsArr.push(item.intCls);
@@ -318,7 +321,7 @@ export default {
       this.showSetDialog = true
     },
     submitSetDialog(config) {
-      this.get()
+      this.get(1)
       this.gridConfig = config
       this.configContactInfo()
       this.configList()

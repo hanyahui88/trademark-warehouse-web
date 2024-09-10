@@ -2345,6 +2345,13 @@ let CHECKED_CON_MAP = new Map();
         }
       },
       confirmDiyFilterPop(column){
+        if(column.prop == 'regNo'){
+          let len = this.diyRegNoIpt.split('\n').length;
+          if(len > 1000){
+            this.$message.warning('最多可输入1000个申请号');
+            return;
+          }
+        }
         this.setHeaderIpt(column);
         this.hideDiyFilterPop(column);
       },

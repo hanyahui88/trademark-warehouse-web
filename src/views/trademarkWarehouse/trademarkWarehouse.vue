@@ -15,7 +15,7 @@
                 >
                   {{ item.dictLabel }}
                   <span
-                    style="margin: 0 4px; cursor: pointer;"
+                    style="margin: 0 4px; cursor: pointer;position: absolute;right: 0;"
                     @click="closeCheckCondition(item.type, item)"
                   ><img src="@/assets/images/trademarkWarehouse/icon-cha.png" alt="" /></span>
                 </span>
@@ -333,9 +333,22 @@
                   <div class="diyFilterIptPopoverWrapper">
                     <div class="diyFilterIptCon">
                       <el-input v-if="column.prop == 'regNo'" type="textarea" v-model="diyRegNoIpt" class="diyFilterIpt diyRegNoIptSty" placeholder="请输入筛选内容，多项换行符分割" size="small" :autosize="{ minRows: 4, maxRows: 4}"></el-input>
-                      <el-input v-if="column.prop == 'brandDefinition'" v-model="diyBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
+                      <!-- <el-input v-if="column.prop == 'brandDefinition'" v-model="diyBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input> -->
                       <el-input v-if="column.prop == 'scope'" v-model="diyScopeIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                       <el-input v-if="column.prop == 'remark'" v-model="diyRemarkIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
+                      <div v-if="column.prop == 'brandDefinition'" class="">
+                        <el-select size="small" class="bdIptTypeSelect" v-model="bdIptType">
+                          <el-option
+                            v-for="item in bdIptTypeOpts"
+                            :key="item.dictValue"
+                            :label="item.dictLabel"
+                            :value="item.dictValue"
+                          >
+                          </el-option>
+                        </el-select>
+                        <el-input v-if="bdIptType != '2'" v-model="diyBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入包含关键词..." size="small"></el-input>
+                        <el-input v-if="bdIptType != '1'" v-model="diyNoBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入不含关键词..." size="small"></el-input>
+                      </div>
                     </div>
                     <div class="footer">
                       <span class="resetBtn" @click="resetDiyFilterPop(column)">重置</span>
@@ -675,7 +688,7 @@
             <template slot-scope="scope">
               <div v-if="column.prop == 'brandDrawImage' || column.prop == 'brandEffectImage'">
                 <span v-if="scope.row[column.prop]" class="imgItem" @click="showImg(scope.row[column.prop])">
-                  <img :src="scope.row[column.prop].indexOf('.pdf') >-1 ? pdf : (scope.row[column.prop].indexOf('http') > -1 ? scope.row[column.prop] : toBaseUrl + scope.row[column.prop])" alt="" />
+                  <img :src="scope.row[column.prop+'Thumbnail'].indexOf('.pdf') >-1 ? pdf : (scope.row[column.prop+'Thumbnail'].indexOf('http') > -1 ? scope.row[column.prop+'Thumbnail'] : toBaseUrl + scope.row[column.prop+'Thumbnail'])" alt="" />
                 </span>
                 <span v-else>--</span>
               </div>
@@ -771,6 +784,7 @@
       :append-to-body="false"
       :close-on-click-modal="true"
       class="imgShowDialog"
+      @close="imgShow = false, imgUrl = ''"
     >
       <div class="imgCon">
         <img :src="imgUrl" alt="" />
@@ -912,6 +926,7 @@ let CHECKED_CON_MAP = new Map();
 
           regNos: null,
           brandDefinition: null,
+          noHasBrandDefinition: null,
           scope: null,
           remark: null,
 
@@ -998,7 +1013,11 @@ let CHECKED_CON_MAP = new Map();
         checkedSmallType: [],
 
         diyRegNoIpt: '',
+
+        bdIptType: '1',
+        bdIptTypeOpts: [{ dictValue: '1', dictLabel: '品牌释义包含' },{ dictValue: '2', dictLabel: '品牌释义不含' },{ dictValue: '3', dictLabel: '品牌释义包含且不含' }],
         diyBrandDefinitionIpt: '',
+        diyNoBrandDefinitionIpt: '',
         diyScopeIpt: '',
         diyRemarkIpt: '',
         brandStructOpts: [],
@@ -1411,7 +1430,11 @@ let CHECKED_CON_MAP = new Map();
         getWarehousePageList(params).then(res=>{
           that.homeLoading = false;
           if(res.code=='00000'){
-            that.tableData1 = res.data.records;
+            that.tableData1 = res.data.records || [];
+            that.tableData1.forEach(item=>{
+              item.brandDrawImageThumbnail = item.brandDrawImage ? item.brandDrawImage+'?x-oss-process=image/resize,w_100' : item.brandDrawImage;
+              item.brandEffectImageThumbnail = item.brandEffectImage ? item.brandEffectImage+'?x-oss-process=image/resize,w_100' : item.brandEffectImage;
+            })
             that.homePagination.total = res.data.total;
           }
         })
@@ -1700,7 +1723,9 @@ let CHECKED_CON_MAP = new Map();
         }
         if(type=='brandDefinition'){
           this.diyBrandDefinitionIpt = null;
+          this.diyNoBrandDefinitionIpt = null;
           this.checkedConditionObj.brandDefinition = null;
+          this.checkedConditionObj.noHasBrandDefinition = null;
         }
         if(type=='scope'){
           this.diyScopeIpt = null;
@@ -1988,7 +2013,9 @@ let CHECKED_CON_MAP = new Map();
         this.diyRegNoIpt = null;
         this.checkedConditionObj.regNos = null;
         this.diyBrandDefinitionIpt = null;
+        this.diyNoBrandDefinitionIpt = null;
         this.checkedConditionObj.brandDefinition = null;
+        this.checkedConditionObj.noHasBrandDefinition = null;
         this.diyScopeIpt = null;
         this.checkedConditionObj.scope = null;
         this.diyRemarkIpt = null;
@@ -2356,7 +2383,9 @@ let CHECKED_CON_MAP = new Map();
         if(column.prop == 'regNo'){
           this.diyRegNoIpt = '';
         } else if(column.prop == 'brandDefinition'){
+          this.bdIptType = '1';
           this.diyBrandDefinitionIpt = '';
+          this.diyNoBrandDefinitionIpt = '';
         } else if(column.prop == 'scope'){
           this.diyScopeIpt = '';
         } else if(column.prop == 'remark'){
@@ -2384,11 +2413,39 @@ let CHECKED_CON_MAP = new Map();
             this.handleCloseCon('regNo');
           }
         } else if(column.prop == 'brandDefinition'){
-          this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt || null;
-          if(this.diyBrandDefinitionIpt){
-            let obj = {dictLabel: `品牌释义: ${this.diyBrandDefinitionIpt}`, dictValue: this.diyBrandDefinitionIpt}
+          // this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt || null;
+          // if(this.diyBrandDefinitionIpt){
+          //   let obj = {dictLabel: `品牌释义: ${this.diyBrandDefinitionIpt}`, dictValue: this.diyBrandDefinitionIpt}
+          //   this.setSearchCondition('brandDefinition', obj);
+          // } else {
+          //   this.handleCloseCon('brandDefinition');
+          // }
+
+          if(this.diyBrandDefinitionIpt || this.diyNoBrandDefinitionIpt){
+            if(this.bdIptType==1){
+              this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
+              this.checkedConditionObj.noHasBrandDefinition = null;
+            } else if(this.bdIptType==2){
+              this.checkedConditionObj.brandDefinition = null;
+              this.checkedConditionObj.noHasBrandDefinition = this.diyNoBrandDefinitionIpt;
+            } else if(this.bdIptType==3){
+              this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
+              this.checkedConditionObj.noHasBrandDefinition = this.diyNoBrandDefinitionIpt;
+            } 
+            let str = ''
+            if(this.bdIptType == 3){
+              str = '品牌释义包含: ' + this.diyBrandDefinitionIpt + ' 且 不包含: ' + this.diyNoBrandDefinitionIpt;
+            } else if(this.bdIptType == 1){
+              str = this.bdIptTypeOpts.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + this.diyBrandDefinitionIpt;
+            } else if(this.bdIptType == 2){
+              str = this.bdIptTypeOpts.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + this.diyNoBrandDefinitionIpt;
+            }
+            let obj = {dictLabel: str, dictValue: this.bdIptType + ';' + this.vague};
             this.setSearchCondition('brandDefinition', obj);
           } else {
+            this.checkedConditionObj.brandDefinition = null;
+            this.checkedConditionObj.noHasBrandDefinition = null;
+
             this.handleCloseCon('brandDefinition');
           }
         } else if(column.prop == 'scope'){
@@ -2952,8 +3009,28 @@ let CHECKED_CON_MAP = new Map();
             this.diyRegNoIpt = item.dictValue;
             this.checkedConditionObj.regNos = item.dictValue;
           } else if(item.type=='brandDefinition'){
-            this.diyBrandDefinitionIpt = item.dictValue;
-            this.checkedConditionObj.brandDefinition = item.dictValue;
+            // this.diyBrandDefinitionIpt = item.dictValue;
+            // this.checkedConditionObj.brandDefinition = item.dictValue;
+
+            that.bdIptType = item.dictValue.split(';')[0] || '1';
+            if(that.bdIptType == 3){
+              this.diyBrandDefinitionIpt = item.dictLabel.split(' 且 不包含: ')[0].split('品牌释义包含: ')[1]||'';
+              this.diyNoBrandDefinitionIpt = item.dictLabel.split(' 且 不包含: ')[1]||'';
+            } else if(that.bdIptType == 1){
+              this.diyBrandDefinitionIpt = item.dictLabel.split(': ')[1]||'';
+            } else if(that.bdIptType == 2){
+              this.diyNoBrandDefinitionIpt = item.dictLabel.split(': ')[1]||'';
+            }
+            if(this.bdIptType==1){
+              this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
+              this.checkedConditionObj.noHasBrandDefinition = null;
+            } else if(this.bdIptType==2){
+              this.checkedConditionObj.hasBrandName = null;
+              this.checkedConditionObj.noHasBrandName = this.diyNoBrandDefinitionIpt;
+            } else if(this.bdIptType==3){
+              this.checkedConditionObj.hasBrandName = this.diyBrandDefinitionIpt;
+              this.checkedConditionObj.noHasBrandName = this.diyNoBrandDefinitionIpt;
+            }
           } else if(item.type=='scope'){
             this.diyScopeIpt = item.dictValue;
             this.checkedConditionObj.scope = item.dictValue;
@@ -3370,7 +3447,7 @@ let CHECKED_CON_MAP = new Map();
               font-size: $font-size-small;
               color: #ff7200;
               border: 1px solid #FFD0A9;
-              padding: 6px 8px;
+              padding: 6px 18px 6px 8px;
               margin-right: 8px;
               margin-bottom: 4px;
               margin-top: 4px;
@@ -3378,6 +3455,7 @@ let CHECKED_CON_MAP = new Map();
               white-space: nowrap;
               overflow: hidden;
               text-overflow: ellipsis;
+              position: relative;
               img{
                 width: 8px;
                 height: 8px;
@@ -4136,12 +4214,17 @@ let CHECKED_CON_MAP = new Map();
 
 .diyFilterIptPopoverWrapper{
   width: 280px;
-  height: 180px;
+  height: 210px;
   .diyFilterIptCon{
     padding: 20px 20px 10px;
-    height: 85px;
+    height: 115px;
+    .bdIptTypeSelect{
+      margin-bottom: 10px;
+      width: 170px;
+    }
     .diyFilterIpt{
       width: 236px;
+      margin-bottom: 5px;
     }
   }
   .footer{

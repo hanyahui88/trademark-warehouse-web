@@ -2007,16 +2007,32 @@ let CHECKED_CON_MAP = new Map();
         this.colData1.forEach(col=>{
           this.$set(col,'curSelect',null);
         })
-        this.checkedConditionObj.relateAttrId = [];
-        this.attrNameOpts.forEach(item=>{
-          this.$set(item,'active',false);
-        })
 
+        if(this.checkedConditionObj.relateAttrId && this.checkedConditionObj.relateAttrId.length>0){
+          this.attrNameOpts.forEach(item =>{
+            if(item.status){
+              if(item.name=="超值"||item.name=="优选"||item.name=="高端"){
+                this.$set(item,'active',true);
+                this.brandAttrDictValue.push(item.idStr)
+              }else{
+                this.$set(item,'active',false);
+              }
+            }
+          })
+          this.checkedConditionArr=[ { "dictLabel": "商标属性: 高端、优选、超值", "dictValue": this.brandAttrDictValue.join('、'), "type": "attrName" } ]
+          this.checkedConditionObj['relateAttrId'] = this.brandAttrDictValue
+        } else {
+          this.checkedConditionObj.relateAttrId = [];
+          this.attrNameOpts.forEach(item=>{
+            this.$set(item,'active',false);
+          })
+        }
+        
 
-        this.checkedConditionObj.relateAttrId = null;
-        this.colData1.forEach(col=>{
-          this.$set(col,'curSelect',null);
-        })
+        // this.checkedConditionObj.relateAttrId = null;
+        // this.colData1.forEach(col=>{
+        //   this.$set(col,'curSelect',null);
+        // })
 
         this.checkedConditionObj.brandChineseNumType = [];
         this.checkedConditionObj.brandEnglishNumType = [];
@@ -2098,6 +2114,7 @@ let CHECKED_CON_MAP = new Map();
       },
       handleSelIpt(){
         if(this.vague||this.vagueA||this.vagueB){
+          this.vague = this.vague.replace(/，/g, ',');
           if(this.iptType==1){
             this.checkedConditionObj.hasBrandName = this.vague;
             this.checkedConditionObj.noHasBrandName = null;
@@ -2119,7 +2136,9 @@ let CHECKED_CON_MAP = new Map();
           if(this.iptType == 3){
             str = '商标名称包含: ' + this.vagueA + ' 且 不包含: ' + this.vagueB;
           }else{
-            str = this.iptTypeOptions.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + this.vague;
+            let vagueArr = this.vague.split(',');
+            let vagueStr = vagueArr.length > 2 ? vagueArr[0] + ',' + vagueArr[1] + '...' + '共' + vagueArr.length + '件' : vagueArr.join(',');
+            str = this.iptTypeOptions.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + vagueStr;
           }
           let obj = {dictLabel: str, dictValue: this.iptType + ';' + this.vague};
           this.setSearchCondition('containVague', obj);

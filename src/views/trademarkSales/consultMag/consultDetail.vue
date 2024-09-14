@@ -28,7 +28,7 @@
     </div>
     <div class="section">
       <div class="section-title">咨询商标</div>
-      <el-table :data="detailData.consultBrandList" empty-text="暂无商标信息">
+      <el-table class="section-table" :data="detailData.consultBrandList" empty-text="暂无商标信息">
         <el-table-column prop="tmName" label="商标名称"></el-table-column>
         <el-table-column prop="intClsName" label="商标类别"></el-table-column>
         <el-table-column prop="regNo" label="注册号">
@@ -55,6 +55,23 @@
         <el-table-column prop="consultStage" label="咨询阶段">
           <template slot-scope="scope">
             <div>{{ consultationStageMap[scope.row.consultStage] }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="consultStage" label="剩余时间">
+          <template slot-scope="scope">
+            <div style="display: inline-block;">{{ scope.row.sellPrice }} h</div>
+            <el-popover v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_delete')&&scope.row.sellPrice!=0" placement="bottom" width="210" trigger="click">
+              <div class="tableInp">
+                <el-input-number v-model="scope.row.discount" :min="0" :max="10" type="number" placeholder="请输入" @input="handleOfferPriceByDiscount(scope.row)">
+                </el-input-number>
+                <span class="unit">天</span>
+                <div class="butBox">
+                  <el-button>取消</el-button>
+                  <el-button type="primary">确认</el-button>
+                </div>
+              </div>
+              <img slot="reference" class="edit" src="@/assets/images/tradeMarkSales/edit.png" alt=""/>
+            </el-popover>
           </template>
         </el-table-column>
       </el-table>
@@ -339,7 +356,59 @@
     font-style: normal;
     margin-bottom: 12px;
   }
+  .section-table{
+    ::v-deep.el-table{
+      overflow: visible !important;
+    }
+    ::v-deep .el-table__body-wrapper {
+      overflow: visible !important;
+    }
+  }
+  .edit {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-left: 10px;
+    cursor: pointer;
+    position: relative;
+    top: 2px;
+  }
+  .tableInp {
+    position: relative;
+    box-sizing: border-box;
+    padding: 16px 20px;
+    ::v-deep .el-input-number{
+      width: 170px;
+    }
+    ::v-deep .el-input__inner {
+      padding-left: 10px;
+      padding-right: 30px;
+      width: 170px;
+      height: 34px;
+      border-radius: 1px;
+      border: 1px solid #D6D6D6;
+      text-align: left;
+      box-sizing: border-box;
+    }
 
+    .unit {
+      position: absolute;
+      right: 32px;
+      top: 26px;
+      line-height: 18px;
+      color: #333;
+    }
+    .butBox{
+      margin-top: 30px;
+      ::v-deep .el-button{
+        height: 28px;
+      }
+    }
+  }
+  ::v-deep .el-input-number__decrease,
+  ::v-deep .el-input-number__increase{
+    display: none
+  }
   .descriptions {
     background: #FAFAFA;
     padding: 16px 20px;

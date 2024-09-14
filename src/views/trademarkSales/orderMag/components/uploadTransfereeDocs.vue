@@ -4,27 +4,29 @@
       <el-upload ref="contract" action="" :on-change="(file, fileList) => onUploadChange(file, fileList, 'contract')"
         :multiple="limit == 1 ? false : true" :auto-upload="false" :show-file-list="false" :limit="limit">
         <div class="upload-item">
-          <div class="upload-item-no">
+          <div class="upload-item-no" v-if="fileList.length==0">
             <img class="icon-add" src="@/assets/images/tradeMarkSales/icon-add.png" alt="" />
             <span class="tips"><span>点击上传</span>支持PDF、jpg、png格式</span>
           </div>
+          <div class="fileWra" v-if="fileList.length>0">
+            <div class="file-item" v-for="(item, index) in fileList" :key="index" @mouseover="handleMouseover(item)"
+              @mouseleave="handleMouseleave(item)">
+              <div class="fileL">
+                <img src="@/assets/images/tradeMarkSales/icon-success.png" alt="" />
+                <span style=" max-width: 290px;height: 16px;line-height: 16px;text-overflow: ellipsis;overflow: hidden;white-space: nowrap;">{{ splitByLastDot(item.name)[0]}}</span>{{ '.'+ splitByLastDot(item.name)[1] }}
+              </div>
+              <div v-show="item.isHover" class="fileR">
+                <span class="ck" @click="handleView(item)">查看</span>
+                <span class="sc" @click="handleDelete(item, index)">删除</span>
+              </div>
+            </div>
+          </div>
         </div>
       </el-upload>
-      <div class="fileWra">
-        <div class="file-item" v-for="(item, index) in fileList" :key="index" @mouseover="handleMouseover(item)"
-          @mouseleave="handleMouseleave(item)">
-          <div class="fileL">
-            <img src="@/assets/images/tradeMarkSales/icon-success.png" alt="" />
-            <span style=" max-width: 290px;
-            text-overflow: ellipsis;
-            overflow: hidden;
-            white-space: nowrap;">{{ splitByLastDot(item.name)[0]}}</span>{{ '.'+ splitByLastDot(item.name)[1] }}
-          </div>
-          <div v-show="item.isHover" class="fileR">
-            <span class="ck" @click="handleView(item)">查看</span>
-            <span class="sc" @click="handleDelete(item, index)">删除</span>
-          </div>
-        </div>
+      <div class="dateSelect">
+        <span>到款日期：</span>
+        <el-date-picker v-model="dateSelect" value-format="yyyy-MM-dd HH:mm:ss" type="datetime" placeholder="选择日期时间"></el-date-picker>
+        <img src="@/assets/images/tradeMarkSales/icon-calendar1.png" alt=""/>
       </div>
     </div>
   </div>
@@ -51,6 +53,7 @@
       return {
         fileList: [],
         loading: false,
+        dateSelect:new Date(),
       };
     },
     computed: {},
@@ -219,11 +222,14 @@
       height: 240px;
 
       .fileWra {
-        margin-top: 12px;
+        display: flex;
+        height: 100%;
+        align-items: center;
 
         .file-item {
           padding: 0 8px;
           height: 36px;
+          width: 100%;
           background: #ffffff;
           border-radius: 2px;
           display: flex;
@@ -269,6 +275,48 @@
               margin-left: 18px;
             }
           }
+        }
+      }
+      .dateSelect{
+        margin-top: 20px;
+        display: flex;
+        position: relative;
+        span{
+          display: inline-block;
+          width: 80px;
+          height: 32px;
+          line-height: 32px;
+          font-size: 13px;
+          color: #666666;
+        }
+        ::v-deep .el-input{
+          display: inline-block;
+          width: 100%;
+          height: 32px;
+          line-height: 32px;
+          .el-input__inner{
+            width: 100%;
+            height: 32px;
+            line-height: 32px;
+            padding-left: 10px;
+          }
+          .el-input__icon{
+            line-height: 32px;
+          }
+          .el-icon-time{
+            display: none;
+          }
+          .el-input__suffix{
+            display: none
+          }
+        }
+        img{
+          display: inline-block;
+          width: 20px;
+          height: 20px;
+          position: absolute;
+          right: 10px;
+          top: 5px;
         }
       }
     }

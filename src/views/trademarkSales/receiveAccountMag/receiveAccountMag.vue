@@ -213,7 +213,7 @@
         changeAbleRow: null,
         changeAbleFlag: true,
         labelPagination: {
-          pageSize: 20,
+          pageSize: 100,
           pageNo: 1,
           total: 0
         },

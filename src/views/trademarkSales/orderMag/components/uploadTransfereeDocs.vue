@@ -17,15 +17,15 @@
               </div>
               <div v-show="item.isHover" class="fileR">
                 <span class="ck" @click="handleView(item)">查看</span>
-                <span class="sc" @click="handleDelete(item, index)">删除</span>
+                <span class="sc" @click.stop="handleDelete(item, index)">删除</span>
               </div>
             </div>
           </div>
         </div>
       </el-upload>
-      <div class="dateSelect">
+      <div class="dateSelect" :key="dateKey">
         <span>到款日期：</span>
-        <el-date-picker v-model="dateSelect" value-format="yyyy-MM-dd HH:mm:ss" type="datetime" placeholder="选择日期时间"></el-date-picker>
+        <el-date-picker :disabled="uploadId.length>0" v-model="dateSelect" value-format="yyyy-MM-dd HH:mm:ss" type="datetime" placeholder="选择日期时间"></el-date-picker>
         <img src="@/assets/images/tradeMarkSales/icon-calendar1.png" alt=""/>
       </div>
     </div>
@@ -47,21 +47,63 @@
       uploadRow: {
         type: Object,
         default: () => {}
-      }
+      },
+      uploadId: {
+        type: String,
+        default: ''
+      },
+      uploadType: {
+        type: Number,
+        default: 0
+      },
     },
     data() {
       return {
         fileList: [],
         loading: false,
-        dateSelect:new Date(),
+        dateSelect: null,
+        dateKey:0,
       };
     },
     computed: {},
     watch: {},
     created() {},
-    mounted() {},
+    mounted() {
+      if (this.uploadType == 110) {
+        this.dateSelect = this.uploadRow.items[0].paymentTime||this.getCurrentTime()
+      } else if (this.uploadType == 115) {
+        this.dateSelect = this.uploadRow.items[1].paymentTime||this.getCurrentTime()
+      } else if (this.uploadType == 125) {
+        this.dateSelect = this.uploadRow.items[0].paymentTime||this.getCurrentTime()
+      }
+      this.dateKey++
+    },
 
     methods: {
+      getCurrentTime() {
+        let curYear = new Date().getFullYear().toString();
+        let curMonth =
+          new Date().getMonth() + 1 < 10 ?
+          "0" + (new Date().getMonth() + 1).toString() :
+          (new Date().getMonth() + 1).toString();
+        let curDate =
+          new Date().getDate() < 10 ?
+          "0" + new Date().getDate().toString() :
+          new Date().getDate().toString();
+        let curHour =
+          new Date().getHours() < 10 ?
+          "0" + new Date().getHours().toString() :
+          new Date().getHours().toString();
+        let curMin =
+          new Date().getMinutes() < 10 ?
+          "0" + new Date().getMinutes().toString() :
+          new Date().getMinutes().toString();
+        let curSec =
+          new Date().getSeconds() < 10 ?
+          "0" + new Date().getSeconds().toString() :
+          new Date().getSeconds().toString();
+        return curYear + '-' + curMonth + '-' + curDate + ' ' + curHour + ':' + curMin + ':' + curSec;
+      },
       async uploadFile(file, fileUrl) {
         let params = Object.assign({}, {
           type: 15,

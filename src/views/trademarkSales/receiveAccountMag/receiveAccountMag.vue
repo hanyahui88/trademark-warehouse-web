@@ -149,7 +149,7 @@
     </div>
     <!-- 编辑修改 -->
     <el-dialog class="receiveAccountWindow" :visible.sync="receiveAccountWindowShow" width="1000px" height="562px"
-      :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="false">
       <receiveaccount-window v-if="receiveAccountWindowShow" :checkRow="checkRow" @closeDialog="closeDialog">
       </receiveaccount-window>
     </el-dialog>

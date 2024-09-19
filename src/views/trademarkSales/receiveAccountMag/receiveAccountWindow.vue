@@ -92,34 +92,34 @@
         <el-form v-if="accountType == '2'" label-width="102px" label-position="left">
           <el-form-item class="addMargin" label="支付方式：">
             <div class="paymentMethod">
-              <div @click="informationType='1'" :class="informationType=='1'?'PMActive':''">银行卡</div>
-              <div @click="informationType='2'" :class="informationType=='2'?'PMActive':''">支付宝</div>
-              <div @click="informationType='3'" :class="informationType=='3'?'PMActive':''">微信</div>
+              <div @click="infoType='1'" :class="infoType=='1'?'PMActive':''">银行卡</div>
+              <div @click="infoType='2'" :class="infoType=='2'?'PMActive':''">支付宝</div>
+              <div @click="infoType='3'" :class="infoType=='3'?'PMActive':''">微信</div>
             </div>
           </el-form-item>
         </el-form>
-        <el-form ref="accountInfo" v-if="informationType=='1'||accountType == '1'" :model="enterpriseForm" :rules="rules" label-width="102px" label-position="left">
+        <el-form ref="accountInfo" v-if="infoType=='1'||accountType == '1'" :model="enterpriseForm" :rules="rules" label-width="102px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="开户银行：" :key="1" prop="bankName">
+              <el-form-item class="addMargin" label="开户银行：" :key="1" prop="bankName">
                 <el-input v-model="enterpriseForm.bankName" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="银行户号：" :key="2" prop="bankAccountNo">
+              <el-form-item class="addMargin" label="银行户号：" :key="2" prop="bankAccountNo">
                 <el-input v-model="enterpriseForm.bankAccountNo" placeholder="请输入,15字以内" maxlength="15"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="银行卡号：" :key="3" prop="bankCardNo">
+              <el-form-item class="addMargin" label="银行卡号：" :key="3" prop="bankCardNo">
                 <el-input v-model="enterpriseForm.bankCardNo" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
         </el-form>
-        <el-form ref="accountInfo" v-if="informationType=='2'&&accountType == '2'" :key="imgKey" :model="enterpriseForm" :rules="rules" label-width="102px" label-position="left">
+        <el-form ref="accountInfo" v-if="infoType=='2'&&accountType == '2'" :key="imgKey" :model="enterpriseForm" :rules="rules" label-width="102px" label-position="left">
           <el-form-item label="支付宝账号：" :key="1" prop="zfbName">
             <el-input v-model="enterpriseForm.zfbName" placeholder="请输入，50字以内" maxlength="50"></el-input>
           </el-form-item>
@@ -149,7 +149,7 @@
           </el-form-item>
         </el-form>
 
-        <el-form ref="accountInfo" v-if="informationType=='3'&&accountType == '2'" :key="imgKey" :model="enterpriseForm" :rules="rules" label-width="102px" label-position="left">
+        <el-form ref="accountInfo" v-if="infoType=='3'&&accountType == '2'" :key="imgKey" :model="enterpriseForm" :rules="rules" label-width="102px" label-position="left">
           <el-form-item class="formWrap" label="微信账号/姓名：" :key="1" prop="wxName">
             <el-input v-model="enterpriseForm.wxName" placeholder="请输入，50字以内" maxlength="50"></el-input>
           </el-form-item>
@@ -276,21 +276,6 @@
             message: '请输入统一社会信用代码/身份证号',
             trigger: 'blur'
           }],
-          bankName: [{
-            required: true,
-            message: '请输入开户银行',
-            trigger: 'blur'
-          }],
-          bankAccountNo: [{
-            required: true,
-            message: '请输入银行户号',
-            trigger: 'blur'
-          }],
-          bankCardNo: [{
-            required: true,
-            message: '请输入银行卡号',
-            trigger: 'blur'
-          }],
           invoiceLimit: [{
             required: true,
             message: '请输入开票额度',
@@ -323,13 +308,14 @@
         sellStatusOpts: [],
         appDepList: [],
         balance: '',
-        informationType:'1',
+        infoType:'1',
         wxPC: '',
         zfbPC: '',
         imgBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
         fileUrlMap:{},
         applicantData: {},
         imgKey: 1,
+        informationType:[],
       };
     },
     computed: {},
@@ -347,17 +333,11 @@
         this.accountType = String(this.checkRow.type)
         this.balance = this.checkRow.invoiceLimit - this.checkRow.balance
         if(this.accountType==2){
-          this.informationType = this.checkRow.informationType
-          if(this.checkRow.informationType == 3){
-            this.enterpriseForm.wxName = this.checkRow.bankName
-            this.wxPC = this.checkRow.paymentCodeUrl
-            this.enterpriseForm.bankName = ''
-          }else if(this.checkRow.informationType == 2){
-            this.enterpriseForm.zfbName = this.checkRow.bankName
-            this.zfbPC = this.checkRow.paymentCodeUrl
-            this.enterpriseForm.bankName = ''
-          }
-
+          this.infoType = '1'
+          this.enterpriseForm.wxName = this.checkRow.wxAccount
+          this.wxPC = this.checkRow.wxPaymentCodeUrl
+          this.enterpriseForm.zfbName = this.checkRow.zfbAccount
+          this.zfbPC = this.checkRow.zfbPaymentCodeUrl
         }
       }
     },
@@ -415,8 +395,13 @@
           contactPhone: '',
           email: '',
           bankName: '',
+          invoiceLimit: '',
+          taxRate: '',
           bankAccountNo: '',
           bankCardNo: '',
+          appDep: '',
+          zfbName: '',
+          wxName: '',
         }
         if (this.$refs['enterpriseInfo']) {
           this.$refs['enterpriseInfo'].clearValidate();
@@ -460,6 +445,29 @@
           }
         });
       },
+      checkPayEmpty(){
+        if(
+          // 银行卡
+          (this.enterpriseForm.bankName.trim().length>0&&this.enterpriseForm.bankAccountNo.trim().length>0&&this.enterpriseForm.bankCardNo.trim().length>0)||
+          // 支付宝
+          (this.enterpriseForm.zfbName.trim().length>0&&this.zfbPC.trim().length>0)||
+          // 微信
+          (this.enterpriseForm.wxName.trim().length>0&&this.wxPC.trim().length>0)
+        ){
+          if(this.enterpriseForm.bankName.trim().length>0&&this.enterpriseForm.bankAccountNo.trim().length>0&&this.enterpriseForm.bankCardNo.trim().length>0){
+            this.informationType.push('1')
+          }
+          if(this.enterpriseForm.zfbName.trim().length>0&&this.zfbPC.trim().length>0){
+            this.informationType.push('2')
+          }
+          if(this.enterpriseForm.wxName.trim().length>0&&this.wxPC.trim().length>0){
+            this.informationType.push('3')
+          }
+          return false
+        }else{
+          return true
+        }
+      },
       async updateReceivingAccount() {
         let params = {}
         Object.assign(params, this.enterpriseForm)
@@ -467,22 +475,16 @@
         params['type'] = this.accountType
         params['applicableDepartments'] = this.enterpriseForm.appDep.join(',')
         if(this.accountType == '2'){
-          if(this.informationType=='1'){
-            params['informationType'] = 1
-            delete params.paymentCodeUrl
-          }else if(this.informationType=='2'){
-            params['informationType'] = 2
-            params['bankName'] = this.enterpriseForm.zfbName
-            params['paymentCodeUrl'] = this.zfbPC
-            delete params.bankAccountNo
-            delete params.bankCardNo
-          }else if(this.informationType=='3'){
-            params['informationType'] = 3
-            params['bankName'] = this.enterpriseForm.wxName
-            params['paymentCodeUrl'] = this.wxPC
-            delete params.bankAccountNo
-            delete params.bankCardNo
+          if(this.checkPayEmpty()){
+            this.$message.closeAll()
+            this.$message.warning('请至少填写完整一种收款方式');
+            return
           }
+          params['zfbAccount'] = this.enterpriseForm.zfbName
+          params['zfbPaymentCodeUrl'] = this.zfbPC
+          params['wxAccount'] = this.enterpriseForm.wxName
+          params['wxPaymentCodeUrl'] = this.wxPC
+          params['informationType'] = this.informationType.join(',')
         }
         delete params.appDep
         await updateReceivingAccount(params).then(res => {
@@ -499,22 +501,16 @@
         params['type'] = this.accountType
         params['applicableDepartments'] = this.enterpriseForm.appDep.join(',')
         if(this.accountType == '2'){
-          if(this.informationType=='1'){
-            params['informationType'] = 1
-            delete params.paymentCodeUrl
-          }else if(this.informationType=='2'){
-            params['informationType'] = 2
-            params['bankName'] = this.enterpriseForm.zfbName
-            params['paymentCodeUrl'] = this.zfbPC
-            delete params.bankAccountNo
-            delete params.bankCardNo
-          }else if(this.informationType=='3'){
-            params['informationType'] = 3
-            params['bankName'] = this.enterpriseForm.wxName
-            params['paymentCodeUrl'] = this.wxPC
-            delete params.bankAccountNo
-            delete params.bankCardNo
+          if(this.checkPayEmpty()){
+            this.$message.closeAll()
+            this.$message.warning('请至少填写完整一种收款方式');
+            return
           }
+          params['zfbAccount'] = this.enterpriseForm.zfbName
+          params['zfbPaymentCodeUrl'] = this.zfbPC
+          params['wxAccount'] = this.enterpriseForm.wxName
+          params['wxPaymentCodeUrl'] = this.wxPC
+          params['informationType'] = this.informationType.join(',')
         }
         delete params.appDep
         await addReceivingAccount(params).then(res => {
@@ -546,14 +542,14 @@
         return url;
       },
       async onUploadChange(file, fileList, name){
-        console.log(name);
         let fileUrl = this.handleFileUrl(file, name);
         let res = await this.uploadFile(file, fileUrl);
-        if(this.informationType == 2){
+        if(name == 'zfbPC'){
           this.fileUrlMap['zfb'] = res.data
           this.applicantData[name] = res.data
           this.zfbPC = res.data
-        }else if(this.informationType == 3){
+        }
+        if(name == 'wxPC'){
           this.fileUrlMap['wx'] = res.data
           this.applicantData[name] = res.data
           this.wxPC = res.data

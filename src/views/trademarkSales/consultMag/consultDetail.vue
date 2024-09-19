@@ -59,15 +59,15 @@
         </el-table-column>
         <el-table-column prop="consultStage" label="剩余时间">
           <template slot-scope="scope">
-            <div style="display: inline-block;">{{ scope.row.sellPrice }} h</div>
-            <el-popover v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_delete')&&scope.row.sellPrice!=0" placement="bottom" width="210" trigger="click">
+            <div style="display: inline-block;">{{ scope.row.remainder }} h</div>
+            <el-popover v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_delete')&&scope.row.remainder!=0" v-model="consultDayKey" placement="bottom" width="210" trigger="click">
               <div class="tableInp">
-                <el-input-number v-model="scope.row.discount" :min="0" :max="10" type="number" placeholder="请输入" @input="handleOfferPriceByDiscount(scope.row)">
+                <el-input-number v-model="scope.row.remainder" :min="0" :max="10" type="number" placeholder="请输入">
                 </el-input-number>
                 <span class="unit">天</span>
                 <div class="butBox">
                   <el-button>取消</el-button>
-                  <el-button type="primary">确认</el-button>
+                  <el-button type="primary" @click="updateReserveTime(scope.row)">确认</el-button>
                 </div>
               </div>
               <img slot="reference" class="edit" src="@/assets/images/tradeMarkSales/edit.png" alt=""/>
@@ -134,7 +134,8 @@
   import {
     getConsultById,
     cancelReservation,
-    deleteConsult
+    deleteConsult,
+    updateReserveTime
   } from '@/apis/trademarkSales/consultMag';
   import {
     sysDict,
@@ -155,6 +156,8 @@
         consultSourceMap: {},
         consultIdeaMap: {},
         consultationStageMap: {},
+        consultDay:0,
+        consultDayKey: false,
       };
     },
     created() {
@@ -221,6 +224,11 @@
           this.homeLoading = false
           if (res.success) {
             this.detailData = res.data
+            this.detailData.consultBrandList.forEach(element => {
+              if(!element.remainder){
+                element['remainder'] = 0
+              }
+            });
           }
         })
       },
@@ -271,6 +279,22 @@
         let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.warehouseId}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
         window.open(brandInfoPage, '_blank', 'width=1200, height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
+      async updateReserveTime(row){
+        let params = {
+          batchNo: this.$route.query.batchNo,
+          regNo:row.regNo,
+          intCls:row.intCls,
+          addDay:this.consultDay
+        }
+        await updateReserveTime(params).then(res => {
+          if (res.success) {
+            this.consultDayKey=false
+            this.$message.success('修改成功');
+            this.consultDay = 0
+          }
+        }).catch(err => {
+        })
+      }
     },
   };
 </script>

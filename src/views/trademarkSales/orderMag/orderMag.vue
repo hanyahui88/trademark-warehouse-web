@@ -430,6 +430,8 @@
       async getOrderPageList() {
         this.homeLoading = true
         let params = {
+          belongDepartmentIds: this.belongDepartmentIds,
+          businessId: this.businessId,
           pageNo: this.labelPagination.pageNo,
           pageSize: this.labelPagination.pageSize,
           orderStatus: this.orderStatus,
@@ -579,6 +581,7 @@
         if (type == 'department') {
           this.confirmDepart();
         }
+        this.getOrderPageList()
       },
     }
   };

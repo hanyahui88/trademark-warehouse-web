@@ -300,7 +300,7 @@
           <!-- <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_export')" size="small" class="normalBtn" @click="showBatchExportDia()">批量导出Excel</el-button> -->
           <el-dropdown @command="handleCommand" class="dropdownBtn"
             v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_export')">
-            <el-button class="normalBtn">
+            <el-button class="normalBtn dorpBtn">
               批量导出数据<i class="el-icon-arrow-down el-icon--right"></i>
             </el-button>
             <el-dropdown-menu slot="dropdown" style="width: 110px;">
@@ -3533,6 +3533,30 @@ let CHECKED_CON_MAP = new Map();
     }
     .dropdownBtn{
       margin: 0 10px;
+      .dorpBtn{
+        .el-icon--right {
+          margin-left: 2px;
+        }
+        ::v-deep .el-icon-arrow-down {
+          &::before {
+            content: '';
+          }
+          transform: rotate(0deg);
+          background-image: url('@/assets/images/trademarkWarehouse/icon-huang-zhengsanjiao.png');
+          /* 替换为自定义图标的路径 */
+          background-size: 12px;
+          background-repeat: no-repeat;
+          background-position: center;
+        }
+        &:hover{
+          color: #FF7200;
+          border-color: #FF7200;
+          background-color: #FFF1E6;
+          .el-icon-arrow-down {
+            transform: rotate(180deg);
+          }
+        }
+      }
     }
     .mainBtn{
       color: #FFFFFF;

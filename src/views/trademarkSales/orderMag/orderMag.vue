@@ -282,9 +282,9 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="所属人员及部门" min-width="120">
+            <el-table-column label="所属人员及部门" min-width="150">
               <template slot-scope="scope">
-                <p>{{ scope.row.flow2StateName }}</p>
+                <p>{{ scope.row.userName }}（{{scope.row.departmentName}}）</p>
               </template>
             </el-table-column>
             <el-table-column label="操作" min-width="120" align="center">

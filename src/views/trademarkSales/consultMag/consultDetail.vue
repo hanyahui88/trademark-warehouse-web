@@ -59,10 +59,10 @@
         </el-table-column>
         <el-table-column prop="consultStage" label="剩余时间">
           <template slot-scope="scope">
-            <div style="display: inline-block;">{{ scope.row.remainder }} h</div>
-            <el-popover v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_delete')&&scope.row.remainder!=0" v-model="consultDayKey" placement="bottom" width="210" trigger="click">
+            <div style="display: inline-block;">{{ scope.row.remainder?scope.row.remainder+'h':'--' }}</div>
+            <el-popover v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_update_reserve')&&scope.row.remainder" v-model="consultDayKey" placement="bottom" width="210" trigger="click" @hide="consultDay = 0">
               <div class="tableInp">
-                <el-input-number v-model="scope.row.remainder" :min="0" :max="10" type="number" placeholder="请输入">
+                <el-input-number v-model="consultDay" :min="0" :max="10" type="number" placeholder="请输入">
                 </el-input-number>
                 <span class="unit">天</span>
                 <div class="butBox">
@@ -224,11 +224,6 @@
           this.homeLoading = false
           if (res.success) {
             this.detailData = res.data
-            this.detailData.consultBrandList.forEach(element => {
-              if(!element.remainder){
-                element['remainder'] = 0
-              }
-            });
           }
         })
       },
@@ -290,7 +285,8 @@
           if (res.success) {
             this.consultDayKey=false
             this.$message.success('修改成功');
-            this.consultDay = 0
+            // this.consultDay = 0
+            this.getConsultById()
           }
         }).catch(err => {
         })

@@ -527,7 +527,7 @@
           ['wxPC', 'wx_paymentcode/'],
           ['zfbPC', 'zfb_paymentcode/'],
         ]);
-        url = url + 'payment_code/' + fMap.get(name) + '/' + file.name;
+        url = url + 'payment_code/' + fMap.get(name) + file.name;
         console.log(url);
         return url;
       },

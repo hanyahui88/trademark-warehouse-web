@@ -12,7 +12,7 @@
       </div>
       <div class="section" v-if="accountType == '1'">
         <div class="section-title">企业信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="102px" label-position="left">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="企业名称：" prop="name">
@@ -53,7 +53,7 @@
       </div>
       <div class="section" v-if="accountType == '2'">
         <div class="section-title">个人信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="102px" label-position="left">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="姓名：" prop="name">
@@ -89,7 +89,7 @@
       </div>
       <div class="section">
         <div class="section-title">账号信息</div>
-        <el-form v-if="accountType == '2'" label-width="102px" label-position="left">
+        <el-form v-if="accountType == '2'" label-width="100px" label-position="left">
           <el-form-item class="addMargin" label="支付方式：">
             <div class="paymentMethod">
               <div @click="infoType='1'" :class="infoType=='1'?'PMActive':''">银行卡</div>
@@ -98,7 +98,7 @@
             </div>
           </el-form-item>
         </el-form>
-        <el-form ref="accountInfo" v-if="infoType=='1'||accountType == '1'" :model="enterpriseForm" :rules="rules" label-width="102px" label-position="left">
+        <el-form ref="accountInfo" v-if="infoType=='1'||accountType == '1'" :model="enterpriseForm" :rules="rules" label-width="100px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item class="addMargin" label="开户银行：" :key="1" prop="bankName">
@@ -119,11 +119,11 @@
             </el-col>
           </el-row>
         </el-form>
-        <el-form ref="accountInfo" v-if="infoType=='2'&&accountType == '2'" :key="imgKey" :model="enterpriseForm" :rules="rules" label-width="102px" label-position="left">
-          <el-form-item label="支付宝账号：" :key="1" prop="zfbName">
+        <el-form ref="accountInfo" v-if="infoType=='2'&&accountType == '2'" :key="imgKey" :model="enterpriseForm" :rules="rules" label-width="100px" label-position="left">
+          <el-form-item class="addMargin" label="支付宝账号：" :key="1" prop="zfbName">
             <el-input v-model="enterpriseForm.zfbName" placeholder="请输入，50字以内" maxlength="50"></el-input>
           </el-form-item>
-          <el-form-item class="formWrap" style="margin-bottom: 0;" label="支付宝收款码：" :key="2">
+          <el-form-item class="formWrap addMargin" style="margin-bottom: 0;" label="支付宝收款码：" :key="2">
             <el-upload ref="zfbPC" v-show="!zfbPC" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'zfbPC')" :auto-upload="false"
               :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
               <div class="upload-item">
@@ -149,11 +149,11 @@
           </el-form-item>
         </el-form>
 
-        <el-form ref="accountInfo" v-if="infoType=='3'&&accountType == '2'" :key="imgKey" :model="enterpriseForm" :rules="rules" label-width="102px" label-position="left">
-          <el-form-item class="formWrap" label="微信账号/姓名：" :key="1" prop="wxName">
+        <el-form ref="accountInfo" v-if="infoType=='3'&&accountType == '2'" :key="imgKey" :model="enterpriseForm" :rules="rules" label-width="100px" label-position="left">
+          <el-form-item class="formWrap addMargin" label="微信账号/姓名：" :key="1" prop="wxName">
             <el-input v-model="enterpriseForm.wxName" placeholder="请输入，50字以内" maxlength="50"></el-input>
           </el-form-item>
-          <el-form-item style="margin-bottom: 0;" label="微信收款码：" :key="2">
+          <el-form-item style="margin-bottom: 0;" class="addMargin" label="微信收款码：" :key="2">
             <el-upload ref="wxPC" v-show="!wxPC" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'wxPC')" :auto-upload="false"
               :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
               <div class="upload-item">
@@ -286,16 +286,6 @@
             message: '请输入税费',
             trigger: 'blur'
           }],
-          zfbName: [{
-            required: true,
-            message: '请输入支付宝账号',
-            trigger: 'blur'
-          }],
-          wxName: [{
-            required: true,
-            message: '请输入微信账号/姓名',
-            trigger: 'blur'
-          }],
           appDep: [{
             required: true,
             message: '请选择可使用该账号的部门',
@@ -334,9 +324,9 @@
         this.balance = this.checkRow.invoiceLimit - this.checkRow.balance
         if(this.accountType==2){
           this.infoType = '1'
-          this.enterpriseForm.wxName = this.checkRow.wxAccount
+          this.$set(this.enterpriseForm, 'wxName', this.checkRow.wxAccount)
+          this.$set(this.enterpriseForm, 'zfbName', this.checkRow.zfbAccount)
           this.wxPC = this.checkRow.wxPaymentCodeUrl
-          this.enterpriseForm.zfbName = this.checkRow.zfbAccount
           this.zfbPC = this.checkRow.zfbPaymentCodeUrl
         }
       }

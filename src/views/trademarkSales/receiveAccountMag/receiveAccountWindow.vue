@@ -230,6 +230,7 @@
   } from '@/apis/trademarkSales/consultMag';
   import { zyImgUpload } from '@/apis/common/common';
   import _validate from "@/utils/js/validate.js";
+  import pdf from "@/assets/images/common/icon-pdf.png";
   export default {
     name: '',
     components: {},
@@ -306,6 +307,7 @@
         applicantData: {},
         imgKey: 1,
         informationType:[],
+        pdf: pdf,
       };
     },
     computed: {},
@@ -527,9 +529,8 @@
           ['wxPC', 'wx_paymentcode/'],
           ['zfbPC', 'zfb_paymentcode/'],
         ]);
-        url = url + 'payment_code/' + fMap.get(name) + file.name;
-        console.log(url);
-        return url;
+        url = url + 'payment_code/' + fMap.get(name) + new Date().getTime() + Math.round(Math.random()*100) + file.name;
+        return url.replace(/\s+/g,"_");
       },
       async onUploadChange(file, fileList, name){
         let fileUrl = this.handleFileUrl(file, name);

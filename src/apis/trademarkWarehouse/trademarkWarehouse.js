@@ -76,6 +76,14 @@ export const batchImport = (params) => {
 export const queryImportHistoryList = (params) => {
   return request.post(prefix + '/warehouse/queryImportHistoryList', params);
 };
+// 查询导出历史记录
+export const queryExportHistoryList = (params) => {
+  return request.post(prefix + '/warehouse/getWarehouseExportReportPageList', params);
+};
+// 查询导出历史记录
+export const deleteWarehouseExportReport = (params) => {
+  return request.post(prefix + '/warehouse/deleteWarehouseExportReport', params);
+};
 // 商标仓库导出excel表格
 export const exportWarehouse = (params) => {
   return request.post(prefix + '/warehouse/exportWarehouse', params);

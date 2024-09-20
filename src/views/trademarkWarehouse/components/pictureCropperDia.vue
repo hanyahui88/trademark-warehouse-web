@@ -240,7 +240,6 @@ export default {
     },
     async searchBrandByPicture(img){
       this.$emit("changeImgStr",img)
-      // TODO
       let params = Object.assign({}, this.baseQueryParams, {
         chunk: 0,
         chunks: 1,

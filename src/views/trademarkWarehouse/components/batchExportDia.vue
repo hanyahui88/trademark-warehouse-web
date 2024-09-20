@@ -38,11 +38,17 @@
       <div class="sortWra">
         <div class="label">排序规则</div>
         <el-cascader
+          class="sortCascader"
           v-model="sortArr"
           :options="sortList"
           size="small"
           @change="handleChange">
         </el-cascader>
+      </div>
+      <div class="tips">
+        <p>注：</p>
+        <p>当前支持有图片最大导出1000条，无图片最大导出5000条；</p>
+        <p>点击”确认“，系统会自动生成导出记录，稍后请在导出记录中查看...</p>
       </div>
       <div class="footer">
         <el-button class="btn" size="small" type="plain" @click="handleCloseDialog()">取消</el-button>
@@ -184,8 +190,8 @@ import draggable from 'vuedraggable';
           return
         }
         console.log(this.checkedList);
-        if(this.hasBrandDrawImageInField(this.checkedList, 'field', 'brandDrawImage') && this.idStrList.length > 300){
-          this.$message.warning('当前选择数据过多，无法下载图样效果图数据。若要下载图样效果图数据，请选择300条以内数据')
+        if(this.hasBrandDrawImageInField(this.checkedList, 'field', 'brandDrawImage') && this.idStrList.length > 1000){
+          this.$message.warning('当前选择数据过多，无法下载图样效果图数据。若要下载图样效果图数据，请选择1000条以内数据')
           return
         }
         this.loading = true;
@@ -195,29 +201,31 @@ import draggable from 'vuedraggable';
           this.loading = false;
           if(res.code == '00000'){
             localStorage.setItem('whExportFieldList_'+document.domain, JSON.stringify(exportArr));
-            if(res.data){
-            let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`
-            // 创建一个隐藏的<a>标签
-            var link = document.createElement('a');
-            link.style.display = 'none';
-            document.body.appendChild(link);
+            this.$message.success('导出成功，请在导出记录中下载...')
+            that.handleCloseDialog();
+            // if(res.data){
+            //   let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`
+            //   // 创建一个隐藏的<a>标签
+            //   var link = document.createElement('a');
+            //   link.style.display = 'none';
+            //   document.body.appendChild(link);
 
-            // 设置链接的下载地址
-            link.href = url;
+            //   // 设置链接的下载地址
+            //   link.href = url;
 
-            // 指定下载文件的名称
-            // link.download = 'filename';
+            //   // 指定下载文件的名称
+            //   // link.download = 'filename';
 
-            // 模拟用户点击链接来触发下载
-            link.click();
+            //   // 模拟用户点击链接来触发下载
+            //   link.click();
 
-            // 移除<a>标签
-            document.body.removeChild(link);
-            that.$nextTick(()=>{
-              this.$message.success('导出成功，请查看浏览器下载内容');
-              that.handleCloseDialog();
-            })
-          }
+            //   // 移除<a>标签
+            //   document.body.removeChild(link);
+            //   that.$nextTick(()=>{
+            //     this.$message.success('导出成功，请查看浏览器下载内容');
+            //     that.handleCloseDialog();
+            //   })
+            // }
           }
         })
       },
@@ -383,6 +391,20 @@ import draggable from 'vuedraggable';
         font-weight: bold;
         color: #222222;
         margin-right: 20px;
+      }
+      .sortCascader{
+        ::v-deep .el-input__suffix{
+          top: 12px;
+        }
+      }
+    }
+    .tips{
+      margin-top: 10px;
+      p{
+        line-height: 20px;
+        font-size: 12px;
+        font-family: MicrosoftYaHei;
+        color: #999999;
       }
     }
     .footer {

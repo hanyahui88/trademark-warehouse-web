@@ -3544,7 +3544,7 @@ let CHECKED_CON_MAP = new Map();
           transform: rotate(0deg);
           background-image: url('@/assets/images/trademarkWarehouse/icon-huang-zhengsanjiao.png');
           /* 替换为自定义图标的路径 */
-          background-size: 12px;
+          background-size: 10px;
           background-repeat: no-repeat;
           background-position: center;
         }

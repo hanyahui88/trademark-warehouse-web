@@ -32,6 +32,47 @@
               <el-option label="对方" :value="2"></el-option>
             </el-select>
           </div>
+
+          <div class="prependSelect departWra">
+            <span class="label">所属部门</span>
+            <el-popover
+              ref="departPopover"
+              placement="bottom-end"
+              width="200"
+              content=""
+              :visible.sync="departPopoverVisible"
+              @show="showDepartPopoverVisible"
+              @hide="hideDepartPopoverVisible">
+              <div class="departPopoverWrapper">
+                <div class="departWra">
+                  <el-tree class="tree" :data="departmentList" show-checkbox :props="defaultProps" node-key="idStr" :default-checked-keys="checkedDepart"
+                    ref="departTree" highlight-current default-expand-all :expand-on-click-node="false" @check-change="handleDepartChange">
+                    <span class="custom-tree-node" slot-scope="{ node }">
+                      <el-tooltip v-if="node.label.length > 6" class="item" effect="light" :content="node.label"
+                        placement="top-start">
+                        <span class="nodeLabel">{{ node.label }}</span>
+                      </el-tooltip>
+                      <span v-else class="nodeLabel">{{ node.label }}</span>
+                    </span>
+                  </el-tree>
+                </div>
+                <div class="departFoot">
+                  <div class="resetBtn" @click="resetDepart()">重 置</div>
+                  <div class="confirmBtn" @click="changeCondition('department')">确 认</div>
+                </div>
+              </div>
+              <span slot="reference" class="brandType" @click="departPopoverVisible = true, checkedDepart = belongDepartmentIds">
+                {{ belongDepartmentIds.length ? `已选 ${belongDepartmentIds.length} 个` : '请选择' }}
+                <i :class="belongDepartmentIds.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'" class="icon-down" ></i>
+              </span>
+            </el-popover>
+          </div>
+          <div class="prependSelect">
+            <span class="label">业务员</span>
+            <el-select v-model="businessId" @change="changeCondition('businessId')" placeholder="请选择" size="small" style="width: 130px;" class="selectWra">
+              <el-option v-for="item in salesmanList" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
+            </el-select>
+          </div>
         </div>
       </div>
     </div>
@@ -106,6 +147,11 @@
                     margin-left: 4px;" />
                   </el-tooltip>
                 </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="所属人员及部门" min-width="10%">
+              <template slot-scope="scope">
+                <div class="ellipsis" :title="`${scope.row.agentName}(${scope.row.departmentName})`">{{ scope.row.agentName }}({{ scope.row.departmentName }})</div>
               </template>
             </el-table-column>
             <el-table-column label="合同附件" min-width="14%" >
@@ -203,6 +249,7 @@ import ContractUploadDia from './components/contractUploadDia.vue';
 import {
   queryContractList, deleteContract, checkContract
 } from '@/apis/trademarkSales/contractMag';
+import { getDepartmentTreeByUserId, getDataPermissionUserList,  } from '@/apis/trademarkSales/consultMag';
 import {
   mapState
 } from 'vuex';
@@ -215,10 +262,28 @@ export default {
       payType: null,
       auditType: null,
       contractProperty: null,
+
+      checkedDepart: [],
+      departPopoverVisible: false,
+      defaultProps: {
+        children: 'children',
+        label: 'name',
+        isLeaf: (data, node) => {
+          if (node.level === 2) {
+            return true
+          }
+        }
+      },
+      departmentList: [],
+      salesmanList: [],
+      belongDepartmentIds: [],
+      businessId: null,
+
+
       tableData: [],
       watchUrl: '',
       homePagination: {
-        pageSize: 20,
+        pageSize: 100,
         pageNo: 1,
         total: 0
       },
@@ -238,6 +303,8 @@ export default {
   },
   mounted() {
     this.getContractListData();
+    this.getDepartmentList();
+    this.getSalesmanList();
   },
   components: {
     GPagination,
@@ -246,6 +313,7 @@ export default {
   computed: {
     ...mapState('userInfo', {
       rolePermissionList: state => state.rolePermissionList,
+      warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice,
     }),
   },
   methods: {
@@ -258,6 +326,8 @@ export default {
         status: this.auditType,
         contractProperty: this.contractProperty,
         vague: this.vague,
+        belongDepartmentIds: this.belongDepartmentIds,
+        businessId: this.businessId,
       }).then(res => {
         this.homeLoading = false
         if (res.success) {
@@ -270,6 +340,72 @@ export default {
       this.homePagination = params;
       this.getContractListData();
     },
+    
+    getDepartmentList(){
+      this.departmentList = [];
+      this.belongDepartmentIds = [];
+      getDepartmentTreeByUserId({}).then(res => {
+        this.departmentList = res.data || [];
+        const keys = this.getAllNodeKeys(this.departmentList);
+        this.$refs.departTree.setCheckedKeys(keys);
+        this.belongDepartmentIds = keys;
+        // this.departmentList.forEach(item=>{
+        //   this.belongDepartmentIds.push(item.idStr);
+        // })
+      })
+    },
+    getAllNodeKeys(nodes) {
+      let keys = [];
+      nodes && nodes.length > 0 && nodes.forEach(node => {
+        keys.push(node.idStr);
+        if (node.children) {
+          keys = keys.concat(this.getAllNodeKeys(node.children));
+        }
+      });
+      return keys;
+    },
+    handleDepartChange(data, checked, indeterminate){
+      // console.log(data, checked, indeterminate);
+    },
+    getSalesmanList(){
+      this.salesmanList = [];
+      getDataPermissionUserList({ userIde: this.warehouseLoginInfoOffice.userId,menuCode: 'brand_sell' }).then(res=>{
+        let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+        arr.forEach(item=>{
+          item.dictValue = item.userIdStr;
+          item.dictLabel = item.name;
+          if(item.userIdStr == this.warehouseLoginInfoOffice.userId){
+            item.dictLabel = item.name + '(当前业务员)'
+            this.loginUserName = item.name
+          }
+        })
+        arr.unshift({ dictValue: null, dictLabel: '全部' });
+        this.salesmanList = arr;
+      })
+    },
+    showDepartPopoverVisible(){
+      this.departPopoverVisible = true;
+    },
+    hideDepartPopoverVisible(){
+      this.departPopoverVisible = false;
+    },
+    resetDepart(){
+      this.$refs.departTree.setCheckedKeys([]);
+    },
+    confirmDepart(){
+      const checkedNodes = this.$refs.departTree.getCheckedNodes();
+      let arr = checkedNodes.map(node => node.idStr);
+      this.belongDepartmentIds = arr;
+      this.departPopoverVisible = false;
+      this.$refs['departPopover'].doClose();
+    },
+    changeCondition(type){
+      if(type=='department'){
+        this.confirmDepart();
+      }
+      this.getContractListData();
+    },
+
     calculateTmInfo(ele){
       return ele.name + '-' + ele.intCls + '类';
     },
@@ -373,6 +509,65 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+
+.departPopoverWrapper{
+  padding: 10px;
+  width: 160px;
+  .departWra{
+    height: 300px;
+    overflow: auto;
+    &::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: #E5E5E5;
+      border-radius: 5px;
+    }
+    &::-webkit-scrollbar-track {
+      background-color: #fefefe;
+    }
+  }
+  .nodeLabel{
+    font-size: 12px;
+  }
+  .departFoot{
+    margin-top: 21px;
+    display: flex;
+    justify-content: flex-end;
+    .resetBtn{
+      background: #ffffff;
+      border: 1px solid #cccccc;
+      color: #666666;
+      width: 80px;
+      height: 28px;
+      line-height: 26px;
+      text-align: center;
+      cursor: pointer;
+      &:hover{
+        border: 1px solid #ffdcc0;
+        background: #fff7f1;
+        color: #ff7200;
+      }
+    }
+    .confirmBtn{
+      margin-left: 24px;
+      width: 80px;
+      height: 28px;
+      line-height: 26px;
+      text-align: center;
+      background: #ff7200;
+      border-radius: 2px;
+      color: #ffffff;
+      font-size: 14px;
+      cursor: pointer;
+      &:hover{
+        background: rgba(255, 114, 0, 0.8);
+      }
+    }
+  }
+}
+
   #contractMag {
     .ellipsis{
       display: inline-block;
@@ -499,10 +694,41 @@ export default {
         }
       }
 
+      
+
+      .departWra{
+        &::v-deep .el-popover__reference-wrapper{
+          position: relative;
+          // top: 3px;
+        }
+        .brandType {
+          font-family: MicrosoftYaHei;
+          font-weight: 400;
+          font-size: 12px;
+          color: #333333;
+          width: 80px;
+          display: inline-block;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          padding-right: 15px;
+          position: relative;
+          cursor: pointer;
+          padding-top: 1px;
+          // margin-top: 6px;
+          .icon-down{
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+          }
+        }
+      }
     }
 
+
     .bottom-section {
-      height: calc(100vh - 118px);
+      height: calc(100vh - 120px);
       box-sizing: border-box;
       padding: 13px;
 

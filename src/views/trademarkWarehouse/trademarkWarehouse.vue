@@ -15,7 +15,7 @@
                 >
                   {{ item.dictLabel }}
                   <span
-                    style="margin: 0 4px; cursor: pointer;"
+                    style="margin: 0 4px; cursor: pointer;position: absolute;right: 0;"
                     @click="closeCheckCondition(item.type, item)"
                   ><img src="@/assets/images/trademarkWarehouse/icon-cha.png" alt="" /></span>
                 </span>
@@ -297,7 +297,17 @@
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_label')" size="small" class="normalBtn" @click="showBatchAddLabelDia()">批量添加标签</el-button>
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_attr')" size="small" class="normalBtn" @click="showBatchAttrDia('attr')">批量分配属性</el-button>
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_wh')" size="small" class="normalBtn" @click="showBatchAttrDia('store')">批量分配仓库</el-button>
-          <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_export')" size="small" class="normalBtn" @click="showBatchExportDia()">批量导出Excel</el-button>
+          <!-- <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_export')" size="small" class="normalBtn" @click="showBatchExportDia()">批量导出Excel</el-button> -->
+          <el-dropdown @command="handleCommand" class="dropdownBtn"
+            v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_export')">
+            <el-button class="normalBtn">
+              批量导出数据<i class="el-icon-arrow-down el-icon--right"></i>
+            </el-button>
+            <el-dropdown-menu slot="dropdown" style="width: 110px;">
+              <el-dropdown-item command="excel">导出Excel</el-dropdown-item>
+              <el-dropdown-item command="record">导出记录</el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
 
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_9gg')" size="small" class="mainBtn" @click="toNineGrid()">制作九宫格</el-button>
           <el-button v-if="rolePermissionList.some(obj=>obj.code=='brand_wh_wh_up')" size="small" class="mainBtn" @click="showBatchUDDia(1)">批量上架</el-button>
@@ -307,9 +317,9 @@
       </div>
       <div class="table-content" ref="tableContent">
         <el-table
-          :data="tableData1" ref="tableDataRef1" width="100%" height="inherit" highlight-current-row
+          :data="tableData1" ref="tableDataRef1" width="100%" height="inherit" highlight-current-row row-key="idStr"
           @selection-change="handleSelectionChange1" @sort-change="handleSortChange">
-          <el-table-column type="selection" width="50" align="center"></el-table-column>
+          <el-table-column type="selection" width="50" align="center" :reserve-selection="true"></el-table-column>
 
           <template v-for="(column) in colData1">
 
@@ -333,9 +343,26 @@
                   <div class="diyFilterIptPopoverWrapper">
                     <div class="diyFilterIptCon">
                       <el-input v-if="column.prop == 'regNo'" type="textarea" v-model="diyRegNoIpt" class="diyFilterIpt diyRegNoIptSty" placeholder="请输入筛选内容，多项换行符分割" size="small" :autosize="{ minRows: 4, maxRows: 4}"></el-input>
-                      <el-input v-if="column.prop == 'brandDefinition'" v-model="diyBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
+                      <!-- <el-input v-if="column.prop == 'brandDefinition'" v-model="diyBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input> -->
                       <el-input v-if="column.prop == 'scope'" v-model="diyScopeIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                       <el-input v-if="column.prop == 'remark'" v-model="diyRemarkIpt" class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
+                      <div v-if="column.prop == 'brandDefinition'" class="">
+                        <div class="bdIptTypeWra">
+                          <div v-for="(mul) in bdIptTypeOpts" :key="mul.dictValue" class="bdIptTypeItem"
+                            :class="{ 'bdTypeAct': (mul.dictValue == bdIptType)}" @click="changeBdIptType(mul.dictValue)">{{mul.dictLabel}}</div>
+                        </div>
+                        <!-- <el-select size="small" class="bdIptTypeSelect" v-model="bdIptType">
+                          <el-option
+                            v-for="item in bdIptTypeOpts"
+                            :key="item.dictValue"
+                            :label="item.dictLabel"
+                            :value="item.dictValue"
+                          >
+                          </el-option>
+                        </el-select> -->
+                        <el-input v-if="bdIptType != '2'" v-model="diyBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入包含关键词..." size="small"></el-input>
+                        <el-input v-if="bdIptType != '1'" v-model="diyNoBrandDefinitionIpt" class="diyFilterIpt" placeholder="请输入不含关键词..." size="small"></el-input>
+                      </div>
                     </div>
                     <div class="footer">
                       <span class="resetBtn" @click="resetDiyFilterPop(column)">重置</span>
@@ -485,18 +512,62 @@
                         <span
                           v-for="(numItem) in brandChineseNumOpts" :key="numItem.dictValue" class="numItem"
                           :class="{ 'bid-band_active': (numItem.active && numItem.active == true)}"
-                          @click="toggleActive(numItem)">
+                          @click="toggleActive(numItem, 'bc')">
                           {{ numItem.dictLabel }}
                         </span>
+                      </div>
+                      <div class="diyNum">
+                        <span class="diyNumText">自定义字数：</span>
+                        <div class="diyNumInputWra">
+                          <el-input
+                            v-model="bcNumMin"
+                            size="mini"
+                            class="diyNumInput"
+                            placeholder="最小"
+                            onkeyup="value=value.replace(/\D/g,'')"
+                            @input="handleInputNum($event,'bc')"
+                          ></el-input>
+                          <span style="margin: 0 5px;"> - </span>
+                          <el-input
+                            v-model="bcNumMax"
+                            size="mini"
+                            class="diyNumInput"
+                            placeholder="最大"
+                            onkeyup="value=value.replace(/\D/g,'')"
+                            @input="handleInputNum($event,'bc')"
+                          ></el-input>
+                        </div>
                       </div>
                       <div class="diyTit">英文字数</div>
                       <div class="diyTmNameList">
                         <span
                           v-for="(numItem) in brandEngNumOpts" :key="numItem.dictValue" class="numItem"
                           :class="{ 'bid-band_active': (numItem.active && numItem.active == true)}"
-                          @click="toggleActive(numItem)">
+                          @click="toggleActive(numItem, 'be')">
                           {{ numItem.dictLabel }}
                         </span>
+                      </div>
+                      <div class="diyNum">
+                        <span class="diyNumText">自定义字数：</span>
+                        <div class="diyNumInputWra">
+                          <el-input
+                            v-model="beNumMin"
+                            size="mini"
+                            class="diyNumInput"
+                            placeholder="最小"
+                            onkeyup="value=value.replace(/\D/g,'')"
+                            @input="handleInputNum($event,'be')"
+                          ></el-input>
+                          <span style="margin: 0 5px;"> - </span>
+                          <el-input
+                            v-model="beNumMax"
+                            size="mini"
+                            class="diyNumInput"
+                            placeholder="最大"
+                            onkeyup="value=value.replace(/\D/g,'')"
+                            @input="handleInputNum($event,'be')"
+                          ></el-input>
+                        </div>
                       </div>
                     </div>
                     <div class="footer">
@@ -675,7 +746,7 @@
             <template slot-scope="scope">
               <div v-if="column.prop == 'brandDrawImage' || column.prop == 'brandEffectImage'">
                 <span v-if="scope.row[column.prop]" class="imgItem" @click="showImg(scope.row[column.prop])">
-                  <img :src="scope.row[column.prop].indexOf('.pdf') >-1 ? pdf : (scope.row[column.prop].indexOf('http') > -1 ? scope.row[column.prop] : toBaseUrl + scope.row[column.prop])" alt="" />
+                  <img :src="scope.row[column.prop+'Thumbnail'].indexOf('.pdf') >-1 ? pdf : (scope.row[column.prop+'Thumbnail'].indexOf('http') > -1 ? scope.row[column.prop+'Thumbnail'] : toBaseUrl + scope.row[column.prop+'Thumbnail'])" alt="" />
                 </span>
                 <span v-else>--</span>
               </div>
@@ -771,6 +842,7 @@
       :append-to-body="false"
       :close-on-click-modal="true"
       class="imgShowDialog"
+      @close="imgShow = false, imgUrl = ''"
     >
       <div class="imgCon">
         <img :src="imgUrl" alt="" />
@@ -797,7 +869,8 @@
     <batch-attr-dia :show-visible="showBatchAttrDiaVisible" :id-str-list="idStrList" :batch-type="batchType" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-attr-dia>
 
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" :file-type="fileType" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList" @openImportHistoryListDia="openImportHistoryListDia"></batch-upload-dia>
-    <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
+    <batch-export-record-dia :show-visible="showBatchExportRecordVisible" @closeDialog="closeDialog"></batch-export-record-dia>
+    <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeExportDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
     <import-history-list-dia :dia-visible="importHistoryListVisible" :file-type="fileTypeHis" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
     <!-- 图形检索 -->
     <picture-cropper-dia ref="pictureCropperDia" :show-visible="showImageCropper" @closeDialog="closeDialog" @searchListByTmid="searchListByTmid"></picture-cropper-dia>
@@ -815,6 +888,7 @@ import BatchLabelDia from './components/batchLabelDia';
 import BatchUploadDia from './components/batchUploadDia';
 import BatchExportDia from './components/batchExportDia';
 import importHistoryListDia from './components/importHistoryListDia';
+import BatchExportRecordDia from "./components/batchExportRecordDia.vue";
 import pdf from "@/assets/images/common/icon-pdf.png";
 import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
@@ -835,6 +909,7 @@ let CHECKED_CON_MAP = new Map();
       BatchExportDia,
       PictureCropperDia,
       importHistoryListDia,
+      BatchExportRecordDia,
     },
     data() {
       return {
@@ -912,6 +987,7 @@ let CHECKED_CON_MAP = new Map();
 
           regNos: null,
           brandDefinition: null,
+          noHasBrandDefinition: null,
           scope: null,
           remark: null,
 
@@ -921,7 +997,11 @@ let CHECKED_CON_MAP = new Map();
           downReasons: [],
 
           brandChineseNumType: [],
+          brandChineseNumMin: '',
+          brandChineseNumMax: '',
           brandEnglishNumType: [],
+          brandEnglishNumMin: '',
+          brandEnglishNumMax: '',
 
           sellMinPrice: null,
           sellMaxPrice: null,
@@ -935,6 +1015,11 @@ let CHECKED_CON_MAP = new Map();
           terms: [],
 
         },
+
+        bcNumMin: '',
+        bcNumMax: '',
+        beNumMin: '',
+        beNumMax: '',
         fieldSort: null,
         sort: null,
 
@@ -998,7 +1083,11 @@ let CHECKED_CON_MAP = new Map();
         checkedSmallType: [],
 
         diyRegNoIpt: '',
+
+        bdIptType: '1',
+        bdIptTypeOpts: [{ dictValue: '1', dictLabel: '包含' },{ dictValue: '2', dictLabel: '不含' },{ dictValue: '3', dictLabel: '包含且不含' }],
         diyBrandDefinitionIpt: '',
+        diyNoBrandDefinitionIpt: '',
         diyScopeIpt: '',
         diyRemarkIpt: '',
         brandStructOpts: [],
@@ -1088,6 +1177,8 @@ let CHECKED_CON_MAP = new Map();
         showBatchExportDiaVisible:false,
         fileType: '',
         fileTypeHis: '',
+
+        showBatchExportRecordVisible: false,
 
         screenWidth: '',
         screenHeight: '',
@@ -1411,7 +1502,11 @@ let CHECKED_CON_MAP = new Map();
         getWarehousePageList(params).then(res=>{
           that.homeLoading = false;
           if(res.code=='00000'){
-            that.tableData1 = res.data.records;
+            that.tableData1 = res.data.records || [];
+            that.tableData1.forEach(item=>{
+              item.brandDrawImageThumbnail = item.brandDrawImage ? item.brandDrawImage+'?x-oss-process=image/resize,w_100' : item.brandDrawImage;
+              item.brandEffectImageThumbnail = item.brandEffectImage ? item.brandEffectImage+'?x-oss-process=image/resize,w_100' : item.brandEffectImage;
+            })
             that.homePagination.total = res.data.total;
           }
         })
@@ -1700,7 +1795,9 @@ let CHECKED_CON_MAP = new Map();
         }
         if(type=='brandDefinition'){
           this.diyBrandDefinitionIpt = null;
+          this.diyNoBrandDefinitionIpt = null;
           this.checkedConditionObj.brandDefinition = null;
+          this.checkedConditionObj.noHasBrandDefinition = null;
         }
         if(type=='scope'){
           this.diyScopeIpt = null;
@@ -1783,10 +1880,25 @@ let CHECKED_CON_MAP = new Map();
           // })
         }
         if(type=='brandChineseNum'){
-          this.checkedConditionObj.brandChineseNumType.splice(this.checkedConditionObj.brandChineseNumType.indexOf(curItem.dictValue),1);
+          if(this.checkedConditionObj.brandChineseNumType && this.checkedConditionObj.brandChineseNumType.length > 0){
+            this.checkedConditionObj.brandChineseNumType.splice(this.checkedConditionObj.brandChineseNumType.indexOf(curItem.dictValue),1);
+          } else {
+            this.checkedConditionObj.brandChineseNumMin = '';
+            this.checkedConditionObj.brandChineseNumMax = '';
+            this.bcNumMin = '';
+            this.bcNumMax = '';
+        
+          }
         }
         if(type=='brandEngNum'){
-          this.checkedConditionObj.brandEnglishNumType.splice(this.checkedConditionObj.brandEnglishNumType.indexOf(curItem.dictValue),1);
+          if(this.checkedConditionObj.brandEnglishNumType && this.checkedConditionObj.brandEnglishNumType.length > 0){
+            this.checkedConditionObj.brandEnglishNumType.splice(this.checkedConditionObj.brandEnglishNumType.indexOf(curItem.dictValue),1);
+          } else {
+            this.checkedConditionObj.brandEnglishNumMin = '';
+            this.checkedConditionObj.brandEnglishNumMax = '';
+            this.beNumMin = '';
+            this.beNumMax = '';
+          }
         }
         if(type=='sellPrice'){
           this.curSelPriceVal = null;
@@ -1987,8 +2099,11 @@ let CHECKED_CON_MAP = new Map();
         this.checkedConditionObj.tradeEndDate = null;
         this.diyRegNoIpt = null;
         this.checkedConditionObj.regNos = null;
+        this.bdIptType = '1';
         this.diyBrandDefinitionIpt = null;
+        this.diyNoBrandDefinitionIpt = null;
         this.checkedConditionObj.brandDefinition = null;
+        this.checkedConditionObj.noHasBrandDefinition = null;
         this.diyScopeIpt = null;
         this.checkedConditionObj.scope = null;
         this.diyRemarkIpt = null;
@@ -2007,16 +2122,32 @@ let CHECKED_CON_MAP = new Map();
         this.colData1.forEach(col=>{
           this.$set(col,'curSelect',null);
         })
-        this.checkedConditionObj.relateAttrId = [];
-        this.attrNameOpts.forEach(item=>{
-          this.$set(item,'active',false);
-        })
 
+        if(this.checkedConditionObj.relateAttrId && this.checkedConditionObj.relateAttrId.length>0){
+          this.attrNameOpts.forEach(item =>{
+            if(item.status){
+              if(item.name=="超值"||item.name=="优选"||item.name=="高端"){
+                this.$set(item,'active',true);
+                this.brandAttrDictValue.push(item.idStr)
+              }else{
+                this.$set(item,'active',false);
+              }
+            }
+          })
+          this.checkedConditionArr=[ { "dictLabel": "商标属性: 高端、优选、超值", "dictValue": this.brandAttrDictValue.join('、'), "type": "attrName" } ]
+          this.checkedConditionObj['relateAttrId'] = this.brandAttrDictValue
+        } else {
+          this.checkedConditionObj.relateAttrId = [];
+          this.attrNameOpts.forEach(item=>{
+            this.$set(item,'active',false);
+          })
+        }
+        
 
-        this.checkedConditionObj.relateAttrId = null;
-        this.colData1.forEach(col=>{
-          this.$set(col,'curSelect',null);
-        })
+        // this.checkedConditionObj.relateAttrId = null;
+        // this.colData1.forEach(col=>{
+        //   this.$set(col,'curSelect',null);
+        // })
 
         this.checkedConditionObj.brandChineseNumType = [];
         this.checkedConditionObj.brandEnglishNumType = [];
@@ -2026,6 +2157,14 @@ let CHECKED_CON_MAP = new Map();
         this.brandEngNumOpts.forEach(item=>{
           this.$set(item, 'active', false);
         })
+        this.checkedConditionObj.brandChineseNumMin = '';
+        this.checkedConditionObj.brandChineseNumMax = '';
+        this.bcNumMin = '';
+        this.bcNumMax = '';
+        this.checkedConditionObj.brandEnglishNumMin = '';
+        this.checkedConditionObj.brandEnglishNumMax = '';
+        this.beNumMin = '';
+        this.beNumMax = '';
 
         this.curSelPriceVal = null;
         this.checkedConditionObj.sellMinPrice = null;
@@ -2098,6 +2237,7 @@ let CHECKED_CON_MAP = new Map();
       },
       handleSelIpt(){
         if(this.vague||this.vagueA||this.vagueB){
+          this.vague = this.vague.replace(/，/g, ',');
           if(this.iptType==1){
             this.checkedConditionObj.hasBrandName = this.vague;
             this.checkedConditionObj.noHasBrandName = null;
@@ -2119,7 +2259,9 @@ let CHECKED_CON_MAP = new Map();
           if(this.iptType == 3){
             str = '商标名称包含: ' + this.vagueA + ' 且 不包含: ' + this.vagueB;
           }else{
-            str = this.iptTypeOptions.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + this.vague;
+            let vagueArr = this.vague.split(',');
+            let vagueStr = vagueArr.length > 2 ? vagueArr[0] + ',' + vagueArr[1] + '...' + '共' + vagueArr.length + '件' : vagueArr.join(',');
+            str = this.iptTypeOptions.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + vagueStr;
           }
           let obj = {dictLabel: str, dictValue: this.iptType + ';' + this.vague};
           this.setSearchCondition('containVague', obj);
@@ -2333,11 +2475,16 @@ let CHECKED_CON_MAP = new Map();
         })
 
       },
+      changeBdIptType(dictValue){
+        this.bdIptType = dictValue;
+      },
       resetDiyFilterPop(column){
         if(column.prop == 'regNo'){
           this.diyRegNoIpt = '';
         } else if(column.prop == 'brandDefinition'){
+          this.bdIptType = '1';
           this.diyBrandDefinitionIpt = '';
+          this.diyNoBrandDefinitionIpt = '';
         } else if(column.prop == 'scope'){
           this.diyScopeIpt = '';
         } else if(column.prop == 'remark'){
@@ -2365,11 +2512,39 @@ let CHECKED_CON_MAP = new Map();
             this.handleCloseCon('regNo');
           }
         } else if(column.prop == 'brandDefinition'){
-          this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt || null;
-          if(this.diyBrandDefinitionIpt){
-            let obj = {dictLabel: `品牌释义: ${this.diyBrandDefinitionIpt}`, dictValue: this.diyBrandDefinitionIpt}
+          // this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt || null;
+          // if(this.diyBrandDefinitionIpt){
+          //   let obj = {dictLabel: `品牌释义: ${this.diyBrandDefinitionIpt}`, dictValue: this.diyBrandDefinitionIpt}
+          //   this.setSearchCondition('brandDefinition', obj);
+          // } else {
+          //   this.handleCloseCon('brandDefinition');
+          // }
+
+          if(this.diyBrandDefinitionIpt || this.diyNoBrandDefinitionIpt){
+            if(this.bdIptType==1){
+              this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
+              this.checkedConditionObj.noHasBrandDefinition = null;
+            } else if(this.bdIptType==2){
+              this.checkedConditionObj.brandDefinition = null;
+              this.checkedConditionObj.noHasBrandDefinition = this.diyNoBrandDefinitionIpt;
+            } else if(this.bdIptType==3){
+              this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
+              this.checkedConditionObj.noHasBrandDefinition = this.diyNoBrandDefinitionIpt;
+            } 
+            let str = ''
+            if(this.bdIptType == 3){
+              str = '品牌释义包含: ' + this.diyBrandDefinitionIpt + ' 且 不包含: ' + this.diyNoBrandDefinitionIpt;
+            } else if(this.bdIptType == 1){
+              str = '品牌释义'+this.bdIptTypeOpts.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + this.diyBrandDefinitionIpt;
+            } else if(this.bdIptType == 2){
+              str = '品牌释义'+this.bdIptTypeOpts.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + this.diyNoBrandDefinitionIpt;
+            }
+            let obj = {dictLabel: str, dictValue: this.bdIptType + ';' + this.vague};
             this.setSearchCondition('brandDefinition', obj);
           } else {
+            this.checkedConditionObj.brandDefinition = null;
+            this.checkedConditionObj.noHasBrandDefinition = null;
+
             this.handleCloseCon('brandDefinition');
           }
         } else if(column.prop == 'scope'){
@@ -2586,8 +2761,28 @@ let CHECKED_CON_MAP = new Map();
         })
       },
 
-      toggleActive(item){
+      toggleActive(item, type){
         this.$set(item, 'active', !item.active);
+        if(type== 'bc'){
+          this.bcNumMin = '';
+          this.bcNumMax = '';
+        }
+        if(type== 'be'){
+          this.beNumMin = '';
+          this.beNumMax = '';
+        }
+      },
+      handleInputNum(val,type){
+        console.log(val,type);
+        if(type=='bc'){
+          this.brandChineseNumOpts.forEach(item=>{
+            this.$set(item, 'active', false);
+          })
+        } else {
+          this.brandEngNumOpts.forEach(item=>{
+            this.$set(item, 'active', false);
+          })
+        }
       },
       resetDiyTmName(column){
         this.brandChineseNumOpts.forEach(item=>{
@@ -2614,8 +2809,21 @@ let CHECKED_CON_MAP = new Map();
             this.setSearchCondition('brandEngNum', item, true, 0, 1);
           }
         })
+        if(arr1.length == 0 && (this.bcNumMin || this.bcNumMax)){
+          let obj = {dictLabel: `中文字数: ${this.bcNumMin}-${this.bcNumMax}个字`, dictValue: `${this.bcNumMin}-${this.bcNumMax}`, type: 'brandChineseNum',active: true};
+          this.setSearchCondition('brandChineseNum', obj, true, 0, 1);
+        }
+        if(arr2.length == 0 && (this.beNumMin || this.beNumMax)){
+          let obj = {dictLabel: `英文字数: ${this.beNumMin}-${this.beNumMax}个字母`, dictValue: `${this.beNumMin}-${this.beNumMax}`, type: 'brandEngNum',active: true};
+          this.setSearchCondition('brandEngNum', obj, true, 0, 1);
+        }
         this.checkedConditionObj.brandChineseNumType = arr1;
         this.checkedConditionObj.brandEnglishNumType = arr2;
+        this.checkedConditionObj.brandChineseNumMin = this.bcNumMin;
+        this.checkedConditionObj.brandChineseNumMax = this.bcNumMax;
+        this.checkedConditionObj.brandEnglishNumMin = this.beNumMin;
+        this.checkedConditionObj.brandEnglishNumMax = this.beNumMax;
+
         this.$nextTick(()=>{
           this.hideDiyFilterPop(column);
           this.homePagination.pageNo = 1;
@@ -2726,6 +2934,13 @@ let CHECKED_CON_MAP = new Map();
         this.showBatchAttrDiaVisible = false;
         this.showBatchExportDiaVisible = false;
         this.showImageCropper = false;
+        this.showBatchExportRecordVisible = false;
+      },
+      closeExportDialog(){
+        this.showBatchExportDiaVisible = false;
+        setTimeout(() => {
+          this.showExportRecordDia();
+        }, 1000);
       },
       refreshWarehouseList(){
         this.homePagination.pageNo = 1;
@@ -2781,16 +2996,26 @@ let CHECKED_CON_MAP = new Map();
         this.batchType = type;
         this.showBatchAttrDiaVisible = true;
       },
+      handleCommand(command) {
+        if (command === 'excel') {
+          this.showBatchExportDia();
+        } else if (command === 'record') {
+          this.showExportRecordDia();
+        }
+      },
       showBatchExportDia (type) {
         if (this.idStrList.length == 0 || this.multipleSelection1.length == 0) {
           this.$message.warning('请选择要操作的数据');
           return
         }
-        if (this.multipleSelection1.length > 1000) {
-          this.$message.warning('最多选择1000个商标');
+        if (this.multipleSelection1.length > 5000) {
+          this.$message.warning('最多选择5000个商标');
           return;
         }
         this.showBatchExportDiaVisible = true;
+      },
+      showExportRecordDia(){
+        this.showBatchExportRecordVisible = true;
       },
       // 历史筛选条件
       showSaveConditionDia(){
@@ -2933,8 +3158,28 @@ let CHECKED_CON_MAP = new Map();
             this.diyRegNoIpt = item.dictValue;
             this.checkedConditionObj.regNos = item.dictValue;
           } else if(item.type=='brandDefinition'){
-            this.diyBrandDefinitionIpt = item.dictValue;
-            this.checkedConditionObj.brandDefinition = item.dictValue;
+            // this.diyBrandDefinitionIpt = item.dictValue;
+            // this.checkedConditionObj.brandDefinition = item.dictValue;
+
+            that.bdIptType = item.dictValue.split(';')[0] || '1';
+            if(that.bdIptType == 3){
+              this.diyBrandDefinitionIpt = item.dictLabel.split(' 且 不包含: ')[0].split('品牌释义包含: ')[1]||'';
+              this.diyNoBrandDefinitionIpt = item.dictLabel.split(' 且 不包含: ')[1]||'';
+            } else if(that.bdIptType == 1){
+              this.diyBrandDefinitionIpt = item.dictLabel.split(': ')[1]||'';
+            } else if(that.bdIptType == 2){
+              this.diyNoBrandDefinitionIpt = item.dictLabel.split(': ')[1]||'';
+            }
+            if(this.bdIptType==1){
+              this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
+              this.checkedConditionObj.noHasBrandDefinition = null;
+            } else if(this.bdIptType==2){
+              this.checkedConditionObj.hasBrandName = null;
+              this.checkedConditionObj.noHasBrandName = this.diyNoBrandDefinitionIpt;
+            } else if(this.bdIptType==3){
+              this.checkedConditionObj.hasBrandName = this.diyBrandDefinitionIpt;
+              this.checkedConditionObj.noHasBrandName = this.diyNoBrandDefinitionIpt;
+            }
           } else if(item.type=='scope'){
             this.diyScopeIpt = item.dictValue;
             this.checkedConditionObj.scope = item.dictValue;
@@ -3000,19 +3245,33 @@ let CHECKED_CON_MAP = new Map();
               }
             }
           } else if(item.type=='brandChineseNum'){
-            arr1.push(item.dictValue);
-            this.brandChineseNumOpts.forEach(bn=>{
-              if(bn.dictValue == item.dictValue){
-                this.$set(bn,'active',true);
-              }
-            })
+            if(item.dictValue.indexOf('-') > -1){
+              this.checkedConditionObj.brandChineseNumMin = item.dictValue.split('-')[0];
+              this.checkedConditionObj.brandChineseNumMax = item.dictValue.split('-')[1];
+              this.bcNumMin = item.dictValue.split('-')[0];
+              this.bcNumMax = item.dictValue.split('-')[1];
+            } else {
+              arr1.push(item.dictValue);
+              this.brandChineseNumOpts.forEach(bn=>{
+                if(bn.dictValue == item.dictValue){
+                  this.$set(bn,'active',true);
+                }
+              })
+            }
           } else if(item.type=='brandEngNum'){
-            arr2.push(item.dictValue);
-            this.brandEngNumOpts.forEach(bn=>{
-              if(bn.dictValue == item.dictValue){
-                this.$set(bn,'active',true);
-              }
-            })
+            if(item.dictValue.indexOf('-') > -1){
+              this.checkedConditionObj.brandEnglishNumMin = item.dictValue.split('-')[0];
+              this.checkedConditionObj.brandEnglishNumMax = item.dictValue.split('-')[1];
+              this.beNumMin = item.dictValue.split('-')[0];
+              this.beNumMax = item.dictValue.split('-')[1];
+            } else {
+              arr2.push(item.dictValue);
+              this.brandEngNumOpts.forEach(bn=>{
+                if(bn.dictValue == item.dictValue){
+                  this.$set(bn,'active',true);
+                }
+              })
+            }
           } else if(item.type=='sellPrice'){
             this.checkedConditionObj.sellMinPrice = item.dictValue.split('-')[0];
             this.checkedConditionObj.sellMaxPrice = item.dictValue.split('-')[1];
@@ -3272,6 +3531,9 @@ let CHECKED_CON_MAP = new Map();
         background-color: #FF7200;
       }
     }
+    .dropdownBtn{
+      margin: 0 10px;
+    }
     .mainBtn{
       color: #FFFFFF;
       border-color: #FF7200;
@@ -3351,7 +3613,7 @@ let CHECKED_CON_MAP = new Map();
               font-size: $font-size-small;
               color: #ff7200;
               border: 1px solid #FFD0A9;
-              padding: 6px 8px;
+              padding: 6px 18px 6px 8px;
               margin-right: 8px;
               margin-bottom: 4px;
               margin-top: 4px;
@@ -3359,6 +3621,7 @@ let CHECKED_CON_MAP = new Map();
               white-space: nowrap;
               overflow: hidden;
               text-overflow: ellipsis;
+              position: relative;
               img{
                 width: 8px;
                 height: 8px;
@@ -4116,13 +4379,47 @@ let CHECKED_CON_MAP = new Map();
 }
 
 .diyFilterIptPopoverWrapper{
-  width: 280px;
-  height: 180px;
+  width: 300px;
+  height: 210px;
   .diyFilterIptCon{
     padding: 20px 20px 10px;
-    height: 85px;
+    height: 115px;
+    .bdIptTypeSelect{
+      margin-bottom: 10px;
+      width: 170px;
+    }
+    .bdIptTypeWra{
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      .bdIptTypeItem{
+        display: inline-block;
+        width: 80px;
+        height: 24px;
+        background: #FFFFFF;
+        border-radius: 1px;
+        border: 1px solid #E4E4E4;
+        line-height: 24px;
+        text-align: center;
+        font-family: MicrosoftYaHei;
+        font-size: 12px;
+        color: #666666;
+        cursor: pointer;
+        &:hover{
+          border: 1px solid #FFD3B0;
+        }
+      }
+      .bdTypeAct{
+        background: rgba(255,114,0,0.1);
+        border-radius: 1px;
+        border: 1px solid #FFD3B0;
+        color: #FF7200;
+      }
+    }
+    
     .diyFilterIpt{
-      width: 236px;
+      width: 260px;
+      margin-bottom: 5px;
     }
   }
   .footer{
@@ -4195,6 +4492,30 @@ let CHECKED_CON_MAP = new Map();
         border-radius: 2px;
         border: 1px solid #FFD3B0;
         color: #FF7200;
+      }
+    }
+    .diyNum{
+      padding-right: 8px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-family: MicrosoftYaHei;
+      color: #666666;
+      line-height: 26px;
+      .diyNumInputWra{
+        border-radius: 1px;
+        border: 1px solid #E4E4E4;
+      }
+      .diyNumInput {
+        width: 74px;
+        height: 28px;
+        border: none !important;
+        .el-input__inner{
+          border: none !important;
+          text-align: center;
+        }
       }
     }
   }

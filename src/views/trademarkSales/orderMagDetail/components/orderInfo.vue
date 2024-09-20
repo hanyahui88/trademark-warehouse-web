@@ -125,6 +125,7 @@
         dialogTitle: '',
         key: 1,
         from: '',
+        fileId:0,
       };
     },
     computed: {

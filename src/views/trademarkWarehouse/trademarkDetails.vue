@@ -397,6 +397,7 @@
   import {
     getWarehouseById,
     getAttachmentListByWarehouseId,
+    getWarehouseByRegNoAndIntCls,
     saveAttachment,
     getOperateLoglist
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
@@ -428,7 +429,8 @@
           'width': '100px',
           'vertical-align': 'middle'
         },
-        pdf:pdf
+        pdf:pdf,
+        prarmIdStr:'',
       };
     },
     computed: {
@@ -437,15 +439,20 @@
       }),
     },
     mounted() {
-      this.getWarehouseById();
-      this.getAttachmentListByWarehouseId();
-      this.getOperateLoglist();
+      if(this.$route.query.brandId){
+        this.prarmIdStr = this.$route.query.brandId
+        this.getWarehouseById();
+        this.getAttachmentListByWarehouseId();
+        this.getOperateLoglist();
+      }else{
+        this.getWarehouseByRegNoAndIntCls();
+      }
     },
     methods: {
       async getWarehouseById() {
         this.belongLabelLoading = true;
         await getWarehouseById({
-          idStr: this.$route.query.brandId
+          idStr: this.prarmIdStr
         }).then(res => {
           this.detailObj = res.data;
           this.belongLabelLoading = false;
@@ -453,10 +460,46 @@
       },
       async getOperateLoglist() {
         await getOperateLoglist({
-          warehouseId: this.$route.query.brandId
+          warehouseId: this.prarmIdStr
         }).then(res => {
           this.loglistkey++
           this.loglist = res.data;
+        })
+      },
+      async getWarehouseByRegNoAndIntCls() {
+        await getWarehouseByRegNoAndIntCls({
+          regNo: this.$route.query.regNo,
+          intCls: this.$route.query.intCls,
+        }).then(res => {
+          this.belongLabelLoading = true
+          this.prarmIdStr = res.data.idStr;
+          this.getWarehouseById();
+          this.getOperateLoglist();
+          if (res.data.length > 0) {
+            res.data.forEach(element => {
+              if (element.attachmentType == '1') {
+                this.appEffect = element.attachmentUrl;
+                this.applicantData['appEffect'] = element.attachmentUrl;
+                this.applicantIdMap['appEffect'] = element.idStr;
+              } else if (element.attachmentType == '2') {
+                this.designSketch = element.attachmentUrl;
+                this.applicantData['designSketch'] = element.attachmentUrl;
+                this.applicantIdMap['designSketch'] = element.idStr;
+              } else if (element.attachmentType == '5') {
+                this.eCert = element.attachmentUrl;
+                this.applicantData['eCert'] = element.attachmentUrl;
+                this.applicantIdMap['eCert'] = element.idStr;
+              } else if (element.attachmentType == '6') {
+                this.pCert = element.attachmentUrl;
+                this.applicantData['pCert'] = element.attachmentUrl;
+                this.applicantIdMap['pCert'] = element.idStr;
+              } else if (element.attachmentType == '3') {
+                this.rightOrigin = element.attachmentUrl;
+              } else if (element.attachmentType == '4') {
+                this.leftOrigin = element.attachmentUrl;
+              }
+            });
+          }
         })
       },
       async getAttachmentListByWarehouseId() {

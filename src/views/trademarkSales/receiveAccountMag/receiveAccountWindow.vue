@@ -12,7 +12,7 @@
       </div>
       <div class="section" v-if="accountType == '1'">
         <div class="section-title">企业信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px" label-position="left">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="102px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="企业名称：" prop="name">
@@ -27,7 +27,7 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item class="idNumber" label="统一社会信用代码：" prop="idNumber">
+              <el-form-item class="formWrap" label="统一社会信用代码：" prop="idNumber">
                 <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的统一社会信用代码" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
@@ -53,7 +53,7 @@
       </div>
       <div class="section" v-if="accountType == '2'">
         <div class="section-title">个人信息</div>
-        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="100px" label-position="left">
+        <el-form :model="enterpriseForm" ref="enterpriseInfo" :rules="rules" label-width="102px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="姓名：" prop="name">
@@ -89,26 +89,94 @@
       </div>
       <div class="section">
         <div class="section-title">账号信息</div>
-        <el-form ref="accountInfo" :model="enterpriseForm" :rules="rules" label-width="100px" label-position="left">
+        <el-form v-if="accountType == '2'" label-width="102px" label-position="left">
+          <el-form-item class="addMargin" label="支付方式：">
+            <div class="paymentMethod">
+              <div @click="infoType='1'" :class="infoType=='1'?'PMActive':''">银行卡</div>
+              <div @click="infoType='2'" :class="infoType=='2'?'PMActive':''">支付宝</div>
+              <div @click="infoType='3'" :class="infoType=='3'?'PMActive':''">微信</div>
+            </div>
+          </el-form-item>
+        </el-form>
+        <el-form ref="accountInfo" v-if="infoType=='1'||accountType == '1'" :model="enterpriseForm" :rules="rules" label-width="102px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="开户银行：" :key="1" prop="bankName">
+              <el-form-item class="addMargin" label="开户银行：" :key="1" prop="bankName">
                 <el-input v-model="enterpriseForm.bankName" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="银行户号：" :key="2" prop="bankAccountNo">
+              <el-form-item class="addMargin" label="银行户号：" :key="2" prop="bankAccountNo">
                 <el-input v-model="enterpriseForm.bankAccountNo" placeholder="请输入,15字以内" maxlength="15"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="银行卡号：" :key="3" prop="bankCardNo">
+              <el-form-item class="addMargin" label="银行卡号：" :key="3" prop="bankCardNo">
                 <el-input v-model="enterpriseForm.bankCardNo" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
+        </el-form>
+        <el-form ref="accountInfo" v-if="infoType=='2'&&accountType == '2'" :key="imgKey" :model="enterpriseForm" :rules="rules" label-width="102px" label-position="left">
+          <el-form-item label="支付宝账号：" :key="1" prop="zfbName">
+            <el-input v-model="enterpriseForm.zfbName" placeholder="请输入，50字以内" maxlength="50"></el-input>
+          </el-form-item>
+          <el-form-item class="formWrap" style="margin-bottom: 0;" label="支付宝收款码：" :key="2">
+            <el-upload ref="zfbPC" v-show="!zfbPC" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'zfbPC')" :auto-upload="false"
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
+              <div class="upload-item">
+                <div class="upload-item-no">
+                  <i class="el-icon-plus icon-size"></i>
+                </div>
+              </div>
+            </el-upload>
+            <div class="upload-item upload-hover" v-show="zfbPC">
+              <img class="file-img" :src="
+                zfbPC.indexOf('http://') > -1 ||
+                  zfbPC.indexOf('https://') > -1
+                  ? zfbPC
+                  : imgBaseUrl + zfbPC
+              " alt="" v-if="zfbPC.indexOf('.pdf')==-1"/>
+              <img class="file-img" :src="pdf" alt="" v-else/>
+              <div class="upload-hove-loading">
+                <p @click="onPreview('zfbPC')">查看</p>
+                <p @click="downLoadFile('zfbPC')">下载</p>
+                <p @click="againUpload('zfbPC')">重传</p>
+              </div>
+            </div>
+          </el-form-item>
+        </el-form>
+
+        <el-form ref="accountInfo" v-if="infoType=='3'&&accountType == '2'" :key="imgKey" :model="enterpriseForm" :rules="rules" label-width="102px" label-position="left">
+          <el-form-item class="formWrap" label="微信账号/姓名：" :key="1" prop="wxName">
+            <el-input v-model="enterpriseForm.wxName" placeholder="请输入，50字以内" maxlength="50"></el-input>
+          </el-form-item>
+          <el-form-item style="margin-bottom: 0;" label="微信收款码：" :key="2">
+            <el-upload ref="wxPC" v-show="!wxPC" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'wxPC')" :auto-upload="false"
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
+              <div class="upload-item">
+                <div class="upload-item-no">
+                  <i class="el-icon-plus icon-size"></i>
+                </div>
+              </div>
+            </el-upload>
+            <div class="upload-item upload-hover" v-show="wxPC">
+              <img class="file-img" :src="
+                wxPC.indexOf('http://') > -1 ||
+                  wxPC.indexOf('https://') > -1
+                  ? wxPC
+                  : imgBaseUrl + wxPC
+              " alt="" v-if="wxPC.indexOf('.pdf')==-1"/>
+              <img class="file-img" :src="pdf" alt="" v-else/>
+              <div class="upload-hove-loading">
+                <p @click="onPreview('wxPC')">查看</p>
+                <p @click="downLoadFile('wxPC')">下载</p>
+                <p @click="againUpload('wxPC')">重传</p>
+              </div>
+            </div>
+          </el-form-item>
         </el-form>
       </div>
       <div style="padding-bottom: 84px;">
@@ -119,7 +187,7 @@
             <span>开票额度不能低于当前已用额度： </span>
             <span>{{ (balance/100).toFixed(2) }} 元</span>
           </div>
-          <el-form ref="accountInfo" class="invoSet" :model="enterpriseForm" :rules="rules" label-width="100px"
+          <el-form ref="accountInfo" class="invoSet" :model="enterpriseForm" :rules="rules" label-width="102px"
             label-position="left">
             <el-form-item label="开票额度：" :key="1" prop="invoiceLimit">
               <el-input v-model="enterpriseForm.invoiceLimit" placeholder="请输入，大于0的小数"
@@ -153,10 +221,15 @@
 
 <script>
   import {
+    saveAttachment,
+  } from '@/apis/trademarkWarehouse/trademarkWarehouse';
+  import {
     addReceivingAccount,
     updateReceivingAccount,
     getDepartmentTree
   } from '@/apis/trademarkSales/consultMag';
+  import { zyImgUpload } from '@/apis/common/common';
+  import _validate from "@/utils/js/validate.js";
   export default {
     name: '',
     components: {},
@@ -182,6 +255,8 @@
           bankAccountNo: '',
           bankCardNo: '',
           appDep: '',
+          zfbName: '',
+          wxName: '',
         },
         radioDisabled: false,
         isDisabled: false,
@@ -201,21 +276,6 @@
             message: '请输入统一社会信用代码/身份证号',
             trigger: 'blur'
           }],
-          bankName: [{
-            required: true,
-            message: '请输入开户银行',
-            trigger: 'blur'
-          }],
-          bankAccountNo: [{
-            required: true,
-            message: '请输入银行户号',
-            trigger: 'blur'
-          }],
-          bankCardNo: [{
-            required: true,
-            message: '请输入银行卡号',
-            trigger: 'blur'
-          }],
           invoiceLimit: [{
             required: true,
             message: '请输入开票额度',
@@ -224,6 +284,16 @@
           taxRate: [{
             required: true,
             message: '请输入税费',
+            trigger: 'blur'
+          }],
+          zfbName: [{
+            required: true,
+            message: '请输入支付宝账号',
+            trigger: 'blur'
+          }],
+          wxName: [{
+            required: true,
+            message: '请输入微信账号/姓名',
             trigger: 'blur'
           }],
           appDep: [{
@@ -238,6 +308,14 @@
         sellStatusOpts: [],
         appDepList: [],
         balance: '',
+        infoType:'1',
+        wxPC: '',
+        zfbPC: '',
+        imgBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
+        fileUrlMap:{},
+        applicantData: {},
+        imgKey: 1,
+        informationType:[],
       };
     },
     computed: {},
@@ -254,6 +332,13 @@
         this.enterpriseForm['appDep'] = []
         this.accountType = String(this.checkRow.type)
         this.balance = this.checkRow.invoiceLimit - this.checkRow.balance
+        if(this.accountType==2){
+          this.infoType = '1'
+          this.enterpriseForm.wxName = this.checkRow.wxAccount
+          this.wxPC = this.checkRow.wxPaymentCodeUrl
+          this.enterpriseForm.zfbName = this.checkRow.zfbAccount
+          this.zfbPC = this.checkRow.zfbPaymentCodeUrl
+        }
       }
     },
     methods: {
@@ -310,8 +395,13 @@
           contactPhone: '',
           email: '',
           bankName: '',
+          invoiceLimit: '',
+          taxRate: '',
           bankAccountNo: '',
           bankCardNo: '',
+          appDep: '',
+          zfbName: '',
+          wxName: '',
         }
         if (this.$refs['enterpriseInfo']) {
           this.$refs['enterpriseInfo'].clearValidate();
@@ -355,12 +445,47 @@
           }
         });
       },
+      checkPayEmpty(){
+        if(
+          // 银行卡
+          (this.enterpriseForm.bankName.trim().length>0&&this.enterpriseForm.bankAccountNo.trim().length>0&&this.enterpriseForm.bankCardNo.trim().length>0)||
+          // 支付宝
+          (this.enterpriseForm.zfbName.trim().length>0&&this.zfbPC.trim().length>0)||
+          // 微信
+          (this.enterpriseForm.wxName.trim().length>0&&this.wxPC.trim().length>0)
+        ){
+          if(this.enterpriseForm.bankName.trim().length>0&&this.enterpriseForm.bankAccountNo.trim().length>0&&this.enterpriseForm.bankCardNo.trim().length>0){
+            this.informationType.push('1')
+          }
+          if(this.enterpriseForm.zfbName.trim().length>0&&this.zfbPC.trim().length>0){
+            this.informationType.push('2')
+          }
+          if(this.enterpriseForm.wxName.trim().length>0&&this.wxPC.trim().length>0){
+            this.informationType.push('3')
+          }
+          return false
+        }else{
+          return true
+        }
+      },
       async updateReceivingAccount() {
         let params = {}
         Object.assign(params, this.enterpriseForm)
         params['invoiceLimit'] *= 100
         params['type'] = this.accountType
         params['applicableDepartments'] = this.enterpriseForm.appDep.join(',')
+        if(this.accountType == '2'){
+          if(this.checkPayEmpty()){
+            this.$message.closeAll()
+            this.$message.warning('请至少填写完整一种收款方式');
+            return
+          }
+          params['zfbAccount'] = this.enterpriseForm.zfbName
+          params['zfbPaymentCodeUrl'] = this.zfbPC
+          params['wxAccount'] = this.enterpriseForm.wxName
+          params['wxPaymentCodeUrl'] = this.wxPC
+          params['informationType'] = this.informationType.join(',')
+        }
         delete params.appDep
         await updateReceivingAccount(params).then(res => {
           if (res.success) {
@@ -375,6 +500,18 @@
         params['invoiceLimit'] *= 100
         params['type'] = this.accountType
         params['applicableDepartments'] = this.enterpriseForm.appDep.join(',')
+        if(this.accountType == '2'){
+          if(this.checkPayEmpty()){
+            this.$message.closeAll()
+            this.$message.warning('请至少填写完整一种收款方式');
+            return
+          }
+          params['zfbAccount'] = this.enterpriseForm.zfbName
+          params['zfbPaymentCodeUrl'] = this.zfbPC
+          params['wxAccount'] = this.enterpriseForm.wxName
+          params['wxPaymentCodeUrl'] = this.wxPC
+          params['informationType'] = this.informationType.join(',')
+        }
         delete params.appDep
         await addReceivingAccount(params).then(res => {
           if (res.success) {
@@ -382,6 +519,106 @@
             this.windowClose()
           }
         })
+      },
+      // 上传限制PDF JPG 2
+      beforeAvatarPJUpload(file) {
+        let isPDF = "";
+        if (file.type == "image/jpeg" || file.type == "application/pdf") {
+          isPDF = file.type;
+        }
+        const isLt2M = file.size / 1024 / 1024 < 2;
+        return new Promise((resolve, reject) => {
+          resolve();
+        });
+      },
+      handleFileUrl(file, name){
+        let url = 'zhongyuan/';
+        let fMap = new Map([
+          ['wxPC', 'wx_paymentcode/'],
+          ['zfbPC', 'zfb_paymentcode/'],
+        ]);
+        url = url + 'payment_code/' + fMap.get(name) + '/' + file.name;
+        console.log(url);
+        return url;
+      },
+      async onUploadChange(file, fileList, name){
+        let fileUrl = this.handleFileUrl(file, name);
+        let res = await this.uploadFile(file, fileUrl);
+        if(name == 'zfbPC'){
+          this.fileUrlMap['zfb'] = res.data
+          this.applicantData[name] = res.data
+          this.zfbPC = res.data
+        }
+        if(name == 'wxPC'){
+          this.fileUrlMap['wx'] = res.data
+          this.applicantData[name] = res.data
+          this.wxPC = res.data
+        }
+        this.imgKey++
+      },
+      async uploadFile(file, fileUrl) {
+        let params = Object.assign({}, {
+          type: 15,
+          fileSize: file.raw.size,
+          file: file.raw,
+          fileUrl: fileUrl,
+          timestamp: new Date().getTime(),
+          sign: new Date().getTime(),
+          format: 'json'
+        });
+        let res = await zyImgUpload(params);
+        return res;
+      },
+      // 预览
+      onPreview(name) {
+        let self = this;
+        if (!_validate.checkEmpty(name)) {
+          let url =
+            self.applicantData[name].indexOf("http://") > -1 ||
+            self.applicantData[name].indexOf("https://") > -1 ?
+            self.applicantData[name] :
+            self.imgBaseUrl + self.applicantData[name];
+          window.open(url, "_blank");
+        } else {
+          _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
+        }
+      },
+      // 下载
+      downLoadFile(type) {
+        let filename = ''
+        let url =
+          this.applicantData[type].indexOf("http://") > -1 ||
+          this.applicantData[type].indexOf("https://") > -1 ?
+          this.applicantData[type] :
+          this.imgBaseUrl + this.applicantData[type];
+        switch (type) {
+          case 'wx':
+            filename = '微信收款码';
+            break;
+          case 'zfb':
+            filename = '支付宝收款码';
+            break;
+          default:
+            break;
+        }
+        let httpsUrl = url.replace('http://', 'https://')
+        fetch(httpsUrl)
+          .then(response => response.blob())
+          .then(blob => {
+            const objectUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = objectUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          })
+          .catch(error => console.error(error));
+      },
+      // 重新上传
+      againUpload(name) {
+        let self = this;
+        self.$refs[name].$children[0].$refs.input.click();
       },
     },
   }
@@ -571,8 +808,30 @@
     ::v-deep .addMargin .el-form-item__label {
       padding-left: 10px;
     }
-
-    ::v-deep .idNumber .el-form-item__label {
+    ::v-deep .paymentMethod div{
+      display: inline-block;
+      text-align: center;
+      width: 80px;
+      height: 34px;
+      line-height: 34px;
+      font-size: 13px;
+      color: #666666;
+      font-weight: normal;
+      background: #FFFFFF;
+      border-radius: 2px;
+      border: 1px solid #DDDDDD;
+      box-sizing: border-box;
+      margin-right: 8px;
+      cursor: pointer;
+    }
+    ::v-deep .paymentMethod div:hover{
+      color: #FF7200;
+    }
+    ::v-deep .paymentMethod .PMActive{
+      border: 1px solid #FF7200;
+      color: #FF7200;
+    }
+    ::v-deep .formWrap .el-form-item__label {
       line-height: 16px;
       box-sizing: border-box;
       padding-left: 10px;
@@ -584,6 +843,102 @@
         left: -1px;
       }
     }
+    .upload-item {
+      width: 94px;
+      height: 94px;
+      background: #FFFFFF;
+    }
+
+    .upload-hover {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+
+      .file-img {
+        width: 94px;
+        height: 94px;
+        background: #FFFFFF;
+        object-fit: contain;
+      }
+
+      .upload-hove-loading {
+        width: 94px;
+        height: 94px;
+      }
+    }
+
+    .upload-item {
+      width: 100px;
+      height: 120px;
+      background: #F8F9F9;
+      border-radius: 2px;
+      border: 1px solid #F0F0F0;
+
+      .upload-item-no {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-family: MicrosoftYaHei, MicrosoftYaHei;
+        font-weight: 400;
+        color: #d2d2d2;
+
+        .icon-size {
+          font-size: 29px;
+          font-weight: 700;
+        }
+      }
+    }
+    .upload-hover {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+
+        .file-img {
+          width: 100px;
+          height: 120px;
+          object-fit: contain;
+        }
+
+        .upload-hove-loading {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100px;
+          height: 120px;
+          background: rgba(34, 34, 34, 0.8);
+          color: #fff;
+          display: none;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+
+          p {
+            width: 68px;
+            height: 22px;
+            text-align: center;
+            font-size: 12px;
+            line-height: 22px;
+            border: 1px solid #fff;
+            border-radius: 2px;
+            margin: 2px 0;
+            cursor: pointer;
+          }
+        }
+
+        &:hover {
+          .upload-hove-loading {
+            display: flex;
+          }
+        }
+      }
   }
 </style>
 <style>

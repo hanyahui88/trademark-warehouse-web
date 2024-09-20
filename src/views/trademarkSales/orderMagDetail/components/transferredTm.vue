@@ -21,7 +21,7 @@
                 {{ brandItem.brandType }}
               </div>
               <div class="brandStatus">
-                {{ brandItem.statusName + '-' }}-<div class="orderId">{{ brandItem.regNo }}</div>
+                {{ brandItem.statusName + '-' }}-<div class="orderId textBtn" @click="goBrandInfo(brandItem.regNo,brandItem.intCls)">{{ brandItem.regNo }}</div>
               </div>
               <!-- <div class="price">{{ brandItem.price }}</div> -->
             </div>
@@ -36,6 +36,7 @@
   import {
     sysDict
   } from '@/apis/common/common';
+  import base from '@/utils/js/base';
   export default {
     props: {
       detailInfo: {
@@ -66,6 +67,10 @@
         }).then(res => {
           this.cgList = res.data
         })
+      },
+      goBrandInfo(regNo,intCls) {
+        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}&regNo=${regNo}&intCls=${intCls}`;
+        window.open(brandInfoPage, '_blank', 'width=1200, height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
     },
   }
@@ -146,6 +151,13 @@
 
             .orderId {
               display: inline-block;
+            }
+            .textBtn{
+              cursor: pointer;
+              text-decoration: underline
+            }
+            .textBtn:hover{
+              color: #ff7200
             }
           }
 

@@ -134,7 +134,7 @@
         checkedSmallType: [],
         belongLabelLoading: false,
         labelPagination: {
-          pageSize: 20,
+          pageSize: 100,
           pageNo: 1,
           total: 0
         },

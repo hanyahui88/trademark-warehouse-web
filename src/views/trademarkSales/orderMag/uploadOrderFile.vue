@@ -10,7 +10,7 @@
       <upload-transfereedocs :limit="100"></upload-transfereedocs>
     </div>
     <div class="uploadAppReceipt">
-      <upload-transfereedocs ref="paymentVoucher" :uploadRow="uploadRow" :limit="1"></upload-transfereedocs>
+      <upload-transfereedocs ref="paymentVoucher" :uploadType="uploadType" :uploadId="uploadId" :uploadRow="uploadRow" :limit="1"></upload-transfereedocs>
     </div>
     <div class="section bottom">
       <el-button @click="windowClose">取消</el-button>
@@ -83,6 +83,7 @@
           contractUrl: this.$refs['paymentVoucher'].fileList[0].fileUrl,
           contractTypeName: this.uploadTypeMap[this.uploadType],
           roleType: 1,
+          paymentTime: this.$refs['paymentVoucher'].dateSelect,
         }
         if (this.uploadType == 110) {
           params['orderNo'] = this.uploadRow.items[0].orderNo

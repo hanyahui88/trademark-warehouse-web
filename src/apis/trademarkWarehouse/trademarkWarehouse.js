@@ -93,6 +93,10 @@ export const exportWarehouse = (params) => {
 export const getAttachmentListByWarehouseId = (params) => {
   return request.post(prefix + '/attachment/getAttachmentListByWarehouseId', params);
 };
+
+export const getWarehouseByRegNoAndIntCls = (params) => {
+  return request.post(prefix + '/warehouse/getWarehouseByRegNoAndIntCls', params);
+};
 // 详情保存/编辑
 export const saveAttachment = (params) => {
   return request.post(prefix + '/attachment/saveAttachment', params);

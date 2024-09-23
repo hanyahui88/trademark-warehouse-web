@@ -475,6 +475,7 @@
           this.prarmIdStr = res.data.idStr;
           this.getWarehouseById();
           this.getOperateLoglist();
+          this.getAttachmentListByWarehouseId();
           if (res.data.length > 0) {
             res.data.forEach(element => {
               if (element.attachmentType == '1') {
@@ -504,7 +505,7 @@
       },
       async getAttachmentListByWarehouseId() {
         await getAttachmentListByWarehouseId({
-          warehouseId: this.$route.query.brandId
+          warehouseId: this.prarmIdStr
         }).then(res => {
           if (res.data.length > 0) {
             res.data.forEach(element => {
@@ -642,7 +643,7 @@
         self.$refs[name].clearFiles();
       },
       async save(params) {
-        params['warehouseId'] = this.$route.query.brandId;
+        params['warehouseId'] = this.prarmIdStr;
         params['type'] = 1;
         await saveAttachment(params).then(res => {
           if (res.code === '00000') {

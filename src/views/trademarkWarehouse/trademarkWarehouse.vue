@@ -2533,9 +2533,9 @@ let CHECKED_CON_MAP = new Map();
             if(this.bdIptType == 3){
               str = '品牌释义包含: ' + this.diyBrandDefinitionIpt + ' 且 不包含: ' + this.diyNoBrandDefinitionIpt;
             } else if(this.bdIptType == 1){
-              str = '品牌释义'+this.bdIptTypeOpts.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + this.diyBrandDefinitionIpt;
+              str = '品牌释义'+this.bdIptTypeOpts.filter(ele => ele.dictValue == this.bdIptType)[0].dictLabel + ': ' + this.diyBrandDefinitionIpt;
             } else if(this.bdIptType == 2){
-              str = '品牌释义'+this.bdIptTypeOpts.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + this.diyNoBrandDefinitionIpt;
+              str = '品牌释义'+this.bdIptTypeOpts.filter(ele => ele.dictValue == this.bdIptType)[0].dictLabel + ': ' + this.diyNoBrandDefinitionIpt;
             }
             let obj = {dictLabel: str, dictValue: this.bdIptType + ';' + this.vague};
             this.setSearchCondition('brandDefinition', obj);

@@ -2124,16 +2124,13 @@ let CHECKED_CON_MAP = new Map();
         })
 
         if(this.checkedConditionObj.relateAttrId && this.checkedConditionObj.relateAttrId.length>0){
-          this.attrNameOpts.forEach(item =>{
-            if(item.status){
-              if(item.name=="超值"||item.name=="优选"||item.name=="高端"){
-                this.$set(item,'active',true);
-                this.brandAttrDictValue.push(item.idStr)
-              }else{
-                this.$set(item,'active',false);
-              }
+          for(var i = 0;i<this.attrNameOpts.length;i++){
+            this.$set(this.attrNameOpts[i],'active',false);
+            if(this.attrNameOpts[i].dictLabel=="超值"||this.attrNameOpts[i].dictLabel=="优选"||this.attrNameOpts[i].dictLabel=="高端"){
+              this.$set(this.attrNameOpts[i],'active',true);
+              this.brandAttrDictValue.push(this.attrNameOpts[i].dictValue);
             }
-          })
+          }
           this.checkedConditionArr=[ { "dictLabel": "商标属性: 高端、优选、超值", "dictValue": this.brandAttrDictValue.join('、'), "type": "attrName" } ]
           this.checkedConditionObj['relateAttrId'] = this.brandAttrDictValue
         } else {

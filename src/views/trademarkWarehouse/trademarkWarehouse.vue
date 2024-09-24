@@ -1703,7 +1703,7 @@ let CHECKED_CON_MAP = new Map();
           }
           if(curItem){
             this.closeCheckCondition(lType, curItem, isCou);
-          } else if(lType=='statusName' || lType=='sellStatus' || lType== 'storeName' || lType== 'downReason'){
+          } else if(lType=='statusName' || lType=='sellStatus' || lType== 'storeName' || lType== 'downReason' || lType== 'structName' || lType == 'attrName'){
             this.$nextTick(()=>{
               this.homePagination.pageNo = 1;
               if(isCou != 1){

@@ -202,7 +202,7 @@ import draggable from 'vuedraggable';
           if(res.code == '00000'){
             localStorage.setItem('whExportFieldList_'+document.domain, JSON.stringify(exportArr));
             this.$message.success('导出成功，请在导出记录中下载...')
-            that.handleCloseDialog();
+            that.handleCloseDialog(1);
             // if(res.data){
             //   let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`
             //   // 创建一个隐藏的<a>标签
@@ -230,13 +230,13 @@ import draggable from 'vuedraggable';
         })
       },
       // 关闭弹窗
-      handleCloseDialog() {
+      handleCloseDialog(type=0) {
         this.checkedArr = [];
         this.checkedList = [];
         this.checkAll = false;
         this.isIndeterminate = false;
         this.sortArr = ['appDate', 1];
-        this.$emit('closeDialog');
+        this.$emit('closeDialog',type);
       },
 
     }

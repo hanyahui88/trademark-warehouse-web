@@ -2503,7 +2503,8 @@ let CHECKED_CON_MAP = new Map();
         if(column.prop == 'regNo'){
           this.checkedConditionObj.regNos = this.diyRegNoIpt.split('\n').join(',') || null;
           if(this.diyRegNoIpt){
-            let obj = {dictLabel: `申请号: ${this.diyRegNoIpt}`, dictValue: this.diyRegNoIpt}
+            let vagueArr = this.diyRegNoIpt.split('\n') || [];
+            let obj = {dictLabel: vagueArr.length > 2 ? "申请号:" + vagueArr[0] + ',' + vagueArr[1] + '...' + '共' + vagueArr.length + '件' : "申请号:" +this.diyRegNoIpt, dictValue: this.diyRegNoIpt}
             this.setSearchCondition('regNo', obj);
           } else {
             this.handleCloseCon('regNo');
@@ -2933,10 +2934,10 @@ let CHECKED_CON_MAP = new Map();
         this.showImageCropper = false;
         this.showBatchExportRecordVisible = false;
       },
-      closeExportDialog(){
+      closeExportDialog(type){
         this.showBatchExportDiaVisible = false;
         setTimeout(() => {
-          this.showExportRecordDia();
+          type==1 && this.showExportRecordDia();
         }, 1000);
       },
       refreshWarehouseList(){
@@ -3076,7 +3077,7 @@ let CHECKED_CON_MAP = new Map();
               this.vagueA = item.dictLabel.split(' 且 不包含: ')[0].split('商标名称包含: ')[1]||'';
               this.vagueB = item.dictLabel.split(' 且 不包含: ')[1]||'';
             }else{
-              this.vague = item.dictLabel.split(': ')[1]||'';
+              this.vague = item.dictValue.split(';')[1]||'';
             }
             if(this.iptType==1){
               this.checkedConditionObj.hasBrandName = this.vague;
@@ -3153,7 +3154,7 @@ let CHECKED_CON_MAP = new Map();
             }
           } else if(item.type=='regNo'){
             this.diyRegNoIpt = item.dictValue;
-            this.checkedConditionObj.regNos = item.dictValue;
+            this.checkedConditionObj.regNos = item.dictValue ? item.dictValue.split('\n').join(',') : '';
           } else if(item.type=='brandDefinition'){
             // this.diyBrandDefinitionIpt = item.dictValue;
             // this.checkedConditionObj.brandDefinition = item.dictValue;

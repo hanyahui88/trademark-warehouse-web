@@ -3172,11 +3172,11 @@ let CHECKED_CON_MAP = new Map();
               this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
               this.checkedConditionObj.noHasBrandDefinition = null;
             } else if(this.bdIptType==2){
-              this.checkedConditionObj.hasBrandName = null;
-              this.checkedConditionObj.noHasBrandName = this.diyNoBrandDefinitionIpt;
+              this.checkedConditionObj.brandDefinition = null;
+              this.checkedConditionObj.noHasBrandDefinition = this.diyNoBrandDefinitionIpt;
             } else if(this.bdIptType==3){
-              this.checkedConditionObj.hasBrandName = this.diyBrandDefinitionIpt;
-              this.checkedConditionObj.noHasBrandName = this.diyNoBrandDefinitionIpt;
+              this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
+              this.checkedConditionObj.noHasBrandDefinition = this.diyNoBrandDefinitionIpt;
             }
           } else if(item.type=='scope'){
             this.diyScopeIpt = item.dictValue;

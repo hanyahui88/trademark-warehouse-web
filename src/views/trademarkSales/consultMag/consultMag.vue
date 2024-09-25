@@ -257,8 +257,7 @@
             </el-table-column>
             <el-table-column prop="consultCus" label="咨询客户" min-width="15%">
               <template slot-scope="scope">
-                <div v-if="!rolePermissionList.some(obj=>obj.code=='brand_sell_consult_customer') || scope.row.isOtherNormalUser == 1">--</div>
-                <div v-else>
+                <div v-if="scope.row.isOtherNormalUser == 0 || rolePermissionList.some(obj=>obj.code=='brand_sell_consult_customer')">
                   <div class="consultInfo">
                     <div class="tagInfo">
                       <el-tooltip class="item" effect="light" placement="right">
@@ -284,6 +283,7 @@
                     <div style="line-height: 20px;">{{ scope.row.sourceName }}：{{ scope.row.contactMethod }}</div>
                   </div>
                 </div>
+                <div v-else>--</div>
               </template>
             </el-table-column>
             <el-table-column prop="propertyName" label="主体性质" min-width="8%">
@@ -478,8 +478,7 @@
               </el-table-column>
               <el-table-column prop="consultCus" label="咨询客户" min-width="15%">
                 <template slot-scope="scope">
-                  <div v-if="!rolePermissionList.some(obj=>obj.code=='brand_sell_consult_customer') || scope.row.isOtherNormalUser == 1">--</div>
-                  <div v-else>
+                  <div v-if="scope.row.isOtherNormalUser == 0 || rolePermissionList.some(obj=>obj.code=='brand_sell_consult_customer')">
                     <div class="consultInfo">
                       <div class="tagInfo">
                         <el-tooltip class="item" effect="light" placement="right">
@@ -505,6 +504,7 @@
                       <div style="line-height: 20px;">{{ scope.row.sourceName }}：{{ scope.row.contactMethod }}</div>
                     </div>
                   </div>
+                  <div v-else>--</div>
                 </template>
               </el-table-column>
               <el-table-column prop="propertyName" label="主体性质" min-width="8%">
@@ -627,8 +627,7 @@
               </el-table-column>
               <el-table-column prop="consultCus" label="咨询客户" min-width="15%">
                 <template slot-scope="scope">
-                  <div v-if="!rolePermissionList.some(obj=>obj.code=='brand_sell_consult_customer') || scope.row.isOtherNormalUser == 1">--</div>
-                  <div v-else>
+                  <div v-if="scope.row.isOtherNormalUser == 0 || rolePermissionList.some(obj=>obj.code=='brand_sell_consult_customer')">
                     <div class="consultInfo">
                       <div class="tagInfo">
                         <el-tooltip class="item" effect="light" placement="right">
@@ -654,6 +653,7 @@
                       <div style="line-height: 20px;">{{ scope.row.sourceName }}：{{ scope.row.contactMethod }}</div>
                     </div>
                   </div>
+                  <div v-else>--</div>
                 </template>
               </el-table-column>
               <el-table-column prop="consultStageName" label="咨询阶段" min-width="9%">

@@ -300,6 +300,7 @@
     computed: {
       ...mapState('userInfo', {
         roleDepartmentId: state => state.roleDepartmentId,
+        warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice,
       }),
       discount(row) {
         return (row) => {
@@ -444,6 +445,7 @@
         var that = this;
         this.homeLoading = true
         let params = {
+          userIdStr: this.warehouseLoginInfoOffice.userId,
           regNoOrBrandName: this.brandSearchInfo,
           sellStatus: ['在售', '预留', '已定'],
           upOrDown: 1,

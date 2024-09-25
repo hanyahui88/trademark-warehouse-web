@@ -1287,7 +1287,7 @@ export default {
       var that = this;
       let params = {
         todayFlow: 1,
-        businessId: this.checkedConditionObj.businessId,
+        businessId: this.warehouseLoginInfoOffice.userId,
         departmentId: this.$store.state.userInfo.roleDepartmentId,
         pageNo: that.homePagination.pageNo,
         pageSize: that.homePagination.pageSize

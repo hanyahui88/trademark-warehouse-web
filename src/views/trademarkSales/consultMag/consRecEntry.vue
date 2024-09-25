@@ -547,7 +547,7 @@
           } else if (res.data.status == '0') {
             this.isDisabled = false
             this.tipsFlag = true
-            this.tipsBrands = res.data.tmName
+            this.tipsBrands = (res.data.intCls?res.data.intCls+'-':'') + res.data.tmName
             this.tipsInfo = res.data.message
           }
         })

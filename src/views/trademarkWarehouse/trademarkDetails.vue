@@ -38,7 +38,8 @@
           <div class="top">
             <el-descriptions title="" :column="3">
               <el-descriptions-item label="商标类别">{{detailObj.intClsName }}
-                <span class="brandTypeId" @click="goodsDetail(detailObj.encryptionKey)">{{detailObj.regNo }}></span>
+                <span v-if="detailObj.country == '中国'" class="brandTypeId" @click="goodsDetail(detailObj.encryptionKey)">{{detailObj.regNo }}></span>
+                <span v-if="detailObj.country != '中国'" style="font-size: 12px;margin-left: 8px;">{{detailObj.regNo }}</span>
               </el-descriptions-item>
 
               <el-descriptions-item label="申请人名">{{detailObj.applicantName }}

@@ -753,8 +753,9 @@
               <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark' || column.prop == 'downReason'">
                 {{ scope.row[column.prop] || '--' }}
               </div>
-              <div v-else-if="column.prop == 'regNo'" class="ellipsis" style="cursor: pointer;text-decoration: underline;" @click="goodsDetail(scope.row)">
-                {{ scope.row[column.prop] || '--' }}
+              <div v-else-if="column.prop == 'regNo'" class="ellipsis">
+                <span v-if="scope.row.country == '中国'" style="cursor: pointer;text-decoration: underline;" @click="goodsDetail(scope.row)">{{ scope.row[column.prop] || '--' }}</span>
+                <span v-else style="cursor: not-allowed;">{{ scope.row[column.prop] || '--' }}</span>
               </div>
               <div class="mulEllipsis" :title="scope.row[column.prop] / 100" v-else-if="column.prop == 'sellPrice'">
                 {{ scope.row[column.prop] ? scope.row[column.prop] / 100 : '--' }}

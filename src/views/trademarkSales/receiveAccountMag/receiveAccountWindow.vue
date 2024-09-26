@@ -187,20 +187,20 @@
             <span>开票额度不能低于当前已用额度： </span>
             <span>{{ (balance/100).toFixed(2) }} 元</span>
           </div>
-          <el-form ref="accountInfo" class="invoSet" :model="enterpriseForm" :rules="rules" label-width="102px"
+          <el-form ref="invoiceSet" class="invoSet" :model="invoiceSet" :rules="rules" label-width="102px"
             label-position="left">
             <el-form-item label="开票额度：" :key="1" prop="invoiceLimit">
-              <el-input v-model="enterpriseForm.invoiceLimit" placeholder="请输入，大于0的小数"
-                @input="cleanNumberWithTwoDecimals(enterpriseForm.invoiceLimit,'invoiceLimit')" maxlength="50">
+              <el-input v-model="invoiceSet.invoiceLimit" placeholder="请输入，大于0的小数"
+                @input="cleanNumberWithTwoDecimals(invoiceSet.invoiceLimit,'invoiceLimit')" maxlength="50">
               </el-input><span class="inputText">元</span>
             </el-form-item>
             <el-form-item label="税率：" :key="2" prop="taxRate">
-              <el-input v-model="enterpriseForm.taxRate" placeholder="大于0，最多支持两位小数"
-                @input="cleanNumberWithTwoDecimals(enterpriseForm.taxRate,'taxRate')"></el-input>
+              <el-input v-model="invoiceSet.taxRate" placeholder="大于0，最多支持两位小数"
+                @input="cleanNumberWithTwoDecimals(invoiceSet.taxRate,'taxRate')"></el-input>
               <span class="inputText">%</span>
             </el-form-item>
             <el-form-item label="适用部门：" :key="3" prop="appDep">
-              <el-select v-model="enterpriseForm.appDep" filterable remote reserve-keyword multiple collapse-tags
+              <el-select v-model="invoiceSet.appDep" filterable remote reserve-keyword multiple collapse-tags
                 placeholder="请选择可使用该账号的部门" :remote-method="depRemoteMethod" @change="handleSelect"
                 :loading="labelLoading" maxlength="30">
                 <el-option v-for="(item, index) in depOptions" :key="index" :label="item.label" :value="item.value">
@@ -251,13 +251,15 @@
           contactPhone: '',
           email: '',
           bankName: '',
-          invoiceLimit: '',
-          taxRate: '',
           bankAccountNo: '',
           bankCardNo: '',
-          appDep: '',
           zfbName: '',
           wxName: '',
+        },
+        invoiceSet: {
+          invoiceLimit: '',
+          taxRate: '',
+          appDep: [],
         },
         radioDisabled: false,
         isDisabled: false,
@@ -320,8 +322,11 @@
         this.enterpriseForm = {
           ...this.checkRow
         }
-        this.enterpriseForm.invoiceLimit = this.checkRow.invoiceLimit / 100
-        this.enterpriseForm['appDep'] = []
+        this.invoiceSet = {
+          ...this.checkRow
+        }
+        this.invoiceSet.invoiceLimit = this.checkRow.invoiceLimit / 100
+        this.invoiceSet['appDep'] = []
         this.accountType = String(this.checkRow.type)
         this.balance = this.checkRow.invoiceLimit - this.checkRow.balance
         if(this.accountType==2){
@@ -348,7 +353,7 @@
       },
       checkAppDep() {
         if (this.checkRow) {
-          this.enterpriseForm.appDep = this.checkRow.applicableDepartments.split(',')
+          this.invoiceSet.appDep = this.checkRow.applicableDepartments.split(',')
         }
       },
       async depRemoteMethod(query) {
@@ -395,6 +400,11 @@
           zfbName: '',
           wxName: '',
         }
+        this.invoiceSet = {
+          invoiceLimit: '',
+          taxRate: '',
+          appDep: [],
+        }
         if (this.$refs['enterpriseInfo']) {
           this.$refs['enterpriseInfo'].clearValidate();
         }
@@ -408,13 +418,13 @@
       windowClose() {
         this.$emit('closeDialog')
       },
-      save() {
-        if (this.enterpriseForm.invoiceLimit < (this.balance / 100)) {
+      save () {
+        if (this.enterpriseForm.invoiceSet < (this.balance / 100)) {
           this.$message.closeAll()
-          this.$message.warning(`开票额度不能低于当前已用额度：${(this.balance/100).toFixed(2)} 元`);
+          this.$message.warning(`开票额度不能低于当前已用额度：${(this.balance / 100).toFixed(2)} 元`);
           return
         }
-        if (this.enterpriseForm.taxRate <= 0 && !(this.enterpriseForm.taxRate == '')) {
+        if (this.invoiceSet.taxRate <= 0 && !(this.invoiceSet.taxRate == '')) {
           this.$message.closeAll()
           this.$message.warning('税费必须大于0，最多支持两位小数');
           return
@@ -423,11 +433,17 @@
           if (valid) {
             this.$refs['accountInfo'].validate(async (valid) => {
               if (valid) {
-                if (this.radioDisabled) {
-                  this.updateReceivingAccount()
-                } else {
-                  this.addReceivingAccount()
-                }
+                this.$refs['invoiceSet'].validate(async (valid) => {
+                  if (valid) {
+                    if (this.radioDisabled) {
+                      this.updateReceivingAccount()
+                    } else {
+                      this.addReceivingAccount()
+                    }
+                  } else {
+                    return false;
+                  }
+                });
               } else {
                 return false;
               }
@@ -463,9 +479,10 @@
       async updateReceivingAccount() {
         let params = {}
         Object.assign(params, this.enterpriseForm)
+        Object.assign(params, this.invoiceSet)
         params['invoiceLimit'] *= 100
         params['type'] = this.accountType
-        params['applicableDepartments'] = this.enterpriseForm.appDep?this.enterpriseForm.appDep.join(','):''
+        params['applicableDepartments'] = this.invoiceSet.appDep?this.invoiceSet.appDep.join(','):''
         if(this.accountType == '2'){
           if(this.checkPayEmpty()){
             this.$message.closeAll()
@@ -503,9 +520,10 @@
       async addReceivingAccount() {
         let params = {}
         Object.assign(params, this.enterpriseForm)
+        Object.assign(params, this.invoiceSet)
         params['invoiceLimit'] *= 100
         params['type'] = this.accountType
-        params['applicableDepartments'] = this.enterpriseForm.appDep?this.enterpriseForm.appDep.join(','):''
+        params['applicableDepartments'] = this.invoiceSet.appDep?this.invoiceSet.appDep.join(','):''
         if(this.accountType == '2'){
           if(this.checkPayEmpty()){
             this.$message.closeAll()

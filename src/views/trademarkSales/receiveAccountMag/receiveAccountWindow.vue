@@ -465,7 +465,7 @@
         Object.assign(params, this.enterpriseForm)
         params['invoiceLimit'] *= 100
         params['type'] = this.accountType
-        params['applicableDepartments'] = this.enterpriseForm.appDep.join(',')
+        params['applicableDepartments'] = this.enterpriseForm.appDep?this.enterpriseForm.appDep.join(','):''
         if(this.accountType == '2'){
           if(this.checkPayEmpty()){
             this.$message.closeAll()
@@ -505,7 +505,7 @@
         Object.assign(params, this.enterpriseForm)
         params['invoiceLimit'] *= 100
         params['type'] = this.accountType
-        params['applicableDepartments'] = this.enterpriseForm.appDep||this.enterpriseForm.appDep.join(',')
+        params['applicableDepartments'] = this.enterpriseForm.appDep?this.enterpriseForm.appDep.join(','):''
         if(this.accountType == '2'){
           if(this.checkPayEmpty()){
             this.$message.closeAll()

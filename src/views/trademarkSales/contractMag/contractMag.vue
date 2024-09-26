@@ -304,9 +304,9 @@ export default {
   mounted() {
     this.getDepartmentList();
     this.getSalesmanList();
-    setTimeout(() => {
-      this.getContractListData();
-    }, 500);
+    // setTimeout(() => {
+    //   this.getContractListData();
+    // }, 500);
   },
   components: {
     GPagination,
@@ -354,6 +354,9 @@ export default {
         // this.departmentList.forEach(item=>{
         //   this.belongDepartmentIds.push(item.idStr);
         // })
+        this.$nextTick(()=>{
+          this.getContractListData();
+        })
       })
     },
     getAllNodeKeys(nodes) {

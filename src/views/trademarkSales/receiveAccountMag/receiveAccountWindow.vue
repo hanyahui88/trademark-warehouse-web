@@ -493,7 +493,7 @@
           params['zfbPaymentCodeUrl'] = this.zfbPC
           params['wxAccount'] = this.enterpriseForm.wxName
           params['wxPaymentCodeUrl'] = this.wxPC
-          params['informationType'] = this.informationType.join(',')
+          params['informationType'] = [...new Set(this.informationType)].join(',')
         }else if(this.accountType == '1'){
           if(this.enterpriseForm.bankName.trim().length==0){
             this.$message.closeAll()
@@ -534,7 +534,7 @@
           params['zfbPaymentCodeUrl'] = this.zfbPC
           params['wxAccount'] = this.enterpriseForm.wxName
           params['wxPaymentCodeUrl'] = this.wxPC
-          params['informationType'] = this.informationType.join(',')
+          params['informationType'] = [...new Set(this.informationType)].join(',')
         }else if(this.accountType == '1'){
           if(this.enterpriseForm.bankName.trim().length==0){
             this.$message.closeAll()

@@ -399,7 +399,6 @@
       };
     },
     mounted() {
-      this.getOrderPageList()
       this.getDepartmentList();
       this.getSalesmanList();
     },
@@ -553,6 +552,7 @@
           const keys = this.getAllNodeKeys(this.departmentList);
           this.$refs.departTree.setCheckedKeys(keys);
           this.belongDepartmentIds = keys;
+          this.getOrderPageList()
         })
       },
       getSalesmanList() {

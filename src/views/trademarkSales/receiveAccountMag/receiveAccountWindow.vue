@@ -478,8 +478,8 @@
       },
       async updateReceivingAccount() {
         let params = {}
-        Object.assign(params, this.enterpriseForm)
         Object.assign(params, this.invoiceSet)
+        Object.assign(params, this.enterpriseForm)
         params['invoiceLimit'] *= 100
         params['type'] = this.accountType
         params['applicableDepartments'] = this.invoiceSet.appDep?this.invoiceSet.appDep.join(','):''
@@ -519,8 +519,8 @@
       },
       async addReceivingAccount() {
         let params = {}
-        Object.assign(params, this.enterpriseForm)
         Object.assign(params, this.invoiceSet)
+        Object.assign(params, this.enterpriseForm)
         params['invoiceLimit'] *= 100
         params['type'] = this.accountType
         params['applicableDepartments'] = this.invoiceSet.appDep?this.invoiceSet.appDep.join(','):''

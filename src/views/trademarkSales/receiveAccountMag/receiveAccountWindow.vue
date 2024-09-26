@@ -101,19 +101,19 @@
         <el-form ref="accountInfo" v-if="infoType=='1'||accountType == '1'" :model="enterpriseForm" :rules="rules" label-width="100px" label-position="left">
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item class="addMargin" label="开户银行：" :key="1" prop="bankName">
+              <el-form-item class="addMargin" :class="accountType=='1'?'redStar':''" label="开户银行：" :key="1" prop="bankName">
                 <el-input v-model="enterpriseForm.bankName" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item class="addMargin" label="银行户号：" :key="2" prop="bankAccountNo">
+              <el-form-item class="addMargin" :class="accountType=='1'?'redStar':''" label="银行户号：" :key="2" prop="bankAccountNo">
                 <el-input v-model="enterpriseForm.bankAccountNo" placeholder="请输入,15字以内" maxlength="15"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item class="addMargin" label="银行卡号：" :key="3" prop="bankCardNo">
+              <el-form-item class="addMargin" :class="accountType=='1'?'redStar':''" label="银行卡号：" :key="3" prop="bankCardNo">
                 <el-input v-model="enterpriseForm.bankCardNo" placeholder="请输入，50字以内" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
@@ -477,6 +477,20 @@
           params['wxAccount'] = this.enterpriseForm.wxName
           params['wxPaymentCodeUrl'] = this.wxPC
           params['informationType'] = this.informationType.join(',')
+        }else if(this.accountType == '1'){
+          if(this.enterpriseForm.bankName.trim().length==0){
+            this.$message.closeAll()
+            this.$message.warning('请填写开户银行内容');
+            return
+          }else if(this.enterpriseForm.bankAccountNo.trim().length==0){
+            this.$message.closeAll()
+            this.$message.warning('请填写银行户号内容');
+            return
+          }else if(this.enterpriseForm.bankCardNo.trim().length==0){
+            this.$message.closeAll()
+            this.$message.warning('请填写银行卡号内容');
+            return
+          }
         }
         delete params.appDep
         await updateReceivingAccount(params).then(res => {
@@ -491,7 +505,7 @@
         Object.assign(params, this.enterpriseForm)
         params['invoiceLimit'] *= 100
         params['type'] = this.accountType
-        params['applicableDepartments'] = this.enterpriseForm.appDep.join(',')
+        params['applicableDepartments'] = this.enterpriseForm.appDep||this.enterpriseForm.appDep.join(',')
         if(this.accountType == '2'){
           if(this.checkPayEmpty()){
             this.$message.closeAll()
@@ -503,6 +517,20 @@
           params['wxAccount'] = this.enterpriseForm.wxName
           params['wxPaymentCodeUrl'] = this.wxPC
           params['informationType'] = this.informationType.join(',')
+        }else if(this.accountType == '1'){
+          if(this.enterpriseForm.bankName.trim().length==0){
+            this.$message.closeAll()
+            this.$message.warning('请填写开户银行内容');
+            return
+          }else if(this.enterpriseForm.bankAccountNo.trim().length==0){
+            this.$message.closeAll()
+            this.$message.warning('请填写银行户号内容');
+            return
+          }else if(this.enterpriseForm.bankCardNo.trim().length==0){
+            this.$message.closeAll()
+            this.$message.warning('请填写银行卡号内容');
+            return
+          }
         }
         delete params.appDep
         await addReceivingAccount(params).then(res => {
@@ -798,6 +826,14 @@
 
     ::v-deep .addMargin .el-form-item__label {
       padding-left: 10px;
+    }
+    ::v-deep .redStar::before {
+      content: "*";
+      display: inline-block;
+      clear: both;
+      position: absolute;
+      top: 13px;
+      color: #F56C6C;
     }
     ::v-deep .paymentMethod div{
       display: inline-block;

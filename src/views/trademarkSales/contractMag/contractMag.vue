@@ -302,9 +302,11 @@ export default {
     };
   },
   mounted() {
-    this.getContractListData();
     this.getDepartmentList();
     this.getSalesmanList();
+    setTimeout(() => {
+      this.getContractListData();
+    }, 500);
   },
   components: {
     GPagination,
@@ -512,7 +514,8 @@ export default {
 
 .departPopoverWrapper{
   padding: 10px;
-  width: 160px;
+  width: 168px;
+  box-sizing: border-box;
   .departWra{
     height: 300px;
     overflow: auto;

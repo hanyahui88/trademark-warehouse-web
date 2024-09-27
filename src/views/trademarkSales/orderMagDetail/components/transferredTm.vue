@@ -21,7 +21,7 @@
                 {{ brandItem.brandType }}
               </div>
               <div class="brandStatus">
-                {{ brandItem.statusName + '-' }}-<div class="orderId textBtn" @click="goBrandInfo(brandItem.regNo,brandItem.intCls)">{{ brandItem.regNo }}</div>
+                {{ brandItem.statusName==null?'':brandItem.statusName + '-' }}-<div class="orderId textBtn" @click="goBrandInfo(brandItem.regNo,brandItem.intCls)">{{ brandItem.regNo }}</div>
               </div>
               <!-- <div class="price">{{ brandItem.price }}</div> -->
             </div>

@@ -60,13 +60,13 @@
         <el-table-column prop="consultStage" label="剩余时间">
           <template slot-scope="scope">
             <div style="display: inline-block;">{{ scope.row.remainder?scope.row.remainder+'h':'--' }}</div>
-            <el-popover v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_update_reserve')&&scope.row.remainder" v-model="consultDayKey" placement="bottom" width="210" trigger="click" @hide="consultDay = 0">
+            <el-popover v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_update_reserve')&&scope.row.remainder" v-model="scope.row.consultDayKey" placement="bottom" width="210" trigger="click" @hide="consultDay = 0">
               <div class="tableInp">
                 <el-input-number v-model="consultDay" :min="0" :max="10" type="number" placeholder="请输入">
                 </el-input-number>
                 <span class="unit">天</span>
                 <div class="butBox">
-                  <el-button>取消</el-button>
+                  <el-button @click="document.body.click()">取消</el-button>
                   <el-button type="primary" @click="updateReserveTime(scope.row)">确认</el-button>
                 </div>
               </div>
@@ -157,7 +157,7 @@
         consultIdeaMap: {},
         consultationStageMap: {},
         consultDay:0,
-        consultDayKey: false,
+        document:document,
       };
     },
     created() {
@@ -224,6 +224,9 @@
           this.homeLoading = false
           if (res.success) {
             this.detailData = res.data
+            this.detailData.consultBrandList.forEach(element => {
+              element['consultDayKey'] = false
+            });
           }
         })
       },
@@ -283,7 +286,9 @@
         }
         await updateReserveTime(params).then(res => {
           if (res.success) {
-            this.consultDayKey=false
+            this.detailData.consultBrandList.forEach(element => {
+              element['consultDayKey'] = false
+            });
             this.$message.success('修改成功');
             // this.consultDay = 0
             this.getConsultById()

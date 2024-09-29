@@ -53,7 +53,7 @@ export default {
     },
   },
   components: {
-    
+
   },
   data(){
     return {
@@ -77,19 +77,19 @@ export default {
     }
   },
   methods: {
-    
+
     handleName(str){
       let lastIndexOfDot = str.lastIndexOf('.');
-      if (lastIndexOfDot === -1) {  
+      if (lastIndexOfDot === -1) {
         console.log(str);
         return str;
-      } else {  
+      } else {
         let beforeDot = str.slice(0, lastIndexOfDot > 30 ? 30 : lastIndexOfDot);
-        let afterDot = str.slice(lastIndexOfDot);  
+        let afterDot = str.slice(lastIndexOfDot);
         beforeDot = beforeDot + (lastIndexOfDot > 30 ? '···' : '');
-      
-        let newStr = beforeDot + afterDot;  
-        console.log(newStr); // 输出：2019_12_09_d7a78525ab7441b4bb70e224b208eb4c.jpeg（如果不需要省略号）  
+
+        let newStr = beforeDot + afterDot;
+        console.log(newStr); // 输出：2019_12_09_d7a78525ab7441b4bb70e224b208eb4c.jpeg（如果不需要省略号）
         return newStr;
       }
     },
@@ -171,7 +171,6 @@ export default {
       let params = {
         id: this.currentInfo.attachmentDo &&this.currentInfo.attachmentDo.id || null,
         contractNo: this.currentInfo.contractNo,
-        orderNo: this.currentInfo.orderNo,
         contractType: 5,
         contractUrl: this.fileList[0].fileUrl,
         contractTypeName: '商标转让协议模板',
@@ -187,7 +186,7 @@ export default {
         }
       })
     },
-    
+
     // 关闭弹窗
     handleCloseDialog() {
       this.fileList = [];

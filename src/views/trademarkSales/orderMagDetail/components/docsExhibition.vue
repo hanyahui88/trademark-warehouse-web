@@ -216,6 +216,9 @@
           orderNo: this.detailInfo.order.orderNo,
           regNo: item && item.regNo || null,
         }
+        if(item.contractType!=110&&item.contractType!=125&&item.contractType!=115){
+          delete param.orderNo
+        }
         saveOneContractFile(param);
         if (res && res.code == 9091 && res.subCode == 10002) {
           let params = {

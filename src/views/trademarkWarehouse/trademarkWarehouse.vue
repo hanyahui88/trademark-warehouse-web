@@ -517,7 +517,7 @@
                         </span>
                       </div>
                       <div class="diyNum">
-                        <span class="diyNumText">自定义字数：</span>
+                        <span class="diyNumText" style="color: #999;">自定义字数：</span>
                         <div class="diyNumInputWra">
                           <el-input
                             v-model="bcNumMin"
@@ -548,7 +548,7 @@
                         </span>
                       </div>
                       <div class="diyNum">
-                        <span class="diyNumText">自定义字数：</span>
+                        <span class="diyNumText" style="color: #999;">自定义字数：</span>
                         <div class="diyNumInputWra">
                           <el-input
                             v-model="beNumMin"
@@ -4483,7 +4483,7 @@ let CHECKED_CON_MAP = new Map();
     .diyTit{
       font-size: 12px;
       font-family: MicrosoftYaHei;
-      color: #666666;
+      color: #333;
       line-height: 26px;
     }
     .diyTmNameList{

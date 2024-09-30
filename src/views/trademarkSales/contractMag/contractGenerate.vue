@@ -1129,6 +1129,9 @@
                 .regNo{
                   text-decoration: underline;
                   cursor: pointer;
+                  &:hover{
+                    color: #ff7200;
+                  }
                 }
               }
             }

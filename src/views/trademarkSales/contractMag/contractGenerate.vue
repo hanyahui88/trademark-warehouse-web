@@ -10,7 +10,10 @@
           </div>
           <div class="brandInfo">
             <div class="brandImg">
-              <img :src="dto.logo" alt="" />
+              <img v-if="dto.logo" :src="dto.logo" alt="" />
+              <div v-else style="color: #ccc;font-size: 12px;width: 80px;line-height: 80px;text-align: center;">
+                - 暂无图样 -
+              </div>
             </div>
             <div class="brandDetail">
               <div class="brandDetailItem" v-for="(item,idx) in dto.tmInfoList" :key="idx">

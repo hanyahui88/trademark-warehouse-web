@@ -62,7 +62,7 @@
             <div style="display: inline-block;">{{ scope.row.remainder?scope.row.remainder+'h':'--' }}</div>
             <el-popover v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_update_reserve')&&scope.row.remainder" v-model="scope.row.consultDayKey" placement="bottom" width="210" trigger="click" @hide="consultDay = 0">
               <div class="tableInp">
-                <el-input-number v-model="consultDay" :min="0" :max="10" type="number" placeholder="请输入">
+                <el-input-number v-model="consultDay" :max="10" type="number" placeholder="请输入">
                 </el-input-number>
                 <span class="unit">天</span>
                 <div class="butBox">
@@ -278,6 +278,14 @@
         window.open(brandInfoPage, '_blank', 'width=1200, height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
       async updateReserveTime(row){
+        if(this.consultDay==undefined){
+          this.$message.warning('天数不能为空')
+          return
+        }
+        if((!Number.isInteger(this.consultDay))||Number(this.consultDay) < 0){
+          this.$message.warning('请输入正整数...')
+          return
+        }
         let params = {
           batchNo: this.$route.query.batchNo,
           regNo:row.regNo,

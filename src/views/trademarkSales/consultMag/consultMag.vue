@@ -233,17 +233,16 @@
           <el-table :data="tableData1" ref="tableDataRef1" width="100%" height="inherit" highlight-current-row
             @selection-change="handleSelectionChange1">
             <el-table-column type="selection" width="50" align="center"></el-table-column>
-            <el-table-column prop="consultTime" label="咨询时间" min-width="14%">
+            <el-table-column prop="consultTime" label="咨询时间" min-width="13%">
               <template slot-scope="scope">
                 <p class="ellipsis" :title="scope.row.consultTime">{{ scope.row.consultTime }}</p>
                 <span v-if="scope.row.followState==1" class="dgjStatus">待跟进</span>
                 <span v-if="scope.row.followState==2" class="ygjStatus">已跟进</span>
               </template>
             </el-table-column>
-            <el-table-column prop="brandInfo" label="咨询商标" min-width="10%">
+            <el-table-column prop="brandInfo" label="咨询商标" min-width="11%" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <p class="ellipsis" :title="scope.row.tmName">{{ scope.row.tmName }}</p>
-                <p>{{ scope.row.intCls }} 类</p>
+                <p class="ellipsis">{{ scope.row.intCls }}类 - {{ scope.row.tmName }} - {{ scope.row.regNo }}</p>
               </template>
             </el-table-column>
             <el-table-column prop="consultInfo" label="咨询公司" min-width="10%">
@@ -258,8 +257,7 @@
             </el-table-column>
             <el-table-column prop="consultCus" label="咨询客户" min-width="15%">
               <template slot-scope="scope">
-                <div v-if="scope.row.isOtherNormalUser == 1">--</div>
-                <div v-else>
+                <div v-if="scope.row.isOtherNormalUser == 0 || rolePermissionList.some(obj=>obj.code=='brand_sell_consult_customer')">
                   <div class="consultInfo">
                     <div class="tagInfo">
                       <el-tooltip class="item" effect="light" placement="right">
@@ -285,6 +283,7 @@
                     <div style="line-height: 20px;">{{ scope.row.sourceName }}：{{ scope.row.contactMethod }}</div>
                   </div>
                 </div>
+                <div v-else>--</div>
               </template>
             </el-table-column>
             <el-table-column prop="propertyName" label="主体性质" min-width="8%">
@@ -399,7 +398,10 @@
                 <div v-for="(brandInfo, index) in leftTableList" :key="index" class="brandItem" :class="{ actBrandItem: actBrandItem == brandInfo.regNo+'_'+brandInfo.intCls }" @click="handleBrand(brandInfo)">
                   <div class="topLine">
                     <div class="topLineL">
-                      <div class="tmName" :title="brandInfo.tmName">{{ brandInfo.intCls }} - {{ brandInfo.tmName }}</div>
+                     
+                      <el-tooltip class="item" effect="dark" :content="`${brandInfo.intCls} - ${brandInfo.tmName} - ${brandInfo.regNo}`" placement="top-start">
+                        <div class="tmName">{{ brandInfo.intCls }} - {{ brandInfo.tmName }} - {{ brandInfo.regNo }}</div>
+                      </el-tooltip>
                     </div>
                     <div class="topLineR">
                       <span v-if="brandInfo.followSign==1" class="gen">跟</span>
@@ -476,8 +478,7 @@
               </el-table-column>
               <el-table-column prop="consultCus" label="咨询客户" min-width="15%">
                 <template slot-scope="scope">
-                  <div v-if="scope.row.isOtherNormalUser == 1">--</div>
-                  <div v-else>
+                  <div v-if="scope.row.isOtherNormalUser == 0 || rolePermissionList.some(obj=>obj.code=='brand_sell_consult_customer')">
                     <div class="consultInfo">
                       <div class="tagInfo">
                         <el-tooltip class="item" effect="light" placement="right">
@@ -503,6 +504,7 @@
                       <div style="line-height: 20px;">{{ scope.row.sourceName }}：{{ scope.row.contactMethod }}</div>
                     </div>
                   </div>
+                  <div v-else>--</div>
                 </template>
               </el-table-column>
               <el-table-column prop="propertyName" label="主体性质" min-width="8%">
@@ -603,9 +605,9 @@
                   <span v-if="scope.row.followState==2" class="ygjStatus">已跟进</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="brandInfo" label="咨询商标" min-width="10%">
+              <el-table-column prop="brandInfo" label="咨询商标" min-width="10%" :show-overflow-tooltip="true">
                 <template slot-scope="scope">
-                  <p class="ellipsis" :title="scope.row.tmName">{{ scope.row.tmName }}</p>
+                  <p class="ellipsis">{{ scope.row.tmName }} - {{ scope.row.regNo }}</p>
                 </template>
               </el-table-column>
               <el-table-column prop="brandInfo" label="商标类别" min-width="8%">
@@ -625,8 +627,7 @@
               </el-table-column>
               <el-table-column prop="consultCus" label="咨询客户" min-width="15%">
                 <template slot-scope="scope">
-                  <div v-if="scope.row.isOtherNormalUser == 1">--</div>
-                  <div v-else>
+                  <div v-if="scope.row.isOtherNormalUser == 0 || rolePermissionList.some(obj=>obj.code=='brand_sell_consult_customer')">
                     <div class="consultInfo">
                       <div class="tagInfo">
                         <el-tooltip class="item" effect="light" placement="right">
@@ -652,6 +653,7 @@
                       <div style="line-height: 20px;">{{ scope.row.sourceName }}：{{ scope.row.contactMethod }}</div>
                     </div>
                   </div>
+                  <div v-else>--</div>
                 </template>
               </el-table-column>
               <el-table-column prop="consultStageName" label="咨询阶段" min-width="9%">
@@ -833,7 +835,7 @@ export default {
       consRecEntryShow: false,
       homeLoading: false,
       homePagination: {
-        pageSize: 20,
+        pageSize: 100,
         pageNo: 1,
         total: 0
       },
@@ -960,7 +962,7 @@ export default {
   created() {},
   mounted() {
     this.intClsListCy = intClsList;
-    this.checkedConditionObj.businessId = this.warehouseLoginInfoOffice.userId;
+    // this.checkedConditionObj.businessId = this.warehouseLoginInfoOffice.userId;
     this.querySearchCondition();
     this.getDepartmentList();
     this.getSalesmanList();
@@ -1285,7 +1287,7 @@ export default {
       var that = this;
       let params = {
         todayFlow: 1,
-        businessId: this.checkedConditionObj.businessId,
+        businessId: this.warehouseLoginInfoOffice.userId,
         departmentId: this.$store.state.userInfo.roleDepartmentId,
         pageNo: that.homePagination.pageNo,
         pageSize: that.homePagination.pageSize
@@ -2725,7 +2727,8 @@ export default {
 
   .departPopoverWrapper{
     padding: 10px;
-    width: 160px;
+    width: 168px;
+    box-sizing: border-box;
     .departWra{
       height: 300px;
       overflow: auto;

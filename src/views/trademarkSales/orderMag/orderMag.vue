@@ -50,6 +50,44 @@
               <el-option label="首尾款" value="2"></el-option>
             </el-select>
           </div>
+          <div class="prependSelect departWra">
+            <span class="label">所属部门</span>
+            <el-popover ref="departPopover" placement="bottom-end" width="200" content=""
+              :visible.sync="departPopoverVisible" @show="showDepartPopoverVisible" @hide="hideDepartPopoverVisible">
+              <div class="departPopoverWrapper">
+                <div class="departWra">
+                  <el-tree class="tree" :data="departmentList" show-checkbox :props="defaultProps" node-key="idStr"
+                    :default-checked-keys="checkedDepart" ref="departTree" highlight-current default-expand-all
+                    :expand-on-click-node="false">
+                    <span class="custom-tree-node" slot-scope="{ node }">
+                      <el-tooltip v-if="node.label.length > 6" class="item" effect="light" :content="node.label"
+                        placement="top-start">
+                        <span class="nodeLabel">{{ node.label }}</span>
+                      </el-tooltip>
+                      <span v-else class="nodeLabel">{{ node.label }}</span>
+                    </span>
+                  </el-tree>
+                </div>
+                <div class="departFoot">
+                  <div class="resetBtn" @click="resetDepart()">重 置</div>
+                  <div class="confirmBtn" @click="changeCondition('department')">确 认</div>
+                </div>
+              </div>
+              <span slot="reference" class="brandType"
+                @click="departPopoverVisible = true, checkedDepart = belongDepartmentIds">
+                {{ belongDepartmentIds.length ? `已选 ${belongDepartmentIds.length} 个` : '请选择' }}
+                <i :class="belongDepartmentIds.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'"
+                  class="icon-down"></i>
+              </span>
+            </el-popover>
+          </div>
+          <div class="prependSelect">
+            <span class="label">业务员</span>
+            <el-select v-model="businessId" @change="changeCondition('businessId')" placeholder="请选择" size="small" class="selectWra">
+              <el-option v-for="item in salesmanList" :key="item.dictValue" :label="item.dictLabel"
+                :value="item.dictValue"></el-option>
+            </el-select>
+          </div>
         </div>
       </div>
     </div>
@@ -59,7 +97,7 @@
         <div class="table-wrapper">
           <el-table tooltip-effect="light" :data="tableData" style="width: 100%;color: #222;" height="100%"
             empty-text="暂无信息">
-            <el-table-column label="交易商标">
+            <el-table-column label="交易商标" min-width="160">
               <template slot-scope="scope">
                 <div class="scope.row.showNameList">
                   <ul class="tm-info-cont"
@@ -69,7 +107,7 @@
                     </li>
                   </ul>
                   <el-popover placement="right-start" v-if="scope.row.showNameList && scope.row.showNameList.length > 2"
-                    width="100" trigger="hover" class="trade-mark-cont">
+                    min-width="100" trigger="hover" class="trade-mark-cont">
                     <div class="show-more-tm-info">
                       <ul>
                         <li v-for="(item, index) in scope.row.showNameList" :key="index" :title="calculateTmInfo(item)">
@@ -84,7 +122,7 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column label="交易双方">
+            <el-table-column label="交易双方" min-width="180">
               <template slot-scope="scope">
                 <span class="towRow">
                   <el-tooltip class="item" effect="light" :content="scope.row.buyerName" placement="top-start">
@@ -96,28 +134,28 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="交易合同" width="100" :show-overflow-tooltip="true">
+            <el-table-column label="交易合同" min-width="80" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <span class="uploadFile" style="color: #1C86FF;" @click="modifyContractData(scope.row)">查看</span>
               </template>
             </el-table-column>
-            <el-table-column label="交易金额(元)" width="120" :show-overflow-tooltip="true">
+            <el-table-column label="交易金额(元)" min-width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div class="custom-div">{{ scope.row.buyerTotal?'￥'+scope.row.buyerTotal/100:'--' }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="付款形式" width="100" :show-overflow-tooltip="true">
+            <el-table-column label="付款形式" min-width="80" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <span v-if="scope.row.payType == 1">全款</span>
                 <span v-if="scope.row.payType == 2">首尾款</span>
               </template>
             </el-table-column>
-            <el-table-column label="下单时间" width="180" :show-overflow-tooltip="true">
+            <el-table-column label="下单时间" min-width="150" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 {{ scope.row.createTime }}
               </template>
             </el-table-column>
-            <el-table-column label="付款状态" width="260">
+            <el-table-column label="付款状态" min-width="240">
               <template slot-scope="scope">
                 <span class="towRow paymentStatus">
                   <!-- 全款 -->
@@ -128,8 +166,8 @@
                       {{ scope.row.items[0]['payTime'] }}
                       线下支付</span>
                     <span v-if="scope.row.items[0]['verificationState'] == 2">
-                      <el-tooltip popper-class="item VFTooltip" effect="light" :content="scope.row.items[0]['verificationFailReason']"
-                        placement="top">
+                      <el-tooltip popper-class="item VFTooltip" effect="light"
+                        :content="scope.row.items[0]['verificationFailReason']" placement="top">
                         <span class="verificationFail">
                           <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
                           核款失败
@@ -232,7 +270,7 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="订单状态">
+            <el-table-column label="订单状态" min-width="210">
               <template slot-scope="scope">
                 <span class="towRow">
                   <p>{{ scope.row.flow2StateName }}</p>
@@ -244,7 +282,12 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="120" align="center">
+            <el-table-column label="所属人员及部门" min-width="150">
+              <template slot-scope="scope">
+                <p>{{ scope.row.userName }}（{{scope.row.departmentName}}）</p>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" min-width="120" align="center">
               <template slot-scope="scope">
                 <span v-if="true">
                   <!-- <div class="uploadFile" @click="uploadFile(scope.row, 1)">上传受让方资料</div>
@@ -291,7 +334,9 @@
   import base from '@/utils/js/base';
   import {
     getOrderPageList,
-    queryContractAttachment
+    queryContractAttachment,
+    getDepartmentTreeByUserId,
+    getDataPermissionUserList,
   } from '@/apis/trademarkSales/consultMag';
   import {
     mapState
@@ -328,7 +373,7 @@
         tableData: [],
         dialogTitle: '',
         labelPagination: {
-          pageSize: 20,
+          pageSize: 100,
           pageNo: 1,
           total: 0
         },
@@ -336,10 +381,26 @@
         uploadType: 2,
         cancelOrderChange: 0,
         cancelOrderId: '',
+        departPopoverVisible: false,
+        departmentList: [],
+        checkedDepart: [],
+        belongDepartmentIds: [],
+        businessId: null,
+        salesmanList: [],
+        defaultProps: {
+          children: 'children',
+          label: 'name',
+          isLeaf: (data, node) => {
+            if (node.level === 2) {
+              return true
+            }
+          }
+        },
       };
     },
     mounted() {
-      this.getOrderPageList()
+      this.getDepartmentList();
+      this.getSalesmanList();
     },
     components: {
       GPagination,
@@ -349,6 +410,7 @@
     computed: {
       ...mapState('userInfo', {
         rolePermissionList: state => state.rolePermissionList,
+        warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice,
       }),
     },
     methods: {
@@ -367,6 +429,8 @@
       async getOrderPageList() {
         this.homeLoading = true
         let params = {
+          belongDepartmentIds: this.belongDepartmentIds,
+          businessId: this.businessId,
           pageNo: this.labelPagination.pageNo,
           pageSize: this.labelPagination.pageSize,
           orderStatus: this.orderStatus,
@@ -453,7 +517,72 @@
       cancelOrder(row) {
         this.cancelOrderChange++
         this.cancelOrderId = row.orderNo
-      }
+      },
+      showDepartPopoverVisible() {
+        this.departPopoverVisible = true;
+      },
+      hideDepartPopoverVisible() {
+        this.departPopoverVisible = false;
+      },
+      resetDepart() {
+        this.$refs.departTree.setCheckedKeys([]);
+      },
+      confirmDepart() {
+        const checkedNodes = this.$refs.departTree.getCheckedNodes();
+        let arr = checkedNodes.map(node => node.idStr);
+        this.belongDepartmentIds = arr;
+        this.departPopoverVisible = false;
+        this.$refs['departPopover'].doClose();
+      },
+      getAllNodeKeys(nodes) {
+        let keys = [];
+        nodes && nodes.length > 0 && nodes.forEach(node => {
+          keys.push(node.idStr);
+          if (node.children) {
+            keys = keys.concat(this.getAllNodeKeys(node.children));
+          }
+        });
+        return keys;
+      },
+      getDepartmentList() {
+        this.departmentList = [];
+        this.belongDepartmentIds = [];
+        getDepartmentTreeByUserId({}).then(res => {
+          this.departmentList = res.data || [];
+          const keys = this.getAllNodeKeys(this.departmentList);
+          this.$refs.departTree.setCheckedKeys(keys);
+          this.belongDepartmentIds = keys;
+          this.getOrderPageList()
+        })
+      },
+      getSalesmanList() {
+        this.salesmanList = [];
+        getDataPermissionUserList({
+          userIde: this.warehouseLoginInfoOffice.userId,
+          menuCode: 'brand_sell'
+        }).then(res => {
+          let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          arr.forEach(item => {
+            item.dictValue = item.userIdStr;
+            item.dictLabel = item.name;
+            if (item.userIdStr == this.warehouseLoginInfoOffice.userId) {
+              item.dictLabel = item.name + '(当前业务员)'
+              this.loginUserName = item.name
+            }
+          })
+          arr.unshift({
+            dictValue: null,
+            dictLabel: '全部'
+          });
+          this.salesmanList = arr;
+        })
+      },
+      changeCondition(type) {
+        if (type == 'department') {
+          this.confirmDepart();
+        }
+        this.getOrderPageList()
+      },
     }
   };
 </script>
@@ -644,6 +773,31 @@
         }
       }
 
+      .departWra {
+        .brandType {
+          font-family: MicrosoftYaHei;
+          font-weight: 400;
+          font-size: 12px;
+          color: #333333;
+          width: 80px;
+          display: inline-block;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          padding-right: 15px;
+          position: relative;
+          cursor: pointer;
+          padding-top: 1px;
+
+          // margin-top: 6px;
+          .icon-down {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+          }
+        }
+      }
     }
 
     .bottom-section {
@@ -935,6 +1089,52 @@
 
   ::v-deep .el-input__suffix {
     line-height: 27px;
+  }
+  .departPopoverWrapper{
+    padding: 10px;
+    width: 160px;
+    .departWra{
+      height: 300px;
+      overflow: auto;
+    }
+    .nodeLabel{
+      font-size: 12px;
+    }
+    .departFoot{
+      margin-top: 21px;
+      display: flex;
+      justify-content: flex-end;
+      .resetBtn{
+        background: #ffffff;
+        border: 1px solid #cccccc;
+        color: #666666;
+        width: 80px;
+        height: 28px;
+        line-height: 26px;
+        text-align: center;
+        cursor: pointer;
+        &:hover{
+          border: 1px solid #ffdcc0;
+          background: #fff7f1;
+          color: #ff7200;
+        }
+      }
+      .confirmBtn{
+        margin-left: 24px;
+        width: 80px;
+        height: 28px;
+        line-height: 26px;
+        text-align: center;
+        background: #ff7200;
+        border-radius: 2px;
+        color: #ffffff;
+        font-size: 14px;
+        cursor: pointer;
+        &:hover{
+          background: rgba(255, 114, 0, 0.8);
+        }
+      }
+    }
   }
 </style>
 <style>

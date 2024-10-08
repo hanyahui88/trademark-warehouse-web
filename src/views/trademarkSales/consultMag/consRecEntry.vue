@@ -300,6 +300,7 @@
     computed: {
       ...mapState('userInfo', {
         roleDepartmentId: state => state.roleDepartmentId,
+        warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice,
       }),
       discount(row) {
         return (row) => {
@@ -384,6 +385,7 @@
         });
       },
       windowClose() {
+        this.isDisabled = false
         this.$emit('closeDialog')
         this.$emit('updateSuccess')
       },
@@ -443,6 +445,7 @@
         var that = this;
         this.homeLoading = true
         let params = {
+          userIdStr: this.warehouseLoginInfoOffice.userId,
           regNoOrBrandName: this.brandSearchInfo,
           sellStatus: ['在售', '预留', '已定'],
           upOrDown: 1,
@@ -458,13 +461,16 @@
         })
       },
       consultCompanyChange() {
+        // 先输入咨询人和联系方式，再输入咨询公司，不会被重置
         if (this.contactMap[this.form.consultCompany]) {
-          this.form.consultName = this.contactMap[this.form.consultCompany].contactName
-          this.form.contactMethod = this.contactMap[this.form.consultCompany].contactPhone
+          this.form.consultName = this.form.consultName.trim().length>0 ? this.form.consultName : this.contactMap[this.form.consultCompany].contactName
+          this.form.contactMethod = this.form.contactMethod.trim().length>0 ? this.form.contactMethod : this.contactMap[this.form.consultCompany].contactPhone
         } else {
-          this.form.consultName = ''
-          this.form.contactMethod = ''
+          this.form.consultName = this.form.consultName.trim().length>0 ? this.form.consultName : ''
+          this.form.contactMethod = this.form.contactMethod.trim().length>0 ? this.form.contactMethod : ''
         }
+        this.$refs['form'].validateField('consultName');
+        this.$refs['form'].validateField('contactMethod');
       },
       async remoteMethod(query) {
         if (query !== '') {
@@ -522,8 +528,6 @@
             sellPrice: element.sellPrice,
             offerPrice: element.offerPrice * 100,
             discount: element.discount,
-            // discount: element.offerPrice ? ((element.offerPrice / (element.sellPrice/100)) * 10).toFixed(
-            //   2) : '',
             consultDay: element.consultDay ? element.consultDay : '',
           });
         })
@@ -535,13 +539,15 @@
           departmentId: this.$store.state.userInfo.roleDepartmentId,
           brandList: brandList
         }
+        this.isDisabled = true
         await addConsult(params).then(res => {
           if (res.data.status == '1') {
             this.$message.success('添加成功')
             this.windowClose()
           } else if (res.data.status == '0') {
+            this.isDisabled = false
             this.tipsFlag = true
-            this.tipsBrands = res.data.tmName
+            this.tipsBrands = (res.data.intCls?res.data.intCls+'-':'') + res.data.tmName
             this.tipsInfo = res.data.message
           }
         })

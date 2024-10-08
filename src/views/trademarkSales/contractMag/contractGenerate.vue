@@ -10,12 +10,15 @@
           </div>
           <div class="brandInfo">
             <div class="brandImg">
-              <img :src="dto.logo" alt="" />
+              <img v-if="dto.logo" :src="dto.logo" alt="" />
+              <div v-else style="color: #ccc;font-size: 12px;width: 80px;line-height: 80px;text-align: center;">
+                - 暂无图样 -
+              </div>
             </div>
             <div class="brandDetail">
               <div class="brandDetailItem" v-for="(item,idx) in dto.tmInfoList" :key="idx">
                 <div class="clsReg"> {{item.intClsName || '03类-日化用品'}} </div>
-                <p>{{item.statusName}} - {{ item.regNo }}</p>
+                <p>{{item.statusName}} - <span class="regNo" @click="goBrandInfo(item)">{{ item.regNo }}</span></p>
               </div>
             </div>
           </div>
@@ -124,9 +127,15 @@
       </div>
     </div>
     <div class="receiveWra commonWrapper">
-      <div class="commonTitle">收款主体</div>
-      <div class="receiveCon">
-        <el-select v-model="receiveIdStr" size="small" :disabled="flow2State > 30" class="receiveSel" filterable placeholder="请选择收款主体" @change="changeReceiveType()">
+      <div class="commonTitle">签约收款主体</div>
+      <div class="receiveRadio">
+        <el-radio-group v-model="signedPaymentType" :disabled="payType==1 && firstChargeChecked == 1 || payType==2 && firstChargeChecked == 1 || flow2State > 50" class="ptRadio" size="small"> <!-- @change="changeSpt" -->>
+          <el-radio-button label="1">企业签约企业收款</el-radio-button>
+          <el-radio-button label="2">企业签约个人收款</el-radio-button>
+        </el-radio-group>
+      </div>
+      <div class="receiveCon" v-if="signedPaymentType == 1">
+        <el-select v-model="receiveIdStr1" size="small" :disabled="flow2State > 30" class="receiveSel" filterable placeholder="请选择收款主体" @change="changeReceiveType(1)">
           <el-option
             v-for="item in receiveCompanyTypeList"
             :key="item.idStr"
@@ -134,8 +143,40 @@
             :value="item.idStr"
           ></el-option>
         </el-select>
-        <div class="receiveInfo" v-if="receiveIdStr">
+        <div class="receiveInfo" v-if="receiveIdStr1">
           <img src="@/assets/images/tradeMarkSales/icon-re-tip.png" alt="" />本季度(截止{{ endTime }})剩余可开票余额为 <span> {{ invoiceAmount }}</span>元
+        </div>
+      </div>
+      <div v-if="signedPaymentType == 2">
+        <div class="receiveCon" >
+          <div class="label">签约主体：</div>
+          <el-select v-model="signingIdStr" size="small" :disabled="flow2State > 30" class="receiveSel" filterable placeholder="请选择签约主体">
+            <el-option
+              v-for="item in receiveCompanyTypeList"
+              :key="item.idStr"
+              :label="item.name"
+              :value="item.idStr"
+            ></el-option>
+          </el-select>
+        </div>
+        <div class="receiveCon" >
+          <div class="label">收款主体：</div>
+          <el-select v-model="receiveIdStr2" size="small" :disabled="flow2State > 30" class="receiveSel" filterable placeholder="请选择收款主体" @change="changeReceiveType(2)">
+            <el-option
+              v-for="item in receivePersonalTypeList"
+              :key="item.idStr"
+              :label="item.name"
+              :value="item.idStr"
+            ></el-option>
+          </el-select>
+          <el-select v-model="personCardType" size="small" :disabled="flow2State > 30" class="receiveSel" filterable placeholder="请选择个人主体账号">
+            <el-option
+              v-for="item in personCardTypeOpts"
+              :key="item.idStr"
+              :label="item.name"
+              :value="item.idStr"
+            ></el-option>
+          </el-select>
         </div>
       </div>
     </div>
@@ -173,36 +214,41 @@
           prop="sr_applicantName"
           class="transferItem copyRight"
         >
-          <el-input
+          <!-- <el-input
             v-if="showBuyerInfoInput"
             v-model="buyerInfo.sr_applicantName"
             placeholder="请输入企业完整名称"
             size="small"
-          ></el-input>
+          ></el-input> -->
           <el-select
-            v-else
             ref="buyerInfo1"
             v-model="buyerInfo.sr_applicantName"
+            class="srNameInfo"
             size="small"
             filterable
-            allow-create
             remote
             placeholder="请输入企业完整名称"
+            no-data-text="亲~ 暂无相关数据，请重试..."
             :remote-method="(query) => handleRemoteSearch(query,2)"
             @focus="(query) => handleRemoteSearch(buyerInfo.sr_applicantName,2)"
-            @blur="(query) => handleSelectBlur(2,1)"
-            @change="changeOptItem"
+            
           >
+          <!-- @blur="(query) => handleSelectBlur(2,1)" -->
             <el-option
               v-for="item in srListOpts"
               :key="item.creditNo+'_'+Math.random().toFixed(6)"
               style="width: 430px;"
               :label="item.name"
               :value="item.name"
+              
             >
+              <div class="optionInfo" @click="changeOptItem(item)">
+                <span v-if="item.sourceFrom" :class="item.sourceFrom=='客户管理'? 'kh' : 'gs'" class="infoLeft">{{ item.sourceFrom }}</span>
+                <span class="infoRight">{{ item.name }}</span>
+              </div>
             </el-option>
           </el-select>
-          <el-tooltip
+          <!-- <el-tooltip
             style="margin-left: 12px"
             :content="showBuyerInfoInput?'手动输入':'下拉选择'"
             placement="top"
@@ -210,7 +256,7 @@
             <el-switch
               v-model="showBuyerInfoInput"
             ></el-switch>
-          </el-tooltip>
+          </el-tooltip> -->
           <span
             class="cpyBtn"
             @click="copyVal(buyerInfo.sr_applicantName)"
@@ -262,36 +308,41 @@
           prop="sr_applicantName"
           class="transferItem copyRight"
         >
-          <el-input
+          <!-- <el-input
             v-if="showBuyerInfoInput"
             v-model="buyerInfo.sr_applicantName"
             placeholder="请输入个人姓名"
             size="small"
-          ></el-input>
+          ></el-input> -->
           <el-select
-            v-else
             ref="buyerInfo0"
             v-model="buyerInfo.sr_applicantName"
+            class="srNameInfo"
             size="small"
             filterable
-            allow-create
             remote
             placeholder="请输入个人姓名"
+            no-data-text="亲~ 暂无相关数据，请重试..."
             :remote-method="(query) => handleRemoteSearch(query,2)"
             @focus="(query) => handleRemoteSearch(buyerInfo.sr_applicantName,2)"
-            @blur="(query) => handleSelectBlur(2,0)"
-            @change="changeOptItem"
+            
           >
+          <!-- @blur="(query) => handleSelectBlur(2,0)" -->
             <el-option
               v-for="item in srListOpts"
               :key="item.creditNo+'_'+Math.random().toFixed(6)"
               style="width: 430px;"
               :label="item.name"
               :value="item.name"
+              
             >
+              <div class="optionInfo" @click="changeOptItem(item)">
+                <span v-if="item.sourceFrom" :class="item.sourceFrom=='客户管理'? 'kh' : 'gs'" class="infoLeft">{{ item.sourceFrom }}</span>
+                <span class="infoRight">{{ item.name }}</span>
+              </div>
             </el-option>
           </el-select>
-          <el-tooltip
+          <!-- <el-tooltip
             style="margin-left: 12px"
             :content="showBuyerInfoInput?'手动输入':'下拉选择'"
             placement="top"
@@ -299,7 +350,7 @@
             <el-switch
               v-model="showBuyerInfoInput"
             ></el-switch>
-          </el-tooltip>
+          </el-tooltip> -->
           <span
             class="cpyBtn"
             @click="copyVal(buyerInfo.sr_applicantName)"
@@ -382,10 +433,11 @@
 </template>
 
 <script>
+  import base from '@/utils/js/base';
   import pdf from "@/assets/images/common/icon-pdf.png";
   import { sysDict } from '@/apis/common/common';
   import {
-    queryContractInfo, updatePayInfo, getHistoricalSearch, saveHistoricalSearch, getSaleCustomerPage, getReceivingPageByName, updateContract, saveOrUpdateClientBuyer
+    queryContractInfo, updatePayInfo, getHistoricalSearch, saveHistoricalSearch, getSaleCustomerPage,queryCompanyByKeyword, getReceivingPageByName, updateContract, saveOrUpdateClientBuyer
   } from '@/apis/trademarkSales/contractMag';
   import { mapState } from 'vuex';
   import ContractGenPreviewDia from './components/contractGenPreviewDia.vue';
@@ -393,6 +445,15 @@
     data() {
       return {
         homeLoading: false,
+        baseQueryParams: {
+          appKey: 'quandashi4106565062',
+          signMethod: 'md5',
+          inputType: 1,
+          v: '1.0',
+          executor: "140fcf1dfb9b6368d33e1d16d14fcad3",
+          inputType: 1,
+          format: 'json'
+        },
         contractNo: '',
         orderNo: '',
         actType: '',
@@ -423,8 +484,14 @@
           buyerFinalCharge: 0,
         },
 
-        receiveIdStr: '',
+        signedPaymentType: 1,
+        receiveIdStr1: '',
+        receiveIdStr2: '',
+        signingIdStr: '',
         receiveCompanyTypeList: [],
+        receivePersonalTypeList: [],
+        personCardType: 1, // 1银行卡 2支付宝 3微信
+        personCardTypeOpts: [{name: '银行卡', idStr: 1},{name: '支付宝', idStr: 2},{name: '微信', idStr: 3}],
         endTime: '',
         invoiceAmount: '',
 
@@ -468,8 +535,11 @@
     mounted() {
       this.contractNo = this.$route.query.contractNo;
       this.actType = this.$route.query.type;
-      this.getContractInfo();
-      this.handleReceiveRemoteSearch();
+      this.handleReceiveRemoteSearch(1);
+      this.handleReceiveRemoteSearch(2);
+      setTimeout(() => {
+        this.getContractInfo();
+      }, 500);
     },
     components: {
       ContractGenPreviewDia
@@ -568,10 +638,24 @@
               buyerFinalCharge: payInfo && payInfo.buyerFinalCharge ? payInfo.buyerFinalCharge / 100 : 0,
             };
 
-            this.receiveIdStr = dataInfo.contract.receiveIdStr;
-            this.endTime = dataInfo.contract.endTime;
-            this.invoiceAmount = dataInfo.contract.invoiceAmount / 100;
+            this.signedPaymentType = dataInfo.contract.signedPaymentType;
+            this.receiveIdStr1 = this.signedPaymentType==1 ? dataInfo.contract.receiveIdStr : '';
+            this.receiveIdStr2 = this.signedPaymentType==2 ? dataInfo.contract.receiveIdStr : '';
+            this.signingIdStr = dataInfo.contract.signingIdStr || '';
+            this.personCardType = dataInfo.contract.personCardType || '';
+            this.endTime = dataInfo.contract.endTime ? dataInfo.contract.endTime : '';
+            this.invoiceAmount = dataInfo.contract.invoiceAmount ? dataInfo.contract.invoiceAmount / 100 : 0;
 
+            if(this.signedPaymentType == 1){
+              this.personCardTypeOpts = [{name: '银行卡', idStr: 1},{name: '支付宝', idStr: 2},{name: '微信', idStr: 3}];
+            } else {
+              const selectedOption = this.receivePersonalTypeList.find(option => option.idStr == this.receiveIdStr2);
+              this.personCardTypeOpts = [];
+              let informationTypeArr = selectedOption.informationType && selectedOption.informationType.split(',');
+              informationTypeArr.forEach(item=>{
+                that.personCardTypeOpts.push({name: item == 1 ? '银行卡' : item == 2 ? '支付宝' : '微信', idStr: +item})
+              })
+            }
             // 买方信息
             if(dataInfo.buyer){
               let buyer = dataInfo.buyer;
@@ -651,30 +735,58 @@
         //   }
         // })
       },
-      handleReceiveRemoteSearch(){
-        this.receiveCompanyTypeList = [];
-        
-        getReceivingPageByName({ departmentId: this.roleDepartmentId, pageNo: 1, pageSize: 200 }).then(res=>{
-          this.receiveCompanyTypeList = res.data.records || [];
-        })
+      handleReceiveRemoteSearch(type){
+        if(type == 1){
+          this.receiveCompanyTypeList = [];
+          getReceivingPageByName({ departmentId: this.roleDepartmentId, pageNo: 1, pageSize: 200,type:type }).then(res=>{
+            this.receiveCompanyTypeList = res.data.records || [];
+          })
+        }
+        if(type == 2){
+          this.receivePersonalTypeList = [];
+          getReceivingPageByName({ departmentId: this.roleDepartmentId, pageNo: 1, pageSize: 200,type:type }).then(res=>{
+            this.receivePersonalTypeList = res.data.records || [];
+          })
+        }
       },
-      
-      changeReceiveType(){
+      changeSpt(){
+        this.signingIdStr = '';
+        
+        this.personCardType = 1;
+        this.personCardTypeOpts = [{name: '银行卡', idStr: 1},{name: '支付宝', idStr: 2},{name: '微信', idStr: 3}];
+      },
+      changeReceiveType(type){
         var that = this;
-        const selectedOption = this.receiveCompanyTypeList.find(option => option.idStr == this.receiveIdStr);
-        that.endTime = selectedOption.quarterDate;
-        that.invoiceAmount = selectedOption.balance / 100;
+        if(type==1){
+          const selectedOption = this.receiveCompanyTypeList.find(option => option.idStr == this.receiveIdStr1);
+          that.endTime = selectedOption.quarterDate;
+          that.invoiceAmount = selectedOption.balance / 100;
+        } else if(type == 2){
+          const selectedOption = this.receivePersonalTypeList.find(option => option.idStr == this.receiveIdStr2);
+          this.personCardTypeOpts = [];
+          let informationTypeArr = selectedOption.informationType && selectedOption.informationType.split(',');
+          informationTypeArr.forEach(item=>{
+            that.personCardTypeOpts.push({name: item == 1 ? '银行卡' : item == 2 ? '支付宝' : '微信', idStr: +item})
+          })
+          that.personCardType = that.personCardTypeOpts[0].idStr;
+        }
+        
       },
       changeBuyerQua(){
         this.$refs['buyerInfo'].clearValidate();
       },
 
+      goBrandInfo(curBrand) {
+        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?regNo=${curBrand && curBrand.regNo}&intCls=${curBrand && curBrand.intCls}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
+        window.open(brandInfoPage, '_blank', 'width=1200, height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
+      },
+
       // 模拟远程搜索
       handleRemoteSearch(query,type){
-        this.getCustomerList(query,2);
+        this.getCustomerList(query,type);
       },
       // 获取客户信息
-      getCustomerList(name, type){
+      async getCustomerList(name, type){
         var _this = this;
         _this.optType = type;
         _this.srListOpts = [];
@@ -684,14 +796,53 @@
           })
           let param = {
             pageNo: 1,
-            pageSize: 20,
+            pageSize: 10,
             type: '',
             name: name,
           }
-          getSaleCustomerPage(param).then(res=>{
-            console.log(res);
-            _this.srListOpts = res.data.records;
+          let param2 = Object.assign({},this.baseQueryParams,{
+            timestamp: new Date().getTime(),
+            sign: new Date().getTime(),
+            keyword: name
           })
+          let res1 = await getSaleCustomerPage(param);
+          let res2 = await queryCompanyByKeyword(param2);
+          let data1 = res1.data && res1.data.records && res1.data.records ? res1.data.records : [];
+          let data2 = res2.data && res2.data ? res2.data : [];
+          // _this.srListOpts = res.data.records;
+          let opts = [];
+          if(data1.length > 0){
+            data1.forEach(item=>{
+              item.sourceFrom = '客户管理';
+              opts.push(item)
+            })
+          }
+          if(data2.length > 0){
+            let extLen = 10 - data1.length;
+            for(let i = 0;i < data2.length; i++){
+              if(i < extLen){
+                let obj = {
+                  type: 1,
+                  name: data2[i].name,
+                  idNumber: data2[i]['creditNo'] ||'',
+                  address: data2[i]['contact']&&data2[i]['contact']['address']?data2[i]['contact']['address']:data2[i]['address'] ||'',
+                  contactName: data2[i].operName ||'',
+                  contactPhone: data2[i]['contact']&&data2[i]['contact']['telephone'] || '',
+                  sourceFrom: '企业工商',
+                }
+                opts.push(obj)
+              }
+            }
+          }
+          _this.srListOpts = opts;
+          if(this.srListOpts.length === 0){
+            this.buyerInfo.sr_applicantName = name;
+            if(this.buyerInfo.sr_type == 1){
+              this.$refs.buyerInfo1.focus();
+            } else {
+              this.$refs.buyerInfo0.focus();
+            }
+          }
         } else {
           getHistoricalSearch({type: 2}).then(res=>{
             let opts = [];
@@ -715,7 +866,6 @@
         }
       },
       copyVal(val){
-        console.log(val);
         if(!val){
           this.$message.warning('复制内容不能为空');
           return;
@@ -729,7 +879,8 @@
       // 处理选择的值
       changeOptItem(value){
         var _this = this;
-        let item = this.srListOpts.find(option => option.name === value);
+        // let item = this.srListOpts.find(option => option.name === value);
+        let item = value;
         console.log(item);
         var sr_type = item['type']==1 ? 1 : 0;
         var sr_applicantName = item['name'] ||'';
@@ -744,6 +895,9 @@
         this.buyerInfo.sr_address = sr_address;
         this.buyerInfo.sr_contactName = sr_contactName;
         this.buyerInfo.sr_phone = sr_phone;
+
+        this.$refs.buyerInfo1.blur();
+        this.$refs.buyerInfo0.blur();
       },
 
       goBack(){
@@ -780,11 +934,15 @@
           this.$message.error('联系人名不能为空')
           return false
         }
-        if(!this.receiveIdStr){
+        if(this.signedPaymentType == 2 && !this.signingIdStr){
+          this.$message.error('请选择签约主体')
+          return false
+        }
+        if(this.signedPaymentType == 1 && !this.receiveIdStr1 || this.signedPaymentType == 2 && !this.receiveIdStr2){
           this.$message.error('请选择收款主体')
           return false
         }
-        if(Number(this.invoiceAmount) < Number(this.totalPrice)){
+        if(this.signedPaymentType == 1 && Number(this.invoiceAmount) < Number(this.totalPrice)){
           this.$message.error('收款主体剩余可开票余额不足')
           return false
         }
@@ -852,7 +1010,10 @@
           buyerFirstCharge: that.buyerPayTypeInfo.buyerFirstCharge * 100,
           buyerFinalCharge: that.buyerPayTypeInfo.buyerFinalCharge * 100,
           
-          receiveIdStr: that.receiveIdStr,
+          signedPaymentType: that.signedPaymentType,
+          receiveIdStr: that.signedPaymentType==1 ? that.receiveIdStr1 : that.receiveIdStr2,
+          personCardType: that.signedPaymentType == 1 ? 0 : that.personCardType,
+          signingIdStr: that.signedPaymentType == 1 ? that.receiveIdStr1 : that.signingIdStr,
         };
         let res2 = await updateContract(params);
         that.homeLoading = false;
@@ -968,6 +1129,13 @@
                 margin-top: 12px;
                 color: #999;
                 font-size: 12px;
+                .regNo{
+                  text-decoration: underline;
+                  cursor: pointer;
+                  &:hover{
+                    color: #ff7200;
+                  }
+                }
               }
             }
           }
@@ -1095,9 +1263,24 @@
         }
       }
     }
+    .receiveRadio{
+      margin-bottom: 20px;
+      .ptRadio{
+        &::v-deep .el-radio-button__orig-radio:checked + .el-radio-button__inner{
+          background: #FFF0E5 !important;
+          color: #ff7200 !important;
+        }
+      }
+    }
     .receiveCon{
       display: flex;
       align-items: center;
+      margin-bottom: 10px;
+      .label{
+        font-size: 13px;
+        color: #222222;
+        margin-right: 10px;
+      }
       .receiveSel{
         margin-right: 15px;
         &::v-deep .el-select__caret {
@@ -1136,10 +1319,10 @@
       .copyRight{
         .el-input{
           display: inline-block;
-          width: 378px !important;
+          width: 430px !important;
         }
         ::v-deep .el-input__inner{
-          width: 378px !important;
+          width: 430px !important;
         }
         .cpyBtn{
           color: $color-text;
@@ -1386,7 +1569,7 @@
             display: flex;
             margin-bottom: 20px; /* 设置单选框之间的垂直间距 */
             .el-radio__label{
-                max-width: 305px;
+              max-width: 305px;
               white-space: nowrap;
               overflow: hidden;
               text-overflow: ellipsis;
@@ -1435,5 +1618,39 @@
     }
 
   }
-
+.optionInfo{
+  display: flex;
+  align-items: center;
+  .infoLeft{
+    display: inline-block;
+    width: 64px;
+    height: 20px;
+    line-height: 20px;
+    text-align: center;
+    border-radius: 2px;
+    margin-right: 10px;
+  }
+  .infoRight{
+    font-family: MicrosoftYaHei;
+    font-size: 12px;
+    color: #222222;
+    max-width: 320px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+  }
+  .kh{
+    background: #FFF5E6;
+    font-family: MicrosoftYaHei;
+    font-size: 12px;
+    color: #FF9900;
+  }
+  .gs{
+    background: #EDF4FF;
+    font-family: MicrosoftYaHei;
+    font-size: 12px;
+    color: #1D9EFF;
+  }
+}
 </style>

@@ -76,6 +76,14 @@ export const batchImport = (params) => {
 export const queryImportHistoryList = (params) => {
   return request.post(prefix + '/warehouse/queryImportHistoryList', params);
 };
+// 查询导出历史记录
+export const queryExportHistoryList = (params) => {
+  return request.post(prefix + '/warehouse/getWarehouseExportReportPageList', params);
+};
+// 查询导出历史记录
+export const deleteWarehouseExportReport = (params) => {
+  return request.post(prefix + '/warehouse/deleteWarehouseExportReport', params);
+};
 // 商标仓库导出excel表格
 export const exportWarehouse = (params) => {
   return request.post(prefix + '/warehouse/exportWarehouse', params);
@@ -84,6 +92,10 @@ export const exportWarehouse = (params) => {
 // 根据关联仓库id查询附件信息
 export const getAttachmentListByWarehouseId = (params) => {
   return request.post(prefix + '/attachment/getAttachmentListByWarehouseId', params);
+};
+
+export const getWarehouseByRegNoAndIntCls = (params) => {
+  return request.post(prefix + '/warehouse/getWarehouseByRegNoAndIntCls', params);
 };
 // 详情保存/编辑
 export const saveAttachment = (params) => {

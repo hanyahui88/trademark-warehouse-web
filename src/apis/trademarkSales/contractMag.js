@@ -28,6 +28,10 @@ export const getHistoricalSearch = params => {
 export const saveHistoricalSearch = params => {
   return request.post(prefix + '/client/saveHistoricalSearch', params)
 }
+// 查询工商信息
+export const queryCompanyByKeyword = params => {
+  return request.post(bsPreFix + '/account/queryCompanyByKeyword',params)
+}
 
 // 根据名称查询列表-合同配置使用
 export const getReceivingPageByName = params => {

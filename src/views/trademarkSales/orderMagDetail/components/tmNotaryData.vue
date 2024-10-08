@@ -224,7 +224,6 @@
           contractUrl: res.data,
           contractTypeName: '商标公证书',
           roleType: 1,
-          orderNo: this.detailInfo.order.orderNo
         }
         saveOneContractFile(param);
         if (res.code == 9091 && res.subCode == 10002) {

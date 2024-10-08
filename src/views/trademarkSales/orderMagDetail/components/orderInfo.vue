@@ -30,7 +30,7 @@
               </div>
               <div class="reloadFile" style="cursor: default;" v-if="detailInfo.payOrder[0].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
-                <span class="payTime">{{detailInfo.payOrder[0].payTime}} 买方已付</span>
+                <span class="payTime">{{detailInfo.payOrder[0].paymentTime}} 买方已付</span>
               </div>
               <span
                 v-if="from == 'list' && detailInfo.payOrder[0].contractUrl != null && detailInfo.payOrder[0].payState == 0 "
@@ -49,7 +49,7 @@
               </div>
               <div class="reloadFile" style="cursor: default;" v-if="detailInfo.payOrder[1].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
-                <span class="payTime">{{detailInfo.payOrder[1].payTime}} 买方已付</span>
+                <span class="payTime">{{detailInfo.payOrder[1].paymentTime}} 买方已付</span>
               </div>
               <span
                 v-if="from == 'list' && detailInfo.payOrder[0].payState == 1 && detailInfo.payOrder[1].contractUrl != null && detailInfo.payOrder[1].payState == 0"
@@ -69,7 +69,7 @@
               </div>
               <div class="reloadFile" v-if="detailInfo.payOrder[0].payState == 1">
                 <img src="@/assets/images/tradeMarkSales/money.png" alt="" />
-                <span class="payTime">{{detailInfo.payOrder[0].payTime}} 买方已付</span>
+                <span class="payTime">{{detailInfo.payOrder[0].paymentTime}} 买方已付</span>
               </div>
               <span
                 v-if="from == 'list' && detailInfo.payOrder[0].payState == 0 &&detailInfo.payOrder[0].contractUrl != null"
@@ -125,6 +125,7 @@
         dialogTitle: '',
         key: 1,
         from: '',
+        fileId:0,
       };
     },
     computed: {

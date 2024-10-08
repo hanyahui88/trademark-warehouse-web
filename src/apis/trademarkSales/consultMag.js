@@ -139,3 +139,7 @@ export const updateOrderStatus = (params) => {
 export const queryContractAttachment = (params) => {
   return request.post(prefix + '/contractAttachment/queryContractAttachment', params);
 };
+//修改预留时间
+export const updateReserveTime = (params) => {
+  return request.post(prefix + '/consult/updateReserveTime', params);
+};

@@ -750,8 +750,10 @@
                 </span>
                 <span v-else>--</span>
               </div>
-              <div class="mulEllipsis" :title="scope.row[column.prop]" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark' || column.prop == 'downReason'">
-                {{ scope.row[column.prop] || '--' }}
+              <div class="mulEllipsis" v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark' || column.prop == 'downReason'">
+                <el-tooltip class="item" popper-class="diyTooltip" effect="dark" :content="scope.row[column.prop] || '--'" placement="top">
+                  <span class="mulEllipsis">{{ scope.row[column.prop] || '--' }}</span>
+                </el-tooltip>
               </div>
               <div v-else-if="column.prop == 'regNo'" class="ellipsis">
                 <span v-if="scope.row.country == '中国'" style="cursor: pointer;text-decoration: underline;" @click="goodsDetail(scope.row)">{{ scope.row[column.prop] || '--' }}</span>
@@ -789,7 +791,10 @@
 
     <div class="homePaginationWra">
       <div class="pageFooter">
-        <div><div v-show="multipleSelection1.length > 0" class="selTot">已选<span> {{multipleSelection1.length}} </span>条记录</div></div>
+        <div style="display: flex; align-items: center;">
+          <div v-show="multipleSelection1.length > 0" class="selTot">已选<span> {{multipleSelection1.length}} </span>条记录</div>
+          <div v-show="multipleSelection1.length > 0" class="clearBtn" @click="clearSelection">清空已选</div>
+        </div>
         <g-pagination :query-params="homePagination" :user-page-sizes="[20, 50, 60, 90, 100, 300, 500, 1000]" @handlePaginationChange="handlePaginationChange"></g-pagination>
       </div>
     </div>
@@ -1470,6 +1475,12 @@ let CHECKED_CON_MAP = new Map();
           this.idStrList.push(item.idStr);
           this.intClsList.push(item.intCls);
         })
+      },
+      clearSelection(){
+        this.multipleSelection1 = [];
+        this.idStrList = [];
+        this.intClsList = [];
+        this.$refs.tableDataRef1.clearSelection();
       },
       // 排序
       handleSortChange(column){
@@ -4169,6 +4180,21 @@ let CHECKED_CON_MAP = new Map();
             color: #ff7200;
           }
         }
+        .clearBtn{
+          margin-left: 15px;
+          width: 80px;
+          height: 24px;
+          background: #FFFFFF;
+          border-radius: 2px;
+          border: 1px solid #D9D9D9;
+          font-size: 12px;
+          font-family: MicrosoftYaHei;
+          color: #666666;
+          line-height: 24px;
+          text-align: center;
+          cursor: pointer;
+          margin-top: -10px;
+        }
       }
       &::v-deep .el-pagination{
         padding-right: 0 !important;
@@ -4983,5 +5009,13 @@ let CHECKED_CON_MAP = new Map();
   bottom: 0;
   justify-content: space-evenly !important;
   box-sizing: border-box;
+}
+.diyTooltip{
+  max-width: 300px !important;
+  padding: 10px;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  line-height: 16px;
+  box-shadow: 0px 0px 6px 2px rgba(12, 27, 50, 0.1);
 }
 </style>

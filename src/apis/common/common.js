@@ -1,7 +1,7 @@
 import BaseRequest from "@/utils/http/index";
 let request = new BaseRequest('');
 let qdsuaa = '/qdsuaa'
-let prefix = '/api/warehouse/';
+let prefix = '/api/warehouse';
 let bsPreFix = '/bsapi';
 
 // 查询顶部菜单接口
@@ -14,7 +14,7 @@ export const getUserRoleData = (params) => {
 };
 // 获取本系统用户信息
 export const getUserInfo = (params) => {
-  return request.post(prefix + 'user/getUserInfo',params)
+  return request.post(prefix + '/user/getUserInfo',params)
 };
 
 // 获取灰度账号

@@ -788,6 +788,7 @@
       // 获取客户信息
       async getCustomerList(name, type){
         var _this = this;
+        console.log(name,type);
         _this.optType = type;
         _this.srListOpts = [];
         if(name){
@@ -842,6 +843,9 @@
             } else {
               this.$refs.buyerInfo0.focus();
             }
+          } else {
+            // _this.srListOpts.unshift({name: name, isHistory: false})
+            this.buyerInfo.sr_applicantName = name;
           }
         } else {
           getHistoricalSearch({type: 2}).then(res=>{

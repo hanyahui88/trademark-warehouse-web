@@ -527,7 +527,7 @@
     }
 
     .bottom-section {
-      height: calc(100vh - 118px);
+      height: calc(100vh - 154px);
       box-sizing: border-box;
       padding: 13px;
 

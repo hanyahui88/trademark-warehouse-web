@@ -69,7 +69,14 @@ module.exports = defineConfig({
         pathRewrite:{
           '^/api/':""
         }
-      }
+      },
+      "^/mock/": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+        pathRewrite: {
+          "^/mock/": ""
+        }
+      },
     },
   }
 })

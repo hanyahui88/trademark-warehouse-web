@@ -28,8 +28,8 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item class="idNumber" :label="accountType == '1'?'企业税号：':'身份证号：'" prop="idNumber">
-                <el-input v-model="enterpriseForm.idNumber" placeholder="请输入15或18位的企业税号" maxlength="18"></el-input>
+              <el-form-item :label="accountType == '1'?'企业税号：':'身份证号：'" prop="idNumber">
+                <el-input v-model="enterpriseForm.idNumber" :placeholder="accountType == '1'?'请输入15或18位统一社会信用代码':'请输入15或18位的身份证号'" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -62,11 +62,13 @@
             </el-col>
             <el-col :span="12">
               <el-form-item class="addMargin" label="客户标签：" prop="label">
-                <el-radio-group class="groupBox" style="float: left;" v-model="accountType"
+                <el-radio class="addMarginRadio" v-model="accountType" label="1">知产同行</el-radio>
+                <el-radio class="addMarginRadio" v-model="accountType" label="2">终端客户</el-radio>
+                <!-- <el-radio-group class="groupBox" style="float: left;" v-model="accountType"
                   @change="onChangeAccountType" :disabled="radioDisabled">
                   <el-radio-button label="1">知产同行</el-radio-button>
                   <el-radio-button label="2">终端客户</el-radio-button>
-                </el-radio-group>
+                </el-radio-group> -->
               </el-form-item>
             </el-col>
           </el-row>
@@ -141,8 +143,8 @@
 <script>
   import {
     addSaleCustomer,
-    updateSaleCustomer,
-    getLabelListByName
+    getLabelListByName,
+    getSaleCustomerInfo
   } from '@/apis/trademarkSales/consultMag';
   export default {
     name: '',
@@ -246,12 +248,40 @@
     mounted() {
       if (this.checkRow) {
         this.radioDisabled = true
-        this.enterpriseForm = this.checkRow
+        // this.enterpriseForm = this.checkRow
+        this.getSaleCustomerInfo(this.checkRow)
         this.accountType = String(this.checkRow.type)
       }
     },
 
     methods: {
+      async getSaleCustomerInfo() {
+        await getSaleCustomerInfo({}).then(res => {
+          if (res.code == '00000') {
+            this.enterpriseForm = res.data
+            // this.checkRow = res.data.customerContactList
+            let contactInfoArr = []
+            if (res.data.customerContactList.length) {
+              res.data.customerContactList.forEach((element, index) => {
+                contactInfoArr.push({
+                  index: index,
+                  CName: element.contactName,
+                  CPhone: element.contactPhone,
+                  CEmail: element.email,
+                  CJob: element.contactPosition,
+                  FName: element.followName,
+                  FPhone: element.followPhone
+                })
+              });
+              if (contactInfoArr.length == 1) {
+                this.contactInfoArr = [...contactInfoArr, this.contactInfoArr]
+              } else {
+                this.contactInfoArr = contactInfoArr
+              }
+            }
+          }
+        })
+      },
       onChangeAccountType() {
         this.enterpriseForm = {
           name: '',
@@ -271,9 +301,6 @@
         if (this.$refs['personalInfo']) {
           this.$refs['personalInfo'].clearValidate();
         }
-        if (this.$refs['accountInfo']) {
-          this.$refs['accountInfo'].clearValidate();
-        }
       },
       windowClose() {
         this.$emit('closeDialog')
@@ -281,36 +308,55 @@
       save() {
         this.$refs['enterpriseInfo'].validate(async (valid) => {
           if (valid) {
-            this.$refs['accountInfo'].validate(async (valid) => {
-              if (valid) {
-                if (this.radioDisabled) {
-                  this.updateSaleCustomer()
-                } else {
-                  this.addSaleCustomer()
-                }
-              } else {
-                return false;
-              }
-            });
+            this.addSaleCustomer()
           } else {
             return false;
           }
         });
       },
-      async updateSaleCustomer() {
-        await updateSaleCustomer({
-          ...this.enterpriseForm,
-          type: this.accountType,
-        }).then(res => {
-          if (res.success) {
-            this.$message.success('操作成功');
-            this.windowClose()
+      async addSaleCustomer() {
+        let enterpriseForm = this.enterpriseForm
+        enterpriseForm.customerContactList = this.contactInfoArr.map(item => {
+          return {
+            contactName: item.CName,
+            contactPhone: item.CPhone,
+            email: item.CEmail,
+            contactPosition: item.CJob,
+            followName: item.FName,
+            followPhone: item.FPhone
           }
         })
-      },
-      async addSaleCustomer() {
+        // 删除空行内容，防止保存空行
+        enterpriseForm.customerContactList = enterpriseForm.customerContactList.filter(item => {
+          return item.contactName || item.contactPhone || item.email || item.contactPosition || item.followName ||
+            item.followPhone
+        })
+        //必填校验
+        if (enterpriseForm.customerContactList.length == 0) {
+          this.$message.warning('请添加联系人信息');
+          return;
+        }
+        // 联系人不能有重复的
+        let contactNameArr = []
+        enterpriseForm.customerContactList.forEach(item => {
+          contactNameArr.push(`${item.contactName}${item.contactPhone}`)
+        })
+        if (new Set(contactNameArr).size !== contactNameArr.length) {
+          this.$message.warning('请勿重复添加联系人');
+          return;
+        }
+        // 联系人姓名、电话、邮箱、岗位都必填
+        enterpriseForm.customerContactList.forEach(item => {
+          if (!item.contactName || !item.contactPhone || !item.email || !item.contactPosition) {
+            this.$message.warning('联系人姓名、电话、邮箱、岗位不能为空');
+            return;
+          }
+        })
+        if (this.checkRow && this.checkRow.customerId) {
+          enterpriseForm['customerId'] = this.checkRow.customerId
+        }
         await addSaleCustomer({
-          ...this.enterpriseForm,
+          ...enterpriseForm,
           type: this.accountType
         }).then(res => {
           if (res.success) {
@@ -361,7 +407,17 @@
         })
       },
       delCI(index) {
-        if(this.contactInfoArr.length==2){
+        if (this.contactInfoArr.length == 2) {
+          this.contactInfoArr.pop()
+          this.contactInfoArr.push({
+            index: 1,
+            CName: '',
+            CPhone: '',
+            CEmail: '',
+            CJob: '',
+            FName: '',
+            FPhone: ''
+          })
           return
         }
         this.contactInfoArr = this.contactInfoArr.filter(item => {
@@ -433,7 +489,7 @@
 
         &,
         .el-input__inner {
-          width: 190px;
+          width: 185px;
         }
       }
 
@@ -481,6 +537,7 @@
       font-weight: 400;
       font-size: 13px;
       color: #666;
+
     }
 
     ::v-deep .el-input__inner {
@@ -533,6 +590,16 @@
       padding-left: 10px;
     }
 
+    .addMarginRadio {
+      font-weight: 400;
+      font-size: 13px;
+      color: #333333;
+
+      ::v-deep .el-radio__label {
+        font-size: 13px;
+      }
+    }
+
     ::v-deep .idNumber .el-form-item__label {
       line-height: 16px;
       box-sizing: border-box;
@@ -552,11 +619,11 @@
     display: inline-block;
 
     .el-form-item__label {
-      width: 75px !important;
+      width: 80px !important;
     }
 
     .el-form-item__content {
-      margin-left: 75px !important;
+      margin-left: 80px !important;
     }
   }
 

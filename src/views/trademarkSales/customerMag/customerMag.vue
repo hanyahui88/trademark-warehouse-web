@@ -51,14 +51,14 @@
           </div>
           <div class="prependSelect">
             <span class="label">跟进人</span>
-            <el-popover width="200" v-model="tooltipVisible" v-loading="homeLoading">
+            <el-popover width="200" v-model="tooltipVisible" v-loading="homeLoading" @hide="tooltipVisibleHide">
               <span class="followUpPersonInp">
                 <el-input placeholder="输部门/人名快速检索..." @input="getList" v-model="brandSearchInfo"
                   style="font-size: 12px;" suffix-icon="el-icon-search"></el-input>
               </span>
               <div class="diyMulPopoverWrapper">
-                <div v-if="brandStructOpts.length > 0" class="diyMulCon">
-                  <div v-for="(mul) in brandStructOpts" :key="mul.dictValue" class="mulDictLabel"
+                <div v-if="salesmanList.length > 0 && diyMulConKey" class="diyMulCon">
+                  <div v-for="(mul) in salesmanList" :key="mul.dictValue" class="mulDictLabel"
                     :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">
                     {{mul.dictLabel}}</div>
                 </div>
@@ -66,11 +66,12 @@
                   <div class="nd">暂无数据</div>
                 </div>
                 <div class="footer">
-                  <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
-                  <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
+                  <span class="resetBtn" @click="hideDiyFilterPop()">重置</span>
+                  <span class="confirmBtn" @click="confirmDiyMulPop()">确认</span>
                 </div>
               </div>
-              <el-input slot="reference" class="name followUpPerson" size="small" placeholder="全部"></el-input>
+              <el-input slot="reference" clearable @clear="hideDiyFilterPop" v-model="followUpPerson"
+                @input="followUpPersonChage" class="name followUpPerson" size="small" placeholder="全部"></el-input>
             </el-popover>
           </div>
         </div>
@@ -140,7 +141,16 @@
                 <div class="custom-div">{{ scope.row.idNumber }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="联系人/跟进人" width="180">
+            <el-table-column width="180">
+              <template slot="header">
+                联系人/跟进人（保护期剩余）
+                <el-tooltip class="item" effect="light" placement="top">
+                  <div style="width: 200px;line-height: 18px;" slot="content">
+                    指客户最近1次成交日期距离客户保护期90天剩余天数，当剩余天数小于0时，将自动解除跟进人关系。</div>
+                  <img src="@/assets/images/common/icon-warning01.png" alt=""
+                    style="display: inline-block;width: 14px;height: 14px;vertical-align: middle;margin-left: 5px;cursor: pointer;" />
+                </el-tooltip>
+              </template>
               <template slot-scope="scope">
                 <el-tooltip class="item" effect="light" placement="right">
                   <div slot="content">
@@ -169,13 +179,17 @@
                 <div style="display: inline-block;vertical-align: middle;">
                   {{ scope.row.contactName.length>0?'/'+scope.row.contactName:'' }}
                 </div>
+                <div style="display: inline-block;vertical-align: middle;">
+                  {{ scope.row.contactName?'（'+scope.row.contactName+'）':'（--）' }}
+                </div>
               </template>
             </el-table-column>
             <el-table-column width="160" :show-overflow-tooltip="true">
               <template slot="header">
-                客户保护期剩余
+                保护期剩余
                 <el-tooltip class="item" effect="light" placement="top">
-                  <div style="width: 200px;line-height: 18px;" slot="content">指客户最近1次成交日期距离客户保护期90天剩余天数，当剩余天数小于0时，将自动解除跟进人关系。</div>
+                  <div style="width: 200px;line-height: 18px;" slot="content">
+                    指客户最近1次成交日期距离客户保护期90天剩余天数，当剩余天数小于0时，将自动解除跟进人关系。</div>
                   <img src="@/assets/images/common/icon-warning01.png" alt=""
                     style="display: inline-block;width: 14px;height: 14px;vertical-align: middle;margin-left: 5px;cursor: pointer;" />
                 </el-tooltip>
@@ -207,9 +221,9 @@
       <div>
         <el-form ref="custLeveDiscountForm" class="custLeveDiscountForm" :model="custLeveDiscountForm" :rules="rules"
           label-width="80px">
-          <el-form-item label="活动区域" required prop="level">
+          <el-form-item label="合作等级" required prop="level">
             <el-select v-model="custLeveDiscountForm.level" @change="levelChange(custLeveDiscountForm)"
-              placeholder="请选择活动区域">
+              placeholder="请选择合作等级">
               <el-option label="请选择..." value=""></el-option>
               <el-option label="S级" value="S"></el-option>
               <el-option label="A级" value="A"></el-option>
@@ -232,7 +246,7 @@
         </el-form>
       </div>
       <div class="section bottom">
-        <el-button @click="CLDWindowClose">取消</el-button>
+        <el-button class="cancel" @click="CLDWindowClose">取消</el-button>
         <el-button type="primary" @click="CLDSave" :disabled="CLDIsDisabled">保存设置</el-button>
       </div>
     </el-dialog>
@@ -245,6 +259,11 @@
   import customerWindow from './customerWindow.vue';
   import {
     getSaleCustomerPage,
+    addSaleCustomerLevel,
+    getSaleCustomerLevel
+  } from '@/apis/trademarkSales/consultMag';
+  import {
+    getDataPermissionUserList
   } from '@/apis/trademarkSales/consultMag';
   import {
     mapState
@@ -266,7 +285,6 @@
         selectBrandList: [],
         tooltipVisible: false,
         brandSearchInfo: '',
-        brandStructOpts: [],
         labelPagination: {
           pageSize: 100,
           pageNo: 1,
@@ -275,10 +293,17 @@
         homeLoading: true,
         customDiscountFlag: false,
         CLDIsDisabled: false,
+        setLevelRow: null,
+        salesmanList: [],
+        salesmanListPro: [],
+        toggleActiveCheckArr: [],
+        toggleActiveCheckText: '',
+        followUpPerson: '',
+        diyMulConKey:1,
         custLeveDiscountForm: {
           level: '',
           discount: 0,
-          remark:''
+          remark: ''
         },
         rules: {
           level: [{
@@ -291,6 +316,7 @@
     },
     mounted() {
       this.getSaleCustomerPage()
+      this.getsalesmanListPro()
     },
     components: {
       GPagination,
@@ -332,19 +358,82 @@
         this.customerWindowShow = true;
       },
       setLevel(row) {
+        this.setLevelRow = row
         this.custLeveDiscountWindowShow = true;
+        if (true) {
+          // if(hasLevel){
+          this.getSaleCustomerLevel(row)
+        }
       },
       CLDWindowClose() {
         this.custLeveDiscountWindowShow = false;
       },
+      toggleActive(item, type) {
+        if (this.toggleActiveCheckArr.length == 0) {
+          this.toggleActiveCheckArr.push(item)
+        } else {
+          if (this.toggleActiveCheckArr.includes(item)) {
+            this.toggleActiveCheckArr = this.toggleActiveCheckArr.filter(elem => elem.dictValue != item
+              .dictValue)
+          } else {
+            this.toggleActiveCheckArr.push(item)
+          }
+        }
+        this.toggleActiveCheckText = this.toggleActiveCheckArr.map(elem => elem.dictLabel).join(',')
+        this.$set(item, 'active', !item.active);
+        this.diyMulConKey++
+      },
+      getsalesmanListPro() {
+        this.salesmanListPro = [];
+        getDataPermissionUserList({
+          userIde: this.warehouseLoginInfoOffice.userId,
+          menuCode: 'brand_sell'
+        }).then(res => {
+          let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          arr.forEach(item => {
+            item.dictValue = item.userIdStr;
+            item.dictLabel = item.name;
+            if (item.userIdStr == this.warehouseLoginInfoOffice.userId) {
+              item.dictLabel = item.name + '(当前业务员)'
+              this.loginUserName = item.name
+            }
+          })
+          this.salesmanListPro = arr;
+          this.salesmanList = arr;
+        })
+      },
+      async getSaleCustomerLevel(row) {
+        await getSaleCustomerLevel({
+          idStr: row.idStr
+        }).then(res => {
+          if (res.code == '00000') {
+            this.custLeveDiscountForm = {
+              level: res.data.level,
+              discount: res.data.discount,
+              remark: res.data.discountRemark
+            }
+            this.customDiscountFlag = res.data.isSetDiscount == 1 ? true : false
+          }
+        });
+      },
       CLDSave() {
-        // this.custLeveDiscountWindowShow = false;
         this.$refs['custLeveDiscountForm'].validate((valid) => {
           if (valid) {
-            alert('submit!');
-          } else {
-            console.log('error submit!!');
-            return false;
+            let params = {
+              idStr: this.setLevelRow.idStr,
+              level: this.custLeveDiscountForm.level,
+              discount: this.custLeveDiscountForm.discount,
+              isSetDiscount: this.customDiscountFlag ? 1 : 0,
+              discountRemark: this.custLeveDiscountForm.remark,
+              label: this.setLevelRow.label,
+            }
+            addSaleCustomerLevel(params).then(res => {
+              if (res.code == '00000') {
+                this.getSaleCustomerPage()
+                this.$message.success('操作成功');
+                this.custLeveDiscountWindowShow = false;
+              }
+            });
           }
         });
       },
@@ -379,22 +468,29 @@
           form.discount = 8
         }
       },
-      async showTooltip() {
-        await this.getList()
-        this.selectedBrand = []
-        this.checkDisabledArr = []
-        this.tableData.forEach(element => {
-          this.selectedBrand.push(element.idStr)
-          this.checkDisabledArr.push(element.idStr)
+      getList() {
+        this.salesmanList = this.brandSearchInfo ? this.salesmanListPro.filter(item => item.dictLabel.includes(this
+          .brandSearchInfo)) : this.salesmanListPro
+      },
+      hideDiyFilterPop() {
+        this.toggleActiveCheckText = ''
+        this.toggleActiveCheckArr = []
+        this.followUpPerson = ''
+        this.salesmanList.forEach(element => {
+          element.active = false
         });
       },
-      getList() {
-
+      confirmDiyMulPop() {
+        this.followUpPerson = this.toggleActiveCheckText
+        this.tooltipVisible = false
       },
-      addBrand() {},
-      cancel() {
-        this.tooltipVisible = false;
+      followUpPersonChage() {
+        this.followUpPerson = this.toggleActiveCheckText
       },
+      tooltipVisibleHide(){
+        this.salesmanList = this.salesmanListPro
+        this.brandSearchInfo = ''
+      }
     }
   };
 </script>
@@ -451,9 +547,14 @@
 
           &,
           .el-input__inner {
-            width: 210px;
+            width: 130px;
             height: 24px;
             border: none !important;
+          }
+
+          .el-input__icon {
+            position: relative;
+            top: -2px;
           }
         }
 
@@ -801,7 +902,8 @@
         width: 90px;
       }
     }
-    .discountRemark{
+
+    .discountRemark {
       width: 284px;
 
       .el-input__inner {
@@ -842,6 +944,24 @@
     text-align: right;
   }
 
+
+  .bottom {
+    ::v-deep .el-button--default {
+      width: 100px;
+      height: 32px;
+      border-radius: 2px;
+      border: 1px solid #CCCCCC;
+      padding: 8px 20px;
+    }
+
+    ::v-deep .el-button--primary {
+      width: 100px;
+      height: 32px;
+      border-radius: 2px;
+      padding: 8px 20px;
+    }
+  }
+
   ::v-deep .custLeveDiscountWindow {
     .el-dialog__header {
       box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
@@ -856,8 +976,8 @@
     width: 24 0px;
 
     .diyMulCon {
-      padding: 10px 0;
-      max-height: 240px;
+      padding: 0 0 10px 0;
+      height: 240px;
       overflow: auto;
 
       &::-webkit-scrollbar {
@@ -901,7 +1021,7 @@
         /* 替换为自定义图标的路径 */
         background-size: 20px;
         background-repeat: no-repeat;
-        background-position: 136px;
+        background-position: 170px;
       }
     }
 

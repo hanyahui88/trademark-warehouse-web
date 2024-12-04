@@ -36,7 +36,7 @@
             因残标价格较低，不参与成交统计，已自动过滤
           </div>
           <el-table class="table" :data="tableData" style="width: 100%">
-            <el-table-column fixed prop="date" label="序号" width="50">
+            <el-table-column fixed prop="province" label="序号" width="50">
             </el-table-column>
             <el-table-column fixed prop="name" label="标签">
               <template slot-scope="scope">
@@ -152,37 +152,22 @@
     },
     computed: {
       options: function () {
+        let timeArr = []
+        let year = new Date().getFullYear();
+        for (let i = year; i >= 2024; i--) {
+          timeArr.push({
+            value: i,
+            label: i,
+            children: this.monthOptions
+          })
+        }
         return [{
-          value: 'zhinan',
+          value: 'total',
           label: '总计',
         }, {
-          value: 'zujian',
+          value: 'time',
           label: '按年/月',
-          children: [{
-            value: 'basic',
-            label: 'Basic',
-            children: this.monthOptions
-          }, {
-            value: 'form',
-            label: 'Form',
-            children: this.monthOptions
-          }, {
-            value: 'data',
-            label: 'Data',
-            children: this.monthOptions
-          }, {
-            value: 'notice',
-            label: 'Notice',
-            children: this.monthOptions
-          }, {
-            value: 'navigation',
-            label: 'Navigation',
-            children: this.monthOptions
-          }, {
-            value: 'others',
-            label: 'Others',
-            children: this.monthOptions
-          }]
+          children: timeArr
         }]
       }
     },
@@ -365,6 +350,8 @@
         }
 
         .table {
+          border: 1px solid #E4E4E4;
+          border-bottom: none;
 
           .el-table__fixed,
           .el-table__fixed-right {
@@ -384,7 +371,7 @@
           tr td.el-table__cell {
             box-sizing: border-box;
             padding: 0;
-            height: 38px
+            height: 50px
           }
 
           .tag {
@@ -397,6 +384,11 @@
             background: rgba(255, 114, 0, 0.1);
             border-radius: 2px;
             text-align: center;
+          }
+
+          .el-table__header .el-table__cell {
+            background-color: #F5F5F5;
+            color: #222222;
           }
         }
       }
@@ -436,7 +428,7 @@
   }
 </style>
 <style lang="scss">
-  .el-cascader .el-scrollbar {
+  .el-cascader__dropdown .el-scrollbar {
     width: 120px;
     min-width: 120px;
     height: 258px;
@@ -448,6 +440,10 @@
     .el-cascader-menu__wrap {
       width: 140px;
       height: 258px;
+    }
+
+    .el-cascader-menu__list {
+      width: 120px;
     }
 
     .el-cascader-node {
@@ -465,7 +461,8 @@
     .el-cascader-node.in-active-path .el-cascader-node__postfix {
       color: #FF7200;
     }
-    .selectWra{
+
+    .selectWra {
       width: 90px;
     }
   }

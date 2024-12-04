@@ -17,7 +17,8 @@
           </div>
           <div class="prependSelect">
             <span class="label">统计维度</span>
-            <el-cascader class="selectWra" :options="options" :props="{ expandTrigger: 'hover' }" clearable></el-cascader>
+            <el-cascader class="selectWra" :options="options" :props="{ expandTrigger: 'hover' }" clearable>
+            </el-cascader>
           </div>
         </div>
       </div>
@@ -32,37 +33,37 @@
             因残标价格较低，不参与成交统计，已自动过滤
           </div>
           <el-table class="table" :data="tableData" style="width: 100%" :span-method="objectSpanMethod">
-            <el-table-column fixed prop="date" label="部门/人员" width="150">
+            <el-table-column fixed prop="date" label="部门/人员" width="98">
             </el-table-column>
-            <el-table-column fixed prop="name" label="统计项目" width="120">
+            <el-table-column fixed prop="name" label="统计项目" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="1月" width="120">
+            <el-table-column prop="province" label="1月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="2月" width="120">
+            <el-table-column prop="province" label="2月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="3月" width="120">
+            <el-table-column prop="province" label="3月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="4月" width="120">
+            <el-table-column prop="province" label="4月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="5月" width="120">
+            <el-table-column prop="province" label="5月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="6月" width="120">
+            <el-table-column prop="province" label="6月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="7月" width="120">
+            <el-table-column prop="province" label="7月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="8月" width="120">
+            <el-table-column prop="province" label="8月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="9月" width="120">
+            <el-table-column prop="province" label="9月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="10月" width="120">
+            <el-table-column prop="province" label="10月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="11月" width="120">
+            <el-table-column prop="province" label="11月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="12月" width="120">
+            <el-table-column prop="province" label="12月" width="130">
             </el-table-column>
-            <el-table-column fixed="right" label="总计" width="120">
+            <el-table-column fixed="right" label="总计" width="136">
               <template slot-scope="scope">
-                <el-button type="text" size="small">{{scope.row.zip}}</el-button>
+                {{scope.row.zip}}
               </template>
             </el-table-column>
           </el-table>
@@ -317,9 +318,9 @@
         columnIndex
       }) {
         if (columnIndex === 0) {
-          if (rowIndex % 2 === 0) {
+          if (rowIndex % 3 === 0) {
             return {
-              rowspan: 2,
+              rowspan: 3,
               colspan: 1
             };
           } else {
@@ -507,6 +508,7 @@
         }
 
         .table {
+
           .el-table__fixed,
           .el-table__fixed-right {
             height: 100% !important;
@@ -525,11 +527,28 @@
               color: #FFFFFF;
             }
           }
-          tr td.el-table__cell{
+
+          tr td.el-table__cell {
             box-sizing: border-box;
             border: 1px solid #E8DFD8;
             padding: 0;
             height: 38px
+          }
+
+          tr:nth-child(6n+4),
+          tr:nth-child(6n+5),
+          tr:nth-child(6n+6) {
+            background: #FFF3E8;
+            border: 1px solid #E8DFD8;
+          }
+
+
+          .hover-row>td.el-table__cell {
+            background-color: transparent
+          }
+
+          .el-table__body tr:hover>td.el-table__cell {
+            background-color: transparent
           }
         }
       }
@@ -562,7 +581,7 @@
   }
 </style>
 <style lang="scss">
-  .el-scrollbar {
+  .el-cascader__dropdown .el-scrollbar {
     width: 120px;
     min-width: 120px;
     height: 258px;
@@ -573,6 +592,10 @@
 
     .el-cascader-menu__wrap {
       width: 140px;
+    }
+
+    .el-cascader-menu__list {
+      width: 120px;
     }
 
     .el-cascader-node {

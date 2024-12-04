@@ -114,6 +114,9 @@ async function getLoginInfoByToken(token) {
         userId: data.userId,
         userName: reu.data.name,
         userPhone: reu.data.phone,
+        roleCode: reu.data.roleCode,
+        roleId: reu.data.roleId,
+        roleName: reu.data.roleName,
         userImg: "",
       }
       base.setCookie(

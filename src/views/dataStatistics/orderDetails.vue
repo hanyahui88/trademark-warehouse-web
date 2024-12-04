@@ -50,13 +50,13 @@
         style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;background-color: #fff;">
         <div class="table-wrapper">
           <el-table class="table" :data="tableData" style="width: 100%" empty-text="暂无信息">
-            <el-table-column prop="date" label="商标名/类别" width="150">
+            <el-table-column prop="date" label="商标名/类别">
               <template slot-scope="scope">
                 <p>{{ scope.row.province }}</p>
                 <p>{{ scope.row.province }}</p>
               </template>
             </el-table-column>
-            <el-table-column prop="province" label="商标注册号" width="120">
+            <el-table-column prop="province" label="商标注册号">
             </el-table-column>
             <el-table-column prop="province" label="商标属性" width="120">
               <template slot-scope="scope">
@@ -66,21 +66,25 @@
                 <span class="trademkD">{{ scope.row.province }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="province" label="成交日期" width="120">
+            <el-table-column prop="province" label="成交日期">
             </el-table-column>
-            <el-table-column prop="province" label="成交金额" width="120">
+            <el-table-column prop="province" label="成交金额">
             </el-table-column>
-            <el-table-column prop="province" label="业务部门" width="120">
+            <el-table-column prop="province" label="业务部门">
             </el-table-column>
-            <el-table-column prop="province" label="业务员" width="120">
+            <el-table-column prop="province" label="业务员">
             </el-table-column>
             <el-table-column prop="province" label="成交客户">
               <template slot-scope="scope">
-                {{ scope.row.province }}
-                <span class="tag">{{ scope.row.province }}</span>
+                <span style="display: flex;align-items: center;max-width: 100%;">
+                  <span style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;flex: 1;">
+                    {{ scope.row.province }}
+                  </span>
+                  <span class="tag">{{ scope.row.province }}</span>
+                </span>
               </template>
             </el-table-column>
-            <el-table-column prop="province" label="客户联系人" width="120">
+            <el-table-column prop="province" label="客户联系人">
               <template slot-scope="scope">
                 <el-tooltip class="item" effect="light" placement="right">
                   <div slot="content">
@@ -587,7 +591,7 @@
           tr td.el-table__cell {
             box-sizing: border-box;
             padding: 0;
-            height: 38px
+            height: 52px
           }
 
           .trademkA {
@@ -616,6 +620,7 @@
             background: rgba(255, 114, 0, 0.1);
             border-radius: 2px;
             text-align: center;
+            margin-left: 5px;
           }
         }
       }
@@ -666,6 +671,10 @@
 
     .el-cascader-menu__wrap {
       width: 140px;
+    }
+
+    .el-cascader-menu__list {
+      width: 120px;
     }
 
     .el-cascader-node {

@@ -141,7 +141,7 @@
                 <div class="custom-div">{{ scope.row.idNumber }}</div>
               </template>
             </el-table-column>
-            <el-table-column width="180">
+            <el-table-column width="220">
               <template slot="header">
                 联系人/跟进人（保护期剩余）
                 <el-tooltip class="item" effect="light" placement="top">
@@ -176,26 +176,10 @@
                     {{ scope.row.contactName.length>0?scope.row.contactName:scope.row.name }}
                   </div>
                 </el-tooltip>
-                <div style="display: inline-block;vertical-align: middle;">
+                <div style="display: inline-block;vertical-align: middle;" v-if="scope.row.contactName.length>0">
                   {{ scope.row.contactName.length>0?'/'+scope.row.contactName:'' }}
-                </div>
-                <div style="display: inline-block;vertical-align: middle;">
                   {{ scope.row.contactName?'（'+scope.row.contactName+'）':'（--）' }}
                 </div>
-              </template>
-            </el-table-column>
-            <el-table-column width="160" :show-overflow-tooltip="true">
-              <template slot="header">
-                保护期剩余
-                <el-tooltip class="item" effect="light" placement="top">
-                  <div style="width: 200px;line-height: 18px;" slot="content">
-                    指客户最近1次成交日期距离客户保护期90天剩余天数，当剩余天数小于0时，将自动解除跟进人关系。</div>
-                  <img src="@/assets/images/common/icon-warning01.png" alt=""
-                    style="display: inline-block;width: 14px;height: 14px;vertical-align: middle;margin-left: 5px;cursor: pointer;" />
-                </el-tooltip>
-              </template>
-              <template slot-scope="scope">
-                <div class="custom-div nowrap">{{ scope.row.idNumber }}</div>
               </template>
             </el-table-column>
             <el-table-column label="操作" width="120px"
@@ -299,7 +283,7 @@
         toggleActiveCheckArr: [],
         toggleActiveCheckText: '',
         followUpPerson: '',
-        diyMulConKey:1,
+        diyMulConKey: 1,
         custLeveDiscountForm: {
           level: '',
           discount: 0,
@@ -487,7 +471,7 @@
       followUpPersonChage() {
         this.followUpPerson = this.toggleActiveCheckText
       },
-      tooltipVisibleHide(){
+      tooltipVisibleHide() {
         this.salesmanList = this.salesmanListPro
         this.brandSearchInfo = ''
       }

@@ -465,6 +465,14 @@
     .selectWra {
       width: 90px;
     }
+
+    .el-cascader-node.is-active {
+      color: #FF7200;
+
+      .el-icon-check {
+        display: none;
+      }
+    }
   }
 
   /* 底部滚动条的高度*/

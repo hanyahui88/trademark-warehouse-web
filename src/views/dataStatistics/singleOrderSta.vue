@@ -9,15 +9,14 @@
             <span class="label">统计年份</span>
             <el-select @change="getReceivingAccountPage" v-model="nature" placeholder="请选择" size="small"
               class="selectWra">
-              <el-option label="2024年" value="2024"></el-option>
-              <el-option label="2023年" value="2023"></el-option>
-              <el-option label="2022年" value="2022"></el-option>
-              <el-option label="2021年" value="2021"></el-option>
+              <el-option v-for="(item, index) in dateOptions" :key="index" :label="item.label" :value="item.value">
+              </el-option>
             </el-select>
           </div>
           <div class="prependSelect">
             <span class="label">统计维度</span>
-            <el-cascader class="selectWra" :options="options" :props="{ expandTrigger: 'hover' }" clearable>
+            <el-cascader class="selectWra" :options="options" v-model="statisticalDimension"
+              @change="getReceivingAccountPage" :props="{ expandTrigger: 'hover' }" clearable>
             </el-cascader>
           </div>
         </div>
@@ -33,37 +32,40 @@
             因残标价格较低，不参与成交统计，已自动过滤
           </div>
           <el-table class="table" :data="tableData" style="width: 100%" :span-method="objectSpanMethod">
-            <el-table-column fixed prop="date" label="部门/人员" width="98">
+            <el-table-column fixed prop="name" label="部门/人员" width="98">
             </el-table-column>
-            <el-table-column fixed prop="name" label="统计项目" width="130">
+            <el-table-column fixed prop="type" label="统计项目" width="130">
+              <template slot-scope="scope">
+                {{typeMap[scope.row.type]}}
+              </template>
             </el-table-column>
-            <el-table-column prop="province" label="1月" width="130">
+            <el-table-column prop="jan" label="1月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="2月" width="130">
+            <el-table-column prop="feb" label="2月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="3月" width="130">
+            <el-table-column prop="mar" label="3月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="4月" width="130">
+            <el-table-column prop="apr" label="4月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="5月" width="130">
+            <el-table-column prop="may" label="5月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="6月" width="130">
+            <el-table-column prop="jun" label="6月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="7月" width="130">
+            <el-table-column prop="jul" label="7月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="8月" width="130">
+            <el-table-column prop="aug" label="8月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="9月" width="130">
+            <el-table-column prop="sep" label="9月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="10月" width="130">
+            <el-table-column prop="oct" label="10月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="11月" width="130">
+            <el-table-column prop="nov" label="11月" width="130">
             </el-table-column>
-            <el-table-column prop="province" label="12月" width="130">
+            <el-table-column prop="dec" label="12月" width="130">
             </el-table-column>
             <el-table-column fixed="right" label="总计" width="136">
               <template slot-scope="scope">
-                {{scope.row.zip}}
+                {{scope.row.total}}
               </template>
             </el-table-column>
           </el-table>
@@ -74,243 +76,77 @@
 </template>
 
 <script>
+  import {
+    getOrderStatisticList
+  } from '@/apis/dataStatistics/dataStatistics';
+  import {
+    getDataPermissionUserList
+  } from '@/apis/trademarkSales/consultMag';
+  import {
+    mapState
+  } from 'vuex';
   export default {
     data() {
       return {
         nature: "",
-        status: '',
         homeLoading: false,
+        statisticalDimension: 'department',
+        salesmanList: [],
+        typeMap: {
+          1: '成交商标件数',
+          2: '成交金额（元）',
+          3: '成交单价均价'
+        },
         options: [{
-          value: 'zhinan',
-          label: '指南',
-          children: [{
-            value: 'shejiyuanze',
-            label: '设计原则',
-            children: [{
-              value: 'yizhi',
-              label: '一致'
-            }, {
-              value: 'fankui',
-              label: '反馈'
-            }, {
-              value: 'xiaolv',
-              label: '效率'
-            }, {
-              value: 'kekong',
-              label: '可控'
-            }]
-          }, {
-            value: 'daohang',
-            label: '导航',
-            children: [{
-              value: 'cexiangdaohang',
-              label: '侧向导航'
-            }, {
-              value: 'dingbudaohang',
-              label: '顶部导航'
-            }]
-          }]
+          value: 'department',
+          label: '按部门',
         }, {
-          value: 'zujian',
-          label: '组件',
-          children: [{
-            value: 'basic',
-            label: 'Basic',
-            children: [{
-              value: 'layout',
-              label: 'Layout 布局'
-            }, {
-              value: 'color',
-              label: 'Color 色彩'
-            }, {
-              value: 'typography',
-              label: 'Typography 字体'
-            }, {
-              value: 'icon',
-              label: 'Icon 图标'
-            }, {
-              value: 'button',
-              label: 'Button 按钮'
-            }]
-          }, {
-            value: 'form',
-            label: 'Form',
-            children: [{
-              value: 'radio',
-              label: 'Radio 单选框'
-            }, {
-              value: 'checkbox',
-              label: 'Checkbox 多选框'
-            }, {
-              value: 'input',
-              label: 'Input 输入框'
-            }, {
-              value: 'input-number',
-              label: 'InputNumber 计数器'
-            }, {
-              value: 'select',
-              label: 'Select 选择器'
-            }, {
-              value: 'cascader',
-              label: 'Cascader 级联选择器'
-            }, {
-              value: 'switch',
-              label: 'Switch 开关'
-            }, {
-              value: 'slider',
-              label: 'Slider 滑块'
-            }, {
-              value: 'time-picker',
-              label: 'TimePicker 时间选择器'
-            }, {
-              value: 'date-picker',
-              label: 'DatePicker 日期选择器'
-            }, {
-              value: 'datetime-picker',
-              label: 'DateTimePicker 日期时间选择器'
-            }, {
-              value: 'upload',
-              label: 'Upload 上传'
-            }, {
-              value: 'rate',
-              label: 'Rate 评分'
-            }, {
-              value: 'form',
-              label: 'Form 表单'
-            }]
-          }, {
-            value: 'data',
-            label: 'Data',
-            children: [{
-              value: 'table',
-              label: 'Table 表格'
-            }, {
-              value: 'tag',
-              label: 'Tag 标签'
-            }, {
-              value: 'progress',
-              label: 'Progress 进度条'
-            }, {
-              value: 'tree',
-              label: 'Tree 树形控件'
-            }, {
-              value: 'pagination',
-              label: 'Pagination 分页'
-            }, {
-              value: 'badge',
-              label: 'Badge 标记'
-            }]
-          }, {
-            value: 'notice',
-            label: 'Notice',
-            children: [{
-              value: 'alert',
-              label: 'Alert 警告'
-            }, {
-              value: 'loading',
-              label: 'Loading 加载'
-            }, {
-              value: 'message',
-              label: 'Message 消息提示'
-            }, {
-              value: 'message-box',
-              label: 'MessageBox 弹框'
-            }, {
-              value: 'notification',
-              label: 'Notification 通知'
-            }]
-          }, {
-            value: 'navigation',
-            label: 'Navigation',
-            children: [{
-              value: 'menu',
-              label: 'NavMenu 导航菜单'
-            }, {
-              value: 'tabs',
-              label: 'Tabs 标签页'
-            }, {
-              value: 'breadcrumb',
-              label: 'Breadcrumb 面包屑'
-            }, {
-              value: 'dropdown',
-              label: 'Dropdown 下拉菜单'
-            }, {
-              value: 'steps',
-              label: 'Steps 步骤条'
-            }]
-          }, {
-            value: 'others',
-            label: 'Others',
-            children: [{
-              value: 'dialog',
-              label: 'Dialog 对话框'
-            }, {
-              value: 'tooltip',
-              label: 'Tooltip 文字提示'
-            }, {
-              value: 'popover',
-              label: 'Popover 弹出框'
-            }, {
-              value: 'card',
-              label: 'Card 卡片'
-            }, {
-              value: 'carousel',
-              label: 'Carousel 走马灯'
-            }, {
-              value: 'collapse',
-              label: 'Collapse 折叠面板'
-            }]
-          }]
-        }, {
-          value: 'ziyuan',
-          label: '资源',
-          children: [{
-            value: 'axure',
-            label: 'Axure Components'
-          }, {
-            value: 'sketch',
-            label: 'Sketch Templates'
-          }, {
-            value: 'jiaohu',
-            label: '组件交互文档'
-          }]
+          value: 'staff',
+          label: '按人员',
+          children: []
         }],
-        tableData: [{
-          date: '2016-05-02',
-          name: '王小虎',
-          province: '上海',
-          city: '普陀区',
-          address: '上海市普陀区金沙江路 1518 弄',
-          zip: 200333
-        }, {
-          date: '2016-05-04',
-          name: '王小虎',
-          province: '上海',
-          city: '普陀区',
-          address: '上海市普陀区金沙江路 1517 弄',
-          zip: 200333
-        }, {
-          date: '2016-05-01',
-          name: '王小虎',
-          province: '上海',
-          city: '普陀区',
-          address: '上海市普陀区金沙江路 1519 弄',
-          zip: 200333
-        }, {
-          date: '2016-05-03',
-          name: '王小虎',
-          province: '上海',
-          city: '普陀区',
-          address: '上海市普陀区金沙江路 1516 弄',
-          zip: 200333
-        }]
+        tableData: []
       };
     },
-    mounted() {},
+    mounted() {
+      let year = new Date().getFullYear();
+      this.nature = year
+      this.getOrderStatisticList()
+      this.getsalesmanListPro()
+    },
     components: {},
-    computed: {},
+    computed: {
+      ...mapState('userInfo', {
+        warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice,
+      }),
+      dateOptions: function () {
+        let timeArr = []
+        let year = new Date().getFullYear();
+        for (let i = year; i >= 2024; i--) {
+          timeArr.push({
+            value: i,
+            label: i + '年',
+          })
+        }
+        return timeArr
+      }
+    },
     methods: {
-      async getReceivingAccountPage() {},
+      async getReceivingAccountPage() {
+        this.getOrderStatisticList()
+      },
+      async getOrderStatisticList() {
+        let params = {
+          date: this.nature,
+          type: this.statisticalDimension.length == 1 ? 1 : 2,
+        }
+        if (this.statisticalDimension.length == 2) {
+          params['departmentIdStr'] = this.statisticalDimension[this.statisticalDimension.length - 1]
+        }
+        await getOrderStatisticList(params).then(res => {
+          this.tableData = res.data
+        })
+      },
       objectSpanMethod({
         row,
         column,
@@ -330,7 +166,33 @@
             };
           }
         }
-      }
+      },
+      getsalesmanListPro() {
+        this.salesmanList = [];
+        getDataPermissionUserList({
+          userIde: this.warehouseLoginInfoOffice.userId,
+          menuCode: 'brand_sell'
+        }).then(res => {
+          let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          arr.forEach(item => {
+            item.value = item.userIdStr;
+            item.label = item.name;
+            if (item.userIdStr == this.warehouseLoginInfoOffice.userId) {
+              item.label = item.name + '(当前业务员)'
+              this.loginUserName = item.name
+            }
+          })
+          this.options = [{
+            value: 'department',
+            label: '按部门',
+          }, {
+            value: 'staff',
+            label: '按人员',
+            children: arr
+          }]
+          this.salesmanList = arr;
+        })
+      },
     }
   };
 </script>
@@ -612,6 +474,14 @@
 
     .el-cascader-node.in-active-path .el-cascader-node__postfix {
       color: #FF7200;
+    }
+
+    .el-cascader-node.is-active {
+      color: #FF7200;
+
+      .el-icon-check {
+        display: none;
+      }
     }
   }
 

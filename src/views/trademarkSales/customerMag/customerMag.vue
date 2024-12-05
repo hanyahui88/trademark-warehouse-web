@@ -53,7 +53,7 @@
             <span class="label">跟进人</span>
             <el-popover width="200" v-model="tooltipVisible" v-loading="homeLoading" @hide="tooltipVisibleHide">
               <span class="followUpPersonInp">
-                <el-input placeholder="输部门/人名快速检索..." @input="getList" v-model="brandSearchInfo"
+                <el-input placeholder="输部门/人名快速检索..." class="followUpPersonC" @input="getList" v-model="brandSearchInfo"
                   style="font-size: 12px;" suffix-icon="el-icon-search"></el-input>
               </span>
               <div class="diyMulPopoverWrapper">
@@ -244,9 +244,7 @@
   import {
     getSaleCustomerPage,
     addSaleCustomerLevel,
-    getSaleCustomerLevel
-  } from '@/apis/trademarkSales/consultMag';
-  import {
+    getSaleCustomerLevel,
     getDataPermissionUserList
   } from '@/apis/trademarkSales/consultMag';
   import {
@@ -370,16 +368,15 @@
       getsalesmanListPro() {
         this.salesmanListPro = [];
         getDataPermissionUserList({
-          userIde: this.warehouseLoginInfoOffice.userId,
+          userIdStr: this.warehouseLoginInfoOffice.userId,
           menuCode: 'brand_sell'
         }).then(res => {
           let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
           arr.forEach(item => {
             item.dictValue = item.userIdStr;
-            item.dictLabel = item.name;
+            item.dictLabel = item.departmentName + '-' + item.name;
             if (item.userIdStr == this.warehouseLoginInfoOffice.userId) {
-              item.dictLabel = item.name + '(当前业务员)'
-              this.loginUserName = item.name
+              item.dictLabel = item.departmentName + '-' + item.name + '(当前业务员)'
             }
           })
           this.salesmanListPro = arr;
@@ -470,6 +467,8 @@
       },
       followUpPersonChage() {
         this.followUpPerson = this.toggleActiveCheckText
+        let oll = document.getElementsByClassName('followUpPersonC')[0]
+        oll.getElementsByClassName('el-input__inner')[0].focus()
       },
       tooltipVisibleHide() {
         this.salesmanList = this.salesmanListPro

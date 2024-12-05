@@ -6,14 +6,14 @@
       <div class="top-section">
         <div class="input-wrapper">
           <div class="prependSelect">
-            <span class="label">成交客户</span>
+            <span class="label">成单客户</span>
             <el-input v-model="vague1" @change="getReceivingAccountPage" class="name" size="small"
               placeholder="请输入客户标签/客户名称/客户联系人名查询">
               <i slot="suffix" class="search" @click="getReceivingAccountPage"></i>
             </el-input>
           </div>
           <div class="prependSelect">
-            <span class="label">成交时间</span>
+            <span class="label">成单时间</span>
             <el-date-picker v-model="consultDate" class="datePicker" type="daterange" :picker-options="pickerOptions"
               size="small" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"
               value-format="yyyy-MM-dd HH:mm:ss" @change="getReceivingAccountPage">
@@ -21,11 +21,22 @@
           </div>
           <div class="prependSelect">
             <span class="label">业务部门</span>
-            <el-cascader class="selectWra" :options="options" :props="{ expandTrigger: 'hover' }" clearable>
-            </el-cascader>
+            <el-select @change="getsalesmanList" v-model="departmentVal" placeholder="请选择" size="small"
+              class="selectWra">
+              <el-option :label="item.dictLabel" :value="item.dictValue" v-for="(item, index) in departmentList"
+                :key="index"></el-option>
+            </el-select>
           </div>
           <div class="prependSelect">
-            <span class="label">成交商标</span>
+            <span class="label">业务员</span>
+            <el-select @change="getReceivingAccountPage" v-model="salesmanVal" placeholder="请选择" size="small"
+              class="selectWra">
+              <el-option :label="item.dictLabel" :value="item.dictValue" v-for="(item, index) in salesmanList"
+                :key="index"></el-option>
+            </el-select>
+          </div>
+          <div class="prependSelect">
+            <span class="label">成单商标</span>
             <el-input v-model="vague2" @change="getReceivingAccountPage" class="name" size="small"
               placeholder="输入商标名/申请号查询">
               <i slot="suffix" class="search" @click="getReceivingAccountPage"></i>
@@ -33,12 +44,13 @@
           </div>
           <div class="prependSelect">
             <span class="label">商标属性</span>
-            <el-select @change="getReceivingAccountPage" v-model="nature" placeholder="请选择" size="small"
+            <el-select @change="getReceivingAccountPage" v-model="tradeMkAttr" placeholder="请选择" size="small"
               class="selectWra">
-              <el-option label="2024年" value="2024"></el-option>
-              <el-option label="2023年" value="2023"></el-option>
-              <el-option label="2022年" value="2022"></el-option>
-              <el-option label="2021年" value="2021"></el-option>
+              <el-option label="全部" value=""></el-option>
+              <el-option label="优选" value="1"></el-option>
+              <el-option label="整标" value="2"></el-option>
+              <el-option label="残标" value="3"></el-option>
+              <el-option label="独家" value="4"></el-option>
             </el-select>
           </div>
         </div>
@@ -66,15 +78,15 @@
                 <span class="trademkD">{{ scope.row.province }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="province" label="成交日期">
+            <el-table-column prop="province" label="成单日期">
             </el-table-column>
-            <el-table-column prop="province" label="成交金额">
+            <el-table-column prop="province" label="成单金额">
             </el-table-column>
             <el-table-column prop="province" label="业务部门">
             </el-table-column>
             <el-table-column prop="province" label="业务员">
             </el-table-column>
-            <el-table-column prop="province" label="成交客户">
+            <el-table-column prop="province" label="成单客户">
               <template slot-scope="scope">
                 <span style="display: flex;align-items: center;max-width: 100%;">
                   <span style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;flex: 1;">
@@ -127,208 +139,25 @@
 </template>
 
 <script>
+  import {
+    getDataPermissionUserList
+  } from '@/apis/trademarkSales/consultMag';
+  import {
+    mapState
+  } from 'vuex';
   import GPagination from '@/components/g-pagination';
   export default {
     data() {
       return {
-        nature: "",
-        status: '',
         homeLoading: false,
-        options: [{
-          value: 'zhinan',
-          label: '指南',
-          children: [{
-            value: 'shejiyuanze',
-            label: '设计原则',
-            children: [{
-              value: 'yizhi',
-              label: '一致'
-            }, {
-              value: 'fankui',
-              label: '反馈'
-            }, {
-              value: 'xiaolv',
-              label: '效率'
-            }, {
-              value: 'kekong',
-              label: '可控'
-            }]
-          }, {
-            value: 'daohang',
-            label: '导航',
-            children: [{
-              value: 'cexiangdaohang',
-              label: '侧向导航'
-            }, {
-              value: 'dingbudaohang',
-              label: '顶部导航'
-            }]
-          }]
-        }, {
-          value: 'zujian',
-          label: '组件',
-          children: [{
-            value: 'basic',
-            label: 'Basic',
-            children: [{
-              value: 'layout',
-              label: 'Layout 布局'
-            }, {
-              value: 'color',
-              label: 'Color 色彩'
-            }, {
-              value: 'typography',
-              label: 'Typography 字体'
-            }, {
-              value: 'icon',
-              label: 'Icon 图标'
-            }, {
-              value: 'button',
-              label: 'Button 按钮'
-            }]
-          }, {
-            value: 'form',
-            label: 'Form',
-            children: [{
-              value: 'radio',
-              label: 'Radio 单选框'
-            }, {
-              value: 'checkbox',
-              label: 'Checkbox 多选框'
-            }, {
-              value: 'input',
-              label: 'Input 输入框'
-            }, {
-              value: 'input-number',
-              label: 'InputNumber 计数器'
-            }, {
-              value: 'select',
-              label: 'Select 选择器'
-            }, {
-              value: 'cascader',
-              label: 'Cascader 级联选择器'
-            }, {
-              value: 'switch',
-              label: 'Switch 开关'
-            }, {
-              value: 'slider',
-              label: 'Slider 滑块'
-            }, {
-              value: 'time-picker',
-              label: 'TimePicker 时间选择器'
-            }, {
-              value: 'date-picker',
-              label: 'DatePicker 日期选择器'
-            }, {
-              value: 'datetime-picker',
-              label: 'DateTimePicker 日期时间选择器'
-            }, {
-              value: 'upload',
-              label: 'Upload 上传'
-            }, {
-              value: 'rate',
-              label: 'Rate 评分'
-            }, {
-              value: 'form',
-              label: 'Form 表单'
-            }]
-          }, {
-            value: 'data',
-            label: 'Data',
-            children: [{
-              value: 'table',
-              label: 'Table 表格'
-            }, {
-              value: 'tag',
-              label: 'Tag 标签'
-            }, {
-              value: 'progress',
-              label: 'Progress 进度条'
-            }, {
-              value: 'tree',
-              label: 'Tree 树形控件'
-            }, {
-              value: 'pagination',
-              label: 'Pagination 分页'
-            }, {
-              value: 'badge',
-              label: 'Badge 标记'
-            }]
-          }, {
-            value: 'notice',
-            label: 'Notice',
-            children: [{
-              value: 'alert',
-              label: 'Alert 警告'
-            }, {
-              value: 'loading',
-              label: 'Loading 加载'
-            }, {
-              value: 'message',
-              label: 'Message 消息提示'
-            }, {
-              value: 'message-box',
-              label: 'MessageBox 弹框'
-            }, {
-              value: 'notification',
-              label: 'Notification 通知'
-            }]
-          }, {
-            value: 'navigation',
-            label: 'Navigation',
-            children: [{
-              value: 'menu',
-              label: 'NavMenu 导航菜单'
-            }, {
-              value: 'tabs',
-              label: 'Tabs 标签页'
-            }, {
-              value: 'breadcrumb',
-              label: 'Breadcrumb 面包屑'
-            }, {
-              value: 'dropdown',
-              label: 'Dropdown 下拉菜单'
-            }, {
-              value: 'steps',
-              label: 'Steps 步骤条'
-            }]
-          }, {
-            value: 'others',
-            label: 'Others',
-            children: [{
-              value: 'dialog',
-              label: 'Dialog 对话框'
-            }, {
-              value: 'tooltip',
-              label: 'Tooltip 文字提示'
-            }, {
-              value: 'popover',
-              label: 'Popover 弹出框'
-            }, {
-              value: 'card',
-              label: 'Card 卡片'
-            }, {
-              value: 'carousel',
-              label: 'Carousel 走马灯'
-            }, {
-              value: 'collapse',
-              label: 'Collapse 折叠面板'
-            }]
-          }]
-        }, {
-          value: 'ziyuan',
-          label: '资源',
-          children: [{
-            value: 'axure',
-            label: 'Axure Components'
-          }, {
-            value: 'sketch',
-            label: 'Sketch Templates'
-          }, {
-            value: 'jiaohu',
-            label: '组件交互文档'
-          }]
+        departmentList: [],
+        salesmanList: [{
+          dictValue: '',
+          dictLabel: '全部人员'
         }],
+        departmentVal: '',
+        salesmanVal: '',
+        tradeMkAttr: '',
         tableData: [{
           date: '2016-05-02',
           name: '王小虎',
@@ -387,13 +216,72 @@
         consultDate: '',
       };
     },
-    mounted() {},
+    mounted() {
+      this.getdepartmentListPro();
+    },
     components: {
       GPagination
     },
-    computed: {},
+    computed: {
+      ...mapState('userInfo', {
+        warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice,
+      }),
+    },
     methods: {
       async getReceivingAccountPage() {},
+      getdepartmentListPro() {
+        getDataPermissionUserList({
+          userIdStr: this.warehouseLoginInfoOffice.userId,
+          menuCode: 'data_statistics'
+        }).then(res => {
+          let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          let arr1 = JSON.parse(JSON.stringify(arr))
+          let arr2 = JSON.parse(JSON.stringify(arr))
+          arr1.forEach(item => {
+            item.dictValue = item.departmentId;
+            item.dictLabel = item.departmentName;
+          })
+          arr1 = arr1.filter((item, index) => {
+            return !arr1.some((i, ind) => {
+              return item.departmentId == i.departmentId && index > ind;
+            });
+          })
+          arr1.unshift({
+            dictValue: '',
+            dictLabel: '全部部门'
+          })
+          this.departmentList = arr1;
+
+          arr2 = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          arr2.forEach(item => {
+            item.dictValue = item.phone;
+            item.dictLabel = item.name;
+          })
+          arr2.unshift({
+            dictValue: '',
+            dictLabel: '全部人员'
+          })
+          this.salesmanList = arr2;
+        })
+      },
+      getsalesmanList() {
+        getDataPermissionUserList({
+          userIdStr: this.warehouseLoginInfoOffice.userId,
+          menuCode: 'data_statistics',
+          departmentId: this.departmentVal
+        }).then(res => {
+          let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          arr.forEach(item => {
+            item.dictValue = item.phone;
+            item.dictLabel = item.name;
+          })
+          arr.unshift({
+            dictValue: '',
+            dictLabel: '全部人员'
+          })
+          this.salesmanList = arr;
+        })
+      }
     }
   };
 </script>
@@ -464,7 +352,7 @@
       ::v-deep .input-wrapper {
         display: flex;
         flex-wrap: wrap;
-        width: 1000px;
+        width: 1080px;
         height: 66px;
         align-content: space-between;
       }

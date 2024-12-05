@@ -40,28 +40,64 @@
               </template>
             </el-table-column>
             <el-table-column prop="jan" label="1月" width="130">
+              <template slot-scope="scope">
+                {{(month < 0 && nature == year) ? '--' : scope.row.jan}}
+              </template>
             </el-table-column>
             <el-table-column prop="feb" label="2月" width="130">
+              <template slot-scope="scope">
+                {{(month < 1 && nature == year) ? '--' : scope.row.feb}}
+              </template>
             </el-table-column>
             <el-table-column prop="mar" label="3月" width="130">
+              <template slot-scope="scope">
+                {{(month < 2 && nature == year) ? '--' : scope.row.mar}}
+              </template>
             </el-table-column>
             <el-table-column prop="apr" label="4月" width="130">
+              <template slot-scope="scope">
+                {{(month < 3 && nature == year) ? '--' : scope.row.apr}}
+              </template>
             </el-table-column>
             <el-table-column prop="may" label="5月" width="130">
+              <template slot-scope="scope">
+                {{(month < 4 && nature == year) ? '--' : scope.row.may}}
+              </template>
             </el-table-column>
             <el-table-column prop="jun" label="6月" width="130">
+              <template slot-scope="scope">
+                {{(month < 5 && nature == year) ? '--' : scope.row.jun}}
+              </template>
             </el-table-column>
             <el-table-column prop="jul" label="7月" width="130">
+              <template slot-scope="scope">
+                {{(month < 6 && nature == year) ? '--' : scope.row.jul}}
+              </template>
             </el-table-column>
             <el-table-column prop="aug" label="8月" width="130">
+              <template slot-scope="scope">
+                {{(month < 7 && nature == year) ? '--' : scope.row.aug}}
+              </template>
             </el-table-column>
             <el-table-column prop="sep" label="9月" width="130">
+              <template slot-scope="scope">
+                {{(month < 8 && nature == year) ? '--' : scope.row.sep}}
+              </template>
             </el-table-column>
             <el-table-column prop="oct" label="10月" width="130">
+              <template slot-scope="scope">
+                {{(month < 9 && nature == year) ? '--' : scope.row.oct}}
+              </template>
             </el-table-column>
             <el-table-column prop="nov" label="11月" width="130">
+              <template slot-scope="scope">
+                {{(month < 10 && nature == year) ? '--' : scope.row.nov}}
+              </template>
             </el-table-column>
             <el-table-column prop="dec" label="12月" width="130">
+              <template slot-scope="scope">
+                {{(month < 11 && nature == year) ? '--' : scope.row.dec}}
+              </template>
             </el-table-column>
             <el-table-column fixed="right" label="总计" width="136">
               <template slot-scope="scope">
@@ -92,6 +128,8 @@
         homeLoading: false,
         statisticalDimension: 'department',
         salesmanList: [],
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
         typeMap: {
           1: '成交商标件数',
           2: '成交金额（元）',
@@ -109,8 +147,7 @@
       };
     },
     mounted() {
-      let year = new Date().getFullYear();
-      this.nature = year
+      this.nature = this.year
       this.getOrderStatisticList()
       this.getsalesmanListPro()
     },
@@ -121,8 +158,7 @@
       }),
       dateOptions: function () {
         let timeArr = []
-        let year = new Date().getFullYear();
-        for (let i = year; i >= 2024; i--) {
+        for (let i = this.year; i >= 2024; i--) {
           timeArr.push({
             value: i,
             label: i + '年',
@@ -139,6 +175,8 @@
         let params = {
           date: this.nature,
           type: this.statisticalDimension.length == 1 ? 1 : 2,
+          roleCode:this.warehouseLoginInfoOffice.roleCode,
+          userIdStr: this.warehouseLoginInfoOffice.userId,
         }
         if (this.statisticalDimension.length == 2) {
           params['departmentIdStr'] = this.statisticalDimension[this.statisticalDimension.length - 1]
@@ -170,17 +208,18 @@
       getsalesmanListPro() {
         this.salesmanList = [];
         getDataPermissionUserList({
-          userIde: this.warehouseLoginInfoOffice.userId,
-          menuCode: 'brand_sell'
+          userIdStr: this.warehouseLoginInfoOffice.userId,
+          menuCode: 'data_statistics'
         }).then(res => {
           let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
           arr.forEach(item => {
-            item.value = item.userIdStr;
-            item.label = item.name;
-            if (item.userIdStr == this.warehouseLoginInfoOffice.userId) {
-              item.label = item.name + '(当前业务员)'
-              this.loginUserName = item.name
-            }
+            item.value = item.departmentId;
+            item.label = item.departmentName;
+          })
+          arr = arr.filter((item, index) => {
+            return !arr.some((i, ind) => {
+              return item.departmentId == i.departmentId && index > ind;
+            });
           })
           this.options = [{
             value: 'department',
@@ -454,6 +493,7 @@
 
     .el-cascader-menu__wrap {
       width: 140px;
+      height: 100%;
     }
 
     .el-cascader-menu__list {

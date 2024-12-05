@@ -156,3 +156,7 @@ export const getSaleCustomerLevel = (params) => {
 export const getSaleCustomerInfo = (params) => {
   return request.post(prefix + '/saleCustomer/getSaleCustomerInfo', params);
 };
+//查询客户管理列表
+export const getSaleCustomerPageList = (params) => {
+  return request.post(mock + '/saleCustomer/getSaleCustomerPageList', params);
+};

@@ -11,6 +11,7 @@ base = {
     getBaseParam: function () {
         return {
             userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
+            userIdStr: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
             userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
             userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || '',
             agencyId: localStorage.getItem('storageWhAgencyId') || '',

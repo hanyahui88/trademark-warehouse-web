@@ -4,6 +4,7 @@ import trademarkWarehouse from './routes/trademarkWarehouse'
 import nineGridShare from '@/router/routes/nineGridShare';
 import orgManage from './routes/orgManage'
 import trademarkSales from './routes/trademarkSales'
+import dataStatistics from './routes/dataStatistics'
 
 import * as type from "@/store/mutation-types";
 import base from '@/utils/js/base';
@@ -28,6 +29,7 @@ const routes = [
   ...nineGridShare,
   ...orgManage,
   ...trademarkSales,
+  ...dataStatistics,
   {
     path: "/wechat-grid-share",
     name: "wechat-grid-share",
@@ -85,7 +87,7 @@ async function getLoginInfoByToken(token) {
   if (code == 9091 && subCode == 10002) {
     base.localStorageSet("whTokenValue", data.tokenValue) //将token存储起来
     base.localStorageSet("whTokenName", data.tokenName) //将token存储起来
-    
+
     let warehouseLoginInfoOffice = {
       userId: data.userId,
       userName: '',
@@ -112,6 +114,9 @@ async function getLoginInfoByToken(token) {
         userId: data.userId,
         userName: reu.data.name,
         userPhone: reu.data.phone,
+        roleCode: reu.data.roleCode,
+        roleId: reu.data.roleId,
+        roleName: reu.data.roleName,
         userImg: "",
       }
       base.setCookie(
@@ -151,7 +156,7 @@ async function getLoginInfoByToken(token) {
       return
     }
     let rer = await getUserRoleData();
-    
+
     if(rer.code=='00000'){
       store.commit(`userInfo/${type.setRolePermissionList}`, rer.data.menuList);
       let arr = [];

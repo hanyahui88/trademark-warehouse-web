@@ -3,6 +3,7 @@ let request = new BaseRequest('');
 let qdsuaa = '/qdsuaa'
 let prefix = '/api/warehouse';
 let bsPreFix = '/bsapi';
+let mock = "/mock"
 
 //组织员工管理-查找部门树
 export const getDepartmentTreeByUserId = (params) => {
@@ -142,4 +143,20 @@ export const queryContractAttachment = (params) => {
 //修改预留时间
 export const updateReserveTime = (params) => {
   return request.post(prefix + '/consult/updateReserveTime', params);
+};
+//设置客户等级
+export const addSaleCustomerLevel = (params) => {
+  return request.post(prefix + '/saleCustomer/addSaleCustomerLevel', params);
+};
+//获取客户等级
+export const getSaleCustomerLevel = (params) => {
+  return request.post(prefix + '/saleCustomer/getSaleCustomerLevel', params);
+};
+//查询客户详情
+export const getSaleCustomerInfo = (params) => {
+  return request.post(prefix + '/saleCustomer/getSaleCustomerInfo', params);
+};
+//查询客户管理列表
+export const getSaleCustomerPageList = (params) => {
+  return request.post(mock + '/saleCustomer/getSaleCustomerPageList', params);
 };

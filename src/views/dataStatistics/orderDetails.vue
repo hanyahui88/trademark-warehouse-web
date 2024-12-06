@@ -16,7 +16,7 @@
             <span class="label">成单时间</span>
             <el-date-picker v-model="consultDate" class="datePicker" type="daterange" :picker-options="pickerOptions"
               size="small" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"
-              value-format="yyyy-MM-dd HH:mm:ss" @change="getReceivingAccountPage">
+              value-format="yyyy-MM-dd" @change="getReceivingAccountPage">
             </el-date-picker>
           </div>
           <div class="prependSelect">
@@ -46,11 +46,8 @@
             <span class="label">商标属性</span>
             <el-select @change="getReceivingAccountPage" v-model="tradeMkAttr" placeholder="请选择" size="small"
               class="selectWra">
-              <el-option label="全部" value=""></el-option>
-              <el-option label="优选" value="1"></el-option>
-              <el-option label="整标" value="2"></el-option>
-              <el-option label="残标" value="3"></el-option>
-              <el-option label="独家" value="4"></el-option>
+              <el-option v-for="(item, index) in attrNameArr" :key="index" :label="item.name" :value="item.idStr">
+              </el-option>
             </el-select>
           </div>
         </div>
@@ -61,69 +58,44 @@
       <span
         style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;background-color: #fff;">
         <div class="table-wrapper">
-          <el-table class="table" :data="tableData" style="width: 100%" empty-text="暂无信息">
-            <el-table-column prop="date" label="商标名/类别">
+          <el-table class="table" tooltip-effect="light" :data="tableData" style="width: 100%" empty-text="暂无信息">
+            <el-table-column prop="date" label="商标名/类别" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <p>{{ scope.row.province }}</p>
-                <p>{{ scope.row.province }}</p>
+                <p>{{ scope.row.brandName }}</p>
+                <p>{{ scope.row.intCls }}</p>
               </template>
             </el-table-column>
-            <el-table-column prop="province" label="商标注册号">
+            <el-table-column prop="regNo" label="商标注册号" :show-overflow-tooltip="true">
             </el-table-column>
-            <el-table-column prop="province" label="商标属性" width="120">
+            <el-table-column prop="attrName" label="商标属性" width="120" :show-overflow-tooltip="true">
+            </el-table-column>
+            <el-table-column prop="orderDate" label="成单日期" width="135">
+            </el-table-column>
+            <el-table-column prop="orderPrice" label="成单金额">
               <template slot-scope="scope">
-                <span class="trademkA">{{ scope.row.province }}</span>
-                <span class="trademkB">{{ scope.row.province }}</span>
-                <span class="trademkC">{{ scope.row.province }}</span>
-                <span class="trademkD">{{ scope.row.province }}</span>
+                {{ scope.row.contactName?'￥'+scope.row.contactName:'--' }}
               </template>
             </el-table-column>
-            <el-table-column prop="province" label="成单日期">
+            <el-table-column prop="departmentName" label="业务部门" :show-overflow-tooltip="true">
             </el-table-column>
-            <el-table-column prop="province" label="成单金额">
+            <el-table-column prop="businessName" label="业务员" :show-overflow-tooltip="true">
             </el-table-column>
-            <el-table-column prop="province" label="业务部门">
-            </el-table-column>
-            <el-table-column prop="province" label="业务员">
-            </el-table-column>
-            <el-table-column prop="province" label="成单客户">
+            <el-table-column prop="buyerName" label="成单客户">
               <template slot-scope="scope">
                 <span style="display: flex;align-items: center;max-width: 100%;">
-                  <span style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;flex: 1;">
-                    {{ scope.row.province }}
-                  </span>
-                  <span class="tag">{{ scope.row.province }}</span>
+                  <el-tooltip class="item" effect="light" :content="scope.row.buyerName" placement="top">
+                    <span style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;flex: 1;">
+                      {{ scope.row.buyerName }}
+                    </span>
+                  </el-tooltip>
+                  <span class="tag">{{ scope.row.label }}</span>
                 </span>
               </template>
             </el-table-column>
-            <el-table-column prop="province" label="客户联系人">
+            <el-table-column prop="contactName" label="客户联系人" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <el-tooltip class="item" effect="light" placement="right">
-                  <div slot="content">
-                    <div class="contactsInfo">
-                      <div class="infoLine">
-                        <div class="contactsInfo-title">联系人：</div>
-                        <div class="contactsInfo-content">
-                          {{ scope.row.contactName?scope.row.contactName:scope.row.name }}
-                        </div>
-                      </div>
-                      <div class="infoLine">
-                        <div class="contactsInfo-title">电话：</div>
-                        <div class="contactsInfo-content">{{ scope.row.contactPhone }}</div>
-                      </div>
-                      <div class="infoLine">
-                        <div class="contactsInfo-title">邮箱：</div>
-                        <div class="contactsInfo-content">{{ scope.row.email }}</div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="custom-div"
-                    style="display: inline-block;vertical-align: middle;text-decoration: underline;cursor: pointer;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">
-                    {{ scope.row.province.length>0?scope.row.province:scope.row.name }}
-                  </div>
-                </el-tooltip>
                 <div style="display: inline-block;vertical-align: middle;">
-                  {{ scope.row.province.length>0?'/'+scope.row.province:'' }}
+                  {{ scope.row.contactName?scope.row.contactName:'' }}
                 </div>
               </template>
             </el-table-column>
@@ -143,6 +115,12 @@
     getDataPermissionUserList
   } from '@/apis/trademarkSales/consultMag';
   import {
+    getOrderStatisticDetailList
+  } from '@/apis/dataStatistics/dataStatistics';
+  import {
+    getBaseAttrList,
+  } from '@/apis/basicSetting/basicSetting';
+  import {
     mapState
   } from 'vuex';
   import GPagination from '@/components/g-pagination';
@@ -158,35 +136,8 @@
         departmentVal: '',
         salesmanVal: '',
         tradeMkAttr: '',
-        tableData: [{
-          date: '2016-05-02',
-          name: '王小虎',
-          province: '上海',
-          city: '普陀区',
-          address: '上海市普陀区金沙江路 1518 弄',
-          zip: 200333
-        }, {
-          date: '2016-05-04',
-          name: '王小虎',
-          province: '上海',
-          city: '普陀区',
-          address: '上海市普陀区金沙江路 1517 弄',
-          zip: 200333
-        }, {
-          date: '2016-05-01',
-          name: '王小虎',
-          province: '上海',
-          city: '普陀区',
-          address: '上海市普陀区金沙江路 1519 弄',
-          zip: 200333
-        }, {
-          date: '2016-05-03',
-          name: '王小虎',
-          province: '上海',
-          city: '普陀区',
-          address: '上海市普陀区金沙江路 1516 弄',
-          zip: 200333
-        }],
+        tableData: [],
+        attrNameArr: [],
         labelPagination: {
           pageSize: 100,
           pageNo: 1,
@@ -213,11 +164,13 @@
             }
           }, ]
         },
-        consultDate: '',
+        consultDate: null,
       };
     },
     mounted() {
+      this.getOrderStatisticDetailList()
       this.getdepartmentListPro();
+      this.getBaseAttrList()
     },
     components: {
       GPagination
@@ -228,7 +181,25 @@
       }),
     },
     methods: {
-      async getReceivingAccountPage() {},
+      async getBaseAttrList() {
+        await getBaseAttrList({
+          pageNo: 1,
+          pageSize: 500,
+        }).then(res => {
+          let num = 1
+          res.data.records.forEach(element => {
+            element['idNum'] = num++
+          });
+          res.data.records.unshift({
+            idStr: "",
+            name: "全部"
+          })
+          this.attrNameArr = res.data.records
+        })
+      },
+      async getReceivingAccountPage() {
+        this.getOrderStatisticDetailList()
+      },
       getdepartmentListPro() {
         getDataPermissionUserList({
           userIdStr: this.warehouseLoginInfoOffice.userId,
@@ -281,7 +252,23 @@
           })
           this.salesmanList = arr;
         })
-      }
+      },
+      getOrderStatisticDetailList() {
+        console.log("🚀 ~ getOrderStatisticDetailList ~ this.consultDate:", this.consultDate)
+        getOrderStatisticDetailList({
+          pageNo: this.labelPagination.pageNo,
+          pageSize: this.labelPagination.pageSize,
+          orderDateStart: this.consultDate ? this.consultDate[0] : '',
+          orderDateEnd: this.consultDate ? this.consultDate[1] : '',
+          businessUserIdStr: this.departmentVal,
+          orderUser: this.vague1,
+          orderBrand: this.vague2,
+          relateAttrId: this.tradeMkAttr
+        }).then(res => {
+          this.tableData = res.data.records
+          this.labelPagination.total = res.data.total
+        })
+      },
     }
   };
 </script>
@@ -460,12 +447,10 @@
         overflow-y: auto;
 
         .table {
-
-          .el-table__fixed,
-          .el-table__fixed-right {
-            height: 100% !important;
+          height: 100% !important;
+          .el-table__empty-text{
+            margin-top: 200px;
           }
-
           th.el-table__cell {
             box-sizing: border-box;
             height: 44px;
@@ -502,13 +487,13 @@
             display: inline-block;
             font-size: 12px;
             color: #FF7200;
-            width: 44px;
             height: 20px;
             line-height: 20px;
             background: rgba(255, 114, 0, 0.1);
             border-radius: 2px;
             text-align: center;
             margin-left: 5px;
+            padding: 0 5px;
           }
         }
       }

@@ -9,3 +9,7 @@ let mock = "/mock"
 export const getOrderStatisticList = (params) => {
   return request.post(prefix + '/statistic/getOrderStatisticList', params);
 };
+//成单明细
+export const getOrderStatisticDetailList = (params) => {
+  return request.post(prefix + '/statistic/getOrderStatisticDetailList', params);
+};

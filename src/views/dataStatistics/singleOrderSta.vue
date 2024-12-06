@@ -31,7 +31,8 @@
             <img src="@/assets/images/common/warning05.png" alt="" />
             因残标价格较低，不参与成交统计，已自动过滤
           </div>
-          <el-table class="table" :data="tableData" style="width: 100%" :span-method="objectSpanMethod">
+          <el-table class="table" :data="tableData" style="width: 100%" height="100%"
+            :span-method="objectSpanMethod">
             <el-table-column fixed prop="name" label="部门/人员" width="98">
             </el-table-column>
             <el-table-column fixed prop="type" label="统计项目" width="130">
@@ -41,67 +42,67 @@
             </el-table-column>
             <el-table-column prop="jan" label="1月" width="130">
               <template slot-scope="scope">
-                {{(month < 0 && nature == year) ? '--' : scope.row.jan}}
+                {{(month < 0 && nature == year) ? '--' : scope.row.jan=='0'?'0':'￥'+scope.row.jan}}
               </template>
             </el-table-column>
             <el-table-column prop="feb" label="2月" width="130">
               <template slot-scope="scope">
-                {{(month < 1 && nature == year) ? '--' : scope.row.feb}}
+                {{(month < 1 && nature == year) ? '--' : scope.row.feb=='0'?'0':'￥'+scope.row.feb}}
               </template>
             </el-table-column>
             <el-table-column prop="mar" label="3月" width="130">
               <template slot-scope="scope">
-                {{(month < 2 && nature == year) ? '--' : scope.row.mar}}
+                {{(month < 2 && nature == year) ? '--' : scope.row.mar=='0'?'0':'￥'+scope.row.mar}}
               </template>
             </el-table-column>
             <el-table-column prop="apr" label="4月" width="130">
               <template slot-scope="scope">
-                {{(month < 3 && nature == year) ? '--' : scope.row.apr}}
+                {{(month < 3 && nature == year) ? '--' : scope.row.apr=='0'?'0':'￥'+scope.row.apr}}
               </template>
             </el-table-column>
             <el-table-column prop="may" label="5月" width="130">
               <template slot-scope="scope">
-                {{(month < 4 && nature == year) ? '--' : scope.row.may}}
+                {{(month < 4 && nature == year) ? '--' : scope.row.may=='0'?'0':'￥'+scope.row.may}}
               </template>
             </el-table-column>
             <el-table-column prop="jun" label="6月" width="130">
               <template slot-scope="scope">
-                {{(month < 5 && nature == year) ? '--' : scope.row.jun}}
+                {{(month < 5 && nature == year) ? '--' : scope.row.jun=='0'?'0':'￥'+scope.row.jun}}
               </template>
             </el-table-column>
             <el-table-column prop="jul" label="7月" width="130">
               <template slot-scope="scope">
-                {{(month < 6 && nature == year) ? '--' : scope.row.jul}}
+                {{(month < 6 && nature == year) ? '--' : scope.row.jul=='0'?'0':'￥'+scope.row.jul}}
               </template>
             </el-table-column>
             <el-table-column prop="aug" label="8月" width="130">
               <template slot-scope="scope">
-                {{(month < 7 && nature == year) ? '--' : scope.row.aug}}
+                {{(month < 7 && nature == year) ? '--' : scope.row.aug=='0'?'0':'￥'+scope.row.aug}}
               </template>
             </el-table-column>
             <el-table-column prop="sep" label="9月" width="130">
               <template slot-scope="scope">
-                {{(month < 8 && nature == year) ? '--' : scope.row.sep}}
+                {{(month < 8 && nature == year) ? '--' : scope.row.sep=='0'?'0':'￥'+scope.row.sep}}
               </template>
             </el-table-column>
             <el-table-column prop="oct" label="10月" width="130">
               <template slot-scope="scope">
-                {{(month < 9 && nature == year) ? '--' : scope.row.oct}}
+                {{(month < 9 && nature == year) ? '--' : scope.row.oct=='0'?'0':'￥'+scope.row.oct}}
               </template>
             </el-table-column>
             <el-table-column prop="nov" label="11月" width="130">
               <template slot-scope="scope">
-                {{(month < 10 && nature == year) ? '--' : scope.row.nov}}
+                {{(month < 10 && nature == year) ? '--' : scope.row.nov=='0'?'0':'￥'+scope.row.nov}}
               </template>
             </el-table-column>
             <el-table-column prop="dec" label="12月" width="130">
               <template slot-scope="scope">
-                {{(month < 11 && nature == year) ? '--' : scope.row.dec}}
+                {{(month < 11 && nature == year) ? '--' : scope.row.dec=='0'?'0':'￥'+scope.row.dec}}
               </template>
             </el-table-column>
             <el-table-column fixed="right" label="总计" width="136">
               <template slot-scope="scope">
-                {{scope.row.total}}
+                {{scope.row.total==0?'0':'￥'+scope.row.total}}
               </template>
             </el-table-column>
           </el-table>
@@ -175,7 +176,7 @@
         let params = {
           date: this.nature,
           type: this.statisticalDimension.length == 1 ? 1 : 2,
-          roleCode:this.warehouseLoginInfoOffice.roleCode,
+          roleCode: this.warehouseLoginInfoOffice.roleCode,
           userIdStr: this.warehouseLoginInfoOffice.userId,
         }
         if (this.statisticalDimension.length == 2) {
@@ -391,7 +392,7 @@
       ::v-deep .table-wrapper {
         padding: 15px 30px 0;
         background: #fff;
-        height: calc(100% - 68px);
+        height: calc(100% - 45px);
         overflow-y: auto;
 
         .tip {
@@ -409,10 +410,10 @@
         }
 
         .table {
-
+          height: calc(100% - 26px) !important;
           .el-table__fixed,
           .el-table__fixed-right {
-            height: 100% !important;
+            height: calc(100% - 4px) !important;
           }
 
           th.el-table__cell {
@@ -450,6 +451,12 @@
 
           .el-table__body tr:hover>td.el-table__cell {
             background-color: transparent
+          }
+          .el-table__fixed-body-wrapper{
+            height: 100% !important;
+          }
+          .el-table__fixed-body-wrapper{
+            height: calc(100% - 50px) !important;
           }
         }
       }
@@ -528,6 +535,7 @@
   /* 底部滚动条的高度*/
   ::-webkit-scrollbar {
     height: 4px !important;
+    width: 4px !important;
   }
 
   ::-webkit-scrollbar-thumb {

@@ -321,6 +321,7 @@
           pageSize: this.labelPagination.pageSize,
           type: this.nature,
           variable: this.input1,
+          roleCode: this.warehouseLoginInfoOffice.roleCode,
         }).then(res => {
           this.homeLoading = false
           if (res.success) {

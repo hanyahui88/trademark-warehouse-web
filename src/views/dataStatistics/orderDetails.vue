@@ -15,8 +15,8 @@
           <div class="prependSelect">
             <span class="label">成单时间</span>
             <el-date-picker v-model="consultDate" class="datePicker" type="daterange" :picker-options="pickerOptions"
-              size="small" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"
-              value-format="yyyy-MM-dd" @change="getReceivingAccountPage">
+              size="small" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd"
+              @change="getReceivingAccountPage">
             </el-date-picker>
           </div>
           <div class="prependSelect">
@@ -29,8 +29,8 @@
           </div>
           <div class="prependSelect">
             <span class="label">业务员</span>
-            <el-select @change="getReceivingAccountPage" v-model="salesmanVal" placeholder="请选择" size="small"
-              class="selectWra">
+            <el-select @change="salesmanChange" multiple collapse-tags v-model="salesmanVal" placeholder="请选择"
+              size="small" class="selectWra multipleSelect">
               <el-option :label="item.dictLabel" :value="item.dictValue" v-for="(item, index) in salesmanList"
                 :key="index"></el-option>
             </el-select>
@@ -62,7 +62,7 @@
             <el-table-column prop="date" label="商标名/类别" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <p>{{ scope.row.brandName }}</p>
-                <p>{{ scope.row.intCls }}</p>
+                <p>{{ renderCls(scope.row.intCls) }}</p>
               </template>
             </el-table-column>
             <el-table-column prop="regNo" label="商标注册号" :show-overflow-tooltip="true">
@@ -124,17 +124,20 @@
     mapState
   } from 'vuex';
   import GPagination from '@/components/g-pagination';
+  import {
+    sysDict,
+  } from "@/apis/common/common";
   export default {
     data() {
       return {
         homeLoading: false,
         departmentList: [],
         salesmanList: [{
-          dictValue: '',
+          dictValue: 'all',
           dictLabel: '全部人员'
         }],
         departmentVal: '',
-        salesmanVal: '',
+        salesmanVal: 'all',
         tradeMkAttr: '',
         tableData: [],
         attrNameArr: [],
@@ -145,6 +148,8 @@
         },
         vague1: '',
         vague2: '',
+        salesmanCheckAll: false,
+        categoryOptions: [],
         pickerOptions: {
           shortcuts: [{
             text: '最近7天',
@@ -171,6 +176,15 @@
       this.getOrderStatisticDetailList()
       this.getdepartmentListPro();
       this.getBaseAttrList()
+
+      this.categoryOptions = [];
+      sysDict({
+        dictType: "BRAND_CLASS"
+      }).then(res => {
+        if (res.code == "00000") {
+          this.categoryOptions = res.data;
+        }
+      });
     },
     components: {
       GPagination
@@ -181,6 +195,16 @@
       }),
     },
     methods: {
+      // 渲染商标类别
+      renderCls(cls) {
+        let label = "";
+        this.categoryOptions.forEach(item => {
+          if (cls == item.dictValue) {
+            label = item.dictLabel;
+          }
+        });
+        return label;
+      },
       async getBaseAttrList() {
         await getBaseAttrList({
           pageNo: 1,
@@ -199,6 +223,27 @@
       },
       async getReceivingAccountPage() {
         this.getOrderStatisticDetailList()
+      },
+      salesmanChange(val) {
+        if (!this.salesmanCheckAll) {
+          if ((val.length == this.salesmanList.length - 1) && (val.indexOf('all') == -1)) {
+            this.salesmanVal.push('all')
+          }
+          if (val.indexOf('all') > -1) {
+            this.salesmanCheckAll = true
+            this.salesmanVal = []
+            this.salesmanList.forEach(element => {
+              this.salesmanVal.push(element.dictValue)
+            });
+          }
+        } else {
+          this.salesmanCheckAll = false
+          if (val.indexOf('all') == -1) {
+            this.salesmanVal = []
+          } else {
+            this.salesmanVal = this.salesmanVal.filter(item => item != 'all')
+          }
+        }
       },
       getdepartmentListPro() {
         getDataPermissionUserList({
@@ -225,17 +270,19 @@
 
           arr2 = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
           arr2.forEach(item => {
-            item.dictValue = item.phone;
+            item.dictValue = item.userIdStr;
             item.dictLabel = item.name;
           })
           arr2.unshift({
-            dictValue: '',
+            dictValue: 'all',
             dictLabel: '全部人员'
           })
           this.salesmanList = arr2;
         })
       },
       getsalesmanList() {
+        this.salesmanVal = ''
+        this.salesmanCheckAll = false
         getDataPermissionUserList({
           userIdStr: this.warehouseLoginInfoOffice.userId,
           menuCode: 'data_statistics',
@@ -243,24 +290,23 @@
         }).then(res => {
           let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
           arr.forEach(item => {
-            item.dictValue = item.phone;
+            item.dictValue = item.userIdStr;
             item.dictLabel = item.name;
           })
           arr.unshift({
-            dictValue: '',
+            dictValue: 'all',
             dictLabel: '全部人员'
           })
           this.salesmanList = arr;
         })
       },
       getOrderStatisticDetailList() {
-        console.log("🚀 ~ getOrderStatisticDetailList ~ this.consultDate:", this.consultDate)
         getOrderStatisticDetailList({
           pageNo: this.labelPagination.pageNo,
           pageSize: this.labelPagination.pageSize,
           orderDateStart: this.consultDate ? this.consultDate[0] : '',
           orderDateEnd: this.consultDate ? this.consultDate[1] : '',
-          businessUserIdStr: this.departmentVal,
+          businessUserIdStr: this.salesmanVal,
           orderUser: this.vague1,
           orderBrand: this.vague2,
           relateAttrId: this.tradeMkAttr
@@ -339,7 +385,7 @@
       ::v-deep .input-wrapper {
         display: flex;
         flex-wrap: wrap;
-        width: 1080px;
+        width: 1140px;
         height: 66px;
         align-content: space-between;
       }
@@ -397,6 +443,17 @@
           }
         }
 
+        .multipleSelect {
+          width: 150px;
+
+          .el-select__tags {
+            display: flex;
+            align-items: center;
+            flex-direction: row;
+            flex-wrap: nowrap;
+          }
+        }
+
         .el-cascader {
           width: 170px;
 
@@ -448,9 +505,11 @@
 
         .table {
           height: 100% !important;
-          .el-table__empty-text{
+
+          .el-table__empty-text {
             margin-top: 200px;
           }
+
           th.el-table__cell {
             box-sizing: border-box;
             height: 44px;

@@ -7,21 +7,23 @@
         <div class="input-wrapper">
           <div class="prependSelect">
             <span class="label">统计方式</span>
-            <el-cascader class="selectWra" :options="options" :props="{ expandTrigger: 'hover' }" clearable>
+            <el-cascader @change="getReceivingAccountPage" v-model="statisticalMethod" class="selectWra"
+              :options="options" :props="{ expandTrigger: 'hover' }" clearable>
             </el-cascader>
           </div>
           <div class="prependSelect">
             <span class="label">排序方式</span>
-            <el-select @change="getReceivingAccountPage" v-model="nature" placeholder="请选择" size="small"
+            <el-select @change="getReceivingAccountPage" clearable v-model="nature" placeholder="请选择" size="small"
               class="selectWra">
-              <el-option label="成单件数大到小" value="4"></el-option>
-              <el-option label="成单件数小到大" value="3"></el-option>
-              <el-option label="成单总额大到小" value="2"></el-option>
-              <el-option label="成单总额小到大" value="1"></el-option>
-              <el-option label="成单均价大到小" value="4"></el-option>
-              <el-option label="成单均价小到大" value="3"></el-option>
-              <el-option label="主体数量大到小" value="2"></el-option>
-              <el-option label="主体数量小到大" value="1"></el-option>
+              <el-option label="默认" value=""></el-option>
+              <el-option label="成单件数大到小" value="1"></el-option>
+              <el-option label="成单件数小到大" value="2"></el-option>
+              <el-option label="成单金额大到小" value="3"></el-option>
+              <el-option label="成单金额小到大" value="4"></el-option>
+              <el-option label="成单均价大到小" value="5"></el-option>
+              <el-option label="成单均价小到大" value="6"></el-option>
+              <el-option label="主体数量大到小" value="7"></el-option>
+              <el-option label="主体数量小到大" value="8"></el-option>
             </el-select>
           </div>
         </div>
@@ -35,21 +37,27 @@
             <img src="@/assets/images/common/warning05.png" alt="" />
             因残标价格较低，不参与成交统计，已自动过滤
           </div>
-          <el-table class="table" :data="tableData" style="width: 100%">
-            <el-table-column fixed prop="province" label="序号" width="50">
+          <el-table class="table" :data="tableData" style="width: 100%" tooltip-effect="light">
+            <el-table-column fixed prop="index" label="序号" width="50">
             </el-table-column>
-            <el-table-column fixed prop="name" label="标签">
+            <el-table-column fixed prop="label  " label="标签" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <span class="tag">{{ scope.row.province }}</span>
+                <span class="tag">{{ scope.row.label }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="province" label="主体数量">
+            <el-table-column prop="applicantCount" label="主体数量">
             </el-table-column>
-            <el-table-column prop="province" label="成单件数">
+            <el-table-column prop="brandCount" label="成单件数">
             </el-table-column>
-            <el-table-column prop="province" label="成单总额">
+            <el-table-column prop="totalPrice" label="成单总额">
+              <template slot-scope="scope">
+                <span>{{ scope.row.totalPrice?'￥'+scope.row.totalPrice:'0' }}</span>
+              </template>
             </el-table-column>
-            <el-table-column prop="province" label="成单均价">
+            <el-table-column prop="avgPrice" label="成单均价">
+              <template slot-scope="scope">
+                <span>{{ scope.row.avgPrice?'￥'+scope.row.avgPrice:'0' }}</span>
+              </template>
             </el-table-column>
           </el-table>
         </div>
@@ -63,6 +71,9 @@
 </template>
 
 <script>
+  import {
+    getOrderStatisticRankList
+  } from '@/apis/dataStatistics/dataStatistics';
   import GPagination from '@/components/g-pagination';
   export default {
     data() {
@@ -70,6 +81,7 @@
         nature: "",
         status: '',
         homeLoading: false,
+        statisticalMethod: ['total'],
         monthOptions: [{
           value: 'all',
           label: '全部月'
@@ -83,62 +95,34 @@
           value: '10',
           label: '10月'
         }, {
-          value: '9',
+          value: '09',
           label: '9月'
         }, {
-          value: '8',
+          value: '08',
           label: '8月'
         }, {
-          value: '7',
+          value: '07',
           label: '7月'
         }, {
-          value: '6',
+          value: '06',
           label: '6月'
         }, {
-          value: '5',
+          value: '05',
           label: '5月'
         }, {
-          value: '4',
+          value: '04',
           label: '4月'
         }, {
-          value: '3',
+          value: '03',
           label: '3月'
         }, {
-          value: '2',
+          value: '02',
           label: '2月'
         }, {
-          value: '1',
+          value: '01',
           label: '1月'
         }],
-        tableData: [{
-          date: '2016-05-02',
-          name: '王小虎',
-          province: '上海',
-          city: '普陀区',
-          address: '上海市普陀区金沙江路 1518 弄',
-          zip: 200333
-        }, {
-          date: '2016-05-04',
-          name: '王小虎',
-          province: '上海',
-          city: '普陀区',
-          address: '上海市普陀区金沙江路 1517 弄',
-          zip: 200333
-        }, {
-          date: '2016-05-01',
-          name: '王小虎',
-          province: '上海',
-          city: '普陀区',
-          address: '上海市普陀区金沙江路 1519 弄',
-          zip: 200333
-        }, {
-          date: '2016-05-03',
-          name: '王小虎',
-          province: '上海',
-          city: '普陀区',
-          address: '上海市普陀区金沙江路 1516 弄',
-          zip: 200333
-        }],
+        tableData: [],
         labelPagination: {
           pageSize: 100,
           pageNo: 1,
@@ -146,7 +130,9 @@
         },
       };
     },
-    mounted() {},
+    mounted() {
+      this.getOrderStatisticRankList()
+    },
     components: {
       GPagination,
     },
@@ -172,8 +158,66 @@
       }
     },
     methods: {
-      async getReceivingAccountPage() {},
-    }
+      async getReceivingAccountPage() {
+        this.getOrderStatisticRankList()
+      },
+      getOrderStatisticRankList() {
+        let params = {}
+        if (this.statisticalMethod.length > 1) {
+          if (this.statisticalMethod[this.statisticalMethod.length - 1] == 'all') {
+            params['orderDateStart'] = '01'
+            params['orderDateEnd'] = '12'
+          } else {
+            params['orderDateStart'] = this.statisticalMethod[this.statisticalMethod.length - 1]
+            params['orderDateEnd'] = this.statisticalMethod[this.statisticalMethod.length - 1]
+          }
+        }
+        if (this.nature != "") {
+          switch (this.nature) {
+            case '1':
+              params['sort'] = '1'
+              params['fieldSort'] = 'brandSort'
+              break;
+            case '2':
+              params['sort'] = '0'
+              params['fieldSort'] = 'brandSort'
+              break;
+            case '3':
+              params['sort'] = '1'
+              params['fieldSort'] = 'totalPriceSort'
+              break;
+            case '4':
+              params['sort'] = '0'
+              params['fieldSort'] = 'totalPriceSort'
+              break;
+            case '5':
+              params['sort'] = '1'
+              params['fieldSort'] = 'avgPriceSort'
+              break;
+            case '6':
+              params['sort'] = '0'
+              params['fieldSort'] = 'avgPriceSort'
+              break;
+            case '7':
+              params['sort'] = '1'
+              params['fieldSort'] = 'applicantSort'
+              break;
+            case '8':
+              params['sort'] = '0'
+              params['fieldSort'] = 'applicantSort'
+              break;
+            default:
+              break;
+          }
+        }
+        getOrderStatisticRankList(params).then(res => {
+          for (let i = 0; i < res.data.records.length; i++) {
+            res.data.records[i].index = this.labelPagination.pageSize * (this.labelPagination.pageNo - 1) + i + 1
+          }
+          this.tableData = res.data.records
+        })
+      },
+    },
   };
 </script>
 
@@ -378,12 +422,16 @@
             display: inline-block;
             font-size: 12px;
             color: #FF7200;
-            width: 44px;
             height: 20px;
             line-height: 20px;
             background: rgba(255, 114, 0, 0.1);
             border-radius: 2px;
-            text-align: center;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-sizing: border-box;
+            padding: 0 5px;
           }
 
           .el-table__header .el-table__cell {

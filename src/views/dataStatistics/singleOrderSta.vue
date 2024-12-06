@@ -415,6 +415,9 @@
           .el-table__fixed-right {
             height: calc(100% - 4px) !important;
           }
+          .el-table__fixed-right {
+            right: 4px !important;
+          }
 
           th.el-table__cell {
             box-sizing: border-box;

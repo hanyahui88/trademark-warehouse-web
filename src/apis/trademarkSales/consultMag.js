@@ -154,7 +154,7 @@ export const getSaleCustomerLevel = (params) => {
 };
 //查询客户详情
 export const getSaleCustomerInfo = (params) => {
-  return request.post(prefix + '/saleCustomer/getSaleCustomerInfo', params);
+  return request.post(mock + '/saleCustomer/getSaleCustomerInfo', params);
 };
 //查询客户管理列表
 export const getSaleCustomerPageList = (params) => {

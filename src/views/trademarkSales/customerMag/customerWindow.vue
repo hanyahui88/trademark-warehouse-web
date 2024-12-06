@@ -62,8 +62,8 @@
             </el-col>
             <el-col :span="12">
               <el-form-item class="addMargin" label="客户标签：" prop="label">
-                <el-radio class="addMarginRadio" v-model="accountType" label="1">知产同行</el-radio>
-                <el-radio class="addMarginRadio" v-model="accountType" label="2">终端客户</el-radio>
+                <el-radio class="addMarginRadio" v-model="custTag" label="1">知产同行</el-radio>
+                <el-radio class="addMarginRadio" v-model="custTag" label="2">终端客户</el-radio>
                 <!-- <el-radio-group class="groupBox" style="float: left;" v-model="accountType"
                   @change="onChangeAccountType" :disabled="radioDisabled">
                   <el-radio-button label="1">知产同行</el-radio-button>
@@ -158,6 +158,7 @@
     data() {
       return {
         accountType: '1',
+        custTag: '1',
         enterpriseForm: {
           name: '',
           idNumber: '',
@@ -247,16 +248,19 @@
     created() {},
     mounted() {
       if (this.checkRow) {
+        console.log("🚀 ~ mounted ~ this.checkRow:", this.checkRow)
         this.radioDisabled = true
         // this.enterpriseForm = this.checkRow
-        this.getSaleCustomerInfo(this.checkRow)
+        this.getSaleCustomerInfo()
         this.accountType = String(this.checkRow.type)
       }
     },
 
     methods: {
       async getSaleCustomerInfo() {
-        await getSaleCustomerInfo({}).then(res => {
+        await getSaleCustomerInfo({
+          idStr:this.checkRow.idStr
+        }).then(res => {
           if (res.code == '00000') {
             this.enterpriseForm = res.data
             // this.checkRow = res.data.customerContactList

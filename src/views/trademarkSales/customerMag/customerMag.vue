@@ -99,36 +99,36 @@
             </el-table-column>
             <el-table-column label="标签" width="120" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <div v-if="scope.row.address" class="Tag">{{ scope.row.address }}</div>
+                <div v-if="scope.row.label" class="Tag">{{ scope.row.label }}</div>
               </template>
             </el-table-column>
             <el-table-column label="类型" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.address }}
+                {{ scope.row.customerType?customerTypeMap[scope.row.customerType]:'--' }}
               </template>
             </el-table-column>
             <el-table-column label="合作等级" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.address }}
+                {{ scope.row.level||'--' }}
               </template>
             </el-table-column>
             <el-table-column label="合作折扣" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div
                   style="width: calc(100% - 20px);display: inline-block;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;vertical-align: middle;">
-                  {{ scope.row.address }}</div>
+                  {{ scope.row.discount||'--' }}</div>
                 <el-tooltip class="item" effect="light" placement="top">
                   <div slot="content">
-                    <div>特殊客户给予照顾</div>
+                    <div>{{scope.row.discountRemark}}</div>
                   </div>
-                  <img src="@/assets/images/common/icon-warning01.png" alt=""
+                  <img src="@/assets/images/common/icon-warning01.png" alt="" v-if="scope.row.discountRemark.length>0"
                     style="display: inline-block;width: 14px;height: 14px;vertical-align: middle;margin-left: 5px;" />
                 </el-tooltip>
               </template>
             </el-table-column>
             <el-table-column label="成交状态" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.address }}
+                {{ scope.row.tradeType?tradeTypeMap[scope.row.tradeType]:'--' }}
               </template>
             </el-table-column>
             <el-table-column label="地址" :show-overflow-tooltip="true">
@@ -136,12 +136,12 @@
                 {{ scope.row.address }}
               </template>
             </el-table-column>
-            <el-table-column label="税号" width="220" :show-overflow-tooltip="true">
+            <el-table-column label="税号" :show-overflow-tooltip="true" width="200">
               <template slot-scope="scope">
-                <div class="custom-div">{{ scope.row.idNumber }}</div>
+                <div class="custom-div nowrap">{{ scope.row.idNumber }}</div>
               </template>
             </el-table-column>
-            <el-table-column width="220">
+            <el-table-column width="280">
               <template slot="header">
                 联系人/跟进人（保护期剩余）
                 <el-tooltip class="item" effect="light" placement="top">
@@ -152,33 +152,37 @@
                 </el-tooltip>
               </template>
               <template slot-scope="scope">
-                <el-tooltip class="item" effect="light" placement="right">
-                  <div slot="content">
-                    <div class="contactsInfo">
-                      <div class="infoLine">
-                        <div class="contactsInfo-title">联系人：</div>
-                        <div class="contactsInfo-content">
-                          {{ scope.row.contactName?scope.row.contactName:scope.row.name }}
+                <div v-for="(item, index) in scope.row.customerContactList" :key="index">
+                  <el-tooltip class="item" effect="light" placement="right">
+                    <div slot="content">
+                      <div class="contactsInfo">
+                        <div class="infoLine">
+                          <div class="contactsInfo-title">联系人：</div>
+                          <div class="contactsInfo-content">
+                            {{ item.contactName||'--' }}
+                          </div>
+                        </div>
+                        <div class="infoLine">
+                          <div class="contactsInfo-title">电话：</div>
+                          <div class="contactsInfo-content">{{ item.contactPhone }}</div>
+                        </div>
+                        <div class="infoLine">
+                          <div class="contactsInfo-title">邮箱：</div>
+                          <div class="contactsInfo-content">{{ item.email }}</div>
                         </div>
                       </div>
-                      <div class="infoLine">
-                        <div class="contactsInfo-title">电话：</div>
-                        <div class="contactsInfo-content">{{ scope.row.contactPhone }}</div>
-                      </div>
-                      <div class="infoLine">
-                        <div class="contactsInfo-title">邮箱：</div>
-                        <div class="contactsInfo-content">{{ scope.row.email }}</div>
-                      </div>
                     </div>
+                    <div class="custom-div"
+                      style="display: inline-block;vertical-align: middle;text-decoration: underline;cursor: pointer;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">
+                      {{ item.contactName||'--' }}
+                    </div>
+                  </el-tooltip>
+                  <div style="display: inline-block;vertical-align: middle;" v-if="item.followName">
+                    {{ item.followName?'/'+item.followName:'--' }}
+                    <span :style="{color: item.surplusDay<7?'#F56C6C':'#333'}">
+                      {{ item.surplusDay?'（'+item.surplusDay+'天）':'（--）' }}
+                    </span>
                   </div>
-                  <div class="custom-div"
-                    style="display: inline-block;vertical-align: middle;text-decoration: underline;cursor: pointer;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">
-                    {{ scope.row.contactName.length>0?scope.row.contactName:scope.row.name }}
-                  </div>
-                </el-tooltip>
-                <div style="display: inline-block;vertical-align: middle;" v-if="scope.row.contactName.length>0">
-                  {{ scope.row.contactName.length>0?'/'+scope.row.contactName:'' }}
-                  {{ scope.row.contactName?'（'+scope.row.contactName+'）':'（--）' }}
                 </div>
               </template>
             </el-table-column>
@@ -242,7 +246,7 @@
   import base from '@/utils/js/base';
   import customerWindow from './customerWindow.vue';
   import {
-    getSaleCustomerPage,
+    getSaleCustomerPageList,
     addSaleCustomerLevel,
     getSaleCustomerLevel,
     getDataPermissionUserList
@@ -294,6 +298,14 @@
             trigger: 'change'
           }],
         },
+        customerTypeMap: {
+          1: '知产同行',
+          2: '终端客户',
+        },
+        tradeTypeMap: {
+          1: '已成交',
+          2: '未成交'
+        },
       };
     },
     mounted() {
@@ -316,7 +328,7 @@
       },
       async getSaleCustomerPage() {
         this.homeLoading = true
-        await getSaleCustomerPage({
+        await getSaleCustomerPageList({
           pageNo: this.labelPagination.pageNo,
           pageSize: this.labelPagination.pageSize,
           type: this.nature,
@@ -324,7 +336,7 @@
           roleCode: this.warehouseLoginInfoOffice.roleCode,
         }).then(res => {
           this.homeLoading = false
-          if (res.success) {
+          if (res.code == '00000') {
             this.tableData = res.data.records;
             this.labelPagination.total = res.data.total
           }

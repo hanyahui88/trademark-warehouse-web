@@ -29,7 +29,8 @@
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item :label="accountType == '1'?'企业税号：':'身份证号：'" prop="idNumber">
-                <el-input v-model="enterpriseForm.idNumber" :placeholder="accountType == '1'?'请输入15或18位统一社会信用代码':'请输入15或18位的身份证号'" maxlength="18"></el-input>
+                <el-input v-model="enterpriseForm.idNumber"
+                  :placeholder="accountType == '1'?'请输入15或18位统一社会信用代码':'请输入15或18位的身份证号'" maxlength="18"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -259,7 +260,7 @@
     methods: {
       async getSaleCustomerInfo() {
         await getSaleCustomerInfo({
-          idStr:this.checkRow.idStr
+          idStr: this.checkRow.idStr
         }).then(res => {
           if (res.code == '00000') {
             this.enterpriseForm = res.data
@@ -278,7 +279,15 @@
                 })
               });
               if (contactInfoArr.length == 1) {
-                this.contactInfoArr = [...contactInfoArr, this.contactInfoArr]
+                this.contactInfoArr = [...contactInfoArr, {
+                  index: 1,
+                  CName: '',
+                  CPhone: '',
+                  CEmail: '',
+                  CJob: '',
+                  FName: '',
+                  FPhone: ''
+                }]
               } else {
                 this.contactInfoArr = contactInfoArr
               }
@@ -349,13 +358,14 @@
           this.$message.warning('请勿重复添加联系人');
           return;
         }
-        // 联系人姓名、电话、邮箱、岗位都必填
-        enterpriseForm.customerContactList.forEach(item => {
-          if (!item.contactName || !item.contactPhone || !item.email || !item.contactPosition) {
-            this.$message.warning('联系人姓名、电话、邮箱、岗位不能为空');
-            return;
-          }
-        })
+        // 验证每个联系人的必填字段
+        const hasErrors = enterpriseForm.customerContactList.some(item =>
+          !item.contactName || !item.contactPhone || !item.email || !item.contactPosition
+        );
+        if (hasErrors) {
+          this.$message.warning('联系人姓名、电话、邮箱、岗位不能为空');
+          return;
+        }
         if (this.checkRow && this.checkRow.customerId) {
           enterpriseForm['customerId'] = this.checkRow.customerId
         }

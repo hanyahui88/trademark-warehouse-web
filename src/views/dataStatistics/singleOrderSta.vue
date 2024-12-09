@@ -172,9 +172,10 @@
         this.getOrderStatisticList()
       },
       async getOrderStatisticList() {
+        this.homeLoading = true
         let params = {
           date: this.nature,
-          type: this.statisticalDimension.length == 1 ? 1 : 2,
+          type: this.statisticalDimension.length == 2 ? 2 : 1,
           roleCode: this.warehouseLoginInfoOffice.roleCode,
           userIdStr: this.warehouseLoginInfoOffice.userId,
         }
@@ -182,6 +183,7 @@
           params['departmentIdStr'] = this.statisticalDimension[this.statisticalDimension.length - 1]
         }
         await getOrderStatisticList(params).then(res => {
+          this.homeLoading = false
           this.tableData = res.data
         })
       },

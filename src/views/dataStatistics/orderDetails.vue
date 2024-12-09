@@ -318,6 +318,7 @@
         })
       },
       getOrderStatisticDetailList() {
+        this.homeLoading = true
         let salesmanVal = this.salesmanVal.filter(item => item != 'all')
         getOrderStatisticDetailList({
           pageNo: this.labelPagination.pageNo,
@@ -329,6 +330,7 @@
           orderBrand: this.vague2,
           relateAttrId: this.tradeMkAttr
         }).then(res => {
+          this.homeLoading = false
           this.tableData = res.data.records
           this.labelPagination.total = res.data.total
         })

@@ -10,11 +10,12 @@
           </el-input>
           <div class="prependSelect">
             <span class="label minLabel">标签</span>
-            <el-input v-model="input2" placeholder="请输入" class="selectWra"></el-input>
+            <el-input v-model="input2" @change="getSaleCustomerPage" placeholder="请输入" class="selectWra"></el-input>
           </div>
           <div class="prependSelect">
             <span class="label">客户类型</span>
-            <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getSaleCustomerPage" v-model="customerType" placeholder="请选择" size="small"
+              class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="知产同行" value="1"></el-option>
               <el-option label="终端客户" value="2"></el-option>
@@ -22,7 +23,7 @@
           </div>
           <div class="prependSelect">
             <span class="label">合作等级</span>
-            <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getSaleCustomerPage" v-model="level" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="S级" value="1"></el-option>
               <el-option label="A级" value="2"></el-option>
@@ -35,7 +36,7 @@
           </div>
           <div class="prependSelect">
             <span class="label">客户性质</span>
-            <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getSaleCustomerPage" v-model="type" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="企业" value="1"></el-option>
               <el-option label="个人" value="2"></el-option>
@@ -43,7 +44,8 @@
           </div>
           <div class="prependSelect">
             <span class="label">成交状态</span>
-            <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getSaleCustomerPage" v-model="tradeType" placeholder="请选择" size="small"
+              class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="已成交" value="1"></el-option>
               <el-option label="未成交" value="2"></el-option>
@@ -286,6 +288,10 @@
         toggleActiveCheckText: '',
         followUpPerson: '',
         diyMulConKey: 1,
+        customerType: '',
+        level: '',
+        type: '',
+        tradeType: '',
         custLeveDiscountForm: {
           level: '',
           discount: 0,
@@ -328,12 +334,23 @@
       },
       async getSaleCustomerPage() {
         this.homeLoading = true
+        let phoneList = []
+        this.toggleActiveCheckArr.forEach(element => {
+          phoneList.push(element.phone)
+        });
+
         await getSaleCustomerPageList({
           pageNo: this.labelPagination.pageNo,
           pageSize: this.labelPagination.pageSize,
           type: this.nature,
           variable: this.input1,
           roleCode: this.warehouseLoginInfoOffice.roleCode,
+          customerType: this.customerType,
+          tradeType: this.tradeType,
+          level: this.level,
+          tradeType: this.tradeType,
+          label: this.input2,
+          phoneList: phoneList
         }).then(res => {
           this.homeLoading = false
           if (res.code == '00000') {
@@ -477,11 +494,10 @@
       confirmDiyMulPop() {
         this.followUpPerson = this.toggleActiveCheckText
         this.tooltipVisible = false
+        this.handlePaginationChange()
       },
       followUpPersonChage() {
         this.followUpPerson = this.toggleActiveCheckText
-        let oll = document.getElementsByClassName('followUpPersonC')[0]
-        oll.getElementsByClassName('el-input__inner')[0].focus()
       },
       tooltipVisibleHide() {
         this.salesmanList = this.salesmanListPro

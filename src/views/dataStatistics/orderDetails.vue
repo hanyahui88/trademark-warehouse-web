@@ -7,8 +7,7 @@
         <div class="input-wrapper">
           <div class="prependSelect">
             <span class="label">成单客户</span>
-            <el-input v-model="vague1" @change="getReceivingAccountPage" class="name" size="small"
-              placeholder="请输入客户标签/客户名称/客户联系人名查询">
+            <el-input v-model="vague1" class="name" size="small" placeholder="请输入客户标签/客户名称/客户联系人名查询">
               <i slot="suffix" class="search" @click="getReceivingAccountPage"></i>
             </el-input>
           </div>
@@ -37,8 +36,7 @@
           </div>
           <div class="prependSelect">
             <span class="label">成单商标</span>
-            <el-input v-model="vague2" @change="getReceivingAccountPage" class="name" size="small"
-              placeholder="输入商标名/申请号查询">
+            <el-input v-model="vague2" class="name" size="small" placeholder="输入商标名/申请号查询">
               <i slot="suffix" class="search" @click="getReceivingAccountPage"></i>
             </el-input>
           </div>
@@ -58,7 +56,8 @@
       <span
         style="display: inline-block;width: 100%;box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);height: 100%;background-color: #fff;">
         <div class="table-wrapper">
-          <el-table class="table" tooltip-effect="light" :data="tableData" style="width: 100%" empty-text="暂无信息">
+          <el-table class="table" tooltip-effect="light" :data="tableData" style="width: 100%" height="100%"
+            empty-text="暂无信息">
             <el-table-column prop="date" label="商标名/类别" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <p>{{ scope.row.brandName }}</p>
@@ -73,7 +72,7 @@
             </el-table-column>
             <el-table-column prop="orderPrice" label="成单金额">
               <template slot-scope="scope">
-                {{ scope.row.contactName?'￥'+scope.row.contactName:'--' }}
+                {{ scope.row.orderPrice?'￥'+scope.row.orderPrice:'--' }}
               </template>
             </el-table-column>
             <el-table-column prop="departmentName" label="业务部门" :show-overflow-tooltip="true">
@@ -88,7 +87,7 @@
                       {{ scope.row.buyerName }}
                     </span>
                   </el-tooltip>
-                  <span class="tag">{{ scope.row.label }}</span>
+                  <span class="tag" v-if="scope.row.label">{{ scope.row.label }}</span>
                 </span>
               </template>
             </el-table-column>
@@ -148,7 +147,7 @@
         },
         vague1: '',
         vague2: '',
-        salesmanCheckAll: false,
+        salesmanCheckAll: true,
         categoryOptions: [],
         pickerOptions: {
           shortcuts: [{
@@ -173,7 +172,14 @@
       };
     },
     mounted() {
-      this.getOrderStatisticDetailList()
+      let date = new Date();
+      let year = date.getFullYear();
+      let monA = date.getMonth() + 1;
+      let monB = date.getMonth();
+      let da = date.getDate();
+      let timeA = `${year}-${monB}-${da}`;
+      let timeB = `${year}-${monA}-${da}`;
+      this.consultDate = [timeA, timeB];
       this.getdepartmentListPro();
       this.getBaseAttrList()
 
@@ -244,6 +250,7 @@
             this.salesmanVal = this.salesmanVal.filter(item => item != 'all')
           }
         }
+        this.getReceivingAccountPage()
       },
       getdepartmentListPro() {
         getDataPermissionUserList({
@@ -278,6 +285,11 @@
             dictLabel: '全部人员'
           })
           this.salesmanList = arr2;
+          this.salesmanVal = []
+          arr2.forEach(element => {
+            this.salesmanVal.push(element.dictValue)
+          });
+          this.getReceivingAccountPage()
         })
       },
       getsalesmanList() {
@@ -298,15 +310,21 @@
             dictLabel: '全部人员'
           })
           this.salesmanList = arr;
+          this.salesmanVal = []
+          arr.forEach(element => {
+            this.salesmanVal.push(element.dictValue)
+          });
+          this.getReceivingAccountPage()
         })
       },
       getOrderStatisticDetailList() {
+        let salesmanVal = this.salesmanVal.filter(item => item != 'all')
         getOrderStatisticDetailList({
           pageNo: this.labelPagination.pageNo,
           pageSize: this.labelPagination.pageSize,
           orderDateStart: this.consultDate ? this.consultDate[0] : '',
           orderDateEnd: this.consultDate ? this.consultDate[1] : '',
-          businessUserIdStr: this.salesmanVal,
+          businessUserIdStr: salesmanVal,
           orderUser: this.vague1,
           orderBrand: this.vague2,
           relateAttrId: this.tradeMkAttr
@@ -629,6 +647,7 @@
   /* 底部滚动条的高度*/
   ::-webkit-scrollbar {
     height: 4px !important;
+    width: 4px !important;
   }
 
   ::-webkit-scrollbar-thumb {

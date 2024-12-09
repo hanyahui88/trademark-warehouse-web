@@ -215,6 +215,7 @@
             res.data.records[i].index = this.labelPagination.pageSize * (this.labelPagination.pageNo - 1) + i + 1
           }
           this.tableData = res.data.records
+          this.labelPagination.total = res.data.total
         })
       },
     },
@@ -526,6 +527,7 @@
   /* 底部滚动条的高度*/
   ::-webkit-scrollbar {
     height: 4px !important;
+    width: 4px !important;
   }
 
   ::-webkit-scrollbar-thumb {

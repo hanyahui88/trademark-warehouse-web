@@ -11,9 +11,9 @@ export const getOrderStatisticList = (params) => {
 };
 //成单明细
 export const getOrderStatisticDetailList = (params) => {
-  return request.post(mock + '/statistic/getOrderStatisticDetailList', params);
+  return request.post(prefix + '/statistic/getOrderStatisticDetailList', params);
 };
 //合作排名
 export const getOrderStatisticRankList = (params) => {
-  return request.post(mock + '/statistic/getOrderStatisticRankList', params);
+  return request.post(prefix + '/statistic/getOrderStatisticRankList', params);
 };

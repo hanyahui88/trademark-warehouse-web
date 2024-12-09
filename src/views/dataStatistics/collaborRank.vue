@@ -210,7 +210,9 @@
               break;
           }
         }
+        this.homeLoading = true
         getOrderStatisticRankList(params).then(res => {
+          this.homeLoading = false
           for (let i = 0; i < res.data.records.length; i++) {
             res.data.records[i].index = this.labelPagination.pageSize * (this.labelPagination.pageNo - 1) + i + 1
           }

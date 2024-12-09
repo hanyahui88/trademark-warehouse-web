@@ -25,12 +25,12 @@
             <span class="label">合作等级</span>
             <el-select @change="getSaleCustomerPage" v-model="level" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
-              <el-option label="S级" value="1"></el-option>
-              <el-option label="A级" value="2"></el-option>
-              <el-option label="B级" value="3"></el-option>
-              <el-option label="C级" value="4"></el-option>
-              <el-option label="D级" value="5"></el-option>
-              <el-option label="E级" value="6"></el-option>
+              <el-option label="S级" value="S"></el-option>
+              <el-option label="A级" value="A"></el-option>
+              <el-option label="B级" value="B"></el-option>
+              <el-option label="C级" value="C"></el-option>
+              <el-option label="D级" value="D"></el-option>
+              <el-option label="E级" value="E"></el-option>
               <el-option label="未标记" value="7"></el-option>
             </el-select>
           </div>
@@ -343,7 +343,7 @@
           pageNo: this.labelPagination.pageNo,
           pageSize: this.labelPagination.pageSize,
           type: this.nature,
-          variable: this.input1,
+          vague: this.input1,
           roleCode: this.warehouseLoginInfoOffice.roleCode,
           customerType: this.customerType,
           tradeType: this.tradeType,

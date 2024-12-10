@@ -4,13 +4,14 @@
       style="display: inline-block;box-sizing: border-box;padding: 10px 40px;background-color: #fff;width: 100%;box-shadow: 0 2px 8px -4px rgba(12, 27, 50, 0.1);">
       <div class="top-section">
         <div class="input-wrapper">
-          <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="标签/公司名称/地址/联系人等信息查询"
+          <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="公司名称/地址/联系人等信息查询"
             v-model="input1" @keyup.enter.native="getSaleCustomerPage">
             <i slot="suffix" class="search" @click="getSaleCustomerPage"></i>
           </el-input>
           <div class="prependSelect">
             <span class="label minLabel">标签</span>
-            <el-input v-model="input2" @change="getSaleCustomerPage" @keyup.enter.native="getSaleCustomerPage" placeholder="请输入" class="selectWra"></el-input>
+            <el-input v-model="input2" @change="getSaleCustomerPage" @keyup.enter.native="getSaleCustomerPage"
+              placeholder="请输入" class="selectWra"></el-input>
           </div>
           <div class="prependSelect">
             <span class="label">客户类型</span>
@@ -36,7 +37,7 @@
           </div>
           <div class="prependSelect">
             <span class="label">客户性质</span>
-            <el-select @change="getSaleCustomerPage" v-model="type" placeholder="请选择" size="small" class="selectWra">
+            <el-select @change="getSaleCustomerPage" v-model="nature" placeholder="请选择" size="small" class="selectWra">
               <el-option label="全部" value=""></el-option>
               <el-option label="企业" value="1"></el-option>
               <el-option label="个人" value="2"></el-option>
@@ -181,18 +182,19 @@
                   </el-tooltip>
                   <div style="display: inline-block;vertical-align: middle;" v-if="item.followName">
                     {{ item.followName?'/'+item.followName:'--' }}
-                    <span :style="{color: item.surplusDay<7?'#F56C6C':'#333'}">
-                      {{ item.surplusDay?'（'+item.surplusDay+'天）':'（--）' }}
+                    <span :style="{color: (item.surplusDay<7 && item.isRelateOrder)?'#F56C6C':'#333'}">
+                      {{ item.isRelateOrder?'（'+item.surplusDay+'天）':'（--）' }}
                     </span>
                   </div>
                 </div>
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="120px"
-              v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')">
+            <el-table-column label="操作" v-if="hasUpdateAndSetLevelPermissions" width="120px">
               <template slot-scope="scope">
-                <div class="edit" @click="edit(scope.row)">编辑</div>
-                <div class="edit" @click="setLevel(scope.row)">设置等级</div>
+                <div class="edit" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_update')"
+                  @click="edit(scope.row)">编辑</div>
+                <div class="edit" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_set_level')"
+                  @click="setLevel(scope.row)">设置等级</div>
               </template>
             </el-table-column>
           </el-table>
@@ -290,7 +292,6 @@
         diyMulConKey: 1,
         customerType: '',
         level: '',
-        type: '',
         tradeType: '',
         custLeveDiscountForm: {
           level: '',
@@ -327,6 +328,10 @@
         rolePermissionList: state => state.rolePermissionList,
         warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice,
       }),
+      hasUpdateAndSetLevelPermissions() {
+        return this.rolePermissionList.some(obj => obj.code === 'brand_sell_customer_update') ||
+          this.rolePermissionList.some(obj => obj.code === 'brand_sell_customer_set_level');
+      }
     },
     methods: {
       handlePaginationChange() {
@@ -421,7 +426,7 @@
           if (res.code == '00000') {
             this.custLeveDiscountForm = {
               level: res.data.level,
-              discount: res.data.discount||0,
+              discount: res.data.discount || 0,
               remark: res.data.discountRemark
             }
             this.customDiscountFlag = res.data.isSetDiscount == 1 ? true : false
@@ -702,6 +707,8 @@
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
+          position: relative;
+          top: -2px;
         }
 
         .applicantBox {
@@ -951,7 +958,8 @@
         padding-right: 30px;
       }
     }
-    .el-form-item__error{
+
+    .el-form-item__error {
       padding-top: 0;
     }
   }

@@ -5,12 +5,12 @@
       <div class="top-section">
         <div class="input-wrapper">
           <el-input @change="getSaleCustomerPage" class="name" size="small" placeholder="标签/公司名称/地址/联系人等信息查询"
-            v-model="input1">
+            v-model="input1" @keyup.enter.native="getSaleCustomerPage">
             <i slot="suffix" class="search" @click="getSaleCustomerPage"></i>
           </el-input>
           <div class="prependSelect">
             <span class="label minLabel">标签</span>
-            <el-input v-model="input2" @change="getSaleCustomerPage" placeholder="请输入" class="selectWra"></el-input>
+            <el-input v-model="input2" @change="getSaleCustomerPage" @keyup.enter.native="getSaleCustomerPage" placeholder="请输入" class="selectWra"></el-input>
           </div>
           <div class="prependSelect">
             <span class="label">客户类型</span>
@@ -161,7 +161,7 @@
                         <div class="infoLine">
                           <div class="contactsInfo-title">联系人：</div>
                           <div class="contactsInfo-content">
-                            {{ item.contactName||'--' }}
+                            {{ item.contactName }}
                           </div>
                         </div>
                         <div class="infoLine">
@@ -339,6 +339,7 @@
           phoneList.push(element.phone)
         });
 
+        this.tableData = [];
         await getSaleCustomerPageList({
           pageNo: this.labelPagination.pageNo,
           pageSize: this.labelPagination.pageSize,
@@ -420,7 +421,7 @@
           if (res.code == '00000') {
             this.custLeveDiscountForm = {
               level: res.data.level,
-              discount: res.data.discount,
+              discount: res.data.discount||0,
               remark: res.data.discountRemark
             }
             this.customDiscountFlag = res.data.isSetDiscount == 1 ? true : false
@@ -949,6 +950,9 @@
       .el-input__inner {
         padding-right: 30px;
       }
+    }
+    .el-form-item__error{
+      padding-top: 0;
     }
   }
 

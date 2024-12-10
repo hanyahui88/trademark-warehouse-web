@@ -165,11 +165,11 @@
         let params = {}
         if (this.statisticalMethod.length > 1) {
           if (this.statisticalMethod[this.statisticalMethod.length - 1] == 'all') {
-            params['orderDateStart'] = '01'
-            params['orderDateEnd'] = '12'
+            params['orderDateStart'] = this.statisticalMethod[this.statisticalMethod.length - 2] + '-' + '01'
+            params['orderDateEnd'] = this.statisticalMethod[this.statisticalMethod.length - 2] + '-' + '12'
           } else {
-            params['orderDateStart'] = this.statisticalMethod[this.statisticalMethod.length - 1]
-            params['orderDateEnd'] = this.statisticalMethod[this.statisticalMethod.length - 1]
+            params['orderDateStart'] = this.statisticalMethod[this.statisticalMethod.length - 2] + '-' + this.statisticalMethod[this.statisticalMethod.length - 1]
+            params['orderDateEnd'] = this.statisticalMethod[this.statisticalMethod.length - 2] + '-' + this.statisticalMethod[this.statisticalMethod.length - 1]
           }
         }
         if (this.nature != "") {

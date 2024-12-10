@@ -371,7 +371,8 @@
         }
         await addSaleCustomer({
           ...enterpriseForm,
-          type: this.accountType
+          type: this.accountType,
+          customerType: this.custTag
         }).then(res => {
           if (res.success) {
             this.$message.success('操作成功');
@@ -495,7 +496,7 @@
 
         &,
         .el-input__inner {
-          width: 110px;
+          width: 113px;
         }
       }
 
@@ -560,6 +561,8 @@
       background: #FFFFFF;
       border-radius: 2px;
       border: 1px solid #E5E5E5;
+      font-size: 13px;
+      color: #333333;
     }
 
     .groupBox {

@@ -89,7 +89,7 @@
               </el-option>
             </el-select>
           </el-form-item>
-          <el-form-item label="仓库资源：" v-if="appletUserForm.appletType == 3 || appletUserForm.appletType == 4">
+          <el-form-item label="仓库资源：" v-if="appletUserForm.baseWhAdmin && (appletUserForm.appletType == 3 || appletUserForm.appletType == 4) ">
             <el-select v-model="appletUserForm.baseWhIdArr" placeholder="请选择..." multiple collapse-tags>
               <el-option v-for="(item, index) in baseWhOpts" :key="index" :label="item.name" :value="item.idStr">
               </el-option>

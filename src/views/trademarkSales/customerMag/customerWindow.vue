@@ -117,7 +117,7 @@
                 </el-form-item>
               </span>
               <span style="float: left;margin-left: 14px;">
-                <el-form-item :label="'联系人'+(index+1)+'：'" :key="3" prop="followUpPerson">
+                <el-form-item :label="'跟进人'+(index+1)+'：'" :key="3" prop="followUpPerson">
                   <el-input class="contactInfoName contactInfo" v-model="contactInfo.FName" placeholder="姓名"
                     maxlength="20">
                   </el-input>

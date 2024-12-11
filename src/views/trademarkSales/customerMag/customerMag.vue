@@ -112,14 +112,14 @@
             </el-table-column>
             <el-table-column label="合作等级" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.level||'--' }}
+                {{ scope.row.level?scope.row.level+'级':'--' }}
               </template>
             </el-table-column>
             <el-table-column label="合作折扣" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div
                   style="width: calc(100% - 20px);display: inline-block;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;vertical-align: middle;">
-                  {{ scope.row.discount||'--' }}</div>
+                  {{ scope.row.discount?Number(scope.row.discount).toFixed(1):'--' }}</div>
                 <el-tooltip class="item" effect="light" placement="top">
                   <div slot="content">
                     <div>{{scope.row.discountRemark}}</div>
@@ -131,7 +131,7 @@
             </el-table-column>
             <el-table-column label="成交状态" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                {{ scope.row.tradeType?tradeTypeMap[scope.row.tradeType]:'--' }}
+                <span :style="{'color':scope.row.tradeType==1?'#333':'#999'}">{{ scope.row.tradeType?tradeTypeMap[scope.row.tradeType]:'--' }}</span>
               </template>
             </el-table-column>
             <el-table-column label="地址" :show-overflow-tooltip="true">

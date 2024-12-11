@@ -111,6 +111,7 @@
           menuCode: this.otherDataId,
           queryType: Number(this.queryType),
           userIde: this.userIde,
+          userIdstr: this.userIde,
           userName: this.userName,
           userPhone: this.userPhone,
           agencyId: this.agencyId,
@@ -153,6 +154,7 @@
           pageNo: 1,
           departmentId: this.checkTree.idStr,
           userIde: this.userIde,
+          userIdstr: this.userIde,
           userName: this.userName,
           userPhone: this.userPhone,
           agencyId: this.agencyId,
@@ -204,6 +206,7 @@
         let userList = [];
         await getRedisDataNoStore({
           userIde: this.userIde,
+          userIdstr: this.userIde,
           userName: this.userName,
           userPhone: this.userPhone,
           agencyId: this.agencyId,

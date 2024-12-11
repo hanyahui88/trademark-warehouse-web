@@ -280,7 +280,6 @@ export default class BaseRequest {
     return this.http.post(url, queryParam, config);
   }
   postNoStore(url, params = {}, config = {}) {
-    let baseParam = base.getBaseParam();
     let queryParam = Object.assign({}, {}, params)
     return this.http.post(url, queryParam, config);
   }

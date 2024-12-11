@@ -229,6 +229,7 @@
           }
           await addRedisDataNoStore({
             userIde: this.userIde,
+            userIdStr: this.userIde,
             userName: this.userName,
             userPhone: this.userPhone,
             agencyId: this.agencyId,
@@ -246,6 +247,7 @@
           saveData['otherData'] = idStrArr
           await addRedisDataNoStore({
             userIde: this.userIde,
+            userIdStr: this.userIde,
             userName: this.userName,
             userPhone: this.userPhone,
             agencyId: this.agencyId,

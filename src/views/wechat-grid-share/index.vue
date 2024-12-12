@@ -143,7 +143,7 @@ export default {
       axios.post(rootbBaseUrl+'/warehouse/common/getRedisDataList', {
         agencyId: 15991,
         agencyName: "广东中圆知识产权有限公司",
-        userIde: this.userIde,
+        userIdStr: this.userIde,
         userName: this.userName,
         userPhone: this.userPhone,
         type: 'wechatGridShare'

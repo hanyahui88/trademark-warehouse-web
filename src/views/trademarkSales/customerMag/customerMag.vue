@@ -11,7 +11,7 @@
           <div class="prependSelect">
             <span class="label minLabel">标签</span>
             <el-input v-model="input2" @change="getSaleCustomerPage" @keyup.enter.native="getSaleCustomerPage"
-              placeholder="查空标签输入--" class="selectWra"></el-input>
+              placeholder="查空标签输入--" class="selectWra input2"></el-input>
           </div>
           <div class="prependSelect">
             <span class="label">客户类型</span>
@@ -497,6 +497,7 @@
         this.salesmanList.forEach(element => {
           element.active = false
         });
+        this.handlePaginationChange()
       },
       confirmDiyMulPop() {
         this.followUpPerson = this.toggleActiveCheckText
@@ -613,6 +614,10 @@
 
         .minLabel {
           width: 24px;
+        }
+
+        .input2 {
+          width: 110px !important;
         }
 
         .selectWra {

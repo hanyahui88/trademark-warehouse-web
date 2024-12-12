@@ -11,7 +11,7 @@
           <div class="prependSelect">
             <span class="label minLabel">标签</span>
             <el-input v-model="input2" @change="getSaleCustomerPage" @keyup.enter.native="getSaleCustomerPage"
-              placeholder="请输入" class="selectWra"></el-input>
+              placeholder="查空标签输入--" class="selectWra"></el-input>
           </div>
           <div class="prependSelect">
             <span class="label">客户类型</span>
@@ -32,7 +32,7 @@
               <el-option label="C级" value="C"></el-option>
               <el-option label="D级" value="D"></el-option>
               <el-option label="E级" value="E"></el-option>
-              <el-option label="未标记" value="7"></el-option>
+              <el-option label="未标记" value="--"></el-option>
             </el-select>
           </div>
           <div class="prependSelect">
@@ -103,6 +103,7 @@
             <el-table-column label="标签" width="120" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div v-if="scope.row.label" class="Tag">{{ scope.row.label }}</div>
+                <div v-else>--</div>
               </template>
             </el-table-column>
             <el-table-column label="类型" width="100" :show-overflow-tooltip="true">

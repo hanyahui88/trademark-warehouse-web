@@ -62,7 +62,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item class="addMargin" label="客户标签：" prop="label">
+              <el-form-item class="addMargin" label="客户类型：" prop="label">
                 <el-radio class="addMarginRadio" v-model="custTag" label="1">知产同行</el-radio>
                 <el-radio class="addMarginRadio" v-model="custTag" label="2">终端客户</el-radio>
                 <!-- <el-radio-group class="groupBox" style="float: left;" v-model="accountType"
@@ -108,8 +108,7 @@
                   <el-input class="contactInfoPhone contactInfo" v-model="contactInfo.CPhone" placeholder="电话"
                     maxlength="20">
                   </el-input>
-                  <el-input class="contactInfoEmail contactInfo" v-model="contactInfo.CEmail" placeholder="邮箱"
-                    maxlength="20">
+                  <el-input class="contactInfoEmail contactInfo" v-model="contactInfo.CEmail" placeholder="邮箱">
                   </el-input>
                   <el-input class="contactInfoJob contactInfo" v-model="contactInfo.CJob" placeholder="岗位"
                     maxlength="20">

@@ -1030,6 +1030,8 @@
           setTimeout(() => {
             that.handleCloseContractTmpDia();
           }, 500);
+        } else {
+          this.$message.error(res1.msg ? res1.msg : res2.msg);
         }
       },
       closeDialog(){

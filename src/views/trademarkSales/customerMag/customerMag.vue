@@ -132,7 +132,8 @@
             </el-table-column>
             <el-table-column label="成交状态" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <span :style="{'color':scope.row.tradeType==1?'#333':'#999'}">{{ scope.row.tradeType?tradeTypeMap[scope.row.tradeType]:'--' }}</span>
+                <span
+                  :style="{'color':scope.row.tradeType==1?'#333':'#999'}">{{ scope.row.tradeType?tradeTypeMap[scope.row.tradeType]:'--' }}</span>
               </template>
             </el-table-column>
             <el-table-column label="地址" :show-overflow-tooltip="true">
@@ -324,6 +325,20 @@
       GPagination,
       customerWindow
     },
+    watch: {
+      customDiscountFlag(val) {
+        if (!val) {
+          if (this.custLeveDiscountForm.level == 'E') {
+            this.custLeveDiscountForm.discount = 9
+          } else if (this.custLeveDiscountForm.level == '') {
+            this.custLeveDiscountForm.discount = 0
+          } else {
+            this.custLeveDiscountForm.discount = 8
+          }
+          this.custLeveDiscountForm.remark = ''
+        }
+      }
+    },
     computed: {
       ...mapState('userInfo', {
         rolePermissionList: state => state.rolePermissionList,
@@ -445,6 +460,11 @@
               discountRemark: this.custLeveDiscountForm.remark,
               label: this.setLevelRow.label,
             }
+            if (this.customDiscountFlag) {
+              params['discountRemark'] == this.custLeveDiscountForm.remark
+            } else {
+              params['discountRemark'] == ''
+            }
             addSaleCustomerLevel(params).then(res => {
               if (res.code == '00000') {
                 this.getSaleCustomerPage()
@@ -472,9 +492,9 @@
         return keys;
       },
       handleOfferPriceByDiscount(form) {
-        form.discount = form.discount.toString().match(/^\d{0,9}(\.\d{0,2})?/)[0];
+        form.discount = form.discount.toString().match(/^\d{0,9}(\.\d{0,1})?/)[0];
         if (form.discount > 10) {
-          form.discount = 10.00;
+          form.discount = 10.0;
         }
       },
       levelChange(form) {

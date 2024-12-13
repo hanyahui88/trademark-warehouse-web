@@ -126,7 +126,7 @@
       return {
         nature: "",
         homeLoading: false,
-        statisticalDimension: 'department',
+        statisticalDimension: null,
         salesmanList: [],
         year: new Date().getFullYear(),
         month: new Date().getMonth(),
@@ -135,20 +135,12 @@
           2: '成交金额（元）',
           3: '成交单价均价'
         },
-        options: [{
-          value: 'department',
-          label: '按部门',
-        }, {
-          value: 'staff',
-          label: '按人员',
-          children: []
-        }],
+        options: [],
         tableData: []
       };
     },
     mounted() {
       this.nature = this.year
-      this.getOrderStatisticList()
       this.getsalesmanListPro()
     },
     components: {},
@@ -223,15 +215,26 @@
               return item.departmentId == i.departmentId && index > ind;
             });
           })
-          this.options = [{
-            value: 'department',
-            label: '按部门',
-          }, {
-            value: 'staff',
-            label: '按人员',
-            children: arr
-          }]
+          if (this.warehouseLoginInfoOffice.roleCode == 1) {
+            this.options = [{
+              value: 'department',
+              label: '按部门',
+            }, {
+              value: 'staff',
+              label: '按人员',
+              children: arr
+            }]
+            this.statisticalDimension = 'department'
+          } else {
+            this.options = [{
+              value: 'staff',
+              label: '按人员',
+              children: arr
+            }]
+            this.statisticalDimension = ['staff', arr[0].departmentId]
+          }
           this.salesmanList = arr;
+          this.getOrderStatisticList()
         })
       },
     }

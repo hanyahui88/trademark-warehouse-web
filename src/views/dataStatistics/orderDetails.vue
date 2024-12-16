@@ -222,9 +222,15 @@
           });
           res.data.records.unshift({
             idStr: "",
+            status:1,
             name: "全部"
           })
-          this.attrNameArr = res.data.records
+          this.attrNameArr = []
+          res.data.records.forEach(element => {
+            if(element.status){
+              this.attrNameArr.push(element)
+            }
+          });
         })
       },
       async getReceivingAccountPage() {

@@ -428,6 +428,20 @@
       </div>
     </el-dialog>
 
+    <el-dialog v-dialogDrag :visible.sync="showTipDiaVisible" width="420px" top="20vh"
+      title="提示" :show-close="true" :append-to-body="false"
+      :close-on-click-modal="false" class="contractTmpDia" @close="handleCloseContractTmpDia">
+      <div class="dialogContent">
+        <div class="tipInfo">该客户联系人手机号有其他人在跟进，请知晓。</div>
+        <div class="footer">
+          <div>
+            <el-button class="btn" size="small" type="plain" style="width: 120px;" @click="showTipDiaVisible = false">取消</el-button>
+            <el-button class="btn" size="small" type="primary" style="width: 120px;" @click="continueSaveContract()">继续生成合同</el-button>
+          </div>
+        </div>
+      </div>
+    </el-dialog>
+
     <contract-gen-preview-dia :show-visible="contractPreviewDiaVisible" :contract-no="contractNo" @closeDialog="closeDialog" @updateSuccess="updateSuccess"></contract-gen-preview-dia>
   </div>
 </template>
@@ -437,7 +451,8 @@
   import pdf from "@/assets/images/common/icon-pdf.png";
   import { sysDict } from '@/apis/common/common';
   import {
-    queryContractInfo, updatePayInfo, getHistoricalSearch, saveHistoricalSearch, getSaleCustomerPage,queryCompanyByKeyword, getReceivingPageByName, updateContract, saveOrUpdateClientBuyer
+    queryContractInfo, updatePayInfo, getHistoricalSearch, saveHistoricalSearch, getSaleCustomerPage,queryCompanyByKeyword, getReceivingPageByName,
+     updateContract, saveOrUpdateClientBuyer, checkCustomerPhone
   } from '@/apis/trademarkSales/contractMag';
   import { mapState } from 'vuex';
   import ContractGenPreviewDia from './components/contractGenPreviewDia.vue';
@@ -530,6 +545,8 @@
         curContractProperty: 1,
         contractProperty: 1,
         tmpList: [{dictLabel: '使用自有合同',dictValue: 1},{dictLabel: '使用对方合同',dictValue: 2}],
+
+        showTipDiaVisible: false,
       };
     },
     mounted() {
@@ -971,6 +988,39 @@
           
         } else {
           this.showContractTmpDiaVisible = true;
+        }
+      },
+      checkHasCustomerPhone(){
+        var _this = this;
+        let params = {
+          ownerType: this.buyerInfo.sr_type,
+          name: this.buyerInfo.sr_applicantName,
+          idCard: this.buyerInfo.sr_idCard,
+          contactName: this.buyerInfo.sr_contactName,
+          contactTel: this.buyerInfo.sr_phone,
+        };
+        checkCustomerPhone(params).then(res=>{
+          if(res.data == 1){
+            _this.showTipDiaVisible = true;
+          } else {
+            if(_this.contractProperty > 0){
+              _this.handleUpdateContract();
+            } else {
+              _this.$nextTick(()=>{
+                _this.showContractTmpDiaVisible = true;
+              })
+            }
+          }
+        })
+      },
+      continueSaveContract(){
+        this.showTipDiaVisible = false;
+        if(this.contractProperty > 0){
+          this.handleUpdateContract();
+        } else {
+          this.$nextTick(()=>{
+            this.showContractTmpDiaVisible = true;
+          })
         }
       },
       handleCloseContractTmpDia(){

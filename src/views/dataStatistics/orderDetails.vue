@@ -222,12 +222,12 @@
           });
           res.data.records.unshift({
             idStr: "",
-            status:1,
+            status: 1,
             name: "全部"
           })
           this.attrNameArr = []
           res.data.records.forEach(element => {
-            if(element.status){
+            if (element.status) {
               this.attrNameArr.push(element)
             }
           });
@@ -300,7 +300,7 @@
       },
       getsalesmanList() {
         this.salesmanVal = ''
-        this.salesmanCheckAll = false
+        this.salesmanCheckAll = true
         getDataPermissionUserList({
           userIdStr: this.warehouseLoginInfoOffice.userId,
           menuCode: 'data_statistics',

@@ -1001,7 +1001,7 @@
           contactTel: this.buyerInfo.sr_phone,
         };
         checkCustomerPhone(params).then(res=>{
-          if(res.data == 1){
+          if(res.data && res.data.code == 1){
             _this.showTipDiaVisible = true;
           } else {
             if(_this.contractProperty > 0){

@@ -983,12 +983,13 @@
           return;
         }
 
-        if(this.contractProperty > 0){
-          this.handleUpdateContract();
+        this.checkHasCustomerPhone();
+        // if(this.contractProperty > 0){
+        //   this.handleUpdateContract();
           
-        } else {
-          this.showContractTmpDiaVisible = true;
-        }
+        // } else {
+        //   this.showContractTmpDiaVisible = true;
+        // }
       },
       checkHasCustomerPhone(){
         var _this = this;

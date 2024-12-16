@@ -15,7 +15,6 @@
             <span class="label">排序方式</span>
             <el-select @change="getReceivingAccountPage" clearable v-model="nature" placeholder="请选择" size="small"
               class="selectWra">
-              <el-option label="默认" value=""></el-option>
               <el-option label="成单件数大到小" value="1"></el-option>
               <el-option label="成单件数小到大" value="2"></el-option>
               <el-option label="成单金额大到小" value="3"></el-option>
@@ -78,7 +77,7 @@
   export default {
     data() {
       return {
-        nature: "",
+        nature: "1",
         status: '',
         homeLoading: false,
         statisticalMethod: ['total'],

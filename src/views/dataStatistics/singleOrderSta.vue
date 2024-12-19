@@ -39,62 +39,62 @@
                 {{typeMap[scope.row.type]}}
               </template>
             </el-table-column>
-            <el-table-column prop="jan" label="1月" width="130" align="center">
+            <el-table-column prop="jan" label="1月" align="center">
               <template slot-scope="scope">
                 {{(month < 0 && nature == year) ? '--' : scope.row.jan=='0'?'0':scope.row.type == 1 ? scope.row.jan : '￥'+scope.row.jan}}
               </template>
             </el-table-column>
-            <el-table-column prop="feb" label="2月" width="130" align="center">
+            <el-table-column prop="feb" label="2月" align="center">
               <template slot-scope="scope">
                 {{(month < 1 && nature == year) ? '--' : scope.row.feb=='0'?'0':scope.row.type == 1 ? scope.row.feb : '￥'+scope.row.feb}}
               </template>
             </el-table-column>
-            <el-table-column prop="mar" label="3月" width="130" align="center">
+            <el-table-column prop="mar" label="3月" align="center">
               <template slot-scope="scope">
                 {{(month < 2 && nature == year) ? '--' : scope.row.mar=='0'?'0':scope.row.type == 1 ? scope.row.mar : '￥'+scope.row.mar}}
               </template>
             </el-table-column>
-            <el-table-column prop="apr" label="4月" width="130" align="center">
+            <el-table-column prop="apr" label="4月" align="center">
               <template slot-scope="scope">
                 {{(month < 3 && nature == year) ? '--' : scope.row.apr=='0'?'0':scope.row.type == 1 ? scope.row.apr : '￥'+scope.row.apr}}
               </template>
             </el-table-column>
-            <el-table-column prop="may" label="5月" width="130" align="center">
+            <el-table-column prop="may" label="5月" align="center">
               <template slot-scope="scope">
                 {{(month < 4 && nature == year) ? '--' : scope.row.may=='0'?'0':scope.row.type == 1 ? scope.row.may : '￥'+scope.row.may}}
               </template>
             </el-table-column>
-            <el-table-column prop="jun" label="6月" width="130" align="center">
+            <el-table-column prop="jun" label="6月" align="center">
               <template slot-scope="scope">
                 {{(month < 5 && nature == year) ? '--' : scope.row.jun=='0'?'0':scope.row.type == 1 ? scope.row.jun : '￥'+scope.row.jun}}
               </template>
             </el-table-column>
-            <el-table-column prop="jul" label="7月" width="130" align="center">
+            <el-table-column prop="jul" label="7月" align="center">
               <template slot-scope="scope">
                 {{(month < 6 && nature == year) ? '--' : scope.row.jul=='0'?'0':scope.row.type == 1 ? scope.row.jul : '￥'+scope.row.jul}}
               </template>
             </el-table-column>
-            <el-table-column prop="aug" label="8月" width="130" align="center">
+            <el-table-column prop="aug" label="8月" align="center">
               <template slot-scope="scope">
                 {{(month < 7 && nature == year) ? '--' : scope.row.aug=='0'?'0':scope.row.type == 1 ? scope.row.aug : '￥'+scope.row.aug}}
               </template>
             </el-table-column>
-            <el-table-column prop="sep" label="9月" width="130" align="center">
+            <el-table-column prop="sep" label="9月" align="center">
               <template slot-scope="scope">
                 {{(month < 8 && nature == year) ? '--' : scope.row.sep=='0'?'0':scope.row.type == 1 ? scope.row.sep : '￥'+scope.row.sep}}
               </template>
             </el-table-column>
-            <el-table-column prop="oct" label="10月" width="130" align="center">
+            <el-table-column prop="oct" label="10月" align="center">
               <template slot-scope="scope">
                 {{(month < 9 && nature == year) ? '--' : scope.row.oct=='0'?'0':scope.row.type == 1 ? scope.row.oct : '￥'+scope.row.oct}}
               </template>
             </el-table-column>
-            <el-table-column prop="nov" label="11月" width="130" align="center">
+            <el-table-column prop="nov" label="11月" align="center">
               <template slot-scope="scope">
                 {{(month < 10 && nature == year) ? '--' : scope.row.nov=='0'?'0':scope.row.type == 1 ? scope.row.nov : '￥'+scope.row.nov}}
               </template>
             </el-table-column>
-            <el-table-column prop="dec" label="12月" width="130" align="center">
+            <el-table-column prop="dec" label="12月" align="center">
               <template slot-scope="scope">
                 {{(month < 11 && nature == year) ? '--' : scope.row.dec=='0'?'0':scope.row.type == 1 ? scope.row.dec : '￥'+scope.row.dec}}
               </template>

@@ -119,14 +119,14 @@
             <el-table-column label="合作折扣" width="100" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <div
-                  style="width: calc(100% - 20px);display: inline-block;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;vertical-align: middle;">
+                  style="display: inline-block;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;vertical-align: middle;">
                   {{ scope.row.discount?Number(scope.row.discount).toFixed(1):'--' }}</div>
                 <el-tooltip class="item" effect="light" placement="top">
                   <div slot="content">
                     <div>{{scope.row.discountRemark}}</div>
                   </div>
                   <img src="@/assets/images/common/icon-warning01.png" alt="" v-if="scope.row.discountRemark.length>0"
-                    style="display: inline-block;width: 14px;height: 14px;vertical-align: middle;margin-left: 5px;" />
+                    style="display: inline-block;width: 14px;height: 14px;vertical-align: middle;margin-left: 8px;" />
                 </el-tooltip>
               </template>
             </el-table-column>

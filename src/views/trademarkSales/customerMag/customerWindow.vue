@@ -351,7 +351,7 @@
         // 联系人不能有重复的
         let contactNameArr = []
         enterpriseForm.customerContactList.forEach(item => {
-          contactNameArr.push(`${item.contactName}${item.contactPhone}`)
+          contactNameArr.push(`${item.followPhone}${item.contactPhone}`)
         })
         if (new Set(contactNameArr).size !== contactNameArr.length) {
           this.$message.warning('请勿重复添加联系人');

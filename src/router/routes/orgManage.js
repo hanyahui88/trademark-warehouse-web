@@ -26,6 +26,15 @@ const trademarkWarehouse = [
         breadCrumbName: '他人权限'
       }
   },
+  {
+    path: '/appletUserMag',
+    name: 'appletUserMag',
+    component: () => import( /* webpackChunkName: "orgManage" */ '@/views/orgManage/appletMag/appletUserMag'),
+    meta: {
+      name: '用户管理',
+      breadCrumbName: '用户管理'
+    }
+  },
 ];
 
 export default trademarkWarehouse

@@ -1166,7 +1166,7 @@ export default {
     },
     getSalesmanList(){
       this.salesmanList = [];
-      getDataPermissionUserList({ userIde: this.warehouseLoginInfoOffice.userId,menuCode: 'brand_sell' }).then(res=>{
+      getDataPermissionUserList({ userIde: this.warehouseLoginInfoOffice.userId,userIdStr: this.warehouseLoginInfoOffice.userId,menuCode: 'brand_sell' }).then(res=>{
         let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
         arr.forEach(item=>{
           item.dictValue = item.userIdStr;

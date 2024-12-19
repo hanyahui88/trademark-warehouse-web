@@ -64,7 +64,7 @@
     <!-- 编辑用户 -->
     <el-dialog title="编辑用户" :visible.sync="editUserDiaVisible" width="30%" :before-close="handleClose">
       <div>
-        <el-form label-position="left" ref="form" :model="appletUserForm" label-width="100px">
+        <el-form label-position="right" ref="form" :model="appletUserForm" label-width="100px">
           <el-form-item label="用户姓名：" prop="name" :rules="[
               { required: true, message: '用户姓名不能为空', trigger: 'blur' },
             ]">

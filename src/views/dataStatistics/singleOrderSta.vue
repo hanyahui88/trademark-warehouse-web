@@ -31,7 +31,7 @@
             <img src="@/assets/images/common/warning05.png" alt="" />
             因残标价格较低，不参与成交统计，已自动过滤
           </div>
-          <el-table class="table" :data="tableData" style="width: 100%" height="100%" :span-method="objectSpanMethod">
+          <el-table class="table" border :data="tableData" style="width: 100%" height="100%" :span-method="objectSpanMethod">
             <el-table-column fixed prop="name" label="部门/人员" width="98" align="center">
             </el-table-column>
             <el-table-column fixed prop="type" label="统计项目" width="130">
@@ -425,7 +425,7 @@
             box-sizing: border-box;
             background: #FF7822;
             box-shadow: 2px 0px 12px 0px rgba(137, 75, 26, 0.12);
-            border: 1px solid #E8DFD8;
+            border-color: #E8DFD8;
             height: 44px;
 
             .cell {
@@ -437,7 +437,7 @@
 
           tr td.el-table__cell {
             box-sizing: border-box;
-            border: 1px solid #E8DFD8;
+            border-color: #E8DFD8;
             padding: 0;
             height: 38px
           }
@@ -446,7 +446,7 @@
           tr:nth-child(6n+5),
           tr:nth-child(6n+6) {
             background: #FFF3E8;
-            border: 1px solid #E8DFD8;
+            border-color: #E8DFD8;
           }
 
 

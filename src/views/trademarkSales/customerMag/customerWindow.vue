@@ -495,7 +495,7 @@
 
         &,
         .el-input__inner {
-          width: 113px;
+          width: 118px;
         }
       }
 
@@ -635,11 +635,11 @@
     display: inline-block;
 
     .el-form-item__label {
-      width: 80px !important;
+      width: 75px !important;
     }
 
     .el-form-item__content {
-      margin-left: 80px !important;
+      margin-left: 75px !important;
     }
   }
 

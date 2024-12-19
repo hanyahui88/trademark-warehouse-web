@@ -83,7 +83,7 @@
               <template slot-scope="scope">
                 <span style="display: flex;align-items: center;max-width: 100%;">
                   <el-tooltip class="item" effect="light" :content="scope.row.buyerName" placement="top">
-                    <span style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;flex: 1;">
+                    <span style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">
                       {{ scope.row.buyerName }}
                     </span>
                   </el-tooltip>
@@ -577,7 +577,7 @@
             background: rgba(255, 114, 0, 0.1);
             border-radius: 2px;
             text-align: center;
-            margin-left: 5px;
+            margin-left: 10px;
             padding: 0 5px;
           }
         }

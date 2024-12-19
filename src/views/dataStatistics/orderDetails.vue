@@ -83,7 +83,7 @@
               <template slot-scope="scope">
                 <span style="display: flex;align-items: center;max-width: 100%;">
                   <el-tooltip class="item" effect="light" :content="scope.row.buyerName" placement="top">
-                    <span style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;">
+                    <span style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;flex: 1;">
                       {{ scope.row.buyerName }}
                     </span>
                   </el-tooltip>
@@ -91,7 +91,7 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column prop="contactName" label="客户联系人" :show-overflow-tooltip="true">
+            <el-table-column prop="contactName" label="客户联系人" :show-overflow-tooltip="true" width="100px">
               <template slot-scope="scope">
                 <div style="display: inline-block;vertical-align: middle;">
                   {{ scope.row.contactName?scope.row.contactName:'' }}

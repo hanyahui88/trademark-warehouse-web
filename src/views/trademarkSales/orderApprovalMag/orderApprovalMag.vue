@@ -83,7 +83,8 @@
           </div>
           <div class="prependSelect">
             <span class="label">业务员</span>
-            <el-select v-model="businessId" @change="changeCondition('businessId')" placeholder="请选择" size="small" class="selectWra">
+            <el-select v-model="businessId" @change="changeCondition('businessId')" placeholder="请选择" size="small"
+              class="selectWra">
               <el-option v-for="item in salesmanList" :key="item.dictValue" :label="item.dictLabel"
                 :value="item.dictValue"></el-option>
             </el-select>
@@ -101,7 +102,8 @@
               <template slot-scope="scope">
                 <div class="scope.row.showNameList">
                   <ul class="tm-info-cont"
-                    :class="{ 'tm-info-cont-only': scope.row.showNameList && scope.row.showNameList.length > 2 }" min-width="100">
+                    :class="{ 'tm-info-cont-only': scope.row.showNameList && scope.row.showNameList.length > 2 }"
+                    min-width="100">
                     <li v-for="(item, index) in scope.row.showNameList" :key="index" :title="calculateTmInfo(item)">
                       {{ calculateTmInfo(item) }}
                     </li>
@@ -853,6 +855,7 @@
           }
         }
       }
+
       .departWra {
         .brandType {
           font-family: MicrosoftYaHei;
@@ -1198,20 +1201,6 @@
       line-height: 20px;
       padding: 10px;
 
-      &::-webkit-scrollbar {
-        width: 4px;
-        height: 10px;
-      }
-
-      &::-webkit-scrollbar-thumb {
-        background-color: #ddd;
-        border-radius: 5px;
-      }
-
-      &::-webkit-scrollbar-track {
-        background-color: #fefefe;
-      }
-
       li {
         @include no-wrap;
         color: #666;
@@ -1320,21 +1309,25 @@
     line-height: 27px;
   }
 
-  .departPopoverWrapper{
+  .departPopoverWrapper {
     padding: 10px;
     width: 160px;
-    .departWra{
+
+    .departWra {
       height: 300px;
       overflow: auto;
     }
-    .nodeLabel{
+
+    .nodeLabel {
       font-size: 12px;
     }
-    .departFoot{
+
+    .departFoot {
       margin-top: 21px;
       display: flex;
       justify-content: flex-end;
-      .resetBtn{
+
+      .resetBtn {
         background: #ffffff;
         border: 1px solid #cccccc;
         color: #666666;
@@ -1343,13 +1336,15 @@
         line-height: 26px;
         text-align: center;
         cursor: pointer;
-        &:hover{
+
+        &:hover {
           border: 1px solid #ffdcc0;
           background: #fff7f1;
           color: #ff7200;
         }
       }
-      .confirmBtn{
+
+      .confirmBtn {
         margin-left: 24px;
         width: 80px;
         height: 28px;
@@ -1360,7 +1355,8 @@
         color: #ffffff;
         font-size: 14px;
         cursor: pointer;
-        &:hover{
+
+        &:hover {
           background: rgba(255, 114, 0, 0.8);
         }
       }
@@ -1380,5 +1376,19 @@
     display: inline-block;
     max-width: 50%;
     line-height: 18px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: #ddd;
+    border-radius: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: #fefefe;
   }
 </style>

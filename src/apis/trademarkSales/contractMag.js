@@ -83,3 +83,8 @@ export const sendFileMail = params => {
 export const saveTmSourceOrder = params => {
   return request.post(prefix + '/order/saveTmSourceOrder',params);
 }
+
+// 合同判断联系手机是否已有跟进人
+export const checkCustomerPhone = params => {
+  return request.post(prefix + '/saleCustomer/checkCustomerPhone',params);
+}

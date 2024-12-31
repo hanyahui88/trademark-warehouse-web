@@ -7,9 +7,9 @@
       </div>
     <div class="scroll-view">
         <div v-for="(item,index) in list" :key="index">
-          <div class="part-box" :style="`--realCol:${gridConfig.realCol}`" :id="`part-box${index}`">
+          <div class="part-box" :style="`--realCol:${gridConfig.row}`" :id="`part-box${index}`">
               <div class="sub-title">{{gridConfig.title}}</div>
-              <div class="grid-item-box" :style="`--realCol:${gridConfig.realCol}`">
+              <div class="grid-item-box" :style="`--realCol:${gridConfig.row}`">
                 <div class="grid-item" v-for="(subItem,subIndex) in item" :key="subItem.idStr">
                     <div class="delete-btn" v-if="!shotStatus" :class="{'hide-for-screenshot':shotStatus}" @click="deleteItem(index,subIndex)" >
                       <img src="@/assets/images/wechat-grid-share/delete.svg"/>

@@ -7,9 +7,9 @@
       </div>
     <div class="scroll-view">
         <div v-for="(item,index) in list" :key="index">
-          <div class="part-box" :style="`--realCol:${gridConfig.realCol}`" :id="`part-box${index}`">
+          <div class="part-box" :style="`--realCol:${gridConfig.col}`" :id="`part-box${index}`">
               <div class="sub-title">{{gridConfig.title}}</div>
-              <div class="grid-item-box" :style="`--realCol:${gridConfig.realCol}`">
+              <div class="grid-item-box" :style="`--realCol:${gridConfig.col}`">
                 <div class="grid-item" v-for="(subItem,subIndex) in item" :key="subItem.idStr">
                     <div class="delete-btn" v-if="!shotStatus" :class="{'hide-for-screenshot':shotStatus}" @click="deleteItem(index,subIndex)" >
                       <img src="@/assets/images/wechat-grid-share/delete.svg"/>
@@ -72,6 +72,7 @@ export default {
         row: 3,
         col: 3,
         realCol: 3,
+        realRow: 3,
         showItemInfo: [{
           label: '商标名',
           checked: true
@@ -161,7 +162,8 @@ export default {
       })
     },
     deleteItem(index, subIndex) {
-      let positionIndex = (index) * this.gridConfig.row * this.gridConfig.realCol + (subIndex)
+      // let positionIndex = (index) * this.gridConfig.row * this.gridConfig.realCol + (subIndex)
+      let positionIndex = (index) * this.gridConfig.realRow * this.gridConfig.col + (subIndex)
       this.originList.splice(positionIndex, 1)
       this.handleTitle(this.originList)
       this.configList()
@@ -229,6 +231,7 @@ export default {
       this.$set(this.gridConfig, 'brandSort', gridShareContactInfo.brandSort || this.gridConfig.brandSort)
       this.$set(this.gridConfig, 'col', gridShareContactInfo.col || 3)
       this.$set(this.gridConfig, 'row', gridShareContactInfo.row || 3)
+      this.$set(this.gridConfig, 'realRow', gridShareContactInfo.realRow || 3)
       this.$set(this.gridConfig, 'realCol', gridShareContactInfo.realCol || 3)
       this.$set(this.gridConfig, 'phoneNo', gridShareContactInfo.phoneNo || phoneNo)
       this.$set(this.gridConfig, 'filterSameName', gridShareContactInfo.filterSameName || false)
@@ -239,12 +242,18 @@ export default {
       let brandTotal = this.originList.length
       let col = this.gridConfig.col
       let row = this.gridConfig.row
-      let realCol = Math.ceil(brandTotal / this.gridConfig.row)
+      let realRow = Math.ceil(brandTotal / this.gridConfig.col)
+      // let realCol = Math.ceil(brandTotal / this.gridConfig.row)
       //如果实际只需要一个part就能展示完，且有富于空位
-      if (col * row > brandTotal && realCol < this.gridConfig.col) {
-        this.$set(this.gridConfig, 'realCol', realCol)
+      // if (col * row > brandTotal && realCol < this.gridConfig.col) {
+      //   this.$set(this.gridConfig, 'realCol', realCol)
+      // } else {
+      //   this.$set(this.gridConfig, 'realCol', col)
+      // }
+      if (col * row > brandTotal && realRow < this.gridConfig.row) {
+        this.$set(this.gridConfig, 'realRow', realRow)
       } else {
-        this.$set(this.gridConfig, 'realCol', col)
+        this.$set(this.gridConfig, 'realRow', row)
       }
       let listTemp = [...this.originList]
       this.dcFilterList = [...this.originList]

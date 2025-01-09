@@ -63,7 +63,7 @@
                     @click="changeSelCondition(item)"
                   >
                     <div class="filter-li">
-                      {{ item.conditionName }}
+                      <span class="conditionName">{{ item.conditionName }}</span>
                       <img @click.stop="deleteFilter(item)" src="@/assets/images/common/delete.png" alt=""/>
                     </div>
                   </div>
@@ -1899,7 +1899,7 @@ let CHECKED_CON_MAP = new Map();
             this.checkedConditionObj.brandChineseNumMax = '';
             this.bcNumMin = '';
             this.bcNumMax = '';
-        
+
           }
         }
         if(type=='brandEngNum'){
@@ -2151,7 +2151,7 @@ let CHECKED_CON_MAP = new Map();
             this.$set(item,'active',false);
           })
         }
-        
+
 
         // this.checkedConditionObj.relateAttrId = null;
         // this.colData1.forEach(col=>{
@@ -2540,7 +2540,7 @@ let CHECKED_CON_MAP = new Map();
             } else if(this.bdIptType==3){
               this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
               this.checkedConditionObj.noHasBrandDefinition = this.diyNoBrandDefinitionIpt;
-            } 
+            }
             let str = ''
             if(this.bdIptType == 3){
               str = '品牌释义包含: ' + this.diyBrandDefinitionIpt + ' 且 不包含: ' + this.diyNoBrandDefinitionIpt;
@@ -4337,6 +4337,12 @@ let CHECKED_CON_MAP = new Map();
             height: 20px;
             margin-right: 10px;
           }
+          .conditionName{
+            display: inline-block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
         }
         .filter-li:hover{
           img{
@@ -4465,7 +4471,7 @@ let CHECKED_CON_MAP = new Map();
         color: #FF7200;
       }
     }
-    
+
     .diyFilterIpt{
       width: 260px;
       margin-bottom: 5px;

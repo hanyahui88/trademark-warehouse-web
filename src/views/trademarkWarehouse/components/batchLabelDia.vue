@@ -110,7 +110,11 @@ export default {
       if(val){
         that.labelNameOpts = [];
         this.dcLabelNameOpts = that.labelNameOpts;
-        getBaseLabelList({pageNo: 1, pageSize: 999, brandCategoryNum: this.cls}).then(res=>{
+        let cls = this.cls;
+        if(cls.length == 1){
+          cls = '0' + cls;
+        }
+        getBaseLabelList({pageNo: 1, pageSize: 999, brandCategoryNum: cls}).then(res=>{
           let arr = res.data.records;
           arr.forEach(item =>{
             that.labelNameOpts.push({
@@ -124,7 +128,7 @@ export default {
     }
   },
   methods: {
-    
+
     delLnItem(item,index){
       this.selTmpList.splice(index, 1);
       this.selLnArr.splice(this.selLnArr.indexOf(item.dictValue), 1);
@@ -141,7 +145,7 @@ export default {
             return true
           }
         })
-      } else { 
+      } else {
         this.labelNameOpts = this.dcLabelNameOpts;
       }
     },
@@ -171,7 +175,7 @@ export default {
       this.selLnArr = [];
       this.$emit('closeDialog');
     },
-    
+
   }
 }
 </script>
@@ -195,7 +199,7 @@ export default {
   ::v-deep .el-dialog__body {
     padding-top: 15px;
   }
-  
+
 
   .fs{
     align-items: flex-start !important;
@@ -265,7 +269,7 @@ export default {
       font-size: 12px;
       font-weight: 400;
       color: #FF7200;
-      
+
       padding: 0 6px;
       box-sizing: border-box;
       display: flex;

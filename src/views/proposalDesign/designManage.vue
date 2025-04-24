@@ -1,5 +1,5 @@
 <template>
-  <div style="height: calc(100vh - 60px);padding: 0 20px;background: #fff;" v-loading="belongLabelLoading"
+  <div style="height: calc(100vh - 60px);background: #fff;" v-loading="belongLabelLoading"
     id="designManage">
     <el-menu :default-active="activeIndex" class="el-menu-demo" mode="horizontal" @select="handleSelect">
       <el-menu-item index="1">待分配</el-menu-item>
@@ -68,6 +68,11 @@
     .el-menu-item {
       height: 42px;
       line-height: 42px;
+    }
+
+    .design-content{
+      border-top: 1px solid #EFEFEF;
+      height: calc(100vh - 160px);
     }
   }
 </style>

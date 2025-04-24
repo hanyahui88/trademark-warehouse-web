@@ -3997,8 +3997,8 @@ let CHECKED_CON_MAP = new Map();
         width: 142px;
         &::v-deep .el-input__inner {
           font-size: 12px !important;
-          height: 26px !important;
-          line-height: 26px !important;
+          height: 24px !important;
+          line-height: 24px !important;
           border: none !important;
           padding-left: 0;
         }

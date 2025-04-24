@@ -5,6 +5,8 @@ import nineGridShare from '@/router/routes/nineGridShare';
 import orgManage from './routes/orgManage'
 import trademarkSales from './routes/trademarkSales'
 import dataStatistics from './routes/dataStatistics'
+import trademarkPlan from './routes/trademarkPlan'
+import trademarkOperation from './routes/trademarkOperation'
 
 import * as type from "@/store/mutation-types";
 import base from '@/utils/js/base';
@@ -30,6 +32,8 @@ const routes = [
   ...orgManage,
   ...trademarkSales,
   ...dataStatistics,
+  ...trademarkPlan,
+  ...trademarkOperation,
   {
     path: "/wechat-grid-share",
     name: "wechat-grid-share",

@@ -142,21 +142,44 @@
           <!-- 说明 -->
           <div class="prependSelect">
             <span class="label">说明</span>
-            <el-select v-model="checkedConditionObj.isBrandDefinition" @change="changeCondition('isBrandDefinition')"
+            <el-select v-model="checkedConditionObj.isBrandDefinition" @change="changeCondition('describe')"
               placeholder="请选择" size="small" class="selectWra">
-              <el-option v-for="item in isBrandDefinitionOpts" :key="item.dictValue" :label="item.dictLabel"
-                :value="item.dictValue"></el-option>
+              <el-option v-for="item in describe" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue">
+              </el-option>
             </el-select>
           </div>
 
           <!-- 所属部门 -->
           <div class="prependSelect" v-if="isPendingApproval">
             <span class="label">所属部门</span>
-            <el-select v-model="checkedConditionObj.isBrandDefinition" @change="changeCondition('isBrandDefinition')"
-              placeholder="请选择" size="small" class="selectWra">
-              <el-option v-for="item in isBrandDefinitionOpts" :key="item.dictValue" :label="item.dictLabel"
-                :value="item.dictValue"></el-option>
-            </el-select>
+            <el-popover ref="departPopover" placement="bottom-end" width="200" content=""
+              :visible.sync="departPopoverVisible" @show="showDepartPopoverVisible" @hide="hideDepartPopoverVisible">
+              <div class="departPopoverWrapper">
+                <div class="departWra">
+                  <el-tree class="tree" :data="departmentList" show-checkbox :props="defaultProps" node-key="idStr"
+                    :default-checked-keys="checkedDepart" ref="departTree" highlight-current default-expand-all
+                    :expand-on-click-node="false" @check-change="handleDepartChange">
+                    <span class="custom-tree-node" slot-scope="{ node }">
+                      <el-tooltip v-if="node.label.length > 6" class="item" effect="light" :content="node.label"
+                        placement="top-start">
+                        <span class="nodeLabel">{{ node.label }}</span>
+                      </el-tooltip>
+                      <span v-else class="nodeLabel">{{ node.label }}</span>
+                    </span>
+                  </el-tree>
+                </div>
+                <div class="departFoot">
+                  <div class="resetBtn" @click="resetDepart()">重 置</div>
+                  <div class="confirmBtn" @click="changeCondition('department')">确 认</div>
+                </div>
+              </div>
+              <span slot="reference" class="brandType"
+                @click="departPopoverVisible = true, checkedDepart = checkedConditionObj.belongDepartmentIds">
+                {{ checkedConditionObj.belongDepartmentIds.length ? `已选 ${checkedConditionObj.belongDepartmentIds.length} 个` : '请选择' }}
+                <i :class="checkedConditionObj.belongDepartmentIds.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'"
+                  class="icon-down"></i>
+              </span>
+            </el-popover>
           </div>
 
           <!-- 设计师 -->
@@ -182,12 +205,7 @@
           <!-- 商标类别 -->
           <div class="prependSelect" v-if="isPendingApproval">
             <el-popover placement="top" width="160" v-model="visible">
-              <el-button slot="reference" size="small" type="text" class="brandType"
-                :class="checkedSmallType.length ? 'hasNice' : 'noNice'">
-                {{ checkedSmallType.length ? checkedSmallType.join(',') : '商标类别' }}
-                <i :class="checkedSmallType.length ? 'el-icon-close' : 'el-icon-arrow-down'"
-                  @click.stop="niceClose()"></i>
-              </el-button>
+              <el-button slot="reference" size="small" type="text" class="brandType noNice">商标类别</el-button>
               <div>
                 <div class="form-info">
                   <ul class="nice-classify">
@@ -208,9 +226,9 @@
           <!-- 精品提案 -->
           <div class="prependSelect" v-if="isPendingApproval">
             <span class="label">精品提案</span>
-            <el-select v-model="checkedConditionObj.isBrandDefinition" @change="changeCondition('isBrandDefinition')"
+            <el-select v-model="checkedConditionObj.premiumProposal" @change="changeCondition('premiumProposal')"
               placeholder="请选择" size="small" class="selectWra">
-              <el-option v-for="item in isBrandDefinitionOpts" :key="item.dictValue" :label="item.dictLabel"
+              <el-option v-for="item in premiumProposalOpts" :key="item.dictValue" :label="item.dictLabel"
                 :value="item.dictValue"></el-option>
             </el-select>
           </div>
@@ -247,6 +265,17 @@
     batchRemove
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
   import {
+    getDepartmentTreeByUserId,
+    getDataPermissionUserList,
+    getConsultByAllPageList,
+    getConsultByBrandPageList,
+    getConsultByCustomerPageList,
+  } from '@/apis/trademarkSales/consultMag';
+  import {
+    intClsList,
+    groupsData
+  } from '@/utils/js/constant'
+  import {
     mapState
   } from 'vuex';
   let CHECKED_CON_MAP = new Map();
@@ -257,7 +286,11 @@
       isPendingApproval: {
         type: Boolean,
         default: false
-      }
+      },
+      page: {
+        type: String,
+        default: 'toBeAllocated'
+      },
     },
     data() {
       return {
@@ -275,6 +308,7 @@
           sameTmNameType: null,
           regYear: null,
           isBrandDefinition: null,
+          premiumProposal: null,
           isRemark: null,
           applicantType: null,
 
@@ -328,36 +362,35 @@
 
           intCls: [],
           terms: [],
-
+          belongDepartmentIds: [],
         },
-        iptType: 1,
+        iptType: '1',
         iptTypeOptions: [{
-            dictValue: 1,
-            dictLabel: '选项1'
-          },
-          {
-            dictValue: 2,
-            dictLabel: '选项2'
-          },
-          {
-            dictValue: 3,
-            dictLabel: '选项3'
-          }
-        ],
+          dictValue: '1',
+          dictLabel: '商标名包含'
+        }, {
+          dictValue: '2',
+          dictLabel: '商标名不含'
+        }, {
+          dictValue: '3',
+          dictLabel: '商标名包含且不含'
+        }],
+        popoverNumObj: {
+          brandApplicantMin: null,
+          brandApplicantMax: null,
+          brandRegMin: null,
+          brandRegMax: null,
+          brandTransferMin: null,
+          brandTransferMax: null,
+          brandIncreaseMin: null,
+          brandIncreaseMax: null,
+        },
         vague: '',
         vagueA: '',
         vagueB: '',
         datePopoverVisible: false,
         dateType: 1,
-        dateTypeOpts: [{
-            dictValue: 1,
-            dictLabel: '日期类型1'
-          },
-          {
-            dictValue: 2,
-            dictLabel: '日期类型2'
-          }
-        ],
+        dateTypeOpts: [],
         dateRange: [],
         pickerOptions: {},
         selectedHistoryConditionSearch: '',
@@ -366,30 +399,60 @@
         selectedHistoryConditionName: null,
         filterState: false,
         visible: false,
-        intClsListCy: [{
-            id: 1,
-            fullName: '类别1',
-            active: false
-          },
-          {
-            id: 2,
-            fullName: '类别2',
-            active: false
-          }
-        ],
+        intClsListCy: intClsList,
         checkedSmallType: [],
-        isBrandDefinitionOpts: [{
+        describe: [{
             dictValue: 1,
-            dictLabel: '定义1'
+            dictLabel: '有说明'
           },
           {
             dictValue: 2,
-            dictLabel: '定义2'
+            dictLabel: '无说明'
           }
         ],
         homeLoading: false,
         showSaveConditionDiaVisible: false,
         conditionName: '',
+        isBrandDefinitionOpts: [{
+            dictLabel: '全部',
+            dictValue: null
+          },
+          {
+            dictLabel: '有释义',
+            dictValue: 1
+          },
+          {
+            dictLabel: '无释义',
+            dictValue: 0
+          }
+        ],
+        premiumProposalOpts: [{
+            dictLabel: '精品',
+            dictValue: 1
+          },
+          {
+            dictLabel: '非精品',
+            dictValue: 0
+          },
+        ],
+        homePagination: {
+          pageSize: 100,
+          pageNo: 1,
+          total: 0
+        },
+        departPopoverVisible: false,
+        departmentList: [],
+        defaultProps: {
+          children: 'children',
+          label: 'name',
+          isLeaf: (data, node) => {
+            if (node.level === 2) {
+              return true
+            }
+          }
+        },
+        checkedDepart: [],
+        brandStructOpts: [],
       };
     },
     computed: {
@@ -406,7 +469,7 @@
       checkedConditionArr: {
         handler(newVal) {
           if (this.checkedConditionArr.length > 0) {
-            if (this.isOpen) {
+            if (this.isOpen && this.$refs.checkedGroup) {
               this.$nextTick(() => {
                 let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
                 if (checkedGroupH > 36) {
@@ -453,16 +516,17 @@
             }
           }
           this.$nextTick(() => {
-            let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
-            console.log(checkedGroupH);
-            if (checkedGroupH > 36) {
-              if (!this.isOpen) {
-                this.$refs.ellMore.style.display = 'block';
+            if (this.$refs.checkedGroup) {
+              let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
+              if (checkedGroupH > 36) {
+                if (!this.isOpen) {
+                  this.$refs.ellMore.style.display = 'block';
+                } else {
+                  this.$refs.ellMore.style.display = 'none';
+                }
               } else {
                 this.$refs.ellMore.style.display = 'none';
               }
-            } else {
-              this.$refs.ellMore.style.display = 'none';
             }
           })
 
@@ -470,9 +534,58 @@
         deep: true,
         immediate: true,
       },
+      page: {
+        handler(newVal) {
+          let dateTypeOpts = []
+          if (newVal == 'toBeAllocated') {
+            dateTypeOpts = [{
+              dictValue: 1,
+              dictLabel: '创建时间'
+            }, ]
+          } else if (newVal == 'toBeDesigned') {
+            dateTypeOpts = [{
+              dictValue: 1,
+              dictLabel: '创建时间'
+            }, {
+              dictValue: 2,
+              dictLabel: '分配时间'
+            }, ]
+          } else if (newVal == 'pendingApproval') {
+            dateTypeOpts = [{
+              dictValue: 1,
+              dictLabel: '创建时间'
+            }, {
+              dictValue: 2,
+              dictLabel: '分配时间'
+            }, {
+              dictValue: 3,
+              dictLabel: '设计时间'
+            }, ]
+          } else if (newVal == 'completed') {
+            dateTypeOpts = [{
+              dictValue: 1,
+              dictLabel: '创建时间'
+            }, {
+              dictValue: 2,
+              dictLabel: '分配时间'
+            }, {
+              dictValue: 3,
+              dictLabel: '设计时间'
+            }, {
+              dictValue: 4,
+              dictLabel: '审核时间'
+            }, ]
+          }
+          this.dateTypeOpts = [...dateTypeOpts]
+        },
+        deep: true,
+        immediate: true,
+      },
     },
     created() {},
-    mounted() {},
+    mounted() {
+      this.getDepartmentList()
+    },
     methods: {
       setTableHeight(type) {
         this.$emit('setTableHeight', type);
@@ -519,7 +632,7 @@
             this.checkedConditionObj.appStartDate = this.dateRange[0];
             this.checkedConditionObj.appEndDate = this.dateRange[1];
             let obj = {
-              dictLabel: `申请日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
+              dictLabel: `创建时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
             }
             this.setSearchCondition('dateRange', obj);
@@ -527,7 +640,7 @@
             this.checkedConditionObj.announcementStartDate = this.dateRange[0];
             this.checkedConditionObj.announcementEndDate = this.dateRange[1];
             let obj = {
-              dictLabel: `初审日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
+              dictLabel: `分配时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
             }
             this.setSearchCondition('dateRange', obj);
@@ -535,7 +648,7 @@
             this.checkedConditionObj.regStartDate = this.dateRange[0];
             this.checkedConditionObj.regEndDate = this.dateRange[1];
             let obj = {
-              dictLabel: `注册日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
+              dictLabel: `设计时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
             }
             this.setSearchCondition('dateRange', obj);
@@ -543,23 +656,7 @@
             this.checkedConditionObj.upStartDate = this.dateRange[0];
             this.checkedConditionObj.upEndDate = this.dateRange[1];
             let obj = {
-              dictLabel: `上架日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
-              dictValue: `${this.dateType};${this.dateRange}`
-            }
-            this.setSearchCondition('dateRange', obj);
-          } else if (this.dateType == '5') {
-            this.checkedConditionObj.downStartDate = this.dateRange[0];
-            this.checkedConditionObj.downEndDate = this.dateRange[1];
-            let obj = {
-              dictLabel: `下架日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
-              dictValue: `${this.dateType};${this.dateRange}`
-            }
-            this.setSearchCondition('dateRange', obj);
-          } else if (this.dateType == '6') {
-            this.checkedConditionObj.tradeStartDate = this.dateRange[0];
-            this.checkedConditionObj.tradeEndDate = this.dateRange[1];
-            let obj = {
-              dictLabel: `成交日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
+              dictLabel: `审核时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
             }
             this.setSearchCondition('dateRange', obj);
@@ -571,6 +668,7 @@
         this.$refs['datePopover'].doClose();
       },
       setSearchCondition(type, item, isNice, isQueryCount, notQu) {
+        console.log("🚀 ~ setSearchCondition ~ type, item, isNice, isQueryCount, notQu:", type, item, isNice, isQueryCount, notQu)
         this.selectedHistoryCondition = '';
         this.selectedHistoryConditionName = "";
         this.selectedHistoryConditionSearch = "";
@@ -683,6 +781,7 @@
         this.checkedConditionObj.sameTmNameType = null;
         this.checkedConditionObj.regYear = null;
         this.checkedConditionObj.isBrandDefinition = null;
+        this.checkedConditionObj.premiumProposal = null;
         this.checkedConditionObj.applicantType = null;
         this.popoverNumObj.brandApplicantMin = null;
         this.popoverNumObj.brandApplicantMax = null;
@@ -726,56 +825,19 @@
         this.diyRemarkIpt = null;
         this.checkedConditionObj.remark = null;
         this.checkedConditionObj.isRemark = null
-        this.remarkOpts.forEach(item => {
-          this.$set(item, 'active', false);
-        })
-
         this.checkedConditionObj.struct = [];
         this.brandStructOpts.forEach(item => {
           this.$set(item, 'active', false);
         })
 
         this.checkedConditionObj.upOrDown = null;
-        this.colData1.forEach(col => {
-          this.$set(col, 'curSelect', null);
-        })
-
-        if (this.checkedConditionObj.relateAttrId && this.checkedConditionObj.relateAttrId.length > 0) {
-          for (var i = 0; i < this.attrNameOpts.length; i++) {
-            this.$set(this.attrNameOpts[i], 'active', false);
-            if (this.attrNameOpts[i].dictLabel == "超值" || this.attrNameOpts[i].dictLabel == "优选" || this.attrNameOpts[i]
-              .dictLabel == "高端") {
-              this.$set(this.attrNameOpts[i], 'active', true);
-              this.brandAttrDictValue.push(this.attrNameOpts[i].dictValue);
-            }
-          }
-          this.checkedConditionArr = [{
-            "dictLabel": "商标属性: 高端、优选、超值",
-            "dictValue": this.brandAttrDictValue.join('、'),
-            "type": "attrName"
-          }]
-          this.checkedConditionObj['relateAttrId'] = this.brandAttrDictValue
-        } else {
-          this.checkedConditionObj.relateAttrId = [];
-          this.attrNameOpts.forEach(item => {
-            this.$set(item, 'active', false);
-          })
-        }
-
-
-        // this.checkedConditionObj.relateAttrId = null;
-        // this.colData1.forEach(col=>{
-        //   this.$set(col,'curSelect',null);
+        // this.colData1.forEach(col => {
+        //   this.$set(col, 'curSelect', null);
         // })
+        this.$emit('setCurSelectNull')
 
         this.checkedConditionObj.brandChineseNumType = [];
         this.checkedConditionObj.brandEnglishNumType = [];
-        this.brandChineseNumOpts.forEach(item => {
-          this.$set(item, 'active', false);
-        })
-        this.brandEngNumOpts.forEach(item => {
-          this.$set(item, 'active', false);
-        })
         this.checkedConditionObj.brandChineseNumMin = '';
         this.checkedConditionObj.brandChineseNumMax = '';
         this.bcNumMin = '';
@@ -794,34 +856,443 @@
         this.lnIptFilter = '';
         this.selLnArr = [];
         this.checkedConditionObj.relateLabelIds = null;
-        this.labelNameOpts.forEach(item => {
-          this.$set(item, 'active', false);
-        })
 
         this.checkedConditionObj.relateStoreId = [];
         this.checkedConditionObj.statusName = [];
         this.checkedConditionObj.sellStatus = [];
-        this.statusNameOpts.forEach(item => {
-          this.$set(item, 'active', false);
-        })
-        this.sellStatusOpts.forEach(item => {
-          this.$set(item, 'active', false);
-        })
-        this.storeNameOpts.forEach(item => {
-          this.$set(item, 'active', false);
-        })
 
         this.checkedConditionObj.intCls = [];
         this.checkedConditionObj.terms = [];
 
 
-        this.resetRisk();
         this.$nextTick(() => {
           if (clearHis != 1) {
             this.getList();
             this.getWarehouseFieldCountFn();
           }
         })
+      },
+      closeCheckCondition(type, curItem, isQueryCount) {
+        this.$set(curItem, 'active', false);
+        this.selectedHistoryCondition = '';
+        this.selectedHistoryConditionName = "";
+        this.selectedHistoryConditionSearch = "";
+        if (curItem.dictValue) {
+          this.checkedConditionArr.splice(this.checkedConditionArr.findIndex(ele => ele.type == curItem.type && ele
+            .dictValue == curItem.dictValue), 1);
+        } else {
+          this.checkedConditionArr.splice(this.checkedConditionArr.findIndex(ele => ele.type == curItem.type), 1);
+        }
+        if (type == 'containVague') {
+          this.vague = "";
+          this.vagueA = "";
+          this.vagueB = "";
+          this.iptType = '1';
+          this.checkedConditionObj.hasBrandName = null;
+          this.checkedConditionObj.noHasBrandName = null;
+          this.checkedConditionObj.applicantNames = null;
+        }
+        if (type == 'isEffectPicture') {
+          this.checkedConditionObj.isEffectPicture = null;
+        }
+        if (type == 'sameTmNameType') {
+          this.checkedConditionObj.sameTmNameType = null;
+        }
+        if (type == 'regYear') {
+          this.checkedConditionObj.regYear = null;
+        }
+        if (type == 'isBrandDefinition') {
+          this.checkedConditionObj.isBrandDefinition = null;
+        }
+        //精品提案
+        if (type == 'premiumProposal') {
+          this.checkedConditionObj.premiumProposal = null;
+        }
+        // 说明
+        if (type == 'describe') {
+          this.checkedConditionObj.describe = null;
+        }
+        if (type == 'applicantType') {
+          this.checkedConditionObj.applicantType = null;
+        }
+        if (type == 'brandApplicant') {
+          this.popoverNumObj.brandApplicantMin = null;
+          this.popoverNumObj.brandApplicantMax = null;
+          this.checkedConditionObj.brandApplicantMin = null;
+          this.checkedConditionObj.brandApplicantMax = null;
+        }
+        if (type == 'brandReg') {
+          this.popoverNumObj.brandRegMin = null;
+          this.popoverNumObj.brandRegMax = null;
+          this.checkedConditionObj.brandRegMin = null;
+          this.checkedConditionObj.brandRegMax = null;
+        }
+        if (type == 'brandTransfer') {
+          this.popoverNumObj.brandTransferMin = null;
+          this.popoverNumObj.brandTransferMax = null;
+          this.checkedConditionObj.brandTransferMin = null;
+          this.checkedConditionObj.brandTransferMax = null;
+        }
+        if (type == 'brandIncrease') {
+          this.popoverNumObj.brandIncreaseMin = null;
+          this.popoverNumObj.brandIncreaseMax = null;
+          this.checkedConditionObj.brandIncreaseMin = null;
+          this.checkedConditionObj.brandIncreaseMax = null;
+        }
+        if (type == 'dateRange') {
+          this.dateType = '1';
+          this.dateRange = null;
+          this.checkedConditionObj.appStartDate = null;
+          this.checkedConditionObj.appEndDate = null;
+          this.checkedConditionObj.announcementStartDate = null;
+          this.checkedConditionObj.announcementEndDate = null;
+          this.checkedConditionObj.regStartDate = null;
+          this.checkedConditionObj.regEndDate = null;
+          this.checkedConditionObj.upStartDate = null;
+          this.checkedConditionObj.upEndDate = null;
+          this.checkedConditionObj.downStartDate = null;
+          this.checkedConditionObj.downEndDate = null;
+          this.checkedConditionObj.tradeStartDate = null;
+          this.checkedConditionObj.tradeEndDate = null;
+        }
+        if (type == 'regNo') {
+          this.diyRegNoIpt = null;
+          this.checkedConditionObj.regNos = null;
+        }
+        if (type == 'brandDefinition') {
+          this.diyBrandDefinitionIpt = null;
+          this.diyNoBrandDefinitionIpt = null;
+          this.checkedConditionObj.brandDefinition = null;
+          this.checkedConditionObj.noHasBrandDefinition = null;
+        }
+        if (type == 'scope') {
+          this.diyScopeIpt = null;
+          this.checkedConditionObj.scope = null;
+        }
+        if (type == 'remark') {
+          this.diyRemarkIpt = null;
+          this.checkedConditionObj.remark = null;
+        }
+
+        if (type == 'structName') {
+          this.checkedConditionObj.struct = [];
+          this.brandStructOpts.forEach(item => {
+            this.$set(item, 'active', false);
+          })
+
+          // this.checkedConditionObj.struct = null;
+          // this.colData1.forEach(col=>{
+          //   if(col.prop == type){
+          //     this.$set(col,'curSelect',null);
+          //   }
+          // })
+        }
+        if (type == 'saleStatusName') {
+          this.checkedConditionObj.upOrDown = null;
+          // this.colData1.forEach(col => {
+          //   if (col.prop == type) {
+          //     this.$set(col, 'curSelect', null);
+          //   }
+          // })
+          this.$emit('setCurSelectNull')
+        }
+        if (type == 'attrName') {
+          this.checkedConditionObj.relateAttrId = [];
+          this.attrNameOpts.forEach(item => {
+            this.$set(item, 'active', false);
+          })
+
+          // this.checkedConditionObj.relateAttrId = null;
+          // this.colData1.forEach(col=>{
+          //   if(col.prop == type){
+          //     this.$set(col,'curSelect',null);
+          //   }
+          // })
+        }
+
+        if (type == 'statusName') {
+          this.checkedConditionObj.statusName = [];
+          // this.checkedConditionObj.statusName = null;
+          // this.colData1.forEach(col=>{
+          //   if(col.prop == type){
+          //     this.$set(col,'curSelect',null);
+          //   }
+          // })
+        }
+        if (type == 'brandChineseNum') {
+          if (this.checkedConditionObj.brandChineseNumType && this.checkedConditionObj.brandChineseNumType.length > 0) {
+            this.checkedConditionObj.brandChineseNumType.splice(this.checkedConditionObj.brandChineseNumType.indexOf(
+              curItem.dictValue), 1);
+          } else {
+            this.checkedConditionObj.brandChineseNumMin = '';
+            this.checkedConditionObj.brandChineseNumMax = '';
+            this.bcNumMin = '';
+            this.bcNumMax = '';
+
+          }
+        }
+        if (type == 'brandEngNum') {
+          if (this.checkedConditionObj.brandEnglishNumType && this.checkedConditionObj.brandEnglishNumType.length > 0) {
+            this.checkedConditionObj.brandEnglishNumType.splice(this.checkedConditionObj.brandEnglishNumType.indexOf(
+              curItem.dictValue), 1);
+          } else {
+            this.checkedConditionObj.brandEnglishNumMin = '';
+            this.checkedConditionObj.brandEnglishNumMax = '';
+            this.beNumMin = '';
+            this.beNumMax = '';
+          }
+        }
+        if (type == 'sellPrice') {
+          this.curSelPriceVal = null;
+          this.checkedConditionObj.sellMinPrice = null;
+          this.checkedConditionObj.sellMaxPrice = null;
+          this.minPrice = null;
+          this.maxPrice = null;
+        }
+
+        if (type == 'labelNames') {
+          this.selLnArr = this.selLnArr.filter(item => item != curItem.dictValue);
+          this.checkedConditionObj.relateLabelIds = this.selLnArr.join(',');
+        }
+        if (type == '45types') {
+          let intCls = [],
+            terms = [];
+          let index = 0
+          this.checkedSmallType = this.checkedSmallType.filter(item => item != curItem.dictValue)
+          if (curItem.dictLabel.indexOf('类') == -1) {
+            index = this.chosenGroupIds.indexOf(curItem.dictLabel.substring(0, 2))
+          } else {
+            index = this.chosenGroupIds.indexOf(curItem.dictValue)
+          }
+          if (index >= 0) {
+            this.chosenGroupIds.splice(index, 1)
+          }
+          this.checkedSmallType.forEach(item => {
+            if (item.length > 3) {
+              let obj = {
+                dictLabel: item,
+                dictValue: item,
+                active: true
+              }
+              terms.push(item);
+            } else {
+              let onj2 = {
+                dictLabel: this.cgList.filter(cg => cg.dictValue == Number(item))[0].dictLabel,
+                dictValue: Number(item),
+                active: true
+              };
+              intCls.push(Number(item));
+            }
+          })
+          this.checkedConditionObj.intCls = intCls;
+          this.checkedConditionObj.terms = terms;
+          this.getBaseLabelListFn();
+        }
+        if (type == 'downReason') {
+          this.checkedConditionObj.downReasons = []
+          this.reasonDelistOpts.forEach(item => {
+            this.$set(item, 'active', false);
+          })
+        }
+        if (type == 'isRemark') {
+          this.checkedConditionObj.isRemark = null
+          this.remarkOpts.forEach(item => {
+            this.$set(item, 'active', false);
+          })
+        }
+
+
+        this.$nextTick(() => {
+          this.homePagination.pageNo = 1;
+          if (isQueryCount != 1) {
+            this.getWarehouseFieldCountFn();
+          }
+          this.getList()
+        })
+      },
+      confirmDiyMulPop(column) {
+        console.log("🚀 ~ confirmDiyMulPop ~ column:", column)
+        if (column.prop == 'statusName') {
+          let arr1 = [];
+          if (this.checkedConditionArr.length > 0) {
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'statusName');
+          }
+          this.statusNameOpts.forEach(item => {
+            if (item.active && item.active == true) {
+              arr1.push(item.dictValue);
+              // this.setSearchCondition('statusName', item, false, 1);
+            }
+          })
+
+          this.checkedConditionObj.statusName = arr1;
+          if (arr1 && arr1.length > 0) {
+            let obj = {
+              dictLabel: `法律状态: ${arr1.join('、')}`,
+              dictValue: arr1.join('、')
+            }
+            this.setSearchCondition('statusName', obj, false, 1);
+          } else {
+            this.handleCloseCon('statusName', 1);
+          }
+
+        } else if (column.prop == 'sellStatus') {
+          let arr1 = [];
+          if (this.checkedConditionArr.length > 0) {
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'sellStatus');
+          }
+          this.sellStatusOpts.forEach(item => {
+            if (item.active && item.active == true) {
+              arr1.push(item.dictValue);
+              // this.setSearchCondition('sellStatus', item, false, 1);
+            }
+          })
+
+          this.checkedConditionObj.sellStatus = arr1;
+          if (arr1 && arr1.length > 0) {
+            let obj = {
+              dictLabel: `销售状态: ${arr1.join('、')}`,
+              dictValue: arr1.join('、')
+            }
+            this.setSearchCondition('sellStatus', obj, false, 1);
+          } else {
+            this.handleCloseCon('sellStatus', 1);
+          }
+
+        } else if (column.prop == 'storeName') {
+          let arr1 = [];
+          let arr2 = [];
+          if (this.checkedConditionArr.length > 0) {
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'storeName');
+          }
+          this.storeNameOpts.forEach(item => {
+            if (item.active && item.active == true) {
+              arr1.push(item.dictValue);
+              arr2.push(item.dictLabel);
+              // this.setSearchCondition('storeName', item, false, 1);
+            }
+          })
+          this.checkedConditionObj.relateStoreId = arr1;
+          if (arr1 && arr1.length > 0) {
+            let obj = {
+              dictLabel: `所属仓库: ${arr2.join('、')}`,
+              dictValue: arr1.join('、')
+            }
+            this.setSearchCondition('storeName', obj, false, 1);
+          } else {
+            this.handleCloseCon('storeName', 1);
+          }
+        } else if (column.prop == 'structName') {
+          let arr1 = [];
+          let arr2 = [];
+          if (this.checkedConditionArr.length > 0) {
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'structName');
+          }
+          this.brandStructOpts.forEach(item => {
+            if (item.active && item.active == true) {
+              arr1.push(item.dictValue);
+              arr2.push(item.dictLabel);
+            }
+          })
+
+          this.checkedConditionObj.struct = arr1;
+          if (arr1 && arr1.length > 0) {
+            let obj = {
+              dictLabel: `商标形式: ${arr2.join('、')}`,
+              dictValue: arr1.join('、')
+            }
+            this.setSearchCondition('structName', obj, false, 1);
+          } else {
+            this.handleCloseCon('structName', 1);
+          }
+
+          // this.checkedConditionObj.struct = evt;
+          // if(evt == null){
+          //   this.handleCloseCon('structName');
+          // } else {
+          //   let str = this.brandStructOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
+          //   let obj = {dictLabel: `商标形式: ${str}`, dictValue: column.curSelect}
+          //   console.log(obj);
+          //   this.setSearchCondition('structName', obj);
+          // }
+        } else if (column.prop == 'attrName') {
+          let arr1 = [];
+          let arr2 = [];
+          if (this.checkedConditionArr.length > 0) {
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'attrName');
+          }
+          this.attrNameOpts.forEach(item => {
+            if (item.active && item.active == true) {
+              arr1.push(item.dictValue);
+              arr2.push(item.dictLabel);
+            }
+          })
+
+          this.checkedConditionObj.relateAttrId = arr1;
+          if (arr1 && arr1.length > 0) {
+            let obj = {
+              dictLabel: `商标属性: ${arr2.join('、')}`,
+              dictValue: arr1.join('、')
+            }
+            this.setSearchCondition('attrName', obj, false, 1);
+          } else {
+            this.handleCloseCon('attrName', 1);
+          }
+
+          // this.checkedConditionObj.relateAttrId = evt;
+          // if(evt == null){
+          //   this.handleCloseCon('attrName');
+          // } else {
+          //   let str = this.attrNameOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
+          //   let obj = {dictLabel: `商标属性: ${str}`, dictValue: column.curSelect}
+          //   this.setSearchCondition('attrName', obj);
+          // }
+        } else if (column.prop == "downReason") {
+          let arr1 = [];
+          let arr2 = [];
+          if (this.checkedConditionArr.length > 0) {
+            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'downReason');
+          }
+          this.reasonDelistOpts.forEach(item => {
+            if (item.active && item.active == true) {
+              arr1.push(item.dictValue);
+              arr2.push(item.dictLabel);
+            }
+          })
+
+          this.checkedConditionObj.downReasons = arr2;
+          if (arr1 && arr1.length > 0) {
+            let obj = {
+              dictLabel: `下架原因: ${arr2.join('、')}`,
+              dictValue: arr1.join('、')
+            }
+            this.setSearchCondition('downReason', obj, false, 1);
+          } else {
+            this.handleCloseCon('downReason', 1);
+          }
+        }
+      },
+      handleCloseCon(lType, isCou) {
+        if (this.checkedConditionArr && this.checkedConditionArr.length > 0) {
+          let curItem = null;
+          for (var i = 0; i < this.checkedConditionArr.length; i++) {
+            if (this.checkedConditionArr[i].type == lType) {
+              curItem = this.checkedConditionArr[i]
+              break;
+            }
+          }
+          if (curItem) {
+            this.closeCheckCondition(lType, curItem, isCou);
+          } else if (lType == 'statusName' || lType == 'sellStatus' || lType == 'storeName' || lType == 'downReason' ||
+            lType == 'structName' || lType == 'attrName') {
+            this.$nextTick(() => {
+              this.homePagination.pageNo = 1;
+              if (isCou != 1) {
+                this.getWarehouseFieldCountFn();
+              }
+              this.getList()
+            })
+          }
+        }
       },
       changeCondition(type) {
         // 如果type为isEffectPicture
@@ -894,6 +1365,18 @@
             this.handleCloseCon('isBrandDefinition');
             // 否则调用handleCloseCon方法，传入isBrandDefinition
           }
+        } else if (type == 'premiumProposal') {
+          let str = this.premiumProposalOpts.filter(ele => ele.dictValue == this.checkedConditionObj
+            .premiumProposal)[0].dictLabel;
+          if (this.checkedConditionObj.premiumProposal !== null) {
+            let obj = {
+              dictLabel: str,
+              dictValue: this.checkedConditionObj.premiumProposal
+            };
+            this.setSearchCondition(type, obj);
+          } else {
+            this.handleCloseCon('premiumProposal');
+          }
         } else if (type == 'applicantType') {
           // 如果type为applicantType
           let str = this.applicantTypeOpts.filter(ele => ele.dictValue == this.checkedConditionObj.applicantType)[0]
@@ -913,8 +1396,6 @@
             // 否则调用handleCloseCon方法，传入applicantType
           }
         } else if (type == 'isRemark') {
-          // 如果type为isRemark
-          let str = this.remarkOpts.filter(ele => ele.dictValue == this.checkedConditionObj.isRemark)[0].dictLabel;
           // 获取remarkOpts中dictValue等于checkedConditionObj.isRemark的dictLabel
           if (this.checkedConditionObj.isRemark !== null) {
             let obj = {
@@ -928,7 +1409,40 @@
             this.handleCloseCon('isRemark');
             // 否则调用handleCloseCon方法，传入isRemark
           }
+        } else if (type == 'describe') {
+          let str = this.describe.filter(ele => ele.dictValue == this.checkedConditionObj
+            .isBrandDefinition)[0].dictLabel;
+          if (this.checkedConditionObj.describe !== null) {
+            let obj = {
+              dictLabel: str,
+              dictValue: this.checkedConditionObj.isBrandDefinition
+            };
+            this.setSearchCondition(type, obj);
+          } else {
+            this.handleCloseCon('describe');
+          }
+        } else if (type == 'premiumProposal') {
+          let str = this.describe.filter(ele => ele.dictValue == this.checkedConditionObj
+            .premiumProposal)[0].dictLabel;
+          if (this.checkedConditionObj.describe !== null) {
+            let obj = {
+              dictLabel: str,
+              dictValue: this.checkedConditionObj.premiumProposal
+            };
+            this.setSearchCondition(type, obj);
+          } else {
+            this.handleCloseCon('describe');
+          }
+        } else if (type == 'department') {
+          this.confirmDepart();
         }
+      },
+      confirmDepart() {
+        const checkedNodes = this.$refs.departTree.getCheckedNodes();
+        let arr = checkedNodes.map(node => node.idStr);
+        this.checkedConditionObj.belongDepartmentIds = arr;
+        this.departPopoverVisible = false;
+        this.$refs['departPopover'].doClose();
       },
       handleSelIpt() {
         // 如果vague、vagueA、vagueB中有任意一个不为空
@@ -1052,44 +1566,124 @@
       },
       toggleOpen() {
         this.isOpen = !this.isOpen;
-        let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
-        if (this.isOpen) {
-          this.$refs.ellMore.style.display = 'none';
+        if (this.$refs.checkedGroup) {
+          let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
+          if (this.isOpen) {
+            this.$refs.ellMore.style.display = 'none';
 
-          if (checkedGroupH > 36) {
-            this.setTableHeight();
-            if (this.screenWidth >= 1575) {
-              this.setSearchContentHeight(220);
-              // this.setSearchContentHeight(180);
+            if (checkedGroupH > 36) {
+              this.setTableHeight();
+              if (this.screenWidth >= 1575) {
+                this.setSearchContentHeight(220);
+                // this.setSearchContentHeight(180);
+              } else {
+                this.setSearchContentHeight(220);
+              }
             } else {
-              this.setSearchContentHeight(220);
+              this.setTableHeight('default');
+              if (this.screenWidth >= 1575) {
+                this.setSearchContentHeight(150);
+                // this.setSearchContentHeight(115);
+              } else {
+                this.setSearchContentHeight(150);
+              }
             }
           } else {
-            this.setTableHeight('default');
-            if (this.screenWidth >= 1575) {
-              this.setSearchContentHeight(150);
-              // this.setSearchContentHeight(115);
-            } else {
-              this.setSearchContentHeight(150);
+            if (checkedGroupH > 36) {
+              if (!this.isOpen) {
+                this.$refs.ellMore.style.display = 'block';
+              } else {
+                this.$refs.ellMore.style.display = 'none';
+              }
             }
+            this.setTableHeight('init');
+            this.setSearchContentHeight(60);
+            // if(this.screenWidth >= 1575){
+            //   this.setSearchContentHeight(115);
+            // } else {
+            //   this.setSearchContentHeight(150);
+            // }
+          }
+        }
+      },
+      // 点大类
+      clickActive(item, index) {
+        if (item.active) {
+          item.active = false
+          let selectId = this.checkedSmallType.indexOf(String(item.id < 10 ? "0" + item.id : item.id));
+          if (selectId !== -1) {
+            this.checkedSmallType.splice(selectId, 1);
           }
         } else {
-          console.log(checkedGroupH);
-          if (checkedGroupH > 36) {
-            if (!this.isOpen) {
-              this.$refs.ellMore.style.display = 'block';
-            } else {
-              this.$refs.ellMore.style.display = 'none';
-            }
-          }
-          this.setTableHeight('init');
-          this.setSearchContentHeight(60);
-          // if(this.screenWidth >= 1575){
-          //   this.setSearchContentHeight(115);
-          // } else {
-          //   this.setSearchContentHeight(150);
-          // }
+          item.active = true
+          this.checkedSmallType = [...this.checkedSmallType]
+          this.checkedSmallType.push(String(item.id < 10 ? "0" + item.id : item.id))
         }
+        const setData = new Set(this.checkedSmallType);
+        this.checkedSmallType = [...setData];
+      },
+      niceClose() {
+        this.checkedSmallType = []
+        this.intClsListCy.forEach(element => {
+          element.active = false
+        });
+        // this.getBaseLabelList()
+        this.visible = false
+        let checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'niceType');
+        this.checkedConditionArr = [...checkedConditionArr]
+      },
+      niceCheck() {
+        if (this.checkedSmallType.length > 0) {
+          let obj = {
+            dictLabel: '商标类别: ' + this.checkedSmallType.join(','),
+            type: 'niceCheck'
+          }
+          this.setSearchCondition('niceType', obj);
+        } else {
+          let checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'niceType');
+          this.checkedConditionArr = [...checkedConditionArr]
+        }
+        // this.getBaseLabelList()
+        this.visible = false
+      },
+      showDepartPopoverVisible() {
+        this.departPopoverVisible = true;
+      },
+      hideDepartPopoverVisible() {
+        this.departPopoverVisible = false;
+      },
+      getDepartmentList() {
+        this.departmentList = [];
+        this.checkedConditionObj.belongDepartmentIds = [];
+        getDepartmentTreeByUserId({}).then(res => {
+          this.departmentList = res.data || [];
+          const keys = this.getAllNodeKeys(this.departmentList);
+          if (this.$refs.departTree) {
+            this.$refs.departTree.setCheckedKeys(keys);
+          }
+          this.checkedConditionObj.belongDepartmentIds = keys;
+          // this.departmentList.forEach(item=>{
+          //   this.checkedConditionObj.belongDepartmentIds.push(item.idStr);
+          // })
+        })
+      },
+      getAllNodeKeys(nodes) {
+        let keys = [];
+        nodes && nodes.length > 0 && nodes.forEach(node => {
+          keys.push(node.idStr);
+          if (node.children) {
+            keys = keys.concat(this.getAllNodeKeys(node.children));
+          }
+        });
+        return keys;
+      },
+      resetDepart() {
+        if (this.$refs.departTree) {
+          this.$refs.departTree.setCheckedKeys([]);
+        }
+      },
+      handleDepartChange(data, checked, indeterminate) {
+        // console.log(data, checked, indeterminate);
       },
     }
   };
@@ -1863,7 +2457,9 @@
   }
 
   ::v-deep .noNice {
-    color: #666;
+    color: #999;
+    position: relative;
+    top: -2px;
   }
 
   ::v-deep .hasNice {
@@ -1940,5 +2536,102 @@
 
   .el-select-dropdown {
     margin-top: 3px !important;
+  }
+
+  .departPopoverWrapper {
+    padding: 10px;
+    width: 168px;
+    box-sizing: border-box;
+
+    .departWra {
+      height: 300px;
+      overflow: auto;
+    }
+
+    .nodeLabel {
+      font-size: 12px;
+    }
+
+    .departFoot {
+      margin-top: 21px;
+      display: flex;
+      justify-content: flex-end;
+
+      .resetBtn {
+        background: #ffffff;
+        border: 1px solid #cccccc;
+        color: #666666;
+        width: 80px;
+        height: 28px;
+        line-height: 26px;
+        text-align: center;
+        cursor: pointer;
+
+        &:hover {
+          border: 1px solid #ffdcc0;
+          background: #fff7f1;
+          color: #ff7200;
+        }
+      }
+
+      .confirmBtn {
+        margin-left: 24px;
+        width: 80px;
+        height: 28px;
+        line-height: 26px;
+        text-align: center;
+        background: #ff7200;
+        border-radius: 2px;
+        color: #ffffff;
+        font-size: 14px;
+        cursor: pointer;
+
+        &:hover {
+          background: rgba(255, 114, 0, 0.8);
+        }
+      }
+    }
+  }
+
+  .brandType {
+    font-family: MicrosoftYaHei;
+    font-weight: 400;
+    font-size: 12px;
+    color: #333333;
+    width: 80px;
+    display: inline-block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 15px;
+    padding-left: 10px;
+    position: relative;
+    cursor: pointer;
+
+    // margin-top: 6px;
+    .icon-down {
+      position: absolute;
+      right: 8px;
+      top: 10px;
+      transform: translateY(-50%);
+    }
+  }
+
+  ::v-deep .el-icon-arrow-upIcon {
+    &::before {
+      content: '';
+    }
+
+    background-image: url('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png');
+    /* 替换为自定义图标的路径 */
+    background-size: 10px;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  ::v-deep .el-icon-arrow-upIcon {
+    width: 10px;
+    height: 10px;
+    transform: rotate(180deg);
   }
 </style>

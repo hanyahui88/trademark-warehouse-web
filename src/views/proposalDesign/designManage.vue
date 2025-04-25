@@ -8,27 +8,35 @@
       <el-menu-item index="4">已完成</el-menu-item>
     </el-menu>
     <div class="design-content">
-      <toBeAllocated ref="toBeAllocated" v-if="activeIndex =='1'"></toBeAllocated>
+      <designImgs v-if="activeIndex =='3'" :pageType="activeIndex"></designImgs>
+      <designTable v-else :pageType="activeIndex"></designTable>
+      <!-- <toBeAllocated ref="toBeAllocated" v-if="activeIndex =='1'"></toBeAllocated>
       <toBeDesigned ref="toBeDesigned" v-if="activeIndex =='2'"></toBeDesigned>
       <pendingApproval ref="pendingApproval" v-if="activeIndex =='3'"></pendingApproval>
-      <completed ref="completed" v-if="activeIndex =='4'"></completed>
+      <completed ref="completed" v-if="activeIndex =='4'"></completed> -->
     </div>
   </div>
 </template>
 
 <script>
-  import toBeAllocated from './toBeAllocated.vue'
-  import toBeDesigned from './toBeDesigned.vue'
-  import pendingApproval from './pendingApproval.vue'
-  import completed from './completed.vue'
+  // import toBeAllocated from './toBeAllocated.vue'
+  // import toBeDesigned from './toBeDesigned.vue'
+  // import pendingApproval from './pendingApproval.vue'
+  // import completed from './completed.vue'
+
+  import designTable from './designTable.vue'
+  import designImgs from './designImgs.vue'
 
   export default {
     name: 'DesignManage',
     components: {
-      toBeAllocated,
-      toBeDesigned,
-      pendingApproval,
-      completed
+      // toBeAllocated,
+      // toBeDesigned,
+      // pendingApproval,
+      // completed
+
+      designTable,
+      designImgs,
     },
     data() {
       return {

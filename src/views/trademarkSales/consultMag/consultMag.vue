@@ -398,7 +398,7 @@
                 <div v-for="(brandInfo, index) in leftTableList" :key="index" class="brandItem" :class="{ actBrandItem: actBrandItem == brandInfo.regNo+'_'+brandInfo.intCls }" @click="handleBrand(brandInfo)">
                   <div class="topLine">
                     <div class="topLineL">
-                     
+
                       <el-tooltip class="item" effect="dark" :content="`${brandInfo.intCls} - ${brandInfo.tmName} - ${brandInfo.regNo}`" placement="top-start">
                         <div class="tmName">{{ brandInfo.intCls }} - {{ brandInfo.tmName }} - {{ brandInfo.regNo }}</div>
                       </el-tooltip>
@@ -800,7 +800,7 @@
         </div>
       </div>
     </el-dialog>
-    
+
   </div>
 </template>
 <script>
@@ -1521,7 +1521,7 @@ export default {
 
     checkPropertyEquality(arr, prop) {
       if (arr.length === 0) {
-        return true; 
+        return true;
       }
       const baseValue = arr[0][prop]; // 获取第一个对象的属性值作为基准值
       for (let i = 1; i < arr.length; i++) {
@@ -1920,7 +1920,7 @@ export default {
             font-size: 16px;
             visibility: hidden;
           }
-          
+
         }
       }
       &::v-deep .el-range-editor--small .el-range-separator{

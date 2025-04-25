@@ -1,12 +1,12 @@
 <template>
-  <div id="toBeAllocated">
-    <serchContent :isPendingApproval="false" @setTableHeight="setTableHeight"></serchContent>
+  <div id="toBeDesigned">
+    <serchContent :isPendingApproval="false" :page="'toBeDesigned'" @setTableHeight="setTableHeight"></serchContent>
     <div class="bottom-section">
       <div style="background-color: #fff;box-sizing: border-box;padding: 20px;">
         <div class="right-btn">
-          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量分配
+          <el-button type="primary" class="plainBtn" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量分配
           </el-button>
-          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">新增设计
+          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量上传
           </el-button>
         </div>
         <designTable ref="designtable"></designTable>
@@ -21,7 +21,6 @@
   import {
     mapState
   } from 'vuex';
-
   export default {
     name: '',
     components: {
@@ -56,14 +55,18 @@
 <style lang='scss' scoped>
   @import '@/assets/scss/elementSelf.scss';
 
-  #toBeAllocated {
+  #toBeDesigned {
     .bottom-section {
+      height: calc(100vh - 254px);
       box-sizing: border-box;
       padding: 13px;
       background-color: #f5f5f5;
 
       .right-btn {
         text-align: right;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
 
         button {
           background-color: #ff7200;
@@ -80,6 +83,21 @@
             background: url(@/assets/images/common/addA.png);
             background-size: 100% 100%;
             vertical-align: top;
+          }
+        }
+        .plainBtn {
+          color: #FF7200;
+          border-color: #FF7200;
+          background-color: #FFFFFF;
+          width: auto !important;
+          padding: 10px !important;
+          min-width: 80px;
+          height: 32px;
+
+          &:hover {
+            color: #FF7200;
+            border-color: #FF7200;
+            background-color: #FFF1E6;
           }
         }
       }

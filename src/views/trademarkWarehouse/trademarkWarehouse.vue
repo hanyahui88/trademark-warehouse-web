@@ -2639,7 +2639,7 @@ let CHECKED_CON_MAP = new Map();
             if(item.active && item.active == true){
               arr1.push(item.dictValue);
               arr2.push(item.dictLabel);
-              // this.setSearchCondition('storeName', item, false, 1);
+              // this.setSearchCondition('soreName', item, false, 1);
             }
           })
           this.checkedConditionObj.relateStoreId = arr1;

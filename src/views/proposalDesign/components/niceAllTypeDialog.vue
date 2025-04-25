@@ -11,14 +11,15 @@
         <ul class="nice-classify">
           <li v-for="(item, index) in intClsListCy" :key="item.id"
              @click.stop="clickActive(item, index)">
-            <el-tooltip trigger="hover" :visible-arrow="true" placement="top-start" effect="light" popper-class="risk-popper-pop-my">
+            <!-- <el-tooltip trigger="hover" :visible-arrow="true" placement="top-start" effect="light" popper-class="risk-popper-pop-my">
               <template #content>
                 <div v-for="(it, i) in item.children" :key="it" @click.stop="clickActiveType(it, i, item)"
                   class="nice-classify-small-type" :class="{ 'active': checkedSmallType.includes(it) }">{{ it }}</div>
               </template>
               <span :class="{ 'active': item.active, 'haveData': item.have > 0 }">{{ item.fullName }}</span>
-            </el-tooltip>
-          </li>
+            </el-tooltip> -->
+              <span :class="{ 'active': item.active, 'haveData': item.have > 0 }">{{ item.fullName }}</span>
+            </li>
         </ul>
         <div class="footer">
           <span class="resetBtn" @click="resetChecked()">重置</span>

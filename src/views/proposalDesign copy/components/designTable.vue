@@ -7320,6 +7320,11 @@
         this.homePagination.pageNo = 1;
         this.getList()
       },
+      setCurSelectNull() {
+        this.colData1.forEach(col => {
+          this.$set(col, 'curSelect', null);
+        })
+      },
       showDiyFilterPop(column) {
         // this.colData1.forEach(item=>{
         //   this.$set(item, 'showDiyFilter', false)
@@ -7472,21 +7477,41 @@
         console.log("🚀 ~ setTableHeight ~ type:", type)
         let tableDom = this.$refs.tableContent;
         if (tableDom) {
-          if(type == 'default'){
-            if(this.screenWidth >= 1575){
+          if (type == 'default') {
+            if (this.screenWidth >= 1575) {
               tableDom.style.height = 'calc(100vh - 530px)';
             } else {
               tableDom.style.height = 'calc(100vh - 300px)';
             }
-          } else if(type == 'init'){
+          } else if (type == 'init') {
             tableDom.style.height = 'calc(100vh - 360px)';
           } else {
-            if(this.screenWidth >= 1575){
+            if (this.screenWidth >= 1575) {
               tableDom.style.height = 'calc(100vh - 360px)';
             } else {
               tableDom.style.height = 'calc(100vh - 370px)';
             }
           }
+        }
+      },
+      confirmDiyMulPop(column) {
+        this.$emit('confirmDiyMulPop', column);
+        this.$nextTick(() => {
+          this.hideDiyFilterPop(column);
+        })
+      },
+      handleCloseCon(lType, isCou) {
+        this.$emit('handleCloseCon', lType, isCou);
+      },
+      toggleActive(item, type) {
+        this.$set(item, 'active', !item.active);
+        if (type == 'bc') {
+          this.bcNumMin = '';
+          this.bcNumMax = '';
+        }
+        if (type == 'be') {
+          this.beNumMin = '';
+          this.beNumMax = '';
         }
       },
     },

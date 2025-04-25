@@ -1,6 +1,6 @@
 <template>
   <div id="pendingApproval">
-    <serchContent :isPendingApproval="true"></serchContent>
+    <serchContent :isPendingApproval="true" :page="'pendingApproval'" ></serchContent>
     <div class="bottom-section">
       <div style="background-color: #fff;box-sizing: border-box;padding: 20px;">
         <div class="right-btn">

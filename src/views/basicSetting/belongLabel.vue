@@ -32,7 +32,7 @@
       </el-button>
     </div>
     <el-table class="tableInfo" :data="tableData" height="100%">
-      <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
+      <el-table-column prop="idNum" label="编码" width="80"></el-table-column>
       <el-table-column prop="name" label="标签名称"></el-table-column>
       <el-table-column prop="brandCategoryName" label="商标类别">
         <template slot-scope="scope">
@@ -40,6 +40,7 @@
           <span>{{ scope.row.brandCategoryName }}</span>
         </template>
       </el-table-column>
+      <el-table-column prop="shiyognfanwei" label="适用范围" width="400"></el-table-column>
       <el-table-column prop="createTime" label="创建时间"></el-table-column>
       <el-table-column prop="address" label="操作" width="120">
         <template slot-scope="scope">
@@ -73,6 +74,10 @@
               <el-option v-for="(item,index) in intClsListCy" :key="index" :label="item.fullName" :value="item.id">
               </el-option>
             </el-select>
+          </el-form-item>
+          <el-form-item label="适用范围：" prop="type">
+            <el-input style="margin-top: 8px;" type="textarea" :rows="6" placeholder="请按群组+商品方式填写适用范围，如4301咖啡馆..." v-model="addTagForm.shiyognfanwei">
+            </el-input>
           </el-form-item>
           <el-tooltip class="dialogTooltip" effect="light" content="可通过输入快速查找商标类别" placement="bottom">
             <i class="el-icon-warning-outline"></i>
@@ -122,7 +127,8 @@
         removeTagFlag: false,
         addTagForm: {
           name: '',
-          type: ''
+          type: '',
+          shiyognfanwei: '',
         },
         editFlag: false,
         delId: '',
@@ -412,7 +418,7 @@
 
   .dialogTooltip {
     position: absolute;
-    bottom: 120px;
+    top: 152px;
     right: 20px;
   }
 

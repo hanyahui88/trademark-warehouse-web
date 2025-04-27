@@ -99,6 +99,7 @@
             empty-text="暂无信息">
             <el-table-column label="交易商标" min-width="160">
               <template slot-scope="scope">
+                <span class="setTag" @click="setTag(scope.row)">标签</span>
                 <div class="scope.row.showNameList">
                   <ul class="tm-info-cont"
                     :class="{ 'tm-info-cont-only': scope.row.showNameList && scope.row.showNameList.length > 2 }">
@@ -323,6 +324,10 @@
         @closeDialog="closeDialog">
       </upload-orderfile>
     </el-dialog>
+    <el-dialog :visible.sync="trademarkTagShow" class="trademarkTag" width="500px" title="商标标签" :show-close="true"
+      :append-to-body="false" :close-on-click-modal="true">
+      <trademarkTag :trademarkTagObj="trademarkTagObj" :pageType="'orderMag'"></trademarkTag>
+    </el-dialog>
   </div>
 </template>
 
@@ -332,6 +337,7 @@
   import uploadOrderfile from './uploadOrderFile.vue'
   import cancelOrder from '../orderMagDetail/components/cancelOrder.vue'
   import base from '@/utils/js/base';
+  import trademarkTag from '@/components/trademarkTag';
   import {
     getOrderPageList,
     queryContractAttachment,
@@ -396,6 +402,8 @@
             }
           }
         },
+        trademarkTagShow:false,
+        trademarkTagObj:{},
       };
     },
     mounted() {
@@ -406,6 +414,7 @@
       GPagination,
       uploadOrderfile,
       cancelOrder,
+      trademarkTag,
     },
     computed: {
       ...mapState('userInfo', {
@@ -582,6 +591,10 @@
           this.confirmDepart();
         }
         this.getOrderPageList()
+      },
+      setTag(row){
+        this.trademarkTagObj = row
+        this.trademarkTagShow = true;
       },
     }
   };

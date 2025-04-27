@@ -242,6 +242,7 @@
             </el-table-column>
             <el-table-column prop="brandInfo" label="咨询商标" min-width="11%" :show-overflow-tooltip="true">
               <template slot-scope="scope">
+                <span class="setTag" @click="setTag(scope.row)">标签</span>
                 <p class="ellipsis">{{ scope.row.intCls }}类 - {{ scope.row.tmName }} - {{ scope.row.regNo }}</p>
               </template>
             </el-table-column>
@@ -800,13 +801,17 @@
         </div>
       </div>
     </el-dialog>
-
+    <el-dialog :visible.sync="trademarkTagShow" class="trademarkTag" width="500px" title="商标标签" :show-close="true"
+      :append-to-body="false" :close-on-click-modal="true">
+      <trademarkTag :trademarkTagObj="trademarkTagObj" :pageType="'consultMag'"></trademarkTag>
+    </el-dialog>
   </div>
 </template>
 <script>
 import base from '@/utils/js/base';
 import * as type from "@/store/mutation-types";
 import GPagination from '@/components/g-pagination';
+import trademarkTag from '@/components/trademarkTag';
 import BatchExportDia from './components/batchExportDia';
 import ConsultEditDia from './components/consultEditDia';
 import consRecEntry from './consRecEntry';
@@ -820,7 +825,8 @@ export default {
     GPagination,
     BatchExportDia,
     ConsultEditDia,
-    consRecEntry
+    consRecEntry,
+    trademarkTag,
   },
   computed: {
     ...mapState('userInfo', {
@@ -957,6 +963,8 @@ export default {
       hasNext: false,
       consultCompany: '',
       genCrtList: [],
+      trademarkTagShow:false,
+      trademarkTagObj:{},
     };
   },
   created() {},
@@ -1587,6 +1595,10 @@ export default {
           this.$router.push({path: '/contractGenerate',query: {contractNo: res.data.contractNo, type: 'add'}})
         }
       })
+    },
+    setTag(row){
+      this.trademarkTagObj = row
+      this.trademarkTagShow = true;
     },
   },
 };

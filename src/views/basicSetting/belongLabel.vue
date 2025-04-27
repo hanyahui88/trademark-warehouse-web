@@ -149,7 +149,8 @@
         searchName: '',
         currentPage4: 4,
         tableData: [],
-        intClsListCyKey: 0
+        intClsListCyKey: 0,
+        duankou: '',
       };
     },
     computed: {},

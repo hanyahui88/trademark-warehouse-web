@@ -255,15 +255,47 @@
       </el-dialog>
     </div>
 
-
     <div class="bottom-section">
       <div style="background-color: #fff;box-sizing: border-box;padding: 20px;">
         <div class="right-btn">
-          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量审核
+          <el-button type="primary" @click='batchAllocation()' v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量审核
           </el-button>
         </div>
       </div>
     </div>
+
+    <div class="pendingApproval">
+      <div class="designImgBox">
+        <div class="designItem" v-for="(item, index) in brandList" :key="index">
+          <!-- 左上角可勾选，右上角固定显示“设计师”，图片下方分两行，第一行靠左显示，第二行左右靠边布局 -->
+          <!-- <img src="@/assets/images/tradeMarkSales/dgjBg.png" alt="" /> -->
+          <div class="item-header">
+            <el-checkbox v-model="item.checked"></el-checkbox>
+            <span class="designer-label">设计师</span>
+          </div>
+          <div class="item-content">
+            <img src="@/assets/images/tradeMarkSales/icon-search-active.png" alt="" />
+            <div class="content-info">
+              <div class="info-row"></div>
+              <div class="info-row"><span>09-25</span><span>商标名称</span></div>
+              <div class="info-row bottom">
+                <span class="btn" @click="updateDesign()">上传</span>
+                <span class="btn" @click="passDesign(item.name)">通过</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <el-dialog :visible.sync="proposalDesignDialogShow" top="50px" class="proposalDesignDialog" width="1000px" title="提案设计"
+      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      <proposalDesignDialog :proposalDesignDialogObj="proposalDesignDialogObj" :pageType="'3'">
+      </proposalDesignDialog>
+    </el-dialog>
+    <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title="" :show-close="true"
+      :append-to-body="false" :close-on-click-modal="true">
+      <batchReviewDialog @cancelDialog="batchReviewDialogShow = false" :batchReviewDialogArr="batchReviewDialogArr"></batchReviewDialog>
+    </el-dialog>
   </div>
 </template>
 
@@ -286,6 +318,8 @@
     getConsultByBrandPageList,
     getConsultByCustomerPageList,
   } from '@/apis/trademarkSales/consultMag';
+  import proposalDesignDialog from './components/proposalDesignDialog.vue';
+  import batchReviewDialog from './components/batchReviewDialog.vue';
   import {
     intClsList,
     groupsData
@@ -296,7 +330,10 @@
   let CHECKED_CON_MAP = new Map();
   export default {
     name: '',
-    components: {},
+    components: {
+      proposalDesignDialog,
+      batchReviewDialog,
+    },
     props: {
       pageType: {
         type: String,
@@ -473,6 +510,53 @@
         },
         checkedDepart: [],
         brandStructOpts: [],
+        brandList:[
+          {
+            name:1,
+            checked:false,
+          },
+          {
+            name:2,
+            checked:false,
+          },
+          {
+            name:3,
+            checked:false,
+          },
+          {
+            name:4,
+            checked:false,
+          },
+          {
+            name:5,
+            checked:false,
+          },
+          {
+            name:6,
+            checked:false,
+          },
+          {
+            name:7,
+            checked:false,
+          },
+          {
+            name:8,
+            checked:false,
+          },
+          {
+            name:9,
+            checked:false,
+          },
+          {
+            name:10,
+            checked:false,
+          },
+        ],
+        proposalDesignDialogShow: false,
+        proposalDesignDialogObj: {},
+        batchReviewDialogShow: false,
+        batchReviewDialogArr: [],
+        idStrList:[],
       };
     },
     computed: {
@@ -1659,6 +1743,27 @@
       handleDepartChange(data, checked, indeterminate) {
         // console.log(data, checked, indeterminate);
       },
+      updateDesign() {
+        this.proposalDesignDialogShow = true
+      },
+      passDesign(row) {
+        this.batchReviewDialogShow = true
+        this.batchReviewDialogArr = [row]
+      },
+      batchAllocation() {
+        this.idStrList = []
+        this.brandList.forEach(element => {
+          if (element.checked) {
+            this.idStrList.push(element.name)
+          }
+        })
+        if (this.idStrList.length == 0) {
+          this.$message.warning('请选择要分配的数据')
+          return
+        }
+        this.batchReviewDialogShow = true
+        this.batchReviewDialogArr = this.idStrList
+      },
     }
   };
 </script>
@@ -2398,34 +2503,103 @@
       background: rgba(255, 114, 0, 0.1);
     }
   }
-    .bottom-section {
-      height: calc(100vh - 254px);
-      box-sizing: border-box;
-      padding: 13px;
-      background-color: #f5f5f5;
 
-      .right-btn {
-        text-align: right;
+  .bottom-section {
+    box-sizing: border-box;
+    padding: 13px;
+    background-color: #f5f5f5;
 
-        button {
-          background-color: #ff7200;
-          font-size: 13px;
-          color: #fff;
+    .right-btn {
+      text-align: right;
+
+      button {
+        background-color: #ff7200;
+        font-size: 13px;
+        color: #fff;
+        width: 100px;
+        height: 32px;
+        padding: 8px;
+
+        .addA {
+          display: inline-block;
+          width: 12px;
+          height: 12px;
+          background: url(@/assets/images/common/addA.png);
+          background-size: 100% 100%;
+          vertical-align: top;
+        }
+      }
+    }
+  }
+
+  .pendingApproval {
+    box-sizing: border-box;
+    padding: 20px;
+
+    .designImgBox {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      grid-gap: 20px;
+
+      .designItem {
+        position: relative;
+
+        img {
+          display: inline-block;
           width: 100px;
-          height: 32px;
-          padding: 8px;
+          height: 100px;
+        }
 
-          .addA {
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            background: url(@/assets/images/common/addA.png);
-            background-size: 100% 100%;
-            vertical-align: top;
+        .item-header {
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 8px;
+          position: absolute;
+          top: 0;
+
+          .designer-label {
+            color: #666;
+            font-size: 12px;
+          }
+        }
+
+        .item-content {
+          img {
+            width: 100%;
+            height: 100px;
+            object-fit: contain;
+          }
+
+          .content-info {
+            margin-top: 8px;
+
+            .info-row {
+              font-size: 14px;
+              line-height: 20px;
+
+              &.bottom {
+                display: flex;
+                justify-content: space-between;
+                color: #666;
+                font-size: 12px;
+                margin-top: 4px;
+              }
+
+              .btn {
+                cursor: pointer;
+
+                &:hover {
+                  color: #ff7200;
+                }
+              }
+            }
           }
         }
       }
     }
+  }
 </style>
 <style lang="scss">
   .popoverWrapper {

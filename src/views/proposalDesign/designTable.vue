@@ -257,14 +257,15 @@
     <div class="bottom-section">
       <div style="background-color: #fff;box-sizing: border-box;padding: 20px;">
         <div class="right-btn" v-if="pageType == '1'">
-          <el-button type="primary" class="plainBtn"
+          <el-button type="primary" class="plainBtn" @click="batchAllocation()"
             v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量分配
           </el-button>
-          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">新增设计
+          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
+            @click="addDesign()">新增设计
           </el-button>
         </div>
         <div class="right-btn" v-if="pageType == '2'">
-          <el-button type="primary" class="plainBtn"
+          <el-button type="primary" class="plainBtn" @click="batchAllocation()"
             v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量分配
           </el-button>
           <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量上传
@@ -669,7 +670,10 @@
             <el-table-column fixed="right" label="操作" width="60" align="center">
               <template slot-scope="scope">
                 <!-- 详情按钮 -->
-                <el-button style="width: unset;" size="small" type="text" @click="goBrandInfo(scope.row)">详情</el-button>
+                <el-button v-if="pageType == '1'" style="width: unset;" size="small" type="text"
+                  @click="goBrandInfo(scope.row)">分配</el-button>
+                <el-button v-else style="width: unset;" size="small" type="text" @click="updateDesignInfo(scope.row)">上传
+                </el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -686,10 +690,17 @@
             </div>
           </div>
         </div>
-
-
       </div>
     </div>
+    <el-dialog :visible.sync="proposalDesignDialogShow" class="proposalDesignDialog confirmDialog" width="1000px"
+      title="提案设计" top="50px" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      <proposalDesignDialog :proposalDesignDialogObj="proposalDesignDialogObj" :pageType="pageType">
+      </proposalDesignDialog>
+    </el-dialog>
+    <el-dialog :visible.sync="allocationDialogShow" class="allocationDialog" width="500px" title="分配设计" :show-close="true"
+      :append-to-body="false" :close-on-click-modal="true">
+      <allocationDialog ref="allocationDialog" @cancelDialog="allocationDialogShow = false" :allocationDialogArr="allocationDialogArr"></allocationDialog>
+    </el-dialog>
   </div>
 </template>
 
@@ -717,6 +728,8 @@
     groupsData
   } from '@/utils/js/constant'
   import NiceAllTypeDialog from "./components/niceAllTypeDialog.vue";
+  import proposalDesignDialog from './components/proposalDesignDialog.vue';
+  import allocationDialog from './components/allocationDialog.vue';
   import GPagination from '@/components/g-pagination';
   import {
     sysDict,
@@ -733,6 +746,8 @@
     components: {
       NiceAllTypeDialog,
       GPagination,
+      proposalDesignDialog,
+      allocationDialog,
     },
     props: {
       isPendingApproval: {
@@ -1180,6 +1195,12 @@
          * 保存条件相关
          */
         multipleSelection1: [],
+        proposalDesignDialogShow: false,
+        proposalDesignDialogObj: {},
+        allocationDialogShow: false,
+        allocationDialogArr: [],
+        idStrList: [],
+        intClsList: [],
       };
     },
     computed: {
@@ -9199,6 +9220,31 @@
           }
         }
       },
+      addDesign() {
+        this.proposalDesignDialogShow = true
+      },
+      updateDesignInfo(row) {
+        this.proposalDesignDialogObj = row
+        this.proposalDesignDialogShow = true
+      },
+      goBrandInfo(row) {
+        if(this.$refs.allocationDialog){
+          this.$refs.allocationDialog.initData()
+        }
+        this.allocationDialogShow = true
+        this.allocationDialogArr = [row.idStr]
+      },
+      batchAllocation() {
+        if (this.idStrList.length == 0) {
+          this.$message.warning('请选择要分配的数据')
+          return
+        }
+        if(this.$refs.allocationDialog){
+          this.$refs.allocationDialog.initData()
+        }
+        this.allocationDialogShow = true
+        this.allocationDialogArr = this.idStrList
+      },
     }
   };
 </script>
@@ -10793,5 +10839,16 @@
       }
     }
 
+  }
+
+  .confirmDialog {
+    ::v-deep .el-dialog__header {
+      padding: 0;
+      height: 0;
+    }
+
+    ::v-deep .el-dialog__body {
+      padding: 40px 20px 20px !important;
+    }
   }
 </style>

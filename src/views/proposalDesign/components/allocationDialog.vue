@@ -1,0 +1,72 @@
+<template>
+  <div id="allocationDialog" class="confirmDialog">
+    <div>
+      <el-form label-position="left" ref="form" :model="editBrandAttrForm" label-width="100px">
+        <el-form-item label="分配总量：" prop="name">
+          {{ allocationDialogArr.length }}
+        </el-form-item>
+        <el-form-item class="addMargin" label="设计师：">
+          <el-select v-model="editBrandAttrForm.designer" placeholder="请选择">
+            <el-option v-for="(item, index) in designerArr" :key="index" :label="item.label" :value="item.value"></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+    </div>
+    <span slot="footer" class="dialog-footer">
+      <el-button type="primary" @click="saveBaseAttr('form')">确 认</el-button>
+    </span>
+  </div>
+</template>
+
+<script>
+  export default {
+    props: {
+      allocationDialogArr: {
+        type: Array,
+        default: null
+      }
+    },
+    name: '',
+    components: {},
+    data() {
+      return {
+        editBrandAttrForm: {
+          designer: '1',
+        },
+        designerArr: [{
+          label: '设计师1',
+          value: '1'
+        }, {
+          label: '设计师2',
+          value: '2'
+        }],
+      };
+    },
+    computed: {},
+    watch: {},
+    created() {},
+    mounted() {},
+
+    methods: {
+      saveBaseAttr() {
+      },
+      initData(){
+        this.editBrandAttrForm = {
+          designer: '1',
+        }
+      },
+    },
+  }
+</script>
+
+<style lang='scss' scoped>
+  @import '@/assets/scss/elementSelf.scss';
+
+  #allocationDialog {
+    .dialog-footer {
+      display: inline-block;
+      width: 100%;
+      text-align: right;
+    }
+  }
+</style>

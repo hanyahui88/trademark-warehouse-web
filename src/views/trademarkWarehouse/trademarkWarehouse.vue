@@ -1097,6 +1097,7 @@ let CHECKED_CON_MAP = new Map();
         diyScopeIpt: '',
         diyRemarkIpt: '',
         brandStructOpts: [],
+        suoshuduankouOpts: [],
         upOrDownOpts: [
           { dictValue: null, dictLabel: '挂售状态' },
           { dictValue: 1, dictLabel: '上架' },

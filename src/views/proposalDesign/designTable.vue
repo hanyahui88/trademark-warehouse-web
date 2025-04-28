@@ -26,9 +26,9 @@
             </div>
             <!-- 条件折叠时的更多按钮 -->
             <div class="ellMore" ref="ellMore">
-              <span>...</span>
+              <!-- <span>...</span>
               <span v-if="checkedConditionArr.length" class="checked-group-del"
-                @click="deletedAllSearchCondition">全部清除</span>
+                @click="deletedAllSearchCondition">全部清除</span> -->
             </div>
           </div>
 
@@ -144,95 +144,11 @@
             <!-- 说明 -->
             <div class="prependSelect">
               <span class="label">说明</span>
-              <el-select v-model="checkedConditionObj.isBrandDefinition" @change="changeCondition('describe')"
+              <el-select v-model="checkedConditionObj.shuomingVal" @change="changeCondition('shuoming')"
                 placeholder="请选择" size="small" class="selectWra">
-                <el-option v-for="item in describe" :key="item.dictValue" :label="item.dictLabel"
+                <el-option v-for="item in shuoming" :key="item.dictValue" :label="item.dictLabel"
                   :value="item.dictValue">
                 </el-option>
-              </el-select>
-            </div>
-
-            <!-- 所属部门 -->
-            <div class="prependSelect" v-if="isPendingApproval">
-              <span class="label">所属部门</span>
-              <el-popover ref="departPopover" placement="bottom-end" width="200" content=""
-                :visible.sync="departPopoverVisible" @show="showDepartPopoverVisible" @hide="hideDepartPopoverVisible">
-                <div class="departPopoverWrapper">
-                  <div class="departWra">
-                    <el-tree class="tree" :data="departmentList" show-checkbox :props="defaultProps" node-key="idStr"
-                      :default-checked-keys="checkedDepart" ref="departTree" highlight-current default-expand-all
-                      :expand-on-click-node="false" @check-change="handleDepartChange">
-                      <span class="custom-tree-node" slot-scope="{ node }">
-                        <el-tooltip v-if="node.label.length > 6" class="item" effect="light" :content="node.label"
-                          placement="top-start">
-                          <span class="nodeLabel">{{ node.label }}</span>
-                        </el-tooltip>
-                        <span v-else class="nodeLabel">{{ node.label }}</span>
-                      </span>
-                    </el-tree>
-                  </div>
-                  <div class="departFoot">
-                    <div class="resetBtn" @click="resetDepart()">重 置</div>
-                    <div class="confirmBtn" @click="changeCondition('department')">确 认</div>
-                  </div>
-                </div>
-                <span slot="reference" class="brandType"
-                  @click="departPopoverVisible = true, checkedDepart = checkedConditionObj.belongDepartmentIds">
-                  {{ checkedConditionObj.belongDepartmentIds.length ? `已选 ${checkedConditionObj.belongDepartmentIds.length} 个` : '请选择' }}
-                  <i :class="checkedConditionObj.belongDepartmentIds.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'"
-                    class="icon-down"></i>
-                </span>
-              </el-popover>
-            </div>
-
-            <!-- 设计师 -->
-            <div class="prependSelect" v-if="isPendingApproval">
-              <span class="label">设计师</span>
-              <el-select v-model="checkedConditionObj.isBrandDefinition" @change="changeCondition('isBrandDefinition')"
-                placeholder="请选择" size="small" class="selectWra">
-                <el-option v-for="item in isBrandDefinitionOpts" :key="item.dictValue" :label="item.dictLabel"
-                  :value="item.dictValue"></el-option>
-              </el-select>
-            </div>
-
-            <!-- 所属端口 -->
-            <div class="prependSelect" v-if="isPendingApproval">
-              <span class="label">所属端口</span>
-              <el-select v-model="checkedConditionObj.isBrandDefinition" @change="changeCondition('isBrandDefinition')"
-                placeholder="请选择" size="small" class="selectWra">
-                <el-option v-for="item in isBrandDefinitionOpts" :key="item.dictValue" :label="item.dictLabel"
-                  :value="item.dictValue"></el-option>
-              </el-select>
-            </div>
-
-            <!-- 商标类别 -->
-            <div class="prependSelect" v-if="isPendingApproval">
-              <el-popover placement="top" width="160" v-model="visible">
-                <el-button slot="reference" size="small" type="text" class="brandType noNice">商标类别</el-button>
-                <div>
-                  <div class="form-info">
-                    <ul class="nice-classify">
-                      <li v-for="(item, index) in intClsListCy" :key="item.id" :class="{ 'active': item.active }"
-                        @click.stop="clickActive(item, index)">
-                        <span>{{ item.fullName }}</span>
-                      </li>
-                    </ul>
-                    <div class="btn-wrapper">
-                      <div style="margin-bottom: 20px;" class="btn cancel" @click="niceClose()">重 置</div>
-                      <div style="margin-bottom: 20px;margin-right: 20px;" class="btn" @click="niceCheck()">确 认</div>
-                    </div>
-                  </div>
-                </div>
-              </el-popover>
-            </div>
-
-            <!-- 精品提案 -->
-            <div class="prependSelect" v-if="isPendingApproval">
-              <span class="label">精品提案</span>
-              <el-select v-model="checkedConditionObj.premiumProposal" @change="changeCondition('premiumProposal')"
-                placeholder="请选择" size="small" class="selectWra">
-                <el-option v-for="item in premiumProposalOpts" :key="item.dictValue" :label="item.dictLabel"
-                  :value="item.dictValue"></el-option>
               </el-select>
             </div>
           </div>
@@ -293,37 +209,27 @@
                 :key="column.label" :prop="column.prop" :sortable="column.sortable" :align="column.align"
                 :min-width="column.width">
                 <template #header>
-                  <div v-if="column.prop == 'intClsName'">
+                  <div v-if="column.prop == 'shangbiaoleibie'">
                     <nice-all-type-dialog ref="niceAllTypeDialog" :checked-type="checkedSmallType"
                       @changeTypes="changeTypes">
                     </nice-all-type-dialog>
                   </div>
                   <div
-                    v-else-if="column.prop == 'regNo' || column.prop=='brandDefinition' || column.prop == 'scope' || column.prop == 'remark'">
+                    v-else-if="column.prop == 'tianbianhao' || column.prop == 'biaoqian' || column.prop == 'shuoming'">
                     <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
                       :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
                       @hide="() => hideDiyFilterPop(column)">
                       <div class="diyFilterIptPopoverWrapper">
                         <div class="diyFilterIptCon">
-                          <el-input v-if="column.prop == 'regNo'" type="textarea" v-model="diyRegNoIpt"
-                            class="diyFilterIpt diyRegNoIptSty" placeholder="请输入筛选内容，多项换行符分割" size="small"
+                          <el-input v-if="column.prop == 'tianbianhao'" type="textarea" v-model="tianbianhaoVal"
+                            class="diyFilterIpt diyRegNoIptSty" placeholder="输入编号，多个用逗号或回车分隔，单次支持50个编号同时检索...."
+                            size="small" :autosize="{ minRows: 4, maxRows: 4}"></el-input>
+                          <el-input v-if="column.prop == 'biaoqian'" v-model="biaoqianVal"
+                            class="diyFilterIpt diyRegNoIptSty" placeholder="请输入...." size="small"
                             :autosize="{ minRows: 4, maxRows: 4}"></el-input>
-                          <el-input v-if="column.prop == 'scope'" v-model="diyScopeIpt" class="diyFilterIpt"
-                            placeholder="请输入筛选内容" size="small"></el-input>
-                          <el-input v-if="column.prop == 'remark'" v-model="diyRemarkIpt" class="diyFilterIpt"
-                            placeholder="请输入筛选内容" size="small"></el-input>
-                          <div v-if="column.prop == 'brandDefinition'" class="">
-                            <div class="bdIptTypeWra">
-                              <div v-for="(mul) in bdIptTypeOpts" :key="mul.dictValue" class="bdIptTypeItem"
-                                :class="{ 'bdTypeAct': (mul.dictValue == bdIptType)}"
-                                @click="changeBdIptType(mul.dictValue)">
-                                {{mul.dictLabel}}</div>
-                            </div>
-                            <el-input v-if="bdIptType != '2'" v-model="diyBrandDefinitionIpt" class="diyFilterIpt"
-                              placeholder="请输入包含关键词..." size="small"></el-input>
-                            <el-input v-if="bdIptType != '1'" v-model="diyNoBrandDefinitionIpt" class="diyFilterIpt"
-                              placeholder="请输入不含关键词..." size="small"></el-input>
-                          </div>
+                          <el-input v-if="column.prop == 'shuoming'" v-model="shuomingVal"
+                            class="diyFilterIpt diyRegNoIptSty" placeholder="请输入...." size="small"
+                            :autosize="{ minRows: 4, maxRows: 4}"></el-input>
                         </div>
                         <div class="footer">
                           <span class="resetBtn" @click="resetDiyFilterPop(column)">重置</span>
@@ -364,21 +270,27 @@
                       </span>
                     </el-popover>
                   </div>
-                  <div v-else-if="column.prop == 'saleStatusName'">
-                    <el-select v-model="column.curSelect" size="small" class="headerSelWra"
-                      @change="changeHeaderSel($event,column)">
-                      <el-option v-for="item in upOrDownOpts" :key="item.dictValue" :label="item.dictLabel"
+                  <div v-else-if="column.prop == 'suoshuduankou' || column.prop == 'jingpingtian'">
+                    <el-select v-if="column.prop == 'suoshuduankou'" v-model="column.curSelect" size="small"
+                      class="headerSelWra" @change="changeHeaderSel($event,column)">
+                      <el-option v-for="item in suoshuduankouOpts" :key="item.dictValue" :label="item.dictLabel"
+                        :value="item.dictValue">
+                      </el-option>
+                    </el-select>
+                    <el-select v-if="column.prop == 'jingpingtian'" v-model="column.curSelect" size="small"
+                      class="headerSelWra" @change="changeHeaderSel($event,column)">
+                      <el-option v-for="item in jingpingtianOpts" :key="item.dictValue" :label="item.dictLabel"
                         :value="item.dictValue">
                       </el-option>
                     </el-select>
                   </div>
-                  <div v-else-if="column.prop == 'attrName'">
+                  <div v-else-if="column.prop == 'suoshubumeng'" :title="column.label">
                     <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
                       :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
                       @hide="() => hideDiyFilterPop(column)">
-                      <div class="diyMulPopoverWrapper">
-                        <div v-if="attrNameOpts.length > 0" class="diyMulCon">
-                          <div v-for="(mul) in attrNameOpts" :key="mul.dictValue" class="mulDictLabel"
+                      <div v-if="column.prop == 'suoshubumeng'" class="diyMulPopoverWrapper">
+                        <div v-if="suoshubumengOpts.length > 0" class="diyMulCon">
+                          <div v-for="(mul) in suoshubumengOpts" :key="mul.dictValue" class="mulDictLabel"
                             :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">
                             {{mul.dictLabel}}</div>
                         </div>
@@ -398,130 +310,18 @@
                       </span>
                     </el-popover>
                   </div>
-                  <div v-else-if="column.prop == 'downReason'">
-                    <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
-                      :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
-                      @hide="() => hideDiyFilterPop(column)">
-                      <div class="diyMulPopoverWrapper">
-                        <div v-if="reasonDelistOpts.length > 0" class="diyMulCon">
-                          <div v-for="(mul) in reasonDelistOpts" :key="mul.dictValue" class="mulDictLabel"
-                            :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">
-                            {{mul.dictLabel}}</div>
-                        </div>
-                        <div v-else class="diyMulCon">
-                          <div class="nd">暂无数据</div>
-                        </div>
-                        <div class="footer">
-                          <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
-                          <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
-                        </div>
-                      </div>
-                      <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
-                        {{ column.label }}
-                        <img class="searIcon" style="width: 10px;"
-                          :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')"
-                          alt="" />
-                      </span>
-                    </el-popover>
-                  </div>
-                  <div v-else-if="column.prop == 'tmName'">
-                    <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
-                      :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
-                      @hide="() => hideDiyFilterPop(column)">
-                      <div class="diyTmNamePopoverWrapper">
-                        <div class="diyTmNameCon">
-                          <div class="diyTit">中文字数</div>
-                          <div class="diyTmNameList">
-                            <span v-for="(numItem) in brandChineseNumOpts" :key="numItem.dictValue" class="numItem"
-                              :class="{ 'bid-band_active': (numItem.active && numItem.active == true)}"
-                              @click="toggleActive(numItem, 'bc')">
-                              {{ numItem.dictLabel }}
-                            </span>
-                          </div>
-                          <div class="diyNum">
-                            <span class="diyNumText" style="color: #999;">自定义字数：</span>
-                            <div class="diyNumInputWra">
-                              <el-input v-model="bcNumMin" size="mini" class="diyNumInput" placeholder="最小"
-                                onkeyup="value=value.replace(/\D/g,'')" @input="handleInputNum($event,'bc')"></el-input>
-                              <span style="margin: 0 5px;"> - </span>
-                              <el-input v-model="bcNumMax" size="mini" class="diyNumInput" placeholder="最大"
-                                onkeyup="value=value.replace(/\D/g,'')" @input="handleInputNum($event,'bc')"></el-input>
-                            </div>
-                          </div>
-                          <div class="diyTit">英文字数</div>
-                          <div class="diyTmNameList">
-                            <span v-for="(numItem) in brandEngNumOpts" :key="numItem.dictValue" class="numItem"
-                              :class="{ 'bid-band_active': (numItem.active && numItem.active == true)}"
-                              @click="toggleActive(numItem, 'be')">
-                              {{ numItem.dictLabel }}
-                            </span>
-                          </div>
-                          <div class="diyNum">
-                            <span class="diyNumText" style="color: #999;">自定义字数：</span>
-                            <div class="diyNumInputWra">
-                              <el-input v-model="beNumMin" size="mini" class="diyNumInput" placeholder="最小"
-                                onkeyup="value=value.replace(/\D/g,'')" @input="handleInputNum($event,'be')"></el-input>
-                              <span style="margin: 0 5px;"> - </span>
-                              <el-input v-model="beNumMax" size="mini" class="diyNumInput" placeholder="最大"
-                                onkeyup="value=value.replace(/\D/g,'')" @input="handleInputNum($event,'be')"></el-input>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="footer">
-                          <span class="resetBtn" @click="resetDiyTmName(column)">重置</span>
-                          <span class="confirmBtn" @click="confirmDiyTmNamePop(column)">确认</span>
-                        </div>
-                      </div>
-                      <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
-                        {{ column.label }}
-                        <img class="searIcon" style="width: 10px;"
-                          :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')"
-                          alt="" />
-                      </span>
-                    </el-popover>
-                  </div>
-                  <div v-else-if="column.prop == 'sellPrice'" style="display: inline-block;">
-                    <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
-                      :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
-                      @hide="() => hideDiyFilterPop(column)">
-                      <div class="diySellPricePopoverWrapper">
-                        <div class="diySellPriceCon">
-                          <div class="iptPrice">
-                            <el-input class="iptWr" size="small" v-model="minPrice" placeholder="最小值"
-                              onkeyup="value=value.replace(/\D/g,'')" @input="resetSelPrice()"></el-input>
-                            <span class="sep">至</span>
-                            <el-input class="iptWr" size="small" v-model="maxPrice" placeholder="最大值"
-                              onkeyup="value=value.replace(/\D/g,'')" @input="resetSelPrice()"></el-input>
-                          </div>
-                          <div v-for="(priceVa) in sellPriceOpts" :key="priceVa.dictValue" class="priceDictLabel"
-                            :class="{actPrice: curSelPriceVal == priceVa.dictValue}"
-                            @click="changeSelPrice(priceVa.dictValue)">{{priceVa.dictLabel}}</div>
-                        </div>
-                        <div class="footer">
-                          <span class="resetBtn" @click="resetDiySellPrice(column)">重置</span>
-                          <span class="confirmBtn" @click="confirmDiySellPricePop(column)">确认</span>
-                        </div>
-                      </div>
-                      <span slot="reference" class="colHeadPriceText" @click="showDiyFilterPop(column)">
-                        {{ column.label }}
-                        <img class="searIcon" style="width: 10px;"
-                          :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')"
-                          alt="" />
-                      </span>
-                    </el-popover>
-                  </div>
-                  <div v-else-if="column.prop == 'labelNames'">
+                  <div v-else-if="column.prop == 'shejishi'">
                     <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
                       :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
                       @hide="() => hideDiyFilterPop(column)">
                       <div class="diyLnPopoverWrapper" style="position: relative;">
                         <div class="lnWra">
-                          <el-select v-model="selLnArr" size="small" class="lnIptWr" multiple collapse-tags filterable
-                            popper-class="myOption" :popper-append-to-body="true" placeholder="标签关键字"
-                            :filter-method="lnFilterMethod">
-                            <el-option v-for="item in labelNameOpts" :key="item.dictValue" :label="item.dictLabel"
-                              :value="item.dictValue" :title="item.dictLabel" class="historyConditionOpt"
-                              style="width: 278px;">
+                          <el-select v-model="shejishiselLnArr" size="small" class="lnIptWr" multiple collapse-tags
+                            filterable popper-class="myOption" :popper-append-to-body="true" placeholder="设计师关键字"
+                            :filter-method="shejishilnFilterMethod">
+                            <el-option v-for="item in shejishilabelNameOpts" :key="item.dictValue"
+                              :label="item.dictLabel" :value="item.dictValue" :title="item.dictLabel"
+                              class="historyConditionOpt" style="width: 278px;">
                             </el-option>
                           </el-select>
                         </div>
@@ -530,7 +330,7 @@
                         </div>
                         <div class="selectLnWra">
                           <div class="selectLnCon">
-                            <span v-for="(sel,index) in selTmpList" :key="sel.dictValue" class="selLnItem">
+                            <span v-for="(sel,index) in shejishiselTmpList" :key="sel.dictValue" class="selLnItem">
                               <span class="itm" :title="sel.dictLabel">{{sel.dictLabel}}</span>
                               <img src="@/assets/images/trademarkWarehouse/icon-del.png" @click="delLnItem(sel,index)"
                                 alt="" />
@@ -553,113 +353,11 @@
                       </span>
                     </el-popover>
                   </div>
-
-                  <div v-else-if="column.prop == 'statusName'">
-                    <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
-                      :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
-                      @hide="() => hideDiyFilterPop(column)">
-                      <div class="diyMulPopoverWrapper">
-                        <div v-if="statusNameOpts.length > 0" class="diyMulCon">
-                          <div v-for="(mul) in statusNameOpts" :key="mul.dictValue" class="mulDictLabel"
-                            :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">
-                            {{mul.dictLabel}}({{ mul.count }})</div>
-                        </div>
-                        <div v-else class="diyMulCon">
-                          <div class="nd">暂无数据</div>
-                        </div>
-                        <div class="footer">
-                          <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
-                          <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
-                        </div>
-                      </div>
-                      <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
-                        {{ column.label }}
-                        <img class="searIcon" style="width: 10px;"
-                          :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')"
-                          alt="" />
-                      </span>
-                    </el-popover>
-                  </div>
-                  <div v-else-if="column.prop == 'sellStatus'">
-                    <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
-                      :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
-                      @hide="() => hideDiyFilterPop(column)">
-                      <div class="diyMulPopoverWrapper">
-                        <div v-if="sellStatusOpts.length > 0" class="diyMulCon">
-                          <div v-for="(mul) in sellStatusOpts" :key="mul.dictValue" class="mulDictLabel"
-                            :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">
-                            {{mul.dictLabel}}({{ mul.count }})</div>
-                        </div>
-                        <div v-else class="diyMulCon">
-                          <div class="nd">暂无数据</div>
-                        </div>
-                        <div class="footer">
-                          <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
-                          <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
-                        </div>
-                      </div>
-                      <span slot="reference" class="colHeadPriceText" @click="showDiyFilterPop(column)">
-                        {{ column.label }}
-                        <img class="searIcon" style="width: 10px;"
-                          :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')"
-                          alt="" />
-                      </span>
-                    </el-popover>
-                  </div>
-                  <div v-else-if="column.prop == 'storeName'">
-                    <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
-                      :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
-                      @hide="() => hideDiyFilterPop(column)">
-                      <div class="diyMulPopoverWrapper">
-                        <div v-if="storeNameOpts.length > 0" class="diyMulCon">
-                          <div v-for="(mul) in storeNameOpts" :key="mul.dictValue" class="mulDictLabel"
-                            :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">
-                            {{mul.dictLabel}}({{ mul.count }})</div>
-                        </div>
-                        <div v-else class="diyMulCon">
-                          <div class="nd">暂无数据</div>
-                        </div>
-                        <div class="footer">
-                          <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
-                          <span class="confirmBtn" @click="confirmDiyMulPop(column)">确认</span>
-                        </div>
-                      </div>
-                      <span slot="reference" class="colHeadPriceText" @click="showDiyFilterPop(column)">
-                        {{ column.label }}
-                        <img class="searIcon"
-                          :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')"
-                          alt="" />
-                      </span>
-                    </el-popover>
-                  </div>
                   <div v-else style="display: inline-block;">{{ column.label }}</div>
                 </template>
 
                 <template slot-scope="scope">
-                  <div v-if="column.prop == 'brandDrawImage' || column.prop == 'brandEffectImage'">
-                    <span v-if="scope.row[column.prop]" class="imgItem" @click="showImg(scope.row[column.prop])">
-                      <img
-                        :src="scope.row[column.prop+'Thumbnail'].indexOf('.pdf') >-1 ? pdf : (scope.row[column.prop+'Thumbnail'].indexOf('http') > -1 ? scope.row[column.prop+'Thumbnail'] : toBaseUrl + scope.row[column.prop+'Thumbnail'])"
-                        alt="" />
-                    </span>
-                    <span v-else>--</span>
-                  </div>
-                  <div class="mulEllipsis"
-                    v-else-if="column.prop == 'brandDefinition' || column.prop == 'scope' || column.prop == 'goodCode' || column.prop == 'labelNames' || column.prop == 'attrName' || column.prop == 'storeName' || column.prop == 'remark' || column.prop == 'downReason'">
-                    <el-tooltip class="item" popper-class="diyTooltip" effect="dark"
-                      :content="scope.row[column.prop] || '--'" placement="top">
-                      <span class="mulEllipsis">{{ scope.row[column.prop] || '--' }}</span>
-                    </el-tooltip>
-                  </div>
-                  <div v-else-if="column.prop == 'regNo'" class="ellipsis">
-                    <span v-if="scope.row.country == '中国'" style="cursor: pointer;text-decoration: underline;"
-                      @click="goodsDetail(scope.row)">{{ scope.row[column.prop] || '--' }}</span>
-                    <span v-else style="cursor: not-allowed;">{{ scope.row[column.prop] || '--' }}</span>
-                  </div>
-                  <div class="mulEllipsis" :title="scope.row[column.prop] / 100" v-else-if="column.prop == 'sellPrice'">
-                    {{ scope.row[column.prop] ? scope.row[column.prop] / 100 : '--' }}
-                  </div>
-                  <div v-else class="ellipsis" :title="scope.row[column.prop]">{{ scope.row[column.prop] || '--' }}
+                  <div class="ellipsis" :title="scope.row[column.prop]">{{ scope.row[column.prop] || '--' }}
                   </div>
                 </template>
               </el-table-column>
@@ -697,44 +395,26 @@
       <proposalDesignDialog :proposalDesignDialogObj="proposalDesignDialogObj" :pageType="pageType">
       </proposalDesignDialog>
     </el-dialog>
-    <el-dialog :visible.sync="allocationDialogShow" class="allocationDialog" width="500px" title="分配设计" :show-close="true"
-      :append-to-body="false" :close-on-click-modal="true">
-      <allocationDialog ref="allocationDialog" @cancelDialog="allocationDialogShow = false" :allocationDialogArr="allocationDialogArr"></allocationDialog>
+    <el-dialog :visible.sync="allocationDialogShow" class="allocationDialog" width="500px" title="分配设计"
+      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      <allocationDialog ref="allocationDialog" @cancelDialog="allocationDialogShow = false"
+        :allocationDialogArr="allocationDialogArr"></allocationDialog>
     </el-dialog>
   </div>
 </template>
 
 <script>
   import {
-    getWarehousePageList,
-    getBaseAttrList,
     getBaseLabelList,
-    getWarehouseFieldCount,
-    brandUpOrDown,
     getConditionList,
     saveCondition,
-    getBrandEncryptionKey,
-    batchRemove
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
-  import {
-    getDepartmentTreeByUserId,
-    getDataPermissionUserList,
-    getConsultByAllPageList,
-    getConsultByBrandPageList,
-    getConsultByCustomerPageList,
-  } from '@/apis/trademarkSales/consultMag';
-  import {
-    intClsList,
-    groupsData
-  } from '@/utils/js/constant'
   import NiceAllTypeDialog from "./components/niceAllTypeDialog.vue";
   import proposalDesignDialog from './components/proposalDesignDialog.vue';
   import allocationDialog from './components/allocationDialog.vue';
   import GPagination from '@/components/g-pagination';
   import {
     sysDict,
-    addRedisData,
-    imgUpload
   } from '@/apis/common/common';
 
   import {
@@ -750,10 +430,6 @@
       allocationDialog,
     },
     props: {
-      isPendingApproval: {
-        type: Boolean,
-        default: false
-      },
       pageType: {
         type: String,
         default: '1'
@@ -771,13 +447,7 @@
           noHasBrandName: null,
           applicantNames: null,
 
-          isEffectPicture: null,
-          sameTmNameType: null,
-          regYear: null,
-          isBrandDefinition: null,
           premiumProposal: null,
-          isRemark: null,
-          applicantType: null,
 
           brandApplicantMin: null,
           brandApplicantMax: null,
@@ -802,10 +472,7 @@
           tradeEndDate: null,
 
           regNos: null,
-          brandDefinition: null,
           noHasBrandDefinition: null,
-          scope: null,
-          remark: null,
 
           struct: [],
           upOrDown: null,
@@ -823,8 +490,6 @@
           sellMaxPrice: null,
 
           relateLabelIds: null,
-          sellStatus: [],
-          statusName: [],
           relateStoreId: [],
 
           intCls: [],
@@ -842,16 +507,6 @@
           dictValue: '3',
           dictLabel: '商标名包含且不含'
         }],
-        popoverNumObj: {
-          brandApplicantMin: null,
-          brandApplicantMax: null,
-          brandRegMin: null,
-          brandRegMax: null,
-          brandTransferMin: null,
-          brandTransferMax: null,
-          brandIncreaseMin: null,
-          brandIncreaseMax: null,
-        },
         vague: '',
         vagueA: '',
         vagueB: '',
@@ -866,66 +521,23 @@
         selectedHistoryConditionName: null,
         filterState: false,
         visible: false,
-        intClsListCy: intClsList,
         checkedSmallType: [],
-        describe: [{
-            dictValue: 1,
-            dictLabel: '有说明'
-          },
-          {
-            dictValue: 2,
-            dictLabel: '无说明'
-          }
-        ],
         homeLoading: false,
         showSaveConditionDiaVisible: false,
         conditionName: '',
-        isBrandDefinitionOpts: [{
-            dictLabel: '全部',
-            dictValue: null
-          },
-          {
-            dictLabel: '有释义',
-            dictValue: 1
-          },
-          {
-            dictLabel: '无释义',
-            dictValue: 0
-          }
-        ],
-        premiumProposalOpts: [{
-            dictLabel: '精品',
-            dictValue: 1
-          },
-          {
-            dictLabel: '非精品',
-            dictValue: 0
-          },
-        ],
         homePagination: {
           pageSize: 100,
           pageNo: 1,
           total: 0
         },
-        departPopoverVisible: false,
-        departmentList: [],
-        defaultProps: {
-          children: 'children',
-          label: 'name',
-          isLeaf: (data, node) => {
-            if (node.level === 2) {
-              return true
-            }
-          }
-        },
-        checkedDepart: [],
         brandStructOpts: [],
+        suoshubumengOpts: [],
 
         tableData1: [],
         colData1: [{
           label: '提案编号',
-          prop: 'regNo',
-          width: "80",
+          prop: 'tianbianhao',
+          width: "100",
           isFixed: false,
           sortable: false,
           align: 'left',
@@ -942,7 +554,7 @@
           showDiyFilter: false
         }, {
           label: '商标名称',
-          prop: 'brandDrawImage',
+          prop: 'shangbiaomingcheng',
           width: "130",
           isFixed: false,
           sortable: false,
@@ -950,7 +562,16 @@
           show: true
         }, {
           label: '商标类别',
-          prop: 'intClsName',
+          prop: 'shangbiaoleibie',
+          width: "100",
+          isFixed: false,
+          sortable: false,
+          align: 'left',
+          show: true,
+          showDiyFilter: false
+        }, {
+          label: '标签',
+          prop: 'biaoqian',
           width: "100",
           isFixed: false,
           sortable: false,
@@ -959,16 +580,17 @@
           showDiyFilter: false
         }, {
           label: '所属端口',
-          prop: 'structName',
+          prop: 'suoshuduankou',
           width: "105",
           isFixed: false,
+          curSelect: null,
           sortable: false,
           align: 'left',
           show: true,
           showDiyFilter: false
         }, {
           label: '创建时间',
-          prop: 'brandDrawImage',
+          prop: 'chuangjianshijian',
           width: "125",
           isFixed: false,
           sortable: 'custom',
@@ -977,7 +599,7 @@
           showDiyFilter: false
         }, {
           label: '所属部门',
-          prop: 'structName',
+          prop: 'suoshubumeng',
           width: "105",
           isFixed: false,
           sortable: false,
@@ -986,7 +608,7 @@
           showDiyFilter: false
         }, {
           label: '设计师',
-          prop: 'structName',
+          prop: 'shejishi',
           width: "105",
           isFixed: false,
           sortable: false,
@@ -994,8 +616,9 @@
           show: true,
           showDiyFilter: false
         }, {
-          label: '精品提案',
-          prop: 'structName',
+          label: '精品设计',
+          curSelect: null,
+          prop: 'jingpingtian',
           width: "105",
           isFixed: false,
           sortable: false,
@@ -1004,7 +627,7 @@
           showDiyFilter: false
         }, {
           label: '说明',
-          prop: 'regNo',
+          prop: 'shuoming',
           width: "80",
           isFixed: false,
           sortable: false,
@@ -1012,44 +635,13 @@
           show: true,
           showDiyFilter: false
         }, ],
+        tianbianhaoVal: '',
+        biaoqianVal: '',
+        shuomingVal: '',
         bcNumMin: '',
         bcNumMax: '',
         beNumMin: '',
         beNumMax: '',
-        /**
-         * 效果图选项配置
-         */
-        isEffectPictureOpts: [{
-            dictLabel: '全部',
-            dictValue: null
-          },
-          {
-            dictLabel: '有效果图',
-            dictValue: 1
-          },
-          {
-            dictLabel: '无效果图',
-            dictValue: 0
-          }
-        ],
-
-        /**
-         * 同名商标类型选项
-         */
-        sameTmNameTypeOpts: [{
-            dictLabel: '全部',
-            dictValue: null
-          },
-          {
-            dictLabel: '中文同名',
-            dictValue: 1
-          },
-          {
-            dictLabel: '英文同名',
-            dictValue: 2
-          }
-        ],
-
         regYearOpts: [], // 注册年限选项
 
         /**
@@ -1133,7 +725,7 @@
          */
         upOrDownOpts: [{
             dictValue: null,
-            dictLabel: '挂售状态'
+            dictLabel: '精品设计'
           },
           {
             dictValue: 1,
@@ -1165,6 +757,30 @@
         dcLabelNameOpts: [], // 标签名称备份选项
         selLnArr: [], // 选中的标签数组
         selTmpList: [], // 临时选中列表
+
+        shejishilnIptFilter: '',
+        shejishilabelNameOpts: [{
+          dictLabel: '设计师1',
+          dictValue: '1'
+        }, {
+          dictLabel: '设计师2',
+          dictValue: '2'
+        }, {
+          dictLabel: '设计师3',
+          dictValue: '3'
+        }, ],
+        shejishidcLabelNameOpts: [{
+          dictLabel: '设计师1',
+          dictValue: '1'
+        }, {
+          dictLabel: '设计师2',
+          dictValue: '2'
+        }, {
+          dictLabel: '设计师3',
+          dictValue: '3'
+        }, ],
+        shejishiselLnArr: [],
+        shejishiselTmpList: [],
 
         /**
          * 状态相关选项
@@ -1201,6 +817,39 @@
         allocationDialogArr: [],
         idStrList: [],
         intClsList: [],
+        shuoming: [{
+            dictValue: 1,
+            dictLabel: '有说明'
+          },
+          {
+            dictValue: 2,
+            dictLabel: '无说明'
+          }
+        ],
+        suoshuduankouOpts: [{
+            dictValue: null,
+            dictLabel: '所属端口'
+          }, {
+            dictValue: 1,
+            dictLabel: '端口1'
+          },
+          {
+            dictValue: 0,
+            dictLabel: '端口2'
+          }
+        ],
+        jingpingtianOpts: [{
+            dictValue: null,
+            dictLabel: '精品提案'
+          }, {
+            dictValue: 1,
+            dictLabel: '是'
+          },
+          {
+            dictValue: 0,
+            dictLabel: '否'
+          }
+        ],
       };
     },
     computed: {
@@ -1284,6 +933,7 @@
       },
       pageType: {
         handler(newVal) {
+          this.getConditionListFn()
           let dateTypeOpts = []
           if (newVal == '1') {
             dateTypeOpts = [{
@@ -1329,10 +979,28 @@
         deep: true,
         immediate: true,
       },
+      shejishiselLnArr: {
+        handler(newVal, oldVal) {
+          let shejishi = [];
+          this.shejishiselTmpList = [];
+          if (newVal.length > 0) {
+            newVal.forEach(item => {
+              this.shejishidcLabelNameOpts.forEach(element => {
+                if (item === element.dictValue) {
+                  shejishi.push(element)
+                }
+              });
+            })
+            this.shejishiselTmpList = shejishi;
+            this.$forceUpdate();
+          }
+        },
+        deep: true
+      },
     },
     created() {},
     mounted() {
-      this.getDepartmentList()
+      this.getConditionListFn()
       this.querySearchCondition()
       this.getList()
     },
@@ -1344,6 +1012,7 @@
         }
       },
       confirmDate() {
+        // 日期筛选
         this.checkedConditionObj.appStartDate = null;
         this.checkedConditionObj.appEndDate = null;
         this.checkedConditionObj.announcementStartDate = null;
@@ -1397,8 +1066,6 @@
         this.$refs['datePopover'].doClose();
       },
       setSearchCondition(type, item, isNice, isQueryCount, notQu) {
-        console.log("🚀 ~ setSearchCondition ~ type, item, isNice, isQueryCount, notQu:", type, item, isNice,
-          isQueryCount, notQu)
         this.selectedHistoryCondition = '';
         this.selectedHistoryConditionName = "";
         this.selectedHistoryConditionSearch = "";
@@ -1507,26 +1174,14 @@
         this.$refs.niceAllTypeDialog && this.$refs.niceAllTypeDialog.length > 0 && this.$refs.niceAllTypeDialog[0]
           .resetChecked();
 
-        this.checkedConditionObj.isEffectPicture = null;
-        this.checkedConditionObj.sameTmNameType = null;
-        this.checkedConditionObj.regYear = null;
-        this.checkedConditionObj.isBrandDefinition = null;
+        this.checkedConditionObj.shuomingVal = null;
         this.checkedConditionObj.premiumProposal = null;
-        this.checkedConditionObj.applicantType = null;
-        this.popoverNumObj.brandApplicantMin = null;
-        this.popoverNumObj.brandApplicantMax = null;
         this.checkedConditionObj.brandApplicantMin = null;
         this.checkedConditionObj.brandApplicantMax = null;
-        this.popoverNumObj.brandRegMin = null;
-        this.popoverNumObj.brandRegMax = null;
         this.checkedConditionObj.brandRegMin = null;
         this.checkedConditionObj.brandRegMax = null;
-        this.popoverNumObj.brandTransferMin = null;
-        this.popoverNumObj.brandTransferMax = null;
         this.checkedConditionObj.brandTransferMin = null;
         this.checkedConditionObj.brandTransferMax = null;
-        this.popoverNumObj.brandIncreaseMin = null;
-        this.popoverNumObj.brandIncreaseMax = null;
         this.checkedConditionObj.brandIncreaseMin = null;
         this.checkedConditionObj.brandIncreaseMax = null;
         this.dateType = '1';
@@ -1548,15 +1203,17 @@
         this.bdIptType = '1';
         this.diyBrandDefinitionIpt = null;
         this.diyNoBrandDefinitionIpt = null;
-        this.checkedConditionObj.brandDefinition = null;
         this.checkedConditionObj.noHasBrandDefinition = null;
         this.diyScopeIpt = null;
-        this.checkedConditionObj.scope = null;
         this.diyRemarkIpt = null;
-        this.checkedConditionObj.remark = null;
-        this.checkedConditionObj.isRemark = null
         this.checkedConditionObj.struct = [];
         this.brandStructOpts.forEach(item => {
+          this.$set(item, 'active', false);
+        })
+        this.suoshuduankouOpts.forEach(item => {
+          this.$set(item, 'active', false);
+        })
+        this.suoshubumengOpts.forEach(item => {
           this.$set(item, 'active', false);
         })
 
@@ -1584,12 +1241,12 @@
         this.maxPrice = null;
 
         this.lnIptFilter = '';
+        this.shejishilnIptFilter = '';
         this.selLnArr = [];
+        this.shejishiselLnArr = [];
         this.checkedConditionObj.relateLabelIds = null;
 
         this.checkedConditionObj.relateStoreId = [];
-        this.checkedConditionObj.statusName = [];
-        this.checkedConditionObj.sellStatus = [];
 
         this.checkedConditionObj.intCls = [];
         this.checkedConditionObj.terms = [];
@@ -1622,52 +1279,13 @@
           this.checkedConditionObj.noHasBrandName = null;
           this.checkedConditionObj.applicantNames = null;
         }
-        if (type == 'isEffectPicture') {
-          this.checkedConditionObj.isEffectPicture = null;
-        }
-        if (type == 'sameTmNameType') {
-          this.checkedConditionObj.sameTmNameType = null;
-        }
-        if (type == 'regYear') {
-          this.checkedConditionObj.regYear = null;
-        }
-        if (type == 'isBrandDefinition') {
-          this.checkedConditionObj.isBrandDefinition = null;
-        }
         //精品提案
         if (type == 'premiumProposal') {
           this.checkedConditionObj.premiumProposal = null;
         }
         // 说明
-        if (type == 'describe') {
-          this.checkedConditionObj.describe = null;
-        }
-        if (type == 'applicantType') {
-          this.checkedConditionObj.applicantType = null;
-        }
-        if (type == 'brandApplicant') {
-          this.popoverNumObj.brandApplicantMin = null;
-          this.popoverNumObj.brandApplicantMax = null;
-          this.checkedConditionObj.brandApplicantMin = null;
-          this.checkedConditionObj.brandApplicantMax = null;
-        }
-        if (type == 'brandReg') {
-          this.popoverNumObj.brandRegMin = null;
-          this.popoverNumObj.brandRegMax = null;
-          this.checkedConditionObj.brandRegMin = null;
-          this.checkedConditionObj.brandRegMax = null;
-        }
-        if (type == 'brandTransfer') {
-          this.popoverNumObj.brandTransferMin = null;
-          this.popoverNumObj.brandTransferMax = null;
-          this.checkedConditionObj.brandTransferMin = null;
-          this.checkedConditionObj.brandTransferMax = null;
-        }
-        if (type == 'brandIncrease') {
-          this.popoverNumObj.brandIncreaseMin = null;
-          this.popoverNumObj.brandIncreaseMax = null;
-          this.checkedConditionObj.brandIncreaseMin = null;
-          this.checkedConditionObj.brandIncreaseMax = null;
+        if (type == 'shuoming') {
+          this.checkedConditionObj.shuoming = null;
         }
         if (type == 'dateRange') {
           this.dateType = '1';
@@ -1685,24 +1303,6 @@
           this.checkedConditionObj.tradeStartDate = null;
           this.checkedConditionObj.tradeEndDate = null;
         }
-        if (type == 'regNo') {
-          this.diyRegNoIpt = null;
-          this.checkedConditionObj.regNos = null;
-        }
-        if (type == 'brandDefinition') {
-          this.diyBrandDefinitionIpt = null;
-          this.diyNoBrandDefinitionIpt = null;
-          this.checkedConditionObj.brandDefinition = null;
-          this.checkedConditionObj.noHasBrandDefinition = null;
-        }
-        if (type == 'scope') {
-          this.diyScopeIpt = null;
-          this.checkedConditionObj.scope = null;
-        }
-        if (type == 'remark') {
-          this.diyRemarkIpt = null;
-          this.checkedConditionObj.remark = null;
-        }
 
         if (type == 'structName') {
           this.checkedConditionObj.struct = [];
@@ -1717,72 +1317,21 @@
           //   }
           // })
         }
-        if (type == 'saleStatusName') {
-          this.checkedConditionObj.upOrDown = null;
-          // this.colData1.forEach(col => {
-          //   if (col.prop == type) {
-          //     this.$set(col, 'curSelect', null);
-          //   }
-          // })
-          this.$emit('setCurSelectNull')
-        }
-        if (type == 'attrName') {
-          this.checkedConditionObj.relateAttrId = [];
-          this.attrNameOpts.forEach(item => {
+        if (type == 'suoshuduankou') {
+          this.checkedConditionObj.struct = [];
+          this.suoshuduankouOpts.forEach(item => {
             this.$set(item, 'active', false);
           })
-
-          // this.checkedConditionObj.relateAttrId = null;
-          // this.colData1.forEach(col=>{
-          //   if(col.prop == type){
-          //     this.$set(col,'curSelect',null);
-          //   }
-          // })
         }
-
-        if (type == 'statusName') {
-          this.checkedConditionObj.statusName = [];
-          // this.checkedConditionObj.statusName = null;
-          // this.colData1.forEach(col=>{
-          //   if(col.prop == type){
-          //     this.$set(col,'curSelect',null);
-          //   }
-          // })
+        if (type == 'suoshubumeng') {
+          this.checkedConditionObj.struct = [];
+          this.suoshubumengOpts.forEach(item => {
+            this.$set(item, 'active', false);
+          })
         }
-        if (type == 'brandChineseNum') {
-          if (this.checkedConditionObj.brandChineseNumType && this.checkedConditionObj.brandChineseNumType.length > 0) {
-            this.checkedConditionObj.brandChineseNumType.splice(this.checkedConditionObj.brandChineseNumType.indexOf(
-              curItem.dictValue), 1);
-          } else {
-            this.checkedConditionObj.brandChineseNumMin = '';
-            this.checkedConditionObj.brandChineseNumMax = '';
-            this.bcNumMin = '';
-            this.bcNumMax = '';
-
-          }
-        }
-        if (type == 'brandEngNum') {
-          if (this.checkedConditionObj.brandEnglishNumType && this.checkedConditionObj.brandEnglishNumType.length > 0) {
-            this.checkedConditionObj.brandEnglishNumType.splice(this.checkedConditionObj.brandEnglishNumType.indexOf(
-              curItem.dictValue), 1);
-          } else {
-            this.checkedConditionObj.brandEnglishNumMin = '';
-            this.checkedConditionObj.brandEnglishNumMax = '';
-            this.beNumMin = '';
-            this.beNumMax = '';
-          }
-        }
-        if (type == 'sellPrice') {
-          this.curSelPriceVal = null;
-          this.checkedConditionObj.sellMinPrice = null;
-          this.checkedConditionObj.sellMaxPrice = null;
-          this.minPrice = null;
-          this.maxPrice = null;
-        }
-
-        if (type == 'labelNames') {
-          this.selLnArr = this.selLnArr.filter(item => item != curItem.dictValue);
-          this.checkedConditionObj.relateLabelIds = this.selLnArr.join(',');
+        if (type == 'shejishi') {
+          this.shejishiselLnArr = this.shejishiselLnArr.filter(item => item != curItem.dictValue);
+          this.checkedConditionObj.relateLabelIds = this.shejishiselLnArr.join(',');
         }
         if (type == '45types') {
           let intCls = [],
@@ -1816,22 +1365,7 @@
           })
           this.checkedConditionObj.intCls = intCls;
           this.checkedConditionObj.terms = terms;
-          this.getBaseLabelListFn();
         }
-        if (type == 'downReason') {
-          this.checkedConditionObj.downReasons = []
-          this.reasonDelistOpts.forEach(item => {
-            this.$set(item, 'active', false);
-          })
-        }
-        if (type == 'isRemark') {
-          this.checkedConditionObj.isRemark = null
-          this.remarkOpts.forEach(item => {
-            this.$set(item, 'active', false);
-          })
-        }
-
-
         this.$nextTick(() => {
           this.homePagination.pageNo = 1;
           if (isQueryCount != 1) {
@@ -1841,77 +1375,7 @@
         })
       },
       confirmDiyMulPop(column) {
-        console.log("🚀 ~ confirmDiyMulPop ~ column:", column)
-        if (column.prop == 'statusName') {
-          let arr1 = [];
-          if (this.checkedConditionArr.length > 0) {
-            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'statusName');
-          }
-          this.statusNameOpts.forEach(item => {
-            if (item.active && item.active == true) {
-              arr1.push(item.dictValue);
-              // this.setSearchCondition('statusName', item, false, 1);
-            }
-          })
-
-          this.checkedConditionObj.statusName = arr1;
-          if (arr1 && arr1.length > 0) {
-            let obj = {
-              dictLabel: `法律状态: ${arr1.join('、')}`,
-              dictValue: arr1.join('、')
-            }
-            this.setSearchCondition('statusName', obj, false, 1);
-          } else {
-            this.handleCloseCon('statusName', 1);
-          }
-
-        } else if (column.prop == 'sellStatus') {
-          let arr1 = [];
-          if (this.checkedConditionArr.length > 0) {
-            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'sellStatus');
-          }
-          this.sellStatusOpts.forEach(item => {
-            if (item.active && item.active == true) {
-              arr1.push(item.dictValue);
-              // this.setSearchCondition('sellStatus', item, false, 1);
-            }
-          })
-
-          this.checkedConditionObj.sellStatus = arr1;
-          if (arr1 && arr1.length > 0) {
-            let obj = {
-              dictLabel: `销售状态: ${arr1.join('、')}`,
-              dictValue: arr1.join('、')
-            }
-            this.setSearchCondition('sellStatus', obj, false, 1);
-          } else {
-            this.handleCloseCon('sellStatus', 1);
-          }
-
-        } else if (column.prop == 'storeName') {
-          let arr1 = [];
-          let arr2 = [];
-          if (this.checkedConditionArr.length > 0) {
-            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'storeName');
-          }
-          this.storeNameOpts.forEach(item => {
-            if (item.active && item.active == true) {
-              arr1.push(item.dictValue);
-              arr2.push(item.dictLabel);
-              // this.setSearchCondition('storeName', item, false, 1);
-            }
-          })
-          this.checkedConditionObj.relateStoreId = arr1;
-          if (arr1 && arr1.length > 0) {
-            let obj = {
-              dictLabel: `所属仓库: ${arr2.join('、')}`,
-              dictValue: arr1.join('、')
-            }
-            this.setSearchCondition('storeName', obj, false, 1);
-          } else {
-            this.handleCloseCon('storeName', 1);
-          }
-        } else if (column.prop == 'structName') {
+        if (column.prop == 'structName') {
           let arr1 = [];
           let arr2 = [];
           if (this.checkedConditionArr.length > 0) {
@@ -1934,71 +1398,6 @@
           } else {
             this.handleCloseCon('structName', 1);
           }
-
-          // this.checkedConditionObj.struct = evt;
-          // if(evt == null){
-          //   this.handleCloseCon('structName');
-          // } else {
-          //   let str = this.brandStructOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
-          //   let obj = {dictLabel: `商标形式: ${str}`, dictValue: column.curSelect}
-          //   console.log(obj);
-          //   this.setSearchCondition('structName', obj);
-          // }
-        } else if (column.prop == 'attrName') {
-          let arr1 = [];
-          let arr2 = [];
-          if (this.checkedConditionArr.length > 0) {
-            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'attrName');
-          }
-          this.attrNameOpts.forEach(item => {
-            if (item.active && item.active == true) {
-              arr1.push(item.dictValue);
-              arr2.push(item.dictLabel);
-            }
-          })
-
-          this.checkedConditionObj.relateAttrId = arr1;
-          if (arr1 && arr1.length > 0) {
-            let obj = {
-              dictLabel: `商标属性: ${arr2.join('、')}`,
-              dictValue: arr1.join('、')
-            }
-            this.setSearchCondition('attrName', obj, false, 1);
-          } else {
-            this.handleCloseCon('attrName', 1);
-          }
-
-          // this.checkedConditionObj.relateAttrId = evt;
-          // if(evt == null){
-          //   this.handleCloseCon('attrName');
-          // } else {
-          //   let str = this.attrNameOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
-          //   let obj = {dictLabel: `商标属性: ${str}`, dictValue: column.curSelect}
-          //   this.setSearchCondition('attrName', obj);
-          // }
-        } else if (column.prop == "downReason") {
-          let arr1 = [];
-          let arr2 = [];
-          if (this.checkedConditionArr.length > 0) {
-            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'downReason');
-          }
-          this.reasonDelistOpts.forEach(item => {
-            if (item.active && item.active == true) {
-              arr1.push(item.dictValue);
-              arr2.push(item.dictLabel);
-            }
-          })
-
-          this.checkedConditionObj.downReasons = arr2;
-          if (arr1 && arr1.length > 0) {
-            let obj = {
-              dictLabel: `下架原因: ${arr2.join('、')}`,
-              dictValue: arr1.join('、')
-            }
-            this.setSearchCondition('downReason', obj, false, 1);
-          } else {
-            this.handleCloseCon('downReason', 1);
-          }
         }
         this.$nextTick(() => {
           this.hideDiyFilterPop(column);
@@ -2015,8 +1414,8 @@
           }
           if (curItem) {
             this.closeCheckCondition(lType, curItem, isCou);
-          } else if (lType == 'statusName' || lType == 'sellStatus' || lType == 'storeName' || lType == 'downReason' ||
-            lType == 'structName' || lType == 'attrName') {
+          } else if (lType == 'structName' ||
+            lType == 'shuoming') {
             this.$nextTick(() => {
               this.homePagination.pageNo = 1;
               if (isCou != 1) {
@@ -2028,133 +1427,21 @@
         }
       },
       changeCondition(type) {
-        // 如果type为isEffectPicture
-        if (type == 'isEffectPicture') {
-          // 获取isEffectPictureOpts中dictValue等于checkedConditionObj.isEffectPicture的dictLabel
-          let str = this.isEffectPictureOpts.filter(ele => ele.dictValue == this.checkedConditionObj.isEffectPicture)[0]
-            .dictLabel;
-          // 如果checkedConditionObj.isEffectPicture不为null
-          if (this.checkedConditionObj.isEffectPicture !== null) {
-            // 创建一个对象，包含dictLabel和dictValue
+        // 说明
+        if (type == 'shuoming') {
+          let str = this.shuoming.filter(ele => ele.dictValue == this.checkedConditionObj
+            .shuomingVal)[0].dictLabel;
+          if (this.checkedConditionObj.shuoming !== null) {
             let obj = {
               dictLabel: str,
-              dictValue: this.checkedConditionObj.isEffectPicture
-            };
-            // 调用setSearchCondition方法，传入type和obj
-            this.setSearchCondition(type, obj);
-          } else {
-            // 否则调用handleCloseCon方法，传入isEffectPicture
-            this.handleCloseCon('isEffectPicture');
-          }
-          // 如果type为sameTmNameType
-        } else if (type == 'sameTmNameType') {
-          // 获取sameTmNameTypeOpts中dictValue等于checkedConditionObj.sameTmNameType的dictLabel
-          let str = this.sameTmNameTypeOpts.filter(ele => ele.dictValue == this.checkedConditionObj.sameTmNameType)[0]
-            .dictLabel;
-          // 如果checkedConditionObj.sameTmNameType不为null
-          if (this.checkedConditionObj.sameTmNameType !== null) {
-            // 创建一个对象，包含dictLabel和dictValue
-            let obj = {
-              dictLabel: str,
-              dictValue: this.checkedConditionObj.sameTmNameType
+              dictValue: this.checkedConditionObj.shuomingVal
             };
             this.setSearchCondition(type, obj);
           } else {
-            this.handleCloseCon('sameTmNameType');
-            // 否则调用handleCloseCon方法，传入sameTmNameType
+            this.handleCloseCon('shuoming');
           }
-        } else if (type == 'regYear') {
-          // 如果type为regYear
-          let str = this.regYearOpts.filter(ele => ele.dictValue == this.checkedConditionObj.regYear)[0].dictLabel;
-          // 获取regYearOpts中dictValue等于checkedConditionObj.regYear的dictLabel
-          if (this.checkedConditionObj.regYear !== null) {
-            // 如果checkedConditionObj.regYear不为null
-            let obj = {
-              dictLabel: str,
-              dictValue: this.checkedConditionObj.regYear
-            };
-            // 创建一个对象，包含dictLabel和dictValue
-            this.setSearchCondition(type, obj);
-            // 调用setSearchCondition方法，传入type和obj
-          } else {
-            this.handleCloseCon('regYear');
-            // 否则调用handleCloseCon方法，传入regYear
-          }
-        } else if (type == 'isBrandDefinition') {
-          // 如果type为isBrandDefinition
-          let str = this.isBrandDefinitionOpts.filter(ele => ele.dictValue == this.checkedConditionObj
-            .isBrandDefinition)[0].dictLabel;
-          // 获取isBrandDefinitionOpts中dictValue等于checkedConditionObj.isBrandDefinition的dictLabel
-          if (this.checkedConditionObj.isBrandDefinition !== null) {
-            // 如果checkedConditionObj.isBrandDefinition不为null
-            let obj = {
-              dictLabel: str,
-              dictValue: this.checkedConditionObj.isBrandDefinition
-            };
-            // 创建一个对象，包含dictLabel和dictValue
-            this.setSearchCondition(type, obj);
-            // 调用setSearchCondition方法，传入type和obj
-          } else {
-            this.handleCloseCon('isBrandDefinition');
-            // 否则调用handleCloseCon方法，传入isBrandDefinition
-          }
-        } else if (type == 'premiumProposal') {
-          let str = this.premiumProposalOpts.filter(ele => ele.dictValue == this.checkedConditionObj
-            .premiumProposal)[0].dictLabel;
-          if (this.checkedConditionObj.premiumProposal !== null) {
-            let obj = {
-              dictLabel: str,
-              dictValue: this.checkedConditionObj.premiumProposal
-            };
-            this.setSearchCondition(type, obj);
-          } else {
-            this.handleCloseCon('premiumProposal');
-          }
-        } else if (type == 'applicantType') {
-          // 如果type为applicantType
-          let str = this.applicantTypeOpts.filter(ele => ele.dictValue == this.checkedConditionObj.applicantType)[0]
-            .dictLabel;
-          // 获取applicantTypeOpts中dictValue等于checkedConditionObj.applicantType的dictLabel
-          if (this.checkedConditionObj.applicantType !== null) {
-            // 如果checkedConditionObj.applicantType不为null
-            let obj = {
-              dictLabel: str,
-              dictValue: this.checkedConditionObj.applicantType
-            };
-            // 创建一个对象，包含dictLabel和dictValue
-            this.setSearchCondition(type, obj);
-            // 调用setSearchCondition方法，传入type和obj
-          } else {
-            this.handleCloseCon('applicantType');
-            // 否则调用handleCloseCon方法，传入applicantType
-          }
-        } else if (type == 'isRemark') {
-          // 获取remarkOpts中dictValue等于checkedConditionObj.isRemark的dictLabel
-          if (this.checkedConditionObj.isRemark !== null) {
-            let obj = {
-              dictLabel: str,
-              dictValue: this.checkedConditionObj.isRemark
-            };
-            this.setSearchCondition(type, obj);
-            // 创建一个对象，包含dictLabel和dictValue
-          } else {
-            // 调用setSearchCondition方法，传入type和obj
-            this.handleCloseCon('isRemark');
-            // 否则调用handleCloseCon方法，传入isRemark
-          }
-        } else if (type == 'describe') {
-          let str = this.describe.filter(ele => ele.dictValue == this.checkedConditionObj
-            .isBrandDefinition)[0].dictLabel;
-          if (this.checkedConditionObj.describe !== null) {
-            let obj = {
-              dictLabel: str,
-              dictValue: this.checkedConditionObj.isBrandDefinition
-            };
-            this.setSearchCondition(type, obj);
-          } else {
-            this.handleCloseCon('describe');
-          }
-        } else if (type == 'premiumProposal') {
+        }
+        if (type == 'premiumProposal') {
           let str = this.describe.filter(ele => ele.dictValue == this.checkedConditionObj
             .premiumProposal)[0].dictLabel;
           if (this.checkedConditionObj.describe !== null) {
@@ -2166,23 +1453,12 @@
           } else {
             this.handleCloseCon('describe');
           }
-        } else if (type == 'department') {
-          this.confirmDepart();
         }
       },
-      confirmDepart() {
-        const checkedNodes = this.$refs.departTree.getCheckedNodes();
-        let arr = checkedNodes.map(node => node.idStr);
-        this.checkedConditionObj.belongDepartmentIds = arr;
-        this.departPopoverVisible = false;
-        this.$refs['departPopover'].doClose();
-      },
       handleSelIpt() {
-        // 如果vague、vagueA、vagueB中有任意一个不为空
+        // 输入框搜索
         if (this.vague || this.vagueA || this.vagueB) {
-          // 将vague中的中文逗号替换为英文逗号
           this.vague = this.vague.replace(/，/g, ',');
-          // 根据iptType的值，设置checkedConditionObj的属性
           if (this.iptType == 1) {
             this.checkedConditionObj.hasBrandName = this.vague;
             this.checkedConditionObj.noHasBrandName = null;
@@ -2195,38 +1471,25 @@
             this.checkedConditionObj.hasBrandName = this.vagueA;
             this.checkedConditionObj.noHasBrandName = this.vagueB;
             this.checkedConditionObj.applicantNames = null;
-          } else if (this.iptType == 4) {
-            this.checkedConditionObj.hasBrandName = null;
-            this.checkedConditionObj.noHasBrandName = null;
-            this.checkedConditionObj.applicantNames = this.vague;
           }
-          // 根据iptType的值，生成str
           let str = ''
           if (this.iptType == 3) {
             str = '商标名称包含: ' + this.vagueA + ' 且 不包含: ' + this.vagueB;
           } else {
-            // 将vague按逗号分割成数组
             let vagueArr = this.vague.split(',');
-            // 如果数组长度大于2，则取前两个元素，后面用...表示，并在后面加上共数组长度件
             let vagueStr = vagueArr.length > 2 ? vagueArr[0] + ',' + vagueArr[1] + '...' + '共' + vagueArr.length + '件' :
               vagueArr.join(',');
-            // 从iptTypeOptions中找到dictValue等于iptType的元素，并取其dictLabel
             str = this.iptTypeOptions.filter(ele => ele.dictValue == this.iptType)[0].dictLabel + ': ' + vagueStr;
           }
-          // 将str和iptType、vague组成一个对象
           let obj = {
             dictLabel: str,
             dictValue: this.iptType + ';' + this.vague
           };
-          // 调用setSearchCondition方法，将obj作为参数传入
           this.setSearchCondition('containVague', obj);
         } else {
-          // 如果vague、vagueA、vagueB都为空，则将checkedConditionObj的属性都设置为null
           this.checkedConditionObj.hasBrandName = null;
           this.checkedConditionObj.noHasBrandName = null;
           this.checkedConditionObj.applicantNames = null;
-
-          // 调用handleCloseCon方法，将'containVague'作为参数传入
           this.handleCloseCon('containVague');
         }
       },
@@ -2268,7 +1531,7 @@
         }
         this.homeLoading = true;
         saveCondition({
-          type: 1,
+          type: Number(this.pageType) + 1,
           conditionName: this.conditionName,
           content: JSON.stringify(this.checkedConditionArr)
         }).then(res => {
@@ -2279,6 +1542,141 @@
             this.conditionName = '';
             this.getConditionListFn();
           }
+        })
+      },
+      changeSelCondition(item) {
+        this.selectedHistoryCondition = item.id;
+        this.selectedHistoryConditionName = item.conditionName;
+        this.filterState = false;
+        let key = this.historyConditionOptions.filter(item => item.id == this.selectedHistoryCondition)[0].conditionName
+        this.getConditionListFn(key);
+      },
+      getConditionListFn(key) {
+        getConditionList({
+          type: Number(this.pageType) + 1,
+          conditionName: key || ''
+        }).then(res => {
+          if (res.code == 0) {
+            if (!key || key == '') {
+              this.historyConditionOptions = res.data;
+              this.dcHistoryConditionOptions = res.data;
+            } else {
+              let arr = res.data && res.data.length ? JSON.parse(res.data[0].content) : [];
+              this.handleSelectedCondition(arr)
+            }
+          } else {
+            this.historyConditionOptions = [];
+          }
+        })
+      },
+      handleSelectedCondition(data) {
+        var that = this;
+        if (!data || data.length == 0) {
+          return
+        }
+        console.log(data);
+        that.deletedAllSearchCondition('1');
+        CHECKED_CON_MAP = new Map();
+
+
+        let arr1 = [],
+          arr2 = [],
+          arr3 = [],
+          arr4 = [];
+        data.forEach(item => {
+          CHECKED_CON_MAP.set(item.type, item);
+          if (item.type == 'containVague') {
+            that.iptType = item.dictValue.split(';')[0] || 1
+            if (that.iptType == 3) {
+              this.vagueA = item.dictLabel.split(' 且 不包含: ')[0].split('商标名称包含: ')[1] || '';
+              this.vagueB = item.dictLabel.split(' 且 不包含: ')[1] || '';
+            } else {
+              this.vague = item.dictValue.split(';')[1] || '';
+            }
+            if (this.iptType == 1) {
+              this.checkedConditionObj.hasBrandName = this.vague;
+              this.checkedConditionObj.noHasBrandName = null;
+              this.checkedConditionObj.applicantNames = null;
+            } else if (this.iptType == 2) {
+              this.checkedConditionObj.hasBrandName = null;
+              this.checkedConditionObj.noHasBrandName = this.vague;
+              this.checkedConditionObj.applicantNames = null;
+            } else if (this.iptType == 3) {
+              this.checkedConditionObj.hasBrandName = this.vagueA;
+              this.checkedConditionObj.noHasBrandName = this.vagueB;
+              this.checkedConditionObj.applicantNames = null;
+            } else if (this.iptType == 4) {
+              this.checkedConditionObj.hasBrandName = null;
+              this.checkedConditionObj.noHasBrandName = null;
+              this.checkedConditionObj.applicantNames = this.vague;
+            }
+          } else if (item.type == 'shuoming') {
+            this.checkedConditionObj.shuoming = item.shuomingVal;
+          } else if (item.type == 'dateRange') {
+            this.dateType = item.dictValue.split(';')[0] + '';
+            this.dateRange = item.dictValue.split(';')[1].split(',');
+            if (this.dateType == '1') {
+              this.checkedConditionObj.appStartDate = this.dateRange[0];
+              this.checkedConditionObj.appEndDate = this.dateRange[1];
+            } else if (this.dateType == '2') {
+              this.checkedConditionObj.announcementStartDate = this.dateRange[0];
+              this.checkedConditionObj.announcementEndDate = this.dateRange[1];
+            } else if (this.dateType == '3') {
+              this.checkedConditionObj.regStartDate = this.dateRange[0];
+              this.checkedConditionObj.regEndDate = this.dateRange[1];
+            } else if (this.dateType == '4') {
+              this.checkedConditionObj.upStartDate = this.dateRange[0];
+              this.checkedConditionObj.upEndDate = this.dateRange[1];
+            } else if (this.dateType == '5') {
+              this.checkedConditionObj.downStartDate = this.dateRange[0];
+              this.checkedConditionObj.downEndDate = this.dateRange[1];
+            } else if (this.dateType == '6') {
+              this.checkedConditionObj.tradeStartDate = this.dateRange[0];
+              this.checkedConditionObj.tradeEndDate = this.dateRange[1];
+            }
+          } else if (item.type == 'structName') {
+            this.checkedConditionObj.struct = item.dictValue.split('、');
+            for (let i = 0; i < this.brandStructOpts.length; i++) {
+              if (item.dictValue.indexOf(this.brandStructOpts[i].dictValue) > -1) {
+                this.$set(this.brandStructOpts[i], 'active', true);
+              }
+            }
+          } else if (item.type == 'shejishi') {
+            let ss = this.shejishilabelNameOpts.find(it => it.dictValue === item.dictValue) ? item.dictValue : null;
+            ss && arr3.push(ss);
+          } else if (item.type == '45types') {
+            arr4.push(item.dictValue + '');
+            // if(item.dictValue.length > 2){
+            //   item.dictLabel = item.dictValue.substring(0,2) + ' ' + item.dictLabel;
+            // }
+          }
+        })
+        Object.assign(that.checkedConditionArr, data);
+
+        that.$nextTick(() => {
+          that.checkedConditionObj.brandChineseNumType = arr1;
+          that.checkedConditionObj.brandEnglishNumType = arr2;
+          that.selLnArr = arr3;
+          that.checkedConditionObj.relateLabelIds = that.selLnArr.join(',');
+          that.shejishiselLnArr = arr3;
+          that.checkedConditionObj.relateLabelIds = that.shejishiselLnArr.join(',');
+
+          let intCls = [],
+            terms = [];
+          that.checkedSmallType = arr4;
+          that.checkedSmallType.forEach(item => {
+            if (item.length > 3) {
+              terms.push(item);
+            } else {
+              intCls.push(Number(item));
+            }
+          })
+          that.checkedConditionObj.intCls = intCls;
+          that.checkedConditionObj.terms = terms;
+
+          that.homePagination.pageNo = 1;
+          that.getList();
+          that.getWarehouseFieldCountFn();
         })
       },
       toggleOpen() {
@@ -2323,67 +1721,6 @@
           }
         }
       },
-      // 点大类
-      clickActive(item, index) {
-        if (item.active) {
-          item.active = false
-          let selectId = this.checkedSmallType.indexOf(String(item.id < 10 ? "0" + item.id : item.id));
-          if (selectId !== -1) {
-            this.checkedSmallType.splice(selectId, 1);
-          }
-        } else {
-          item.active = true
-          this.checkedSmallType = [...this.checkedSmallType]
-          this.checkedSmallType.push(String(item.id < 10 ? "0" + item.id : item.id))
-        }
-        const setData = new Set(this.checkedSmallType);
-        this.checkedSmallType = [...setData];
-      },
-      niceClose() {
-        this.checkedSmallType = []
-        this.intClsListCy.forEach(element => {
-          element.active = false
-        });
-        // this.getBaseLabelList()
-        this.visible = false
-        let checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'niceType');
-        this.checkedConditionArr = [...checkedConditionArr]
-      },
-      niceCheck() {
-        if (this.checkedSmallType.length > 0) {
-          let obj = {
-            dictLabel: '商标类别: ' + this.checkedSmallType.join(','),
-            type: 'niceCheck'
-          }
-          this.setSearchCondition('niceType', obj);
-        } else {
-          let checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'niceType');
-          this.checkedConditionArr = [...checkedConditionArr]
-        }
-        // this.getBaseLabelList()
-        this.visible = false
-      },
-      showDepartPopoverVisible() {
-        this.departPopoverVisible = true;
-      },
-      hideDepartPopoverVisible() {
-        this.departPopoverVisible = false;
-      },
-      getDepartmentList() {
-        this.departmentList = [];
-        this.checkedConditionObj.belongDepartmentIds = [];
-        getDepartmentTreeByUserId({}).then(res => {
-          this.departmentList = res.data || [];
-          const keys = this.getAllNodeKeys(this.departmentList);
-          if (this.$refs.departTree) {
-            this.$refs.departTree.setCheckedKeys(keys);
-          }
-          this.checkedConditionObj.belongDepartmentIds = keys;
-          // this.departmentList.forEach(item=>{
-          //   this.checkedConditionObj.belongDepartmentIds.push(item.idStr);
-          // })
-        })
-      },
       getAllNodeKeys(nodes) {
         let keys = [];
         nodes && nodes.length > 0 && nodes.forEach(node => {
@@ -2393,14 +1730,6 @@
           }
         });
         return keys;
-      },
-      resetDepart() {
-        if (this.$refs.departTree) {
-          this.$refs.departTree.setCheckedKeys([]);
-        }
-      },
-      handleDepartChange(data, checked, indeterminate) {
-        // console.log(data, checked, indeterminate);
       },
       getList() {
         var that = this;
@@ -2416,6 +1745,7 @@
           pageSize: 10, // 每页条数
           userIdStr: that.warehouseLoginInfoOffice.userId // 用户ID
         }
+
         console.log("🚀 ~ getList ~ params:", params)
         this.tableData1 = [{
             "announcementDate": null,
@@ -8918,12 +8248,6 @@
             "userId": "4351567473664a39455a3358766359744955447478673d3d"
           }
         ]
-        that.tableData1.forEach(item => {
-          item.brandDrawImageThumbnail = item.brandDrawImage ? item.brandDrawImage +
-            '?x-oss-process=image/resize,w_100' : item.brandDrawImage;
-          item.brandEffectImageThumbnail = item.brandEffectImage ? item.brandEffectImage +
-            '?x-oss-process=image/resize,w_100' : item.brandEffectImage;
-        })
       },
       handleSelectionChange1(val) {
         this.multipleSelection1 = val;
@@ -8973,10 +8297,6 @@
             });
           }
         })
-        // 如果column.prop等于labelNames，则调用getBaseLabelListFn方法
-        if (column.prop == 'labelNames') {
-          that.getBaseLabelListFn();
-        }
         // 在nextTick中，将column的showDiyFilter属性设置为true
         that.$nextTick(() => {
           that.$set(column, 'showDiyFilter', true)
@@ -9014,26 +8334,24 @@
         this.checkedConditionObj.intCls = intCls;
         this.checkedConditionObj.terms = terms;
         this.$nextTick(() => {
-          this.getBaseLabelListFn();
           this.homePagination.pageNo = 1;
           this.getList();
           this.getWarehouseFieldCountFn();
         })
       },
-      lnFilterMethod(query) {
+      shejishilnFilterMethod(query) {
         if (query) { //query存在
-          this.labelNameOpts = this.dcLabelNameOpts.filter((item) => {
+          this.shejishilabelNameOpts = this.shejishidcLabelNameOpts.filter((item) => {
             if (!!~item.dictLabel.indexOf(query) || !!~item.dictLabel.toUpperCase().indexOf(query.toUpperCase())) {
               return true
             }
           })
         } else {
-          this.labelNameOpts = this.dcLabelNameOpts;
+          this.shejishilabelNameOpts = this.shejishidcLabelNameOpts;
         }
       },
       hideDiyFilterPop(column) {
         this.$set(column, 'showDiyFilter', false)
-        // this.$refs['diyPopover' + column.prop][0].doClose();
         this.$refs['diyPopover' + column.prop] && this.$refs['diyPopover' + column.prop].forEach(item => {
           item.doClose();
         })
@@ -9099,7 +8417,6 @@
         this.getList();
       },
       setTableHeight(type) {
-        console.log("🚀 ~ setTableHeight ~ type:", type)
         let tableDom = this.$refs.tableContent;
         if (tableDom) {
           if (type == 'default') {
@@ -9131,10 +8448,10 @@
         }
       },
       confirmDiyFilterPop(column) {
-        if (column.prop == 'regNo') {
+        if (column.prop == 'tianbianhao') {
           let len = this.diyRegNoIpt.split('\n').length;
-          if (len > 1000) {
-            this.$message.warning('最多可输入1000个申请号');
+          if (len > 50) {
+            this.$message.warning('最多可输入50个申请号');
             return;
           }
         }
@@ -9142,81 +8459,40 @@
         this.hideDiyFilterPop(column);
       },
       setHeaderIpt(column) {
-        if (column.prop == 'regNo') {
-          this.checkedConditionObj.regNos = this.diyRegNoIpt.split('\n').join(',') || null;
-          if (this.diyRegNoIpt) {
-            let vagueArr = this.diyRegNoIpt.split('\n') || [];
+        if (column.prop == 'tianbianhao') {
+          this.checkedConditionObj.tianbianhao = this.tianbianhaoVal.split('\n').join(',') || null;
+          if (this.tianbianhaoVal) {
+            let vagueArr = this.tianbianhaoVal.split(/[\n,，]+/).filter(item => item.trim() !== "") || [];
             let obj = {
-              dictLabel: vagueArr.length > 2 ? "申请号:" + vagueArr[0] + ',' + vagueArr[1] + '...' + '共' + vagueArr
-                .length + '件' : "申请号:" + this.diyRegNoIpt,
-              dictValue: this.diyRegNoIpt
+              dictLabel: vagueArr.length > 2 ? "提案编号:" + vagueArr[0] + ',' + vagueArr[1] + '...' + '共' + vagueArr
+                .length + '件' : "提案编号:" + this.tianbianhaoVal,
+              dictValue: this.tianbianhaoVal
             }
-            this.setSearchCondition('regNo', obj);
+            this.setSearchCondition('tianbianhao', obj);
           } else {
-            this.handleCloseCon('regNo');
+            this.handleCloseCon('tianbianhao');
           }
-        } else if (column.prop == 'brandDefinition') {
-          // this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt || null;
-          // if(this.diyBrandDefinitionIpt){
-          //   let obj = {dictLabel: `品牌释义: ${this.diyBrandDefinitionIpt}`, dictValue: this.diyBrandDefinitionIpt}
-          //   this.setSearchCondition('brandDefinition', obj);
-          // } else {
-          //   this.handleCloseCon('brandDefinition');
-          // }
-
-          if (this.diyBrandDefinitionIpt || this.diyNoBrandDefinitionIpt) {
-            if (this.bdIptType == 1) {
-              this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
-              this.checkedConditionObj.noHasBrandDefinition = null;
-            } else if (this.bdIptType == 2) {
-              this.checkedConditionObj.brandDefinition = null;
-              this.checkedConditionObj.noHasBrandDefinition = this.diyNoBrandDefinitionIpt;
-            } else if (this.bdIptType == 3) {
-              this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
-              this.checkedConditionObj.noHasBrandDefinition = this.diyNoBrandDefinitionIpt;
-            }
-            let str = ''
-            if (this.bdIptType == 3) {
-              str = '品牌释义包含: ' + this.diyBrandDefinitionIpt + ' 且 不包含: ' + this.diyNoBrandDefinitionIpt;
-            } else if (this.bdIptType == 1) {
-              str = '品牌释义' + this.bdIptTypeOpts.filter(ele => ele.dictValue == this.bdIptType)[0].dictLabel + ': ' +
-                this.diyBrandDefinitionIpt;
-            } else if (this.bdIptType == 2) {
-              str = '品牌释义' + this.bdIptTypeOpts.filter(ele => ele.dictValue == this.bdIptType)[0].dictLabel + ': ' +
-                this.diyNoBrandDefinitionIpt;
-            }
+        } else if (column.prop == 'biaoqian') {
+          this.checkedConditionObj.biaoqian = this.biaoqianVal || null;
+          if (this.biaoqianVal) {
             let obj = {
-              dictLabel: str,
-              dictValue: this.bdIptType + ';' + this.vague
-            };
-            this.setSearchCondition('brandDefinition', obj);
+              dictLabel: `标签: ${this.biaoqianVal}`,
+              dictValue: this.biaoqianVal
+            }
+            this.setSearchCondition('biaoqian', obj);
           } else {
-            this.checkedConditionObj.brandDefinition = null;
-            this.checkedConditionObj.noHasBrandDefinition = null;
-
-            this.handleCloseCon('brandDefinition');
+            this.handleCloseCon('biaoqian');
           }
-        } else if (column.prop == 'scope') {
-          this.checkedConditionObj.scope = this.diyScopeIpt || null;
-          if (this.diyScopeIpt) {
+        } else if (column.prop == 'shuoming') {
+          this.checkedConditionObj.shuoming = this.shuomingVal || null;
+          if (this.shuomingVal) {
             let obj = {
-              dictLabel: `适用范围: ${this.diyScopeIpt}`,
-              dictValue: this.diyScopeIpt
+              dictLabel: `说明: ${this.shuomingVal}`,
+              dictValue: this.shuomingVal
             }
-            this.setSearchCondition('scope', obj);
+            this.setSearchCondition('shuoming', obj);
           } else {
-            this.handleCloseCon('scope');
-          }
-        } else if (column.prop == 'remark') {
-          this.checkedConditionObj.remark = this.diyRemarkIpt || null;
-          if (this.diyRemarkIpt) {
-            let obj = {
-              dictLabel: `备注: ${this.diyRemarkIpt}`,
-              dictValue: this.diyRemarkIpt
-            }
-            this.setSearchCondition('remark', obj);
-          } else {
-            this.handleCloseCon('remark');
+            this.handleCloseCon('shuoming');
           }
         }
       },
@@ -9228,7 +8504,7 @@
         this.proposalDesignDialogShow = true
       },
       goBrandInfo(row) {
-        if(this.$refs.allocationDialog){
+        if (this.$refs.allocationDialog) {
           this.$refs.allocationDialog.initData()
         }
         this.allocationDialogShow = true
@@ -9239,11 +8515,62 @@
           this.$message.warning('请选择要分配的数据')
           return
         }
-        if(this.$refs.allocationDialog){
+        if (this.$refs.allocationDialog) {
           this.$refs.allocationDialog.initData()
         }
         this.allocationDialogShow = true
         this.allocationDialogArr = this.idStrList
+      },
+      changeHeaderSel(evt, column) {
+        if (column.prop == 'suoshuduankou') {
+          this.checkedConditionObj.suoshuduankou = column.curSelect;
+          if (evt == null) {
+            this.handleCloseCon('suoshuduankou');
+          } else {
+            let str = this.suoshuduankouOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
+            let obj = {
+              dictLabel: `所属端口: ${str}`,
+              dictValue: column.curSelect
+            }
+            this.setSearchCondition('suoshuduankou', obj);
+          }
+        } else if (column.prop == 'jingpingtian') {
+          this.checkedConditionObj.jingpingtian = evt;
+          if (evt == null) {
+            this.handleCloseCon('jingpingtian');
+          } else {
+            let str = this.jingpingtianOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
+            let obj = {
+              dictLabel: `精品提案: ${str}`,
+              dictValue: column.curSelect
+            }
+            this.setSearchCondition('jingpingtian', obj);
+          }
+        }
+      },
+      confirmDiyLnPop(column) {
+        if (this.shejishiselLnArr.length == 0) {
+          this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'shejishi');
+        } else {
+          let shejishi = [];
+          this.shejishiselTmpList.forEach(item => {
+            shejishi.push(item.dictLabel)
+          })
+          let obj = {
+            dictLabel: `设计师: ${shejishi.join(',')}`,
+            dictValue: this.shejishiselLnArr
+          }
+          this.setSearchCondition('shejishi', obj);
+        }
+        this.checkedConditionObj.shejishi = this.shejishiselLnArr
+        this.hideDiyFilterPop(column);
+      },
+      delLnItem(item, index) {
+        this.shejishiselTmpList.splice(index, 1);
+        this.shejishiselLnArr.splice(this.shejishiselLnArr.indexOf(item.dictValue), 1);
+      },
+      resetDiyLn() {
+        this.shejishiselLnArr = [];
       },
     }
   };
@@ -9382,7 +8709,7 @@
       }
 
       .closedInfo {
-        max-height: 36px;
+        // max-height: 36px;
         overflow: hidden;
       }
 
@@ -10850,5 +10177,14 @@
     ::v-deep .el-dialog__body {
       padding: 40px 20px 20px !important;
     }
+  }
+
+  .labelNamesFooter {
+    width: 100%;
+    position: absolute;
+    display: flex;
+    bottom: 0;
+    justify-content: space-evenly !important;
+    box-sizing: border-box;
   }
 </style>

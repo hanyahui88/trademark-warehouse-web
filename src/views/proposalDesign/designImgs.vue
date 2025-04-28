@@ -258,7 +258,8 @@
     <div class="bottom-section">
       <div style="background-color: #fff;box-sizing: border-box;padding: 20px;">
         <div class="right-btn">
-          <el-button type="primary" @click='batchAllocation()' v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量审核
+          <el-button type="primary" @click='batchAllocation()'
+            v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量审核
           </el-button>
         </div>
       </div>
@@ -287,14 +288,15 @@
         </div>
       </div>
     </div>
-    <el-dialog :visible.sync="proposalDesignDialogShow" top="50px" class="proposalDesignDialog" width="1000px" title="提案设计"
-      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+    <el-dialog :visible.sync="proposalDesignDialogShow" top="50px" class="proposalDesignDialog" width="1000px"
+      title="提案设计" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog :proposalDesignDialogObj="proposalDesignDialogObj" :pageType="'3'">
       </proposalDesignDialog>
     </el-dialog>
-    <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title="" :show-close="true"
-      :append-to-body="false" :close-on-click-modal="true">
-      <batchReviewDialog @cancelDialog="batchReviewDialogShow = false" :batchReviewDialogArr="batchReviewDialogArr"></batchReviewDialog>
+    <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title=""
+      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      <batchReviewDialog @cancelDialog="batchReviewDialogShow = false" :batchReviewDialogArr="batchReviewDialogArr">
+      </batchReviewDialog>
     </el-dialog>
   </div>
 </template>
@@ -510,53 +512,52 @@
         },
         checkedDepart: [],
         brandStructOpts: [],
-        brandList:[
-          {
-            name:1,
-            checked:false,
+        brandList: [{
+            name: 1,
+            checked: false,
           },
           {
-            name:2,
-            checked:false,
+            name: 2,
+            checked: false,
           },
           {
-            name:3,
-            checked:false,
+            name: 3,
+            checked: false,
           },
           {
-            name:4,
-            checked:false,
+            name: 4,
+            checked: false,
           },
           {
-            name:5,
-            checked:false,
+            name: 5,
+            checked: false,
           },
           {
-            name:6,
-            checked:false,
+            name: 6,
+            checked: false,
           },
           {
-            name:7,
-            checked:false,
+            name: 7,
+            checked: false,
           },
           {
-            name:8,
-            checked:false,
+            name: 8,
+            checked: false,
           },
           {
-            name:9,
-            checked:false,
+            name: 9,
+            checked: false,
           },
           {
-            name:10,
-            checked:false,
+            name: 10,
+            checked: false,
           },
         ],
         proposalDesignDialogShow: false,
         proposalDesignDialogObj: {},
         batchReviewDialogShow: false,
         batchReviewDialogArr: [],
-        idStrList:[],
+        idStrList: [],
       };
     },
     computed: {
@@ -638,12 +639,303 @@
         deep: true,
         immediate: true,
       },
+      pageType: {
+        handler(newVal) {
+          this.getConditionListFn()
+        }
+      }
     },
     created() {},
     mounted() {
+      this.getConditionListFn()
       this.getDepartmentList()
     },
     methods: {
+      changeSelCondition(item) {
+        this.selectedHistoryCondition = item.id;
+        this.selectedHistoryConditionName = item.conditionName;
+        this.filterState = false;
+        let key = this.historyConditionOptions.filter(item => item.id == this.selectedHistoryCondition)[0].conditionName
+        this.getConditionListFn(key);
+      },
+      getConditionListFn(key) {
+        getConditionList({
+          type: Number(this.pageType) + 1,
+          conditionName: key || ''
+        }).then(res => {
+          if (res.code == 0) {
+            if (!key || key == '') {
+              this.historyConditionOptions = res.data;
+              this.dcHistoryConditionOptions = res.data;
+            } else {
+              let arr = res.data && res.data.length ? JSON.parse(res.data[0].content) : [];
+              this.handleSelectedCondition(arr)
+            }
+          } else {
+            this.historyConditionOptions = [];
+          }
+        })
+      },
+      handleSelectedCondition(data) {
+        var that = this;
+        if (!data || data.length == 0) {
+          return
+        }
+        console.log(data);
+        that.deletedAllSearchCondition('1');
+        CHECKED_CON_MAP = new Map();
+
+
+        let arr1 = [],
+          arr2 = [],
+          arr3 = [],
+          arr4 = [];
+        data.forEach(item => {
+          CHECKED_CON_MAP.set(item.type, item);
+          if (item.type == 'containVague') {
+            that.iptType = item.dictValue.split(';')[0] || 1
+            if (that.iptType == 3) {
+              this.vagueA = item.dictLabel.split(' 且 不包含: ')[0].split('商标名称包含: ')[1] || '';
+              this.vagueB = item.dictLabel.split(' 且 不包含: ')[1] || '';
+            } else {
+              this.vague = item.dictValue.split(';')[1] || '';
+            }
+            if (this.iptType == 1) {
+              this.checkedConditionObj.hasBrandName = this.vague;
+              this.checkedConditionObj.noHasBrandName = null;
+              this.checkedConditionObj.applicantNames = null;
+            } else if (this.iptType == 2) {
+              this.checkedConditionObj.hasBrandName = null;
+              this.checkedConditionObj.noHasBrandName = this.vague;
+              this.checkedConditionObj.applicantNames = null;
+            } else if (this.iptType == 3) {
+              this.checkedConditionObj.hasBrandName = this.vagueA;
+              this.checkedConditionObj.noHasBrandName = this.vagueB;
+              this.checkedConditionObj.applicantNames = null;
+            } else if (this.iptType == 4) {
+              this.checkedConditionObj.hasBrandName = null;
+              this.checkedConditionObj.noHasBrandName = null;
+              this.checkedConditionObj.applicantNames = this.vague;
+            }
+          } else if (item.type == 'isEffectPicture') {
+            this.checkedConditionObj.isEffectPicture = item.dictValue;
+          } else if (item.type == 'sameTmNameType') {
+            this.checkedConditionObj.sameTmNameType = item.dictValue;
+          } else if (item.type == 'regYear') {
+            this.checkedConditionObj.regYear = item.dictValue;
+          } else if (item.type == 'isBrandDefinition') {
+            this.checkedConditionObj.isBrandDefinition = item.dictValue;
+          } else if (item.type == 'applicantType') {
+            this.checkedConditionObj.applicantType = item.dictValue;
+          } else if (item.type == 'brandApplicant') {
+            let str = item.dictLabel.split(': ')[1];
+            this.popoverNumObj.brandApplicantMin = str.split(' - ')[0] || null;
+            this.popoverNumObj.brandApplicantMax = str.split(' - ')[1] || null;
+            this.checkedConditionObj.brandApplicantMin = str.split(' - ')[0] || null;
+            this.checkedConditionObj.brandApplicantMax = str.split(' - ')[1] || null;
+          } else if (item.type == 'brandReg') {
+            let str = item.dictLabel.split(': ')[1];
+            this.popoverNumObj.brandRegMin = str.split(' - ')[0] || null;;
+            this.popoverNumObj.brandRegMax = str.split(' - ')[1] || null;;
+            this.checkedConditionObj.brandRegMin = str.split(' - ')[0] || null;;
+            this.checkedConditionObj.brandRegMax = str.split(' - ')[1] || null;;
+          } else if (item.type == 'brandTransfer') {
+            let str = item.dictLabel.split(': ')[1];
+            this.popoverNumObj.brandTransferMin = str.split(' - ')[0] || null;;
+            this.popoverNumObj.brandTransferMax = str.split(' - ')[1] || null;;
+            this.checkedConditionObj.brandTransferMin = str.split(' - ')[0] || null;;
+            this.checkedConditionObj.brandTransferMax = str.split(' - ')[1] || null;;
+          } else if (item.type == 'brandIncrease') {
+            let str = item.dictLabel.split(': ')[1];
+            this.popoverNumObj.brandIncreaseMin = str.split(' - ')[0] || null;;
+            this.popoverNumObj.brandIncreaseMax = str.split(' - ')[1] || null;;
+            this.checkedConditionObj.brandIncreaseMin = str.split(' - ')[0] || null;;
+            this.checkedConditionObj.brandIncreaseMax = str.split(' - ')[1] || null;;
+          } else if (item.type == 'dateRange') {
+            this.dateType = item.dictValue.split(';')[0] + '';
+            this.dateRange = item.dictValue.split(';')[1].split(',');
+            if (this.dateType == '1') {
+              this.checkedConditionObj.appStartDate = this.dateRange[0];
+              this.checkedConditionObj.appEndDate = this.dateRange[1];
+            } else if (this.dateType == '2') {
+              this.checkedConditionObj.announcementStartDate = this.dateRange[0];
+              this.checkedConditionObj.announcementEndDate = this.dateRange[1];
+            } else if (this.dateType == '3') {
+              this.checkedConditionObj.regStartDate = this.dateRange[0];
+              this.checkedConditionObj.regEndDate = this.dateRange[1];
+            } else if (this.dateType == '4') {
+              this.checkedConditionObj.upStartDate = this.dateRange[0];
+              this.checkedConditionObj.upEndDate = this.dateRange[1];
+            } else if (this.dateType == '5') {
+              this.checkedConditionObj.downStartDate = this.dateRange[0];
+              this.checkedConditionObj.downEndDate = this.dateRange[1];
+            } else if (this.dateType == '6') {
+              this.checkedConditionObj.tradeStartDate = this.dateRange[0];
+              this.checkedConditionObj.tradeEndDate = this.dateRange[1];
+            }
+          } else if (item.type == 'regNo') {
+            this.diyRegNoIpt = item.dictValue;
+            this.checkedConditionObj.regNos = item.dictValue ? item.dictValue.split('\n').join(',') : '';
+          } else if (item.type == 'brandDefinition') {
+            // this.diyBrandDefinitionIpt = item.dictValue;
+            // this.checkedConditionObj.brandDefinition = item.dictValue;
+
+            that.bdIptType = item.dictValue.split(';')[0] || '1';
+            if (that.bdIptType == 3) {
+              this.diyBrandDefinitionIpt = item.dictLabel.split(' 且 不包含: ')[0].split('品牌释义包含: ')[1] || '';
+              this.diyNoBrandDefinitionIpt = item.dictLabel.split(' 且 不包含: ')[1] || '';
+            } else if (that.bdIptType == 1) {
+              this.diyBrandDefinitionIpt = item.dictLabel.split(': ')[1] || '';
+            } else if (that.bdIptType == 2) {
+              this.diyNoBrandDefinitionIpt = item.dictLabel.split(': ')[1] || '';
+            }
+            if (this.bdIptType == 1) {
+              this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
+              this.checkedConditionObj.noHasBrandDefinition = null;
+            } else if (this.bdIptType == 2) {
+              this.checkedConditionObj.brandDefinition = null;
+              this.checkedConditionObj.noHasBrandDefinition = this.diyNoBrandDefinitionIpt;
+            } else if (this.bdIptType == 3) {
+              this.checkedConditionObj.brandDefinition = this.diyBrandDefinitionIpt;
+              this.checkedConditionObj.noHasBrandDefinition = this.diyNoBrandDefinitionIpt;
+            }
+          } else if (item.type == 'scope') {
+            this.diyScopeIpt = item.dictValue;
+            this.checkedConditionObj.scope = item.dictValue;
+          } else if (item.type == 'remark') {
+            this.diyRemarkIpt = item.dictValue;
+            this.checkedConditionObj.remark = item.dictValue;
+          } else if (item.type == 'structName') {
+            this.checkedConditionObj.struct = item.dictValue.split('、');
+            for (let i = 0; i < this.brandStructOpts.length; i++) {
+              if (item.dictValue.indexOf(this.brandStructOpts[i].dictValue) > -1) {
+                this.$set(this.brandStructOpts[i], 'active', true);
+              }
+            }
+
+            // this.checkedConditionObj.struct = item.dictValue;
+            // this.colData1.forEach(col=>{
+            //   if(col.prop == item.type){
+            //     this.$set(col,'curSelect',item.dictValue);
+            //   }
+            // })
+          } else if (item.type == 'saleStatusName') {
+            this.checkedConditionObj.upOrDown = item.dictValue;
+            this.colData1.forEach(col => {
+              if (col.prop == item.type) {
+                this.$set(col, 'curSelect', item.dictValue);
+              }
+            })
+          } else if (item.type == 'attrName') {
+            this.checkedConditionObj.relateAttrId = item.dictValue.split('、');
+            for (let i = 0; i < this.attrNameOpts.length; i++) {
+              if (item.dictValue.indexOf(this.attrNameOpts[i].dictValue) > -1) {
+                this.$set(this.attrNameOpts[i], 'active', true);
+              }
+            }
+
+            // let ss = this.attrNameOpts.find(it => it.dictValue === item.dictValue) ? item.dictValue : null;
+            // this.checkedConditionObj.relateAttrId = ss;
+            // this.colData1.forEach(col=>{
+            //   if(col.prop == item.type){
+            //     this.$set(col,'curSelect',ss);
+            //   }
+            // })
+          } else if (item.type == 'statusName') {
+            this.checkedConditionObj.statusName = item.dictValue.split('、');
+            for (let i = 0; i < this.statusNameOpts.length; i++) {
+              if (item.dictValue.indexOf(this.statusNameOpts[i].dictValue) > -1) {
+                this.$set(this.statusNameOpts[i], 'active', true);
+              }
+            }
+          } else if (item.type == 'sellStatus') {
+            this.checkedConditionObj.sellStatus = item.dictValue.split('、');
+            for (let i = 0; i < this.sellStatusOpts.length; i++) {
+              if (item.dictValue.indexOf(this.sellStatusOpts[i].dictValue) > -1) {
+                this.$set(this.sellStatusOpts[i], 'active', true);
+              }
+            }
+
+          } else if (item.type == 'storeName') {
+            this.checkedConditionObj.relateStoreId = item.dictValue.split('、');
+            for (let i = 0; i < this.storeNameOpts.length; i++) {
+              if (item.dictValue.indexOf(this.storeNameOpts[i].dictValue) > -1) {
+                this.$set(this.storeNameOpts[i], 'active', true);
+              }
+            }
+          } else if (item.type == 'brandChineseNum') {
+            if (item.dictValue.indexOf('-') > -1) {
+              this.checkedConditionObj.brandChineseNumMin = item.dictValue.split('-')[0];
+              this.checkedConditionObj.brandChineseNumMax = item.dictValue.split('-')[1];
+              this.bcNumMin = item.dictValue.split('-')[0];
+              this.bcNumMax = item.dictValue.split('-')[1];
+            } else {
+              arr1.push(item.dictValue);
+              this.brandChineseNumOpts.forEach(bn => {
+                if (bn.dictValue == item.dictValue) {
+                  this.$set(bn, 'active', true);
+                }
+              })
+            }
+          } else if (item.type == 'brandEngNum') {
+            if (item.dictValue.indexOf('-') > -1) {
+              this.checkedConditionObj.brandEnglishNumMin = item.dictValue.split('-')[0];
+              this.checkedConditionObj.brandEnglishNumMax = item.dictValue.split('-')[1];
+              this.beNumMin = item.dictValue.split('-')[0];
+              this.beNumMax = item.dictValue.split('-')[1];
+            } else {
+              arr2.push(item.dictValue);
+              this.brandEngNumOpts.forEach(bn => {
+                if (bn.dictValue == item.dictValue) {
+                  this.$set(bn, 'active', true);
+                }
+              })
+            }
+          } else if (item.type == 'sellPrice') {
+            this.checkedConditionObj.sellMinPrice = item.dictValue.split('-')[0];
+            this.checkedConditionObj.sellMaxPrice = item.dictValue.split('-')[1];
+            if (item.isZdy == '1') {
+              this.minPrice = item.dictValue.split('-')[0];
+              this.maxPrice = item.dictValue.split('-')[1];
+            } else {
+              this.curSelPriceVal = item.dictValue;
+            }
+          } else if (item.type == 'labelNames') {
+            let ss = this.labelNameOpts.find(it => it.dictValue === item.dictValue) ? item.dictValue : null;
+            ss && arr3.push(ss);
+          } else if (item.type == '45types') {
+            arr4.push(item.dictValue + '');
+            // if(item.dictValue.length > 2){
+            //   item.dictLabel = item.dictValue.substring(0,2) + ' ' + item.dictLabel;
+            // }
+          }
+        })
+        Object.assign(that.checkedConditionArr, data);
+
+        that.$nextTick(() => {
+          that.checkedConditionObj.brandChineseNumType = arr1;
+          that.checkedConditionObj.brandEnglishNumType = arr2;
+          that.selLnArr = arr3;
+          that.checkedConditionObj.relateLabelIds = that.selLnArr.join(',');
+
+          let intCls = [],
+            terms = [];
+          that.checkedSmallType = arr4;
+          that.checkedSmallType.forEach(item => {
+            if (item.length > 3) {
+              terms.push(item);
+            } else {
+              intCls.push(Number(item));
+            }
+          })
+          that.checkedConditionObj.intCls = intCls;
+          that.checkedConditionObj.terms = terms;
+
+          that.homePagination.pageNo = 1;
+          that.getList();
+          that.getWarehouseFieldCountFn();
+        })
+      },
       setTableHeight(type) {
         this.$emit('setTableHeight', type);
         let tableDom = this.$refs.tableContent;

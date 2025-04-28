@@ -441,7 +441,6 @@
         checkedConditionArr: [],
         checkedConditionObj: {
           intCls: [],
-          terms: [],
 
           hasBrandName: null,
           noHasBrandName: null,
@@ -493,7 +492,6 @@
           relateStoreId: [],
 
           intCls: [],
-          terms: [],
           belongDepartmentIds: [],
         },
         iptType: '1',
@@ -1169,7 +1167,6 @@
 
         this.checkedConditionObj.downReasons = []
         this.checkedConditionObj.intCls = [];
-        this.checkedConditionObj.terms = [];
         this.checkedSmallType = [];
         this.$refs.niceAllTypeDialog && this.$refs.niceAllTypeDialog.length > 0 && this.$refs.niceAllTypeDialog[0]
           .resetChecked();
@@ -1249,7 +1246,6 @@
         this.checkedConditionObj.relateStoreId = [];
 
         this.checkedConditionObj.intCls = [];
-        this.checkedConditionObj.terms = [];
 
 
         this.$nextTick(() => {
@@ -1334,8 +1330,7 @@
           this.checkedConditionObj.relateLabelIds = this.shejishiselLnArr.join(',');
         }
         if (type == '45types') {
-          let intCls = [],
-            terms = [];
+          let intCls = []
           let index = 0
           this.checkedSmallType = this.checkedSmallType.filter(item => item != curItem.dictValue)
           if (curItem.dictLabel.indexOf('类') == -1) {
@@ -1348,12 +1343,6 @@
           }
           this.checkedSmallType.forEach(item => {
             if (item.length > 3) {
-              let obj = {
-                dictLabel: item,
-                dictValue: item,
-                active: true
-              }
-              terms.push(item);
             } else {
               let onj2 = {
                 dictLabel: this.cgList.filter(cg => cg.dictValue == Number(item))[0].dictLabel,
@@ -1364,7 +1353,6 @@
             }
           })
           this.checkedConditionObj.intCls = intCls;
-          this.checkedConditionObj.terms = terms;
         }
         this.$nextTick(() => {
           this.homePagination.pageNo = 1;
@@ -1661,18 +1649,15 @@
           that.shejishiselLnArr = arr3;
           that.checkedConditionObj.relateLabelIds = that.shejishiselLnArr.join(',');
 
-          let intCls = [],
-            terms = [];
+          let intCls = []
           that.checkedSmallType = arr4;
           that.checkedSmallType.forEach(item => {
             if (item.length > 3) {
-              terms.push(item);
             } else {
               intCls.push(Number(item));
             }
           })
           that.checkedConditionObj.intCls = intCls;
-          that.checkedConditionObj.terms = terms;
 
           that.homePagination.pageNo = 1;
           that.getList();
@@ -8308,8 +8293,7 @@
         if (this.checkedConditionArr.length > 0) {
           this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != '45types');
         }
-        let intCls = [],
-          terms = [];
+        let intCls = []
         this.checkedSmallType.forEach(item => {
           if (item.length > 3) {
             this.chosenGroupIds.push(item.substring(0, 2))
@@ -8319,7 +8303,6 @@
               active: true
             }
             this.setSearchCondition('45types', obj, true, 0, 1);
-            terms.push(item);
           } else {
             let onj2 = {
               dictLabel: this.cgList.filter(cg => cg.dictValue == Number(item))[0].dictLabel,
@@ -8332,7 +8315,6 @@
           }
         })
         this.checkedConditionObj.intCls = intCls;
-        this.checkedConditionObj.terms = terms;
         this.$nextTick(() => {
           this.homePagination.pageNo = 1;
           this.getList();
@@ -8551,6 +8533,7 @@
       confirmDiyLnPop(column) {
         if (this.shejishiselLnArr.length == 0) {
           this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'shejishi');
+          this.checkedConditionObj.shejishi = []
         } else {
           let shejishi = [];
           this.shejishiselTmpList.forEach(item => {
@@ -8561,8 +8544,8 @@
             dictValue: this.shejishiselLnArr
           }
           this.setSearchCondition('shejishi', obj);
+          this.checkedConditionObj.shejishi = this.shejishiselLnArr
         }
-        this.checkedConditionObj.shejishi = this.shejishiselLnArr
         this.hideDiyFilterPop(column);
       },
       delLnItem(item, index) {
@@ -9175,7 +9158,7 @@
   }
 
   #designTable {
-    height: calc(100vh - 380px);
+    height: calc(100vh - 405px);
     font-size: $font-size-small;
     margin-top: 6px;
 

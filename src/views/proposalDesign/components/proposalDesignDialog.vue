@@ -7,21 +7,38 @@
           <div class="section-title">提案信息</div>
           <div class="info-content">
             <div class="info-item">
-              <span class="label">商标名称：</span>
-              <span class="value">图形</span>
+              <span class="label">
+                <span class="requiredIcon"><span>*</span></span>
+                商标名称：
+              </span>
+              <span class="value">
+                <span class="cantEdit">
+                  图形
+                </span>
+              </span>
             </div>
             <div class="info-item">
-              <span class="label">商标形式：</span>
-              <span class="value">图形</span>
+              <span class="label">
+                <span class="requiredIcon"><span>*</span></span>
+                商标形式：
+              </span>
+              <span class="value">
+                <span class="cantEdit">
+                  图形
+                </span>
+              </span>
             </div>
             <div class="info-item">
-              <span class="label">商标类别：</span>
+              <span class="label">
+                <span class="requiredIcon"><span>*</span></span>
+                商标类别：
+              </span>
               <span class="value" v-if="pageType != '1'">09/25/42/43</span>
               <span class="value prependSelect" v-else>
                 <el-popover placement="top" width="160" v-model="visible">
                   <el-button slot="reference" size="small" type="text" class="brandType noNice">
                     {{ checkedSmallType.length ? checkedSmallType.join(',') : '商标类别' }}</el-button>
-                  <div>
+                  <div style="padding-top: 12px;">
                     <div class="form-info">
                       <ul class="nice-classify">
                         <li v-for="(item, index) in intClsListCy" :key="item.id" :class="{ 'active': item.active }"
@@ -39,7 +56,10 @@
               </span>
             </div>
             <div class="info-item">
-              <span class="label">标签：</span>
+              <span class="label">
+                <span class="requiredIcon"></span>
+                标签：
+              </span>
               <span class="value" v-if="pageType != '1'">09：计算机 25：服装鞋帽 42：出行服务 43：餐饮-休闲娱乐</span>
               <span v-else class="tagsBox">
                 <span class="tags" v-for="(item, index) in tags" :key="index">
@@ -52,11 +72,21 @@
               </span>
             </div>
             <div class="info-item" v-if="pageType == '1'">
-              <span class="label">策划方向：</span>
-              <span class="value">自主提案</span>
+              <span class="label">
+                <span class="requiredIcon"></span>
+                策划方向：
+              </span>
+              <span class="value">
+                <span class="cantEdit">
+                  自主提案
+                </span>
+              </span>
             </div>
             <div class="info-item">
-              <span class="label">所属端口：</span>
+              <span class="label">
+                <span class="requiredIcon"></span>
+                所属端口：
+              </span>
               <span class="value" v-if="pageType != '1'">标无忧</span>
               <span style="flex: 1;" v-else>
                 <!-- 输入框 -->
@@ -64,54 +94,224 @@
               </span>
             </div>
             <div class="info-item" v-if="pageType != '1'">
-              <span class="label">精品提案：</span>
+              <span class="label">
+                <span class="requiredIcon"></span>
+                精品提案：
+              </span>
               <span class="value">否</span>
             </div>
             <div class="info-item" v-if="pageType != '1'">
-              <span class="label">设计师：</span>
+              <span class="label">
+                <span class="requiredIcon"></span>
+                设计师：
+              </span>
               <span class="value">赵云</span>
             </div>
             <div class="info-item">
-              <span class="label">说明：</span>
+              <span class="label">
+                <span class="requiredIcon"></span>
+                说明：
+              </span>
               <span class="value" v-if="pageType != '1'">--</span>
               <span style="flex: 1;" v-else>
                 <!-- 输入框 -->
-                <el-input class="itemIpt" v-model="shuoming" type="textarea" placeholder="请输入..."></el-input>
+                <el-input class="itemIpt" v-model="shuoming" :rows="4" type="textarea" placeholder="请输入..."></el-input>
               </span>
             </div>
           </div>
         </div>
         <!-- 设计信息 -->
-        <div class="info-section">
+        <div class="info-section designInfo">
           <div class="section-title">设计信息</div>
           <div class="info-content">
-            <div class="design-files">
-              <div class="file-item">
-                <div class="file-label">原始图样：</div>
-                <div class="file-preview">
-                  <el-image class="preview-img" :src="originalImage" fit="contain">
-                    <div slot="error" class="image-slot">
-                      <i class="el-icon-picture-outline"></i>
+            <div class="info-item">
+              <span class="label">
+                黑白图：
+              </span>
+              <span class="value">
+                <span class="uploadBoxA">
+                  <span>
+                    <el-upload v-show="!blackAWhite" ref="blackAWhite" action=""
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'blackAWhite')" :auto-upload="false"
+                      :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                      style="position: relative;">
+                      <div class="upload-item">
+                        <div class="upload-item-no">
+                          <i class="el-icon-plus icon-size"></i>
+                          <span>JPG / 2M以内</span>
+                        </div>
+                      </div>
+                    </el-upload>
+                    <div class="upload-item upload-hover" v-show="blackAWhite">
+                      <img class="file-img" :src="
+                      blackAWhite.indexOf('http://') > -1 ||
+                      blackAWhite.indexOf('https://') > -1
+                      ? blackAWhite
+                      : imgBaseUrl + blackAWhite
+                      " alt="" v-if="blackAWhite.indexOf('.pdf') == -1" />
+                      <img class="file-img" :src="pdf" alt="" v-else />
+                      <div class="upload-hove-loading">
+                        <p @click="onPreview('blackAWhite')">查看</p>
+                        <p @click="downLoadFile('blackAWhite')">下载</p>
+                        <p @click="againUpload('blackAWhite')">重传</p>
+                      </div>
                     </div>
-                  </el-image>
-                  <div class="file-actions">
-                    <el-button size="small" type="text">上传</el-button>
-                  </div>
-                </div>
-              </div>
-              <div class="file-item">
-                <div class="file-label">效果图样：</div>
-                <div class="file-preview">
-                  <el-image class="preview-img" :src="effectImage" fit="contain">
-                    <div slot="error" class="image-slot">
-                      <i class="el-icon-picture-outline"></i>
+                  </span>
+                  <span class="label" style="margin-left: 25px;width: 55px !important;">
+                    彩色图：
+                  </span>
+                  <span>
+                    <el-upload v-show="!colorMap" ref="colorMap" action=""
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'colorMap')" :auto-upload="false"
+                      :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                      style="position: relative;">
+                      <div class="upload-item">
+                        <div class="upload-item-no">
+                          <i class="el-icon-plus icon-size"></i>
+                          <span>JPG / 2M以内</span>
+                        </div>
+                      </div>
+                    </el-upload>
+                    <div class="upload-item upload-hover" v-show="colorMap">
+                      <img class="file-img" :src="
+                      colorMap.indexOf('http://') > -1 ||
+                      colorMap.indexOf('https://') > -1
+                      ? colorMap
+                      : imgBaseUrl + colorMap
+                      " alt="" v-if="colorMap.indexOf('.pdf') == -1" />
+                      <img class="file-img" :src="pdf" alt="" v-else />
+                      <div class="upload-hove-loading">
+                        <p @click="onPreview('colorMap')">查看</p>
+                        <p @click="downLoadFile('colorMap')">下载</p>
+                        <p @click="againUpload('colorMap')">重传</p>
+                      </div>
                     </div>
-                  </el-image>
-                  <div class="file-actions">
-                    <el-button size="small" type="text">上传</el-button>
-                  </div>
-                </div>
-              </div>
+                  </span>
+                </span>
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="label">
+                图样源件：
+              </span>
+              <span class="value">
+                <span class="upload">
+                  <el-upload ref="colorMapSource" action=""
+                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'colorMapSource')" :auto-upload="false"
+                    :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                    style="position: relative;display: inline-block;">
+                    <span>上传</span>
+                  </el-upload>
+                </span>
+                <span class="uplTip">5M以内</span>
+                <span class="checkPrtFile" v-show="colorMapSource">查看源件</span>
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="label">
+                应用效果图：
+              </span>
+              <span class="value">
+                <span class="uploadBoxB">
+                  <span>
+                    <el-upload v-show="!appliRender" ref="appliRender" action=""
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'appliRender')" :auto-upload="false"
+                      :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                      style="position: relative;">
+                      <div class="upload-item">
+                        <div class="upload-item-no">
+                          <i class="el-icon-plus icon-size"></i>
+                          <span>JPG / 2M以内</span>
+                        </div>
+                      </div>
+                    </el-upload>
+                    <div class="upload-item upload-hover" v-show="appliRender">
+                      <img class="file-img" :src="
+                      appliRender.indexOf('http://') > -1 ||
+                      appliRender.indexOf('https://') > -1
+                      ? appliRender
+                      : imgBaseUrl + appliRender
+                      " alt="" v-if="appliRender.indexOf('.pdf') == -1" />
+                      <img class="file-img" :src="pdf" alt="" v-else />
+                      <div class="upload-hove-loading">
+                        <p @click="onPreview('appliRender')">查看</p>
+                        <p @click="downLoadFile('appliRender')">下载</p>
+                        <p @click="againUpload('appliRender')">重传</p>
+                      </div>
+                    </div>
+                  </span>
+                </span>
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="label">
+                图样源件：
+              </span>
+              <span class="value">
+                <span class="upload">
+                  <el-upload ref="appliRenderSource" action=""
+                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'appliRenderSource')"
+                    :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                    style="position: relative;display: inline-block;">
+                    <span>上传</span>
+                  </el-upload>
+                </span>
+                <span class="uplTip">5M以内</span>
+                <span class="checkPrtFile" v-show="appliRenderSource">查看源件</span>
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="label">
+                VI效果图：
+              </span>
+              <span class="value">
+                <span class="uploadBoxB">
+                  <span>
+                    <el-upload v-show="!VIRender" ref="VIRender" action=""
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'VIRender')" :auto-upload="false"
+                      :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                      style="position: relative;">
+                      <div class="upload-item">
+                        <div class="upload-item-no">
+                          <i class="el-icon-plus icon-size"></i>
+                          <span>JPG / 2M以内</span>
+                        </div>
+                      </div>
+                    </el-upload>
+                    <div class="upload-item upload-hover" v-show="VIRender">
+                      <img class="file-img" :src="
+                      VIRender.indexOf('http://') > -1 ||
+                      VIRender.indexOf('https://') > -1
+                      ? VIRender
+                      : imgBaseUrl + VIRender
+                      " alt="" v-if="VIRender.indexOf('.pdf') == -1" />
+                      <img class="file-img" :src="pdf" alt="" v-else />
+                      <div class="upload-hove-loading">
+                        <p @click="onPreview('VIRender')">查看</p>
+                        <p @click="downLoadFile('VIRender')">下载</p>
+                        <p @click="againUpload('VIRender')">重传</p>
+                      </div>
+                    </div>
+                  </span>
+                </span>
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="label">
+                图样源件：
+              </span>
+              <span class="value">
+                <span class="upload">
+                  <el-upload ref="VIRenderSource" action=""
+                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'VIRenderSource')" :auto-upload="false"
+                    :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                    style="position: relative;display: inline-block;">
+                    <span>上传</span>
+                  </el-upload>
+                </span>
+                <span class="uplTip">5M以内</span>
+                <span class="checkPrtFile" v-show="VIRenderSource">查看源件</span>
+              </span>
             </div>
           </div>
         </div>
@@ -122,12 +322,27 @@
           <el-timeline>
             <el-timeline-item v-for="(activity, index) in activities" :key="index">
               <div class="timeline-content">
-                <span class="time">{{ activity.timestamp }}</span>
-                <span class="content" v-html="activity.content"></span>
+                <span class="time">
+                  {{ activity.timestamp }}
+                  <span class="name">{{ activity.content }}</span>
+                  {{ activity.timestamp }}
+                </span>
+                <!-- <span class="content" v-html="activity.content"></span> -->
               </div>
             </el-timeline-item>
           </el-timeline>
         </div>
+      </div>
+    </div>
+    <div class="butBox">
+      <div class="tip">
+        <img src="@/assets/images/common/error02.png" alt="" />
+        <span>确认保存将自动进入</span>
+        <span style="color: #FF7200;">待审核</span>
+      </div>
+      <div class="buts btn-wrapper">
+        <el-button class="btn cancel" type="primary" @click="saveBaseAttr('form')">取 消</el-button>
+        <el-button class="btn" type="primary" @click="saveBaseAttr('form')">保 存</el-button>
       </div>
     </div>
   </div>
@@ -135,9 +350,13 @@
 
 <script>
   import {
+    zyImgUpload
+  } from '@/apis/common/common';
+  import {
     intClsList,
     groupsData
   } from '@/utils/js/constant'
+  import _validate from "@/utils/js/validate.js";
   export default {
     name: 'ProposalDesignDialog',
     props: {
@@ -151,15 +370,39 @@
         originalImage: '',
         effectImage: '',
         activities: [{
-            content: '<span class="timeLineName">[提案：为提2322]</span> 完成了【DM部门】终审通过',
+            content: '[提案：为提2322] 完成了【DM部门】终审通过',
             timestamp: '2023-04-21 16:09:29'
           },
           {
-            content: '<span class="timeLineName">[提案：为提2322]</span> 完成了【DM部门】提案修改',
+            content: '[提案：为提2322] 完成了【DM部门】提案修改',
             timestamp: '2023-04-21 15:11:36'
           },
           {
-            content: '<span class="timeLineName">[提案：为提2322]</span> 完成了【DM部门】终审通过',
+            content: '[提案：为提2322] 完成了【DM部门】终审通过',
+            timestamp: '2023-04-20 22:29:50'
+          },
+          {
+            content: '[提案：为提2322] 完成了【DM部门】提案修改',
+            timestamp: '2023-04-21 15:11:36'
+          },
+          {
+            content: '[提案：为提2322] 完成了【DM部门】终审通过',
+            timestamp: '2023-04-20 22:29:50'
+          },
+          {
+            content: '[提案：为提2322] 完成了【DM部门】提案修改',
+            timestamp: '2023-04-21 15:11:36'
+          },
+          {
+            content: '[提案：为提2322] 完成了【DM部门】终审通过',
+            timestamp: '2023-04-20 22:29:50'
+          },
+          {
+            content: '[提案：为提2322] 完成了【DM部门】提案修改',
+            timestamp: '2023-04-21 15:11:36'
+          },
+          {
+            content: '[提案：为提2322] 完成了【DM部门】终审通过',
             timestamp: '2023-04-20 22:29:50'
           }
         ],
@@ -167,9 +410,22 @@
         intClsListCy: intClsList,
         visible: false,
         checkedSmallType: [],
-        duankou:'',
-        shuoming:'',
+        duankou: '',
+        shuoming: '',
+        blackAWhite: '',
+        colorMap: '',
+        appliRender: '',
+        VIRender: '',
+        colorMapSource: '',
+        appliRenderSource: '',
+        VIRenderSource: '',
+        applicantIdMap: {},
+        applicantData: {},
+        imgBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
       }
+    },
+    mounted() {
+      this.getAttachmentListByWarehouseId()
     },
     methods: {
       // 点大类
@@ -202,9 +458,9 @@
           let tags = []
           this.checkedSmallType.forEach(element => {
             tags.push({
-              type: element+'类',
+              type: element + '类',
               tag: '1',
-              tags:[{
+              tags: [{
                 value: '1',
                 label: '黄金糕'
               }, {
@@ -220,6 +476,217 @@
         // this.getBaseLabelList()
         this.visible = false
       },
+      async uploadFile(file, fileUrl) {
+        let params = Object.assign({}, {
+          type: 15,
+          fileSize: file.raw.size,
+          file: file.raw,
+          fileUrl: fileUrl,
+          timestamp: new Date().getTime(),
+          sign: new Date().getTime(),
+          format: 'json'
+        });
+        console.log("🚀 ~ uploadFile ~ params:", params)
+        let res = await zyImgUpload(params);
+        return res;
+      },
+      handleFileUrl(file, name) {
+        let url = 'zhongyuan/';
+        let fMap = new Map([
+          ['blackAWhite', 'apply_effect/'],
+          ['colorMap', 'apply_effect/'],
+          ['appliRender', 'apply_effect/'],
+          ['VIRender', 'apply_effect/'],
+        ]);
+        // url = url + fMap.get(name) + this.detailObj.regNo + "/" + this.detailObj.intCls + '/' + file.name;
+        url = url + fMap.get(name) + 'blackAWhite/' + file.name;
+        console.log(url);
+        return url;
+      },
+      async onUploadChange(file, fileList, name) {
+        console.log(name);
+        let fileUrl = this.handleFileUrl(file, name);
+        let res = await this.uploadFile(file, fileUrl);
+        this.handleAvatarSuccessPDF(res, file, name, {
+          type: '',
+          ocr: false
+        });
+      },
+      // 上传成功回调PDF
+      handleAvatarSuccessPDF(res, file, name, obj) {
+        let self = this;
+        if (res.code == 9091 && res.subCode == 10002) {
+          let params = {
+            attachmentUrl: res.data,
+          }
+          switch (name) {
+            case 'blackAWhite':
+              self.blackAWhite = res.data;
+              params['attachmentType'] = 7;
+              params['attachmentName'] = '黑白图';
+              if (self.applicantIdMap['blackAWhite']) {
+                params['idStr'] = self.applicantIdMap['blackAWhite'];
+              }
+              this.save(params)
+              break;
+            case 'colorMap':
+              self.colorMap = res.data;
+              params['attachmentType'] = 8;
+              params['attachmentName'] = '彩色图';
+              if (self.applicantIdMap['colorMap']) {
+                params['idStr'] = self.applicantIdMap['colorMap'];
+              }
+              this.save(params)
+              break;
+            case 'appliRender':
+              self.appliRender = res.data;
+              params['attachmentType'] = 9;
+              params['attachmentName'] = '应用效果图';
+              if (self.applicantIdMap['appliRender']) {
+                params['idStr'] = self.applicantIdMap['appliRender'];
+              }
+              this.save(params)
+              break;
+            case 'VIRender':
+              self.VIRender = res.data;
+              params['attachmentType'] = 10;
+              params['attachmentName'] = 'VI效果图';
+              if (self.applicantIdMap['VIRender']) {
+                params['idStr'] = self.applicantIdMap['VIRender'];
+              }
+              this.save(params)
+              break;
+            default:
+              break;
+          }
+          this.applicantData[name] = res.data;
+        } else {
+          self.$message.warning(res.subMessage);
+        }
+        setTimeout(() => {
+          // this.getOperateLoglist();
+          this.getAttachmentListByWarehouseId();
+        }, 5000);
+        self.$refs[name].clearFiles();
+      },
+      async save(params) {
+        // params['warehouseId'] = this.prarmIdStr;
+        // params['type'] = 1;
+        // await saveAttachment(params).then(res => {
+        //   if (res.code === '00000') {
+        //     this.$message.success('上传成功');
+        //     this.getAttachmentListByWarehouseId();
+        //   }
+        // })
+      },
+      async getAttachmentListByWarehouseId() {
+        // await getAttachmentListByWarehouseId({
+        //   warehouseId: this.prarmIdStr
+        // }).then(res => {
+        //   if (res.data.length > 0) {
+        //     res.data.forEach(element => {
+        //       if (element.attachmentType == '1') {
+        //         this.appEffect = element.attachmentUrl;
+        //         this.applicantData['appEffect'] = element.attachmentUrl;
+        //         this.applicantIdMap['appEffect'] = element.idStr;
+        //       } else if (element.attachmentType == '2') {
+        //         this.designSketch = element.attachmentUrl;
+        //         this.applicantData['designSketch'] = element.attachmentUrl;
+        //         this.applicantIdMap['designSketch'] = element.idStr;
+        //       } else if (element.attachmentType == '5') {
+        //         this.eCert = element.attachmentUrl;
+        //         this.applicantData['eCert'] = element.attachmentUrl;
+        //         this.applicantIdMap['eCert'] = element.idStr;
+        //       } else if (element.attachmentType == '6') {
+        //         this.pCert = element.attachmentUrl;
+        //         this.applicantData['pCert'] = element.attachmentUrl;
+        //         this.applicantIdMap['pCert'] = element.idStr;
+        //       } else if (element.attachmentType == '3') {
+        //         this.rightOrigin = element.attachmentUrl;
+        //       } else if (element.attachmentType == '4') {
+        //         this.leftOrigin = element.attachmentUrl;
+        //       }
+        //     });
+        //   }
+        // })
+      },
+      // 上传限制PDF JPG 2
+      beforeAvatarPJUpload(file) {
+        let isPDF = "";
+        if (file.type == "image/jpeg" || file.type == "application/pdf") {
+          isPDF = file.type;
+        }
+        const isLt2M = file.size / 1024 / 1024 < 2;
+        return new Promise((resolve, reject) => {
+          // if (!isPDF) {
+          //   this.$message.error("上传文件只能是 PDF或JPG 格式!");
+          //   reject();
+          // } else if (!isLt2M) {
+          //   this.$message.error("上传文件大小不能超过 2MB!");
+          //   reject();
+          // } else {
+          //   resolve();
+          // }
+          resolve();
+        });
+      },
+      // 预览
+      onPreview(name) {
+        let self = this;
+        if (!_validate.checkEmpty(name)) {
+          let url =
+            self.applicantData[name].indexOf("http://") > -1 ||
+            self.applicantData[name].indexOf("https://") > -1 ?
+            self.applicantData[name] :
+            self.imgBaseUrl + self.applicantData[name];
+          window.open(url, "_blank");
+        } else {
+          _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
+        }
+      },
+      // 下载
+      downLoadFile(type) {
+        let filename = ''
+        let url =
+          this.applicantData[type].indexOf("http://") > -1 ||
+          this.applicantData[type].indexOf("https://") > -1 ?
+          this.applicantData[type] :
+          this.imgBaseUrl + this.applicantData[type];
+        switch (type) {
+          case 'blackAWhite':
+            filename = '黑白图';
+            break;
+          case 'colorMap':
+            filename = '彩色图';
+            break;
+          case 'appliRender':
+            filename = '应用效果图';
+            break;
+          case 'VIRender':
+            filename = 'VI效果图';
+            break;
+          default:
+            break;
+        }
+        let httpsUrl = url.replace('http://', 'https://')
+        fetch(httpsUrl)
+          .then(response => response.blob()) // 获取Blob对象
+          .then(blob => {
+            const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
+            const link = document.createElement('a'); // 创建a标签
+            link.href = objectUrl;
+            link.download = filename; // 设置下载的文件名
+            document.body.appendChild(link); // 将a标签添加到DOM中
+            link.click(); // 触发点击事件，开始下载
+            document.body.removeChild(link); // 下载完成后移除a标签
+          })
+          .catch(error => console.error(error));
+      },
+      // 重新上传
+      againUpload(name) {
+        let self = this;
+        self.$refs[name].$children[0].$refs.input.click();
+      },
     }
   }
 </script>
@@ -228,56 +695,118 @@
   @import '@/assets/scss/elementSelf.scss';
 
   #proposalDesignDialog {
+    height: 760px;
+
     .proposal-content {
       height: 100%;
       display: flex;
       flex-direction: column;
+      margin-bottom: 56px;
+      overflow: auto;
     }
 
     .top-section {
       height: 70%;
       display: flex;
-      gap: 20px;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 14px;
 
       .info-section {
+        height: 533px;
+        width: 50%;
         flex: 1;
         border: 1px solid #EBEEF5;
         border-radius: 4px;
+        box-shadow: 0px 2px 6px 0px rgba(12, 27, 50, 0.06);
       }
     }
 
     .bottom-section {
-      height: 30%;
       border: 1px solid #EBEEF5;
       border-radius: 4px;
+      margin-bottom: 58px;
     }
 
     .section-title {
-      padding: 12px 15px;
+      padding: 12px 15px 8px;
       font-size: 14px;
       font-weight: bold;
-      border-bottom: 1px solid #EBEEF5;
-      background-color: #F5F7FA;
     }
 
     .info-content {
       padding: 15px;
+      height: calc(100% - 80px);
+      overflow: auto;
 
       .info-item {
-        margin-bottom: 12px;
+        margin-bottom: 16px;
         line-height: 20px;
         display: flex;
 
         .label {
-          width: 70px;
+          width: 75px;
           margin-right: 8px;
           font-size: 13px;
           color: #666666;
+          line-height: 32px;
+
+          .requiredIcon {
+            display: inline-block;
+            width: 5px;
+
+            span {
+              color: red;
+            }
+          }
         }
 
         .value {
+          line-height: 32px;
           color: #303133;
+          flex: 1;
+
+          .cantEdit {
+            display: inline-block;
+            width: 100%;
+            height: 32px;
+            line-height: 32px;
+            background: #F6F6F6;
+            border-radius: 2px;
+            cursor: no-drop;
+            box-sizing: border-box;
+            padding-left: 10px;
+          }
+
+          .upload {
+            font-size: 12px;
+            color: #666666;
+            line-height: 16px;
+            text-decoration: underline;
+            cursor: pointer;
+
+            &:hover {
+              color: #1C86FF;
+            }
+          }
+
+          .uplTip {
+            font-size: 12px;
+            color: #999999;
+            line-height: 18px;
+            margin: 0 24px 0 5px;
+          }
+
+          .checkPrtFile {
+            font-size: 12px;
+            color: #666666;
+            line-height: 16px;
+            text-decoration: underline;
+            cursor: pointer;
+
+            &:hover {
+              color: #FF7200;
+            }
+          }
         }
 
         .itemIpt,
@@ -298,7 +827,7 @@
           background: #FFFFFF;
           border-radius: 2px;
           border: 1px solid #DDDDDD;
-          width: 233px;
+          width: 370px;
           height: 32px;
           text-align: left;
           font-size: 13px;
@@ -338,6 +867,188 @@
           }
         }
       }
+    }
+
+    .designInfo {
+      .label {
+        width: 80px !important;
+      }
+
+      .info-content {
+        padding-bottom: 0;
+        height: auto;
+      }
+
+      .uploadBoxA {
+        display: flex;
+
+        .upload-item {
+          width: 94px !important;
+          height: 94px !important;
+
+          .icon-size {
+            margin-bottom: 0;
+          }
+        }
+
+        .upload-hove-loading {
+          width: 94px !important;
+          height: 94px !important;
+        }
+      }
+
+      .uploadBoxB {
+        .upload-item {
+          width: 278px !important;
+          height: 100px !important;
+        }
+
+        .upload-hove-loading {
+          width: 278px !important;
+          height: 100px !important;
+        }
+      }
+
+      .info-item {
+        margin-bottom: 14px;
+      }
+
+      .info-item:nth-last-of-type(1) {
+        margin-bottom: 0;
+      }
+    }
+
+    .upload-item {
+      width: 94px;
+      height: 94px;
+      background: #FFFFFF;
+    }
+
+    .upload-hover {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+
+      .file-img {
+        width: 94px;
+        height: 94px;
+        background: #FFFFFF;
+        object-fit: contain;
+      }
+
+      .upload-hove-loading {
+        width: 94px;
+        height: 94px;
+      }
+    }
+
+    .upload-item {
+      width: 80px;
+      height: 113px;
+      background: #F8F9F9;
+      border-radius: 2px;
+      border: 1px solid #F0F0F0;
+
+      .upload-item-no {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-family: MicrosoftYaHei, MicrosoftYaHei;
+        font-weight: 400;
+        color: #d2d2d2;
+
+        .icon-size {
+          font-size: 29px;
+          margin-bottom: 8px;
+          font-weight: 700;
+        }
+      }
+    }
+
+    .upload-hover {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+
+      .file-img {
+        width: 80px;
+        height: 113px;
+        object-fit: contain;
+      }
+
+      .upload-hove-loading {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 80px;
+        height: 113px;
+        background: rgba(34, 34, 34, 0.8);
+        color: #fff;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        p {
+          width: 68px;
+          height: 22px;
+          text-align: center;
+          font-size: 12px;
+          line-height: 22px;
+          border: 1px solid #fff;
+          border-radius: 2px;
+          margin: 2px 0;
+          cursor: pointer;
+        }
+      }
+
+      &:hover {
+        .upload-hove-loading {
+          display: flex;
+        }
+      }
+    }
+
+    .upload-give {
+      width: 77px;
+      height: 97px;
+      background: #f8f9f9;
+      border-radius: 2px;
+      border: 1px solid #f0f0f0;
+      margin-left: 8px;
+      position: relative;
+
+      .icon-give {
+        position: absolute;
+        width: 25px;
+        height: 26px;
+        top: 0;
+        right: 0;
+      }
+    }
+
+    .icon-file {
+      width: 59px;
+      height: 87px;
+      margin: 4px 0 0 8px;
+      cursor: pointer;
+    }
+
+    .upload-type-size {
+      font-size: 12px;
+      font-family: MicrosoftYaHei, MicrosoftYaHei;
+      font-weight: 400;
+      color: #999999;
+      line-height: 20px;
+      padding-left: 16px;
     }
 
     .design-files {
@@ -385,6 +1096,7 @@
       padding: 15px;
       height: calc(100% - 41px);
       overflow-y: auto;
+      padding-bottom: 0;
 
       .el-timeline-item {
         padding-bottom: 1px;
@@ -396,9 +1108,15 @@
         font-size: 12px;
 
         .time {
-          color: #999999;
           margin-bottom: 4px;
+          font-size: 12px;
+          color: #666666;
           line-height: 20px;
+
+          .name {
+            padding: 0 10px 0 20px;
+            color: #373737;
+          }
         }
 
         .content {
@@ -408,6 +1126,39 @@
           ::v-deep .timeLineName {
             color: #333333;
           }
+        }
+      }
+    }
+
+    .butBox {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 56px;
+      line-height: 56px;
+      background: #FFFFFF;
+      box-shadow: 0px -2px 6px 0px rgba(12, 27, 50, 0.1);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+
+      .tip {
+        img {
+          display: inline-block;
+          width: 12px;
+          height: 12px;
+          margin-right: 5px;
+        }
+      }
+
+      .buts {
+        margin-top: 0;
+        margin-right: 40px;
+
+        .btn {
+          margin-left: 16px;
+          width: 160px;
         }
       }
     }

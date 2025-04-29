@@ -393,7 +393,7 @@
       </div>
     </div>
     <el-dialog :visible.sync="proposalDesignDialogShow" class="proposalDesignDialog" width="1000px" title="提案设计"
-      top="50px" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      top="36px" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog :proposalDesignDialogObj="proposalDesignDialogObj" :pageType="pageType">
       </proposalDesignDialog>
     </el-dialog>
@@ -10191,6 +10191,17 @@
   .batchUploadDialog {
     .el-dialog__body {
       padding-top: 16px;
+    }
+  }
+  .proposalDesignDialog{
+    .el-dialog__body{
+      padding: 10px;
+    }
+    .el-dialog__header{
+      padding: 10px 20px !important;
+      .el-dialog__close{
+        display: none;
+      }
     }
   }
 </style>

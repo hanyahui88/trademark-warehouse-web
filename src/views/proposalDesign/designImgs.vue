@@ -310,7 +310,7 @@
         </div>
       </div>
     </div>
-    <el-dialog :visible.sync="proposalDesignDialogShow" top="50px" class="proposalDesignDialog" width="1000px"
+    <el-dialog :visible.sync="proposalDesignDialogShow" top="36px" class="proposalDesignDialog" width="1000px"
       title="提案设计" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog :proposalDesignDialogObj="proposalDesignDialogObj" :pageType="'3'">
       </proposalDesignDialog>
@@ -2518,6 +2518,17 @@
     &::after{
       top: 2px;
       left: 5px;
+    }
+  }
+  .proposalDesignDialog{
+    .el-dialog__body{
+      padding: 10px;
+    }
+    .el-dialog__header{
+      padding: 10px;
+      .el-dialog__close{
+        display: none;
+      }
     }
   }
 </style>

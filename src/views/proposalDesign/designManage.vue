@@ -1,6 +1,5 @@
 <template>
-  <div style="height: calc(100vh - 60px);background: #fff;" v-loading="belongLabelLoading"
-    id="designManage">
+  <div style="height: calc(100vh - 60px);background: #fff;" v-loading="belongLabelLoading" id="designManage">
     <el-menu :default-active="activeIndex" class="el-menu-demo" mode="horizontal" @select="handleSelect">
       <el-menu-item index="1">待分配</el-menu-item>
       <el-menu-item index="2">待设计</el-menu-item>
@@ -64,9 +63,32 @@
       line-height: 42px;
     }
 
-    .design-content{
-      border-top: 1px solid #EFEFEF;
+    .design-content {
       height: calc(100vh - 160px);
+    }
+
+    ::v-deep .el-menu-demo {
+      height: unset;
+      line-height: unset;
+      padding: 10px 40px 0;
+
+
+      .el-menu-item {
+        width: 76px;
+        height: 28px;
+        line-height: 28px;
+        background: #F5F5F5;
+        border-radius: 1px;
+        font-size: 12px;
+        color: #666666;
+        transition: none;
+      }
+
+      .is-active {
+        background: rgba(255, 114, 0, 0.1);
+        border: 1px solid #FF7200;
+        color: #FF7200;
+      }
     }
   }
 </style>

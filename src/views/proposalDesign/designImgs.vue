@@ -245,14 +245,21 @@
     </div>
 
     <div class="bottom-section">
-      <div style="background-color: #fff;box-sizing: border-box;padding: 20px;">
-        <div class="right-btn">
-          <el-button type="primary" @click='batchAllocation()'
-            v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量审核
-          </el-button>
+      <div style="background: #F5F7FC;box-sizing: border-box;padding: 10px;">
+        <div style="display: flex;justify-content: space-between;">
+          <div class="left-btn">
+            <el-checkbox v-model="checkAll">全选</el-checkbox>
+          </div>
+          <div class="right-btn">
+            <span class="batchAllocation" @click='batchAllocation()'
+              v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">
+              <img src="@/assets/images/trademarkWarehouse/icon-to-examine.png" alt="" />
+              批量审核
+            </span>
+          </div>
         </div>
 
-        <div class="pendingApproval">
+        <div class="pendingApproval"  ref="pendingApproval">
           <div class="designImgBox">
             <div class="designItem" v-for="(item, index) in brandList" :key="index">
               <!-- 左上角可勾选，右上角固定显示“设计师”，图片下方分两行，第一行靠左显示，第二行左右靠边布局 -->
@@ -262,13 +269,27 @@
                 <span class="designer-label">设计师</span>
               </div>
               <div class="item-content">
-                <img src="@/assets/images/tradeMarkSales/icon-search-active.png" alt="" />
+                <!-- <img src="@/assets/images/tradeMarkSales/icon-search-active.png" alt="" /> -->
+                <!-- 使用element的el-image组件，点击查看大图 -->
+                <el-image :preview-src-list="[iconSearchActive]" class="img" :src="iconSearchActive" fit="fill">
+                </el-image>
                 <div class="content-info">
                   <div class="info-row"></div>
-                  <div class="info-row"><span>09-25</span><span>商标名称</span></div>
+                  <div class="info-row">
+                    <el-popover :key="index" placement="top" width="400" trigger="hover">
+                      <span class="popover-brandInfo">
+                        <span>09,25,25,25,25,25,25</span>
+                        <span>商标名称商标名称商标名称商标名称商标名称商标名称</span>
+                      </span>
+                      <span class="brandInfo" slot="reference">
+                        <span>09,25,25...</span>
+                        <span>商标名称商标名称商标名称</span>
+                      </span>
+                    </el-popover>
+                  </div>
                   <div class="info-row bottom">
-                    <span class="btn" @click="updateDesign()">上传</span>
-                    <span class="btn" @click="passDesign(item.name)">通过</span>
+                    <span class="btn upLoad" @click="updateDesign()">上传</span>
+                    <span class="btn pass" @click="passDesign(item.name)">通过</span>
                   </div>
                 </div>
               </div>
@@ -319,6 +340,7 @@
   import {
     mapState
   } from 'vuex';
+  import iconSearchActive from '@/assets/images/tradeMarkSales/icon-search-active.png'
   let CHECKED_CON_MAP = new Map();
   export default {
     name: '',
@@ -495,6 +517,8 @@
         batchReviewDialogArr: [],
         idStrList: [],
         multipleSelection1: [],
+        iconSearchActive: iconSearchActive,
+        checkAll: false,
       };
     },
     computed: {
@@ -593,6 +617,13 @@
           }
         },
         deep: true
+      },
+      checkAll: {
+        handler(newVal) {
+          this.brandList.forEach(element => {
+            element.checked = newVal
+          })
+        }
       }
     },
     created() {},
@@ -703,16 +734,16 @@
       },
       setTableHeight(type) {
         this.$emit('setTableHeight', type);
-        let tableDom = this.$refs.tableContent;
+        let tableDom = this.$refs.pendingApproval;
         if (tableDom) {
           if (type == 'default') {
             if (this.screenWidth >= 1575) {
-              tableDom.style.height = 'calc(100vh - 298px)';
+              tableDom.style.height = 'calc(100vh - 252px)';
             } else {
-              tableDom.style.height = 'calc(100vh - 300px)';
+              tableDom.style.height = 'calc(100vh - 262px)';
             }
           } else if (type == 'init') {
-            tableDom.style.height = 'calc(100vh - 210px)';
+            tableDom.style.height = 'calc(100vh - 302px)';
           } else {
             if (this.screenWidth >= 1575) {
               tableDom.style.height = 'calc(100vh - 368px)';
@@ -1308,7 +1339,7 @@
       font-family: MicrosoftYaHei !important;
       width: calc(100% - 20px);
       box-sizing: border-box;
-      padding: 0 20px;
+      padding: 0 40px;
 
       .defaultBtn {
         color: #333;
@@ -2036,49 +2067,64 @@
 
   .bottom-section {
     box-sizing: border-box;
-    padding: 13px;
     background-color: #f5f5f5;
 
-    .right-btn {
-      text-align: right;
-
-      button {
-        background-color: #ff7200;
+    .left-btn {
+      ::v-deep .el-checkbox__label{
         font-size: 13px;
-        color: #fff;
-        width: 100px;
-        height: 32px;
-        padding: 8px;
+        color: #666666;
+        line-height: 20px;
+      }
+    }
 
-        .addA {
-          display: inline-block;
-          width: 12px;
-          height: 12px;
-          background: url(@/assets/images/common/addA.png);
-          background-size: 100% 100%;
-          vertical-align: top;
+    .right-btn {
+      .batchAllocation {
+        cursor: pointer;
+        margin-bottom: 13px;
+        display: inline-block;
+
+        &:hover {
+          text-decoration: underline;
         }
+
+        img {
+          display: inline-block;
+          width: 14px;
+          height: 14px;
+          position: relative;
+          top: 2px;
+        }
+
+        font-size: 13px;
+        color: #333333;
+        line-height: 20px;
       }
     }
   }
 
   .pendingApproval {
     box-sizing: border-box;
-    padding: 0 20px;
-    height: calc(100vh - 400px);
+    height: calc(100vh - 346px);
 
     .designImgBox {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-      grid-gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      grid-gap: 10px;
 
       .designItem {
         position: relative;
+        width: 160px;
+        background: #FFFFFF;
+        border-radius: 4px;
+        box-sizing: border-box;
+        padding: 27px 10px 10px 10px;
 
         img {
           display: inline-block;
-          width: 100px;
-          height: 100px;
+          width: 140px;
+          height: 120px;
+          background: #FFFFFF;
+          border-radius: 2px;
         }
 
         .item-header {
@@ -2089,6 +2135,9 @@
           margin-bottom: 8px;
           position: absolute;
           top: 0;
+          left: 0;
+          box-sizing: border-box;
+          padding: 10px;
 
           .designer-label {
             color: #666;
@@ -2096,10 +2145,18 @@
           }
         }
 
-        .item-content {
+        ::v-deep .item-content {
+          .el-image {
+            width: 140px;
+            height: 120px;
+            background: #FFFFFF;
+            border-radius: 2px;
+            text-align: center;
+          }
+
           img {
-            width: 100%;
-            height: 100px;
+            height: 100%;
+            width: unset;
             object-fit: contain;
           }
 
@@ -2109,6 +2166,8 @@
             .info-row {
               font-size: 14px;
               line-height: 20px;
+              font-size: 12px;
+              color: #333333;
 
               &.bottom {
                 display: flex;
@@ -2120,9 +2179,42 @@
 
               .btn {
                 cursor: pointer;
+                width: 66px;
+                height: 26px;
+                line-height: 26px;
+                border-radius: 2px;
+                background: #F6F7F9;
+                font-size: 12px;
+                text-align: center;
+              }
+
+              .upLoad {
+                color: #666666;
 
                 &:hover {
-                  color: #ff7200;
+                  color: #FF7200;
+                }
+              }
+
+              .pass {
+                color: #FF7200;
+
+                &:hover {
+                  color: #FFFFFF;
+                  background: #FF7200;
+                }
+              }
+
+              .brandInfo {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                width: 100%;
+                display: inline-block;
+                cursor: pointer;
+
+                &:hover {
+                  text-decoration: underline;
                 }
               }
             }
@@ -2400,6 +2492,32 @@
       border-color: #ffb072;
       color: #ff7200;
       background: #FFF0E5;
+    }
+  }
+
+  .popover-brandInfo {
+    width: 194px;
+    min-height: 63px;
+    background: #FFFFFF;
+    display: inline-block;
+    border-radius: 8px;
+    box-sizing: border-box;
+    padding: 11px 13px;
+    box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.12);
+
+    span {
+      display: block;
+      font-size: 12px;
+      color: #333333;
+    }
+  }
+  .el-checkbox__inner{
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    &::after{
+      top: 2px;
+      left: 5px;
     }
   }
 </style>

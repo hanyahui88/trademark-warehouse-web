@@ -184,7 +184,8 @@
           <el-button type="primary" class="plainBtn" @click="batchAllocation()"
             v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量分配
           </el-button>
-          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量上传
+          <el-button type="primary" @click="batchUpload()"
+            v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量上传
           </el-button>
         </div>
         <div class="right-btn" v-if="pageType == '4'">
@@ -194,7 +195,8 @@
           <el-button type="primary" class="plainBtn"
             v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量导出
           </el-button>
-          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量上传
+          <el-button type="primary" @click="batchUpload()"
+            v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量上传
           </el-button>
         </div>
 
@@ -390,8 +392,8 @@
         </div>
       </div>
     </div>
-    <el-dialog :visible.sync="proposalDesignDialogShow" class="proposalDesignDialog confirmDialog" width="1000px"
-      title="提案设计" top="50px" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+    <el-dialog :visible.sync="proposalDesignDialogShow" class="proposalDesignDialog" width="1000px" title="提案设计"
+      top="50px" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog :proposalDesignDialogObj="proposalDesignDialogObj" :pageType="pageType">
       </proposalDesignDialog>
     </el-dialog>
@@ -399,6 +401,11 @@
       :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <allocationDialog ref="allocationDialog" @cancelDialog="allocationDialogShow = false"
         :allocationDialogArr="allocationDialogArr"></allocationDialog>
+    </el-dialog>
+    <el-dialog :visible.sync="batchUploadDialogShow" class="batchUploadDialog" width="520px" title="批量上传图片"
+      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      <batchUploadDialog ref="batchUploadDialog" @cancelDialog="batchUploadDialogShow = false"
+        :batchUploadDialogArr="batchUploadDialogArr"></batchUploadDialog>
     </el-dialog>
   </div>
 </template>
@@ -412,6 +419,7 @@
   import NiceAllTypeDialog from "./components/niceAllTypeDialog.vue";
   import proposalDesignDialog from './components/proposalDesignDialog.vue';
   import allocationDialog from './components/allocationDialog.vue';
+  import batchUploadDialog from './components/batchUploadDialog.vue';
   import GPagination from '@/components/g-pagination';
   import {
     sysDict,
@@ -428,6 +436,7 @@
       GPagination,
       proposalDesignDialog,
       allocationDialog,
+      batchUploadDialog,
     },
     props: {
       pageType: {
@@ -813,6 +822,8 @@
         proposalDesignDialogObj: {},
         allocationDialogShow: false,
         allocationDialogArr: [],
+        batchUploadDialogShow: false,
+        batchUploadDialogArr: [],
         idStrList: [],
         intClsList: [],
         shuoming: [{
@@ -1342,8 +1353,7 @@
             this.chosenGroupIds.splice(index, 1)
           }
           this.checkedSmallType.forEach(item => {
-            if (item.length > 3) {
-            } else {
+            if (item.length > 3) {} else {
               let onj2 = {
                 dictLabel: this.cgList.filter(cg => cg.dictValue == Number(item))[0].dictLabel,
                 dictValue: Number(item),
@@ -1652,8 +1662,7 @@
           let intCls = []
           that.checkedSmallType = arr4;
           that.checkedSmallType.forEach(item => {
-            if (item.length > 3) {
-            } else {
+            if (item.length > 3) {} else {
               intCls.push(Number(item));
             }
           })
@@ -8405,13 +8414,13 @@
             if (this.screenWidth >= 1575) {
               tableDom.style.height = 'calc(100vh - 530px)';
             } else {
-              tableDom.style.height = 'calc(100vh - 300px)';
+              tableDom.style.height = 'calc(100vh - 282px)';
             }
           } else if (type == 'init') {
-            tableDom.style.height = 'calc(100vh - 360px)';
+            tableDom.style.height = 'calc(100vh - 368px)';
           } else {
             if (this.screenWidth >= 1575) {
-              tableDom.style.height = 'calc(100vh - 360px)';
+              tableDom.style.height = 'calc(100vh - 368px)';
             } else {
               tableDom.style.height = 'calc(100vh - 370px)';
             }
@@ -8555,6 +8564,9 @@
       resetDiyLn() {
         this.shejishiselLnArr = [];
       },
+      batchUpload() {
+        this.batchUploadDialogShow = true;
+      },
     }
   };
 </script>
@@ -8568,7 +8580,7 @@
     font-family: MicrosoftYaHei !important;
     width: calc(100% - 20px);
     box-sizing: border-box;
-    padding: 0 20px;
+    padding: 0 40px;
 
     .defaultBtn {
       color: #333;
@@ -9158,7 +9170,7 @@
   }
 
   #designTable {
-    height: calc(100vh - 405px);
+    height: calc(100vh - 356px);
     font-size: $font-size-small;
     margin-top: 6px;
 
@@ -10169,5 +10181,16 @@
     bottom: 0;
     justify-content: space-evenly !important;
     box-sizing: border-box;
+  }
+
+  .el-dialog__body {
+    box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
+    padding-top: 20px;
+  }
+
+  .batchUploadDialog {
+    .el-dialog__body {
+      padding-top: 16px;
+    }
   }
 </style>

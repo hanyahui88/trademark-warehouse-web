@@ -3,7 +3,7 @@
     <div class="content-wrapper">
       <img src="@/assets/images/common/warning.png" alt="" />
       <div>
-        <div class="title">审核设计总量：{{ batchReviewDialogArr.length }}</div>
+        <div class="title">审核设计总量：<span style="color: #FF7200;">{{ batchReviewDialogArr.length }}</span></div>
         <div class="text">确认提交后，提案设计完成，黑白图样将不可修改，同时该提案将进入注册环节，确认提交？</div>
       </div>
     </div>
@@ -35,10 +35,10 @@
     mounted() {},
 
     methods: {
-      cancelDialog(){
+      cancelDialog() {
         this.$emit('cancelDialog')
       },
-      reviewSubmit(){
+      reviewSubmit() {
         console.log(this.batchReviewDialogArr);
       }
     },
@@ -47,5 +47,18 @@
 
 <style lang='scss' scoped>
   @import '@/assets/scss/elementSelf.scss';
-  #batchReviewDialog {}
+
+  #batchReviewDialog {
+    .title {
+      font-size: 14px;
+      color: #222222;
+      line-height: 19px;
+    }
+
+    .text {
+      font-size: 12px;
+      color: #666666;
+      line-height: 20px;
+    }
+  }
 </style>

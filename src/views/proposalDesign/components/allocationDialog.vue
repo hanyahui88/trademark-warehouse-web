@@ -1,13 +1,14 @@
 <template>
   <div id="allocationDialog" class="confirmDialog">
-    <div>
+    <div style="margin-bottom: 70px;">
       <el-form label-position="left" ref="form" :model="editBrandAttrForm" label-width="100px">
         <el-form-item label="分配总量：" prop="name">
           {{ allocationDialogArr.length }}
         </el-form-item>
         <el-form-item class="addMargin" label="设计师：">
           <el-select v-model="editBrandAttrForm.designer" placeholder="请选择">
-            <el-option v-for="(item, index) in designerArr" :key="index" :label="item.label" :value="item.value"></el-option>
+            <el-option v-for="(item, index) in designerArr" :key="index" :label="item.label" :value="item.value">
+            </el-option>
           </el-select>
         </el-form-item>
       </el-form>
@@ -48,9 +49,8 @@
     mounted() {},
 
     methods: {
-      saveBaseAttr() {
-      },
-      initData(){
+      saveBaseAttr() {},
+      initData() {
         this.editBrandAttrForm = {
           designer: '1',
         }
@@ -67,6 +67,24 @@
       display: inline-block;
       width: 100%;
       text-align: right;
+    }
+
+    ::v-deep .el-form {
+      .el-form-item__label {
+        font-size: 12px;
+        color: #666666;
+        line-height: 30px;
+      }
+
+      .el-form-item__content {
+        font-size: 12px;
+        color: #333333;
+        line-height: 30px;
+
+        .el-input__inner {
+          font-size: 12px;
+        }
+      }
     }
   }
 </style>

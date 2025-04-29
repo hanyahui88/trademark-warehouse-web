@@ -242,8 +242,8 @@
             </el-table-column>
             <el-table-column prop="brandInfo" label="咨询商标" min-width="11%" :show-overflow-tooltip="true">
               <template slot-scope="scope">
-                <span class="setTag" @click="setTag(scope.row)">标签</span>
                 <p class="ellipsis">{{ scope.row.intCls }}类 - {{ scope.row.tmName }} - {{ scope.row.regNo }}</p>
+                <p class="setTag" @click="setTag(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-tag.png" alt="" />标签</p>
               </template>
             </el-table-column>
             <el-table-column prop="consultInfo" label="咨询公司" min-width="10%">
@@ -1705,6 +1705,24 @@ export default {
     text-overflow: ellipsis;
     line-height: normal;
   }
+  .setTag{
+    width: 50px;
+    height: 20px;
+    background: #F2F2F2;
+    border-radius: 2px;
+    text-align: center;
+    cursor: pointer;
+    img{
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      position: relative;
+      top: 1px;
+    }
+    font-size: 12px;
+    color: #666666;
+    line-height: 20px;
+  }
   .mulEllipsis{
     word-break: break-all;
     text-overflow: ellipsis;
@@ -3048,5 +3066,10 @@ export default {
 }
 .el-select-dropdown__item{
   font-size: 12px !important;
+}
+.trademarkTag{
+  .el-dialog__body {
+    padding-top: 20px;
+  }
 }
 </style>

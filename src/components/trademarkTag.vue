@@ -16,24 +16,39 @@
         </el-radio-group>
       </el-form-item>
       <el-form-item label="产品标签：" prop="type">
-        <span v-for="(item,index) in chanpinArr" :key="index">
-          {{ item }}
+        <span v-if="chanpinArr.length>0">
+          <span class="tags" v-for="(item,index) in chanpinArr" :key="index">
+            {{ item }}
+          </span>
+        </span>
+        <span v-else style="font-size: 12px;color: #666666;">
+          --
         </span>
       </el-form-item>
       <el-form-item label="业务标签：" prop="type">
-        <span v-for="(item,index) in yewuArr" :key="index">
-          {{ item }}
+        <span v-if="yewuArr.length>0">
+          <span class="tags" v-for="(item,index) in yewuArr" :key="index">
+            {{ item }}
+          </span>
+        </span>
+        <span v-else style="font-size: 12px;color: #666666;">
+          --
         </span>
       </el-form-item>
       <el-form-item label="客户标签：" prop="type">
-        <span v-for="(item,index) in kehuArr" :key="index">
-          {{ item }}
+        <span v-if="kehuArr.length>0">
+          <span class="tags" v-for="(item,index) in kehuArr" :key="index">
+            {{ item }}
+          </span>
+        </span>
+        <span v-else style="font-size: 12px;color: #666666;">
+          --
         </span>
       </el-form-item>
       <el-form-item label="新增标签：" prop="type">
         <el-popover width="200" v-model="tooltipVisible" v-loading="homeLoading" @hide="tooltipVisibleHide">
           <span class="followUpPersonInp">
-            <el-input placeholder="输部门/人名快速检索..." class="followUpPersonC" @input="getList" v-model="brandSearchInfo"
+            <el-input placeholder="输入关键字检索..." class="followUpPersonC" @input="getList" v-model="brandSearchInfo"
               style="font-size: 12px;" suffix-icon="el-icon-search"></el-input>
           </span>
           <div class="diyMulPopoverWrapper">
@@ -53,13 +68,15 @@
           <el-input slot="reference" clearable @clear="hideDiyFilterPop" v-model="followUpPerson"
             @input="followUpPersonChage" class="name followUpPerson" size="small" placeholder="标签"></el-input>
         </el-popover>
+        <div class="submit" @click="submit()">添加</div>
       </el-form-item>
     </el-form>
-    <div class="submit" @click="submit()">添加</div>
     <div class="tip">
-      <p>注：</p>
-      <p>1.添加新增标签后将自动更新对应标签</p>
-      <p>2.策划负责产品标签，业务负责更新业务标签，运营负责更新客户标签</p>
+      <img src="@/assets/images/common/warning04.png" alt="" />
+      <span>
+        <p>1.添加新增标签后将自动更新对应标签</p>
+        <p>2.策划负责产品标签，业务负责更新业务标签，运营负责更新客户标签</p>
+      </span>
     </div>
   </div>
 </template>
@@ -98,11 +115,11 @@
           leibie: '商标类别1',
           xinzengbiaoqian: '新增标签1',
         },
-        mingchengArr: ['商标名称1', '商标名称2', '商标名称3'],
-        leibieArr: ['商标类别1', '商标类别2', '商标类别3'],
+        mingchengArr: [],
+        leibieArr: [],
         chanpinArr: ['产品标签1', '产品标签2', '产品标签3'],
         yewuArr: ['业务标签1', '业务标签2', '业务标签3'],
-        kehuArr: ['客户标签1', '客户标签2', '客户标签3'],
+        kehuArr: [],
         xinzengbiaoqianArr: ['新增标签1', '新增标签2', '新增标签3'],
         tooltipVisible: false,
         homeLoading: false,
@@ -141,6 +158,7 @@
             this.mingchengArr.push(element.name)
             element.intCls.split('/').forEach(elem => {
               this.leibieArr.push(elem)
+              this.leibieArr.push(elem)
             });
           });
         } else if (this.pageType === 'consultMag') {
@@ -150,7 +168,7 @@
         this.tagObj = {
           mingcheng: this.mingchengArr[0],
           leibie: this.leibieArr[0],
-          xinzengbiaoqian:  this.xinzengbiaoqianArr[0],
+          xinzengbiaoqian: this.xinzengbiaoqianArr[0],
         }
         this.getsalesmanListPro()
         this.leibieArr = [...new Set(this.leibieArr)]
@@ -222,7 +240,126 @@
 </script>
 
 <style lang='scss' scoped>
-  #trademarkTag {}
+  @import '@/assets/scss/elementSelf.scss';
+
+  #trademarkTag {
+    max-height: 600px;
+    overflow-y: auto;
+
+    ::v-deep .el-radio-group {
+      .el-radio {
+        padding: 0;
+        text-align: center;
+        min-width: 80px;
+        height: 32px;
+        line-height: 28px;
+        border-radius: 2px;
+        background: #F6F6F6;
+        border: none;
+        border: 1px solid #F6F6F6;
+        margin: 5px 8px 5px 0;
+        box-sizing: border-box;
+        padding: 0 10px;
+
+        .el-radio__input {
+          display: none;
+        }
+
+        .el-radio__label {
+          padding: 0;
+          font-size: 12px;
+          color: #333333;
+        }
+
+        &:hover {
+          border: 1px solid #FF7200;
+
+          .el-radio__label {
+            color: #FF7200;
+          }
+        }
+
+      }
+
+      .is-checked {
+        background: rgba(255, 114, 0, 0.1);
+        border: 1px solid #FF7200;
+
+        .el-radio__label {
+          color: #FF7200;
+        }
+      }
+    }
+
+    ::v-deep .el-form {
+      .el-form-item {
+        margin-bottom: 12px;
+
+        .el-form-item__label {
+          font-size: 12px;
+          color: #666666;
+          height: 32px;
+          line-height: 32px;
+          margin-top: 4px;
+        }
+      }
+    }
+
+    .tags {
+      display: inline-block;
+      min-width: 80px;
+      height: 32px;
+      line-height: 32px;
+      background: #F3F3F3;
+      border-radius: 2px;
+      border: 1px solid #E4E4E4;
+      cursor: no-drop;
+      text-align: center;
+      margin-right: 8px;
+      font-size: 12px;
+      color: #666666;
+      box-sizing: border-box;
+      padding: 0 10px;
+    }
+
+    .tip {
+      width: 100%;
+      background: #F8F8F8;
+      border-radius: 2px;
+      box-sizing: border-box;
+      padding: 10px;
+      display: flex;
+
+      img {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        margin-right: 4px;
+        margin-top: 2px;
+      }
+
+      p {
+        font-size: 12px;
+        color: #999999;
+        line-height: 18px;
+      }
+    }
+  }
+
+  .submit {
+    width: 72px;
+    height: 32px;
+    line-height: 32px;
+    background: #FF7200;
+    border: 1px #FF7200 solid;
+    border-radius: 2px;
+    font-size: 14px;
+    color: #FFFFFF;
+    text-align: center;
+    position: absolute;
+    left: 235px;
+    top: 2px;
+  }
 </style>
 <style lang='scss'>
   .followUpPersonInp {
@@ -328,13 +465,17 @@
 
   .followUpPerson {
     position: relative;
-    top: -2px;
+    top: 2px;
+    border: 1px solid #E4E4E4;
+    height: 24px;
+    width: 130px;
 
-    &,
     .el-input__inner {
       width: 130px;
       height: 24px;
       border: none !important;
+      top: -4px;
+      position: relative;
     }
 
     .el-input__icon {
@@ -345,13 +486,13 @@
 
   .name {
     height: 29px;
-    width: 362px;
+    width: 225px;
 
     .el-input__inner {
       box-sizing: border-box;
       padding: 5px;
       border: 1px solid #ccc;
-      width: 355px;
+      width: 225px;
       height: 29px;
       font-size: 12px;
       margin-right: 10px;

@@ -40,7 +40,7 @@
           <span>{{ scope.row.brandCategoryName }}</span>
         </template>
       </el-table-column>
-      <el-table-column prop="shiyognfanwei" label="适用范围" width="400"></el-table-column>
+      <el-table-column prop="labelScope" label="适用范围" width="400"></el-table-column>
       <el-table-column prop="createTime" label="创建时间"></el-table-column>
       <el-table-column prop="address" label="操作" width="120">
         <template slot-scope="scope">
@@ -76,7 +76,7 @@
             </el-select>
           </el-form-item>
           <el-form-item label="适用范围：" prop="type">
-            <el-input style="margin-top: 8px;" type="textarea" :rows="6" placeholder="请按群组+商品方式填写适用范围，如4301咖啡馆..." v-model="addTagForm.shiyognfanwei">
+            <el-input style="margin-top: 8px;" type="textarea" :rows="6" placeholder="请按群组+商品方式填写适用范围，如4301咖啡馆..." v-model="addTagForm.labelScope">
             </el-input>
           </el-form-item>
           <el-tooltip class="dialogTooltip" effect="light" content="可通过输入快速查找商标类别" placement="bottom">
@@ -128,7 +128,7 @@
         addTagForm: {
           name: '',
           type: '',
-          shiyognfanwei: '',
+          labelScope: '',
         },
         editFlag: false,
         delId: '',
@@ -199,6 +199,7 @@
               name: this.addTagForm.name,
               brandCategoryName: name,
               brandCategoryNum: this.addTagForm.type,
+              labelScope: this.addTagForm.labelScope,
             }
             if (this.addTagForm.idStr) {
               params['idStr'] = this.addTagForm.idStr

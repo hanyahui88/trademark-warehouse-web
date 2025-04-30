@@ -3,6 +3,7 @@ let request = new BaseRequest('');
 let qdsuaa = '/qdsuaa'
 let prefix = '/api/warehouse';
 let bsPreFix = '/bsapi';
+let mock = '/mock';
 
 // 查询顶部菜单接口
 export const getTopMenuTree = (params) => {
@@ -83,4 +84,12 @@ export function getRegion(params) {
 // 图形检索_返回所有数据
 export const getRegNosByBase64 = (params) => {
   return request.post(bsPreFix + '/brand/图形检索_返回所有数据', params);
+};
+// 商标咨询、订单管理 标签保存
+export const saveBrandLabel = (params) => {
+  return request.post(mock + '/baseLabel/saveBrandLabel', params);
+};
+// 商标咨询、订单管理 标签查询
+export const getBrandLabel = (params) => {
+  return request.post(mock + '/baseLabel/getBrandLabel', params);
 };

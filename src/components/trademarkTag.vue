@@ -1,23 +1,23 @@
 <template>
-  <div id="trademarkTag">
+  <div id="trademarkTag" v-loading="loading">
     <el-form ref="form" :model="tagObj" label-width="100px">
       <el-form-item label="商标名称：" prop="type" :rules="[
             { required: true, message: '商标名称不能为空', trigger: 'blur' },
           ]">
-        <el-radio-group v-model="tagObj.mingcheng">
+        <el-radio-group v-model="tagObj.tmName">
           <el-radio border size="mini" v-for="(item,index) in mingchengArr" :key="index" :label="item"></el-radio>
         </el-radio-group>
       </el-form-item>
       <el-form-item label="商标类别：" prop="type" :rules="[
             { required: true, message: '商标类别不能为空', trigger: 'blur' },
           ]">
-        <el-radio-group v-model="tagObj.leibie">
-          <el-radio border size="mini" v-for="(item,index) in leibieArr" :key="index" :label="item"></el-radio>
+        <el-radio-group v-model="tagObj.intCls">
+          <el-radio border size="mini" v-for="(item,index) in intCls" :key="index" :label="item"></el-radio>
         </el-radio-group>
       </el-form-item>
       <el-form-item label="产品标签：" prop="type">
-        <span v-if="chanpinArr.length>0">
-          <span class="tags" v-for="(item,index) in chanpinArr" :key="index">
+        <span v-if="productLabelNames.length>0">
+          <span class="tags" v-for="(item,index) in productLabelNames" :key="index">
             {{ item }}
           </span>
         </span>
@@ -26,8 +26,8 @@
         </span>
       </el-form-item>
       <el-form-item label="业务标签：" prop="type">
-        <span v-if="yewuArr.length>0">
-          <span class="tags" v-for="(item,index) in yewuArr" :key="index">
+        <span v-if="businessLabelNames.length>0">
+          <span class="tags" v-for="(item,index) in businessLabelNames" :key="index">
             {{ item }}
           </span>
         </span>
@@ -36,8 +36,8 @@
         </span>
       </el-form-item>
       <el-form-item label="客户标签：" prop="type">
-        <span v-if="kehuArr.length>0">
-          <span class="tags" v-for="(item,index) in kehuArr" :key="index">
+        <span v-if="customerLabelNames.length>0">
+          <span class="tags" v-for="(item,index) in customerLabelNames" :key="index">
             {{ item }}
           </span>
         </span>
@@ -83,11 +83,12 @@
 
 <script>
   import {
-    getSaleCustomerPageList,
-    addSaleCustomerLevel,
-    getSaleCustomerLevel,
-    getDataPermissionUserList
-  } from '@/apis/trademarkSales/consultMag';
+    getBaseLabelList
+  } from '@/apis/basicSetting/basicSetting';
+  import {
+    getBrandLabel,
+    saveBrandLabel,
+  } from '@/apis/common/common';
   import {
     mapState
   } from 'vuex';
@@ -111,16 +112,15 @@
     data() {
       return {
         tagObj: {
-          mingcheng: '商标名称1',
-          leibie: '商标类别1',
-          xinzengbiaoqian: '新增标签1',
+          tmName: '',
+          intCls: '',
         },
         mingchengArr: [],
-        leibieArr: [],
-        chanpinArr: ['产品标签1', '产品标签2', '产品标签3'],
-        yewuArr: ['业务标签1', '业务标签2', '业务标签3'],
-        kehuArr: [],
-        xinzengbiaoqianArr: ['新增标签1', '新增标签2', '新增标签3'],
+        intCls: [],
+        labelObj: {},
+        productLabelNames: [],
+        businessLabelNames: [],
+        customerLabelNames: [],
         tooltipVisible: false,
         homeLoading: false,
         brandSearchInfo: '',
@@ -128,6 +128,7 @@
         followUpPerson: '',
         diyMulConKey: 1,
         toggleActiveCheckArr: [],
+        loading: false,
       };
     },
     computed: {
@@ -141,7 +142,16 @@
         this.dataInit()
       },
       pageType(val) {
+        //consultMag
+        //orderMag
         this.dataInit()
+      },
+      tagObj: {
+        handler(newVal) {
+          this.getBrandLabel()
+        },
+        deep: true,
+        immediate: true,
       },
     },
     created() {},
@@ -153,55 +163,89 @@
       dataInit() {
         if (this.pageType === 'orderMag') {
           this.mingchengArr = []
-          this.leibieArr = []
+          this.intCls = []
           this.trademarkTagObj.showNameList.forEach(element => {
             this.mingchengArr.push(element.name)
             element.intCls.split('/').forEach(elem => {
-              this.leibieArr.push(elem)
-              this.leibieArr.push(elem)
+              this.intCls.push(elem)
+              this.intCls.push(elem)
             });
           });
         } else if (this.pageType === 'consultMag') {
           this.mingchengArr = [this.trademarkTagObj.tmName]
-          this.leibieArr = [this.trademarkTagObj.intCls]
+          this.intCls = [this.trademarkTagObj.intCls]
         }
         this.tagObj = {
-          mingcheng: this.mingchengArr[0],
-          leibie: this.leibieArr[0],
-          xinzengbiaoqian: this.xinzengbiaoqianArr[0],
+          tmName: this.mingchengArr[0],
+          intCls: this.intCls[0],
         }
         this.getsalesmanListPro()
-        this.leibieArr = [...new Set(this.leibieArr)]
+        this.intCls = [...new Set(this.intCls)]
       },
       submit() {
-        console.log('submit', this.tagObj);
+        if (this.toggleActiveCheckArr.length == 0) {
+          this.$message.error('请选择标签')
+          return
+        }
+        let params = {
+          tmName: this.tagObj.tmName,
+          intCls: this.tagObj.intCls,
+          businessLabelIds: "string",
+          customerLabelIds: "string",
+        }
+        let tagIds = ''
+        this.toggleActiveCheckArr.forEach(element => {
+          tagIds += element.dictValue + ','
+        });
+        if (this.pageType === 'orderMag') {
+          params.customerLabelIds = tagIds
+          params.businessLabelIds = this.labelObj.businessLabelIds
+        } else if (this.pageType === 'consultMag') {
+          params.businessLabelIds = tagIds
+          params.customerLabelIds = this.labelObj.customerLabelIds
+        }
+        this.saveBrandLabel(params)
+      },
+      async saveBrandLabel(params) {
+        await saveBrandLabel(params).then(res => {
+        })
       },
       tooltipVisibleHide() {
         this.salesmanList = this.salesmanListPro
         this.brandSearchInfo = ''
       },
-      getsalesmanListPro() {
-        console.log(this.leibieArr[0]);
+      getsalesmanListPro(name) {
+        let params = {
+          pageNo: 1,
+          pageSize: 1000
+        };
         this.salesmanListPro = [];
-        getDataPermissionUserList({
-          userIdStr: this.warehouseLoginInfoOffice.userId,
-          menuCode: 'brand_sell'
-        }).then(res => {
-          let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+        if (name) {
+          params['name'] = name;
+        }
+        getBaseLabelList(params).then(res => {
+          let arr = res.data && res.data.records ? res.data.records : [];
           arr.forEach(item => {
-            item.dictValue = item.userIdStr;
-            item.dictLabel = item.departmentName + '-' + item.name;
-            if (item.userIdStr == this.warehouseLoginInfoOffice.userId) {
-              item.dictLabel = item.departmentName + '-' + item.name + '(当前业务员)'
-            }
+            item.dictValue = item.idStr;
+            item.dictLabel = item.name;
+          })
+          if(this.toggleActiveCheckArr.length == 0){
+            this.toggleActiveCheckArr = [arr[0]]
+            this.followUpPerson = arr[0].dictLabel
+          }
+          arr.forEach(item => {
+            this.toggleActiveCheckArr.forEach(element => {
+              if (element.dictValue == item.dictValue) {
+                item.active = true;
+              }
+            });
           })
           this.salesmanListPro = arr;
           this.salesmanList = arr;
         })
       },
       getList() {
-        this.salesmanList = this.brandSearchInfo ? this.salesmanListPro.filter(item => item.dictLabel.includes(this
-          .brandSearchInfo)) : this.salesmanListPro
+        this.getsalesmanListPro(this.brandSearchInfo)
       },
       toggleActive(item, type) {
         if (this.toggleActiveCheckArr.length == 0) {
@@ -225,15 +269,36 @@
         this.salesmanList.forEach(element => {
           element.active = false
         });
-        this.handlePaginationChange()
       },
       confirmDiyMulPop() {
         this.followUpPerson = this.toggleActiveCheckText
         this.tooltipVisible = false
-        this.handlePaginationChange()
       },
       followUpPersonChage() {
         this.followUpPerson = this.toggleActiveCheckText
+      },
+      async getBrandLabel() {
+        let params = {
+          tmName: this.tagObj.tmName,
+          intCls: this.tagObj.intCls
+        }
+        this.loading = true;
+        await getBrandLabel(params).then(res => {
+          this.loading = false;
+          if (res.code == '00000') {
+            this.labelObj = res.data;
+            this.productLabelNames = res.data.productLabelNames.split(',')
+            this.businessLabelNames = res.data.businessLabelNames.split(',')
+            this.customerLabelNames = res.data.customerLabelNames.split(',')
+            if (this.pageType === 'orderMag') {
+              this.toggleActiveCheckArr = res.data.customerLabelIds.split(',')
+              this.followUpPerson = res.data.businessLabelNames
+            } else if (this.pageType === 'consultMag') {
+              this.toggleActiveCheckArr = res.data.businessLabelIds.split(',')
+              this.followUpPerson = res.data.customerLabelNames
+            }
+          }
+        })
       },
     },
   }

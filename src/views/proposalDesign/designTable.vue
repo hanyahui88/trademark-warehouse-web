@@ -144,7 +144,7 @@
             <!-- 说明 -->
             <div class="prependSelect">
               <span class="label">说明</span>
-              <el-select v-model="checkedConditionObj.shuomingVal" @change="changeCondition('shuoming')"
+              <el-select v-model="checkedConditionObj.shuomingSel" @change="changeCondition('shuomingSel')"
                 placeholder="请选择" size="small" class="selectWra">
                 <el-option v-for="item in shuoming" :key="item.dictValue" :label="item.dictLabel"
                   :value="item.dictValue">
@@ -392,6 +392,20 @@
         </div>
       </div>
     </div>
+    <!-- 删除保存筛选 -->
+    <el-dialog :visible.sync="removeTagFlag" width="380px" center :show-close="false" class="confirmDialog">
+      <div class="content-wrapper">
+        <img src="@/assets/images/common/warning.png" alt="" />
+        <div>
+          <div class="title">删除筛选</div>
+          <div class="text">此操作将删除已保存的筛选，确认删除？</div>
+        </div>
+      </div>
+      <div class="btn-wrapper">
+        <div class="btn cancel" @click="removeTagFlag = false">取 消</div>
+        <div class="btn" @click="deleteById()">确 认</div>
+      </div>
+    </el-dialog>
     <el-dialog :visible.sync="proposalDesignDialogShow" class="proposalDesignDialog" width="1000px" title="提案设计"
       top="36px" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog :proposalDesignDialogObj="proposalDesignDialogObj" :pageType="pageType">
@@ -415,6 +429,7 @@
     getBaseLabelList,
     getConditionList,
     saveCondition,
+    batchRemove,
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
   import NiceAllTypeDialog from "./components/niceAllTypeDialog.vue";
   import proposalDesignDialog from './components/proposalDesignDialog.vue';
@@ -450,22 +465,9 @@
         checkedConditionArr: [],
         checkedConditionObj: {
           intCls: [],
-
           hasBrandName: null,
           noHasBrandName: null,
-          applicantNames: null,
-
           premiumProposal: null,
-
-          brandApplicantMin: null,
-          brandApplicantMax: null,
-          brandRegMin: null,
-          brandRegMax: null,
-          brandTransferMin: null,
-          brandTransferMax: null,
-          brandIncreaseMin: null,
-          brandIncreaseMax: null,
-
           appStartDate: null,
           appEndDate: null,
           announcementStartDate: null,
@@ -474,32 +476,8 @@
           regEndDate: null,
           upStartDate: null,
           upEndDate: null,
-          downStartDate: null,
-          downEndDate: null,
-          tradeStartDate: null,
-          tradeEndDate: null,
-
-          regNos: null,
-          noHasBrandDefinition: null,
-
           struct: [],
-          upOrDown: null,
-          relateAttrId: [],
-          downReasons: [],
-
-          brandChineseNumType: [],
-          brandChineseNumMin: '',
-          brandChineseNumMax: '',
-          brandEnglishNumType: [],
-          brandEnglishNumMin: '',
-          brandEnglishNumMax: '',
-
-          sellMinPrice: null,
-          sellMaxPrice: null,
-
           relateLabelIds: null,
-          relateStoreId: [],
-
           intCls: [],
           belongDepartmentIds: [],
         },
@@ -539,7 +517,6 @@
         },
         brandStructOpts: [],
         suoshubumengOpts: [],
-
         tableData1: [],
         colData1: [{
           label: '提案编号',
@@ -645,12 +622,12 @@
         tianbianhaoVal: '',
         biaoqianVal: '',
         shuomingVal: '',
+        shuomingSel: '',
         bcNumMin: '',
         bcNumMax: '',
         beNumMin: '',
         beNumMax: '',
         regYearOpts: [], // 注册年限选项
-
         /**
          * 备注选项
          */
@@ -667,7 +644,6 @@
             dictValue: 0
           }
         ],
-
         /**
          * 下架原因选项
          */
@@ -696,16 +672,13 @@
             dictValue: 6
           },
         ],
-
         applicantTypeOpts: [], // 申请人类型选项
-
         /**
          * 弹窗显示控制
          */
         riskPopoverVisible: false, // 风险弹窗显示状态
         cgList: [], // 分类列表
         diyRegNoIpt: '', // 注册号输入
-
         /**
          * 品牌释义输入相关
          */
@@ -727,27 +700,9 @@
         diyNoBrandDefinitionIpt: '', // 品牌释义不含输入
         diyScopeIpt: '', // 使用范围输入
         diyRemarkIpt: '', // 备注输入
-        /**
-         * 上下架状态选项
-         */
-        upOrDownOpts: [{
-            dictValue: null,
-            dictLabel: '精品设计'
-          },
-          {
-            dictValue: 1,
-            dictLabel: '上架'
-          },
-          {
-            dictValue: 0,
-            dictLabel: '下架'
-          }
-        ],
-
         attrNameOpts: [], // 属性名称选项
         brandChineseNumOpts: [], // 中文字数选项
         brandEngNumOpts: [], // 英文字数选项
-
         /**
          * 销售价格相关
          */
@@ -755,7 +710,6 @@
         minPrice: null, // 最低价格
         maxPrice: null, // 最高价格
         curSelPriceVal: null, // 当前选中的价格值
-
         /**
          * 标签相关
          */
@@ -764,7 +718,6 @@
         dcLabelNameOpts: [], // 标签名称备份选项
         selLnArr: [], // 选中的标签数组
         selTmpList: [], // 临时选中列表
-
         shejishilnIptFilter: '',
         shejishilabelNameOpts: [{
           dictLabel: '设计师1',
@@ -788,14 +741,12 @@
         }, ],
         shejishiselLnArr: [],
         shejishiselTmpList: [],
-
         /**
          * 状态相关选项
          */
         statusNameOpts: [], // 状态名称选项
         sellStatusOpts: [], // 销售状态选项
         storeNameOpts: [], // 仓库名称选项
-
         /**
          * 列表相关配置
          */
@@ -803,7 +754,6 @@
         colSelect1: [], // 选中的列
         colOptions1: [], // 列选项
         disabledColArr: ['商标名称', '申请号', '商标类别'], // 禁用选择的列
-
         /**
          * 批量操作相关
          */
@@ -813,7 +763,6 @@
         showBatchAddLabelDiaVisible: false, // 批量添加标签对话框显示状态
         showBatchAttrDiaVisible: false, // 批量属性对话框显示状态
         batchType: '', // 批量操作类型
-
         /**
          * 保存条件相关
          */
@@ -859,6 +808,8 @@
             dictLabel: '否'
           }
         ],
+        deleteFilterObj: null,
+        removeTagFlag:false,
       };
     },
     computed: {
@@ -946,40 +897,40 @@
           let dateTypeOpts = []
           if (newVal == '1') {
             dateTypeOpts = [{
-              dictValue: 1,
+              dictValue: '1',
               dictLabel: '创建时间'
             }, ]
           } else if (newVal == '2') {
             dateTypeOpts = [{
-              dictValue: 1,
+              dictValue: '1',
               dictLabel: '创建时间'
             }, {
-              dictValue: 2,
+              dictValue: '2',
               dictLabel: '分配时间'
             }, ]
           } else if (newVal == '3') {
             dateTypeOpts = [{
-              dictValue: 1,
+              dictValue: '1',
               dictLabel: '创建时间'
             }, {
-              dictValue: 2,
+              dictValue: '2',
               dictLabel: '分配时间'
             }, {
-              dictValue: 3,
+              dictValue: '3',
               dictLabel: '设计时间'
             }, ]
           } else if (newVal == '4') {
             dateTypeOpts = [{
-              dictValue: 1,
+              dictValue: '1',
               dictLabel: '创建时间'
             }, {
-              dictValue: 2,
+              dictValue: '2',
               dictLabel: '分配时间'
             }, {
-              dictValue: 3,
+              dictValue: '3',
               dictLabel: '设计时间'
             }, {
-              dictValue: 4,
+              dictValue: '4',
               dictLabel: '审核时间'
             }, ]
           }
@@ -1030,10 +981,6 @@
         this.checkedConditionObj.regEndDate = null;
         this.checkedConditionObj.upStartDate = null;
         this.checkedConditionObj.upEndDate = null;
-        this.checkedConditionObj.downStartDate = null;
-        this.checkedConditionObj.downEndDate = null;
-        this.checkedConditionObj.tradeStartDate = null;
-        this.checkedConditionObj.tradeEndDate = null;
         if (this.dateRange) {
           if (this.dateType == '1') {
             this.checkedConditionObj.appStartDate = this.dateRange[0];
@@ -1174,24 +1121,15 @@
         this.iptType = '1';
         this.checkedConditionObj.hasBrandName = null;
         this.checkedConditionObj.noHasBrandName = null;
-        this.checkedConditionObj.applicantNames = null;
 
-        this.checkedConditionObj.downReasons = []
         this.checkedConditionObj.intCls = [];
         this.checkedSmallType = [];
         this.$refs.niceAllTypeDialog && this.$refs.niceAllTypeDialog.length > 0 && this.$refs.niceAllTypeDialog[0]
           .resetChecked();
 
         this.checkedConditionObj.shuomingVal = null;
+        this.checkedConditionObj.shuomingSel = null;
         this.checkedConditionObj.premiumProposal = null;
-        this.checkedConditionObj.brandApplicantMin = null;
-        this.checkedConditionObj.brandApplicantMax = null;
-        this.checkedConditionObj.brandRegMin = null;
-        this.checkedConditionObj.brandRegMax = null;
-        this.checkedConditionObj.brandTransferMin = null;
-        this.checkedConditionObj.brandTransferMax = null;
-        this.checkedConditionObj.brandIncreaseMin = null;
-        this.checkedConditionObj.brandIncreaseMax = null;
         this.dateType = '1';
         this.dateRange = null;
         this.checkedConditionObj.appStartDate = null;
@@ -1202,16 +1140,10 @@
         this.checkedConditionObj.regEndDate = null;
         this.checkedConditionObj.upStartDate = null;
         this.checkedConditionObj.upEndDate = null;
-        this.checkedConditionObj.downStartDate = null;
-        this.checkedConditionObj.downEndDate = null;
-        this.checkedConditionObj.tradeStartDate = null;
-        this.checkedConditionObj.tradeEndDate = null;
         this.diyRegNoIpt = null;
-        this.checkedConditionObj.regNos = null;
         this.bdIptType = '1';
         this.diyBrandDefinitionIpt = null;
         this.diyNoBrandDefinitionIpt = null;
-        this.checkedConditionObj.noHasBrandDefinition = null;
         this.diyScopeIpt = null;
         this.diyRemarkIpt = null;
         this.checkedConditionObj.struct = [];
@@ -1225,26 +1157,17 @@
           this.$set(item, 'active', false);
         })
 
-        this.checkedConditionObj.upOrDown = null;
         // this.colData1.forEach(col => {
         //   this.$set(col, 'curSelect', null);
         // })
         this.$emit('setCurSelectNull')
 
-        this.checkedConditionObj.brandChineseNumType = [];
-        this.checkedConditionObj.brandEnglishNumType = [];
-        this.checkedConditionObj.brandChineseNumMin = '';
-        this.checkedConditionObj.brandChineseNumMax = '';
         this.bcNumMin = '';
         this.bcNumMax = '';
-        this.checkedConditionObj.brandEnglishNumMin = '';
-        this.checkedConditionObj.brandEnglishNumMax = '';
         this.beNumMin = '';
         this.beNumMax = '';
 
         this.curSelPriceVal = null;
-        this.checkedConditionObj.sellMinPrice = null;
-        this.checkedConditionObj.sellMaxPrice = null;
         this.minPrice = null;
         this.maxPrice = null;
 
@@ -1253,8 +1176,6 @@
         this.selLnArr = [];
         this.shejishiselLnArr = [];
         this.checkedConditionObj.relateLabelIds = null;
-
-        this.checkedConditionObj.relateStoreId = [];
 
         this.checkedConditionObj.intCls = [];
 
@@ -1284,7 +1205,6 @@
           this.iptType = '1';
           this.checkedConditionObj.hasBrandName = null;
           this.checkedConditionObj.noHasBrandName = null;
-          this.checkedConditionObj.applicantNames = null;
         }
         //精品提案
         if (type == 'premiumProposal') {
@@ -1293,6 +1213,9 @@
         // 说明
         if (type == 'shuoming') {
           this.checkedConditionObj.shuoming = null;
+        }
+        if (type == 'shuomingSel') {
+          this.checkedConditionObj.shuomingSel = null;
         }
         if (type == 'dateRange') {
           this.dateType = '1';
@@ -1305,10 +1228,6 @@
           this.checkedConditionObj.regEndDate = null;
           this.checkedConditionObj.upStartDate = null;
           this.checkedConditionObj.upEndDate = null;
-          this.checkedConditionObj.downStartDate = null;
-          this.checkedConditionObj.downEndDate = null;
-          this.checkedConditionObj.tradeStartDate = null;
-          this.checkedConditionObj.tradeEndDate = null;
         }
 
         if (type == 'structName') {
@@ -1426,17 +1345,17 @@
       },
       changeCondition(type) {
         // 说明
-        if (type == 'shuoming') {
+        if (type == 'shuomingSel') {
           let str = this.shuoming.filter(ele => ele.dictValue == this.checkedConditionObj
-            .shuomingVal)[0].dictLabel;
-          if (this.checkedConditionObj.shuoming !== null) {
+            .shuomingSel)[0].dictLabel;
+          if (this.checkedConditionObj.shuomingSel !== null) {
             let obj = {
               dictLabel: str,
-              dictValue: this.checkedConditionObj.shuomingVal
+              dictValue: this.checkedConditionObj.shuomingSel
             };
             this.setSearchCondition(type, obj);
           } else {
-            this.handleCloseCon('shuoming');
+            this.handleCloseCon('shuomingSel');
           }
         }
         if (type == 'premiumProposal') {
@@ -1460,15 +1379,12 @@
           if (this.iptType == 1) {
             this.checkedConditionObj.hasBrandName = this.vague;
             this.checkedConditionObj.noHasBrandName = null;
-            this.checkedConditionObj.applicantNames = null;
           } else if (this.iptType == 2) {
             this.checkedConditionObj.hasBrandName = null;
             this.checkedConditionObj.noHasBrandName = this.vague;
-            this.checkedConditionObj.applicantNames = null;
           } else if (this.iptType == 3) {
             this.checkedConditionObj.hasBrandName = this.vagueA;
             this.checkedConditionObj.noHasBrandName = this.vagueB;
-            this.checkedConditionObj.applicantNames = null;
           }
           let str = ''
           if (this.iptType == 3) {
@@ -1487,7 +1403,6 @@
         } else {
           this.checkedConditionObj.hasBrandName = null;
           this.checkedConditionObj.noHasBrandName = null;
-          this.checkedConditionObj.applicantNames = null;
           this.handleCloseCon('containVague');
         }
       },
@@ -1572,7 +1487,6 @@
         if (!data || data.length == 0) {
           return
         }
-        console.log(data);
         that.deletedAllSearchCondition('1');
         CHECKED_CON_MAP = new Map();
 
@@ -1594,22 +1508,27 @@
             if (this.iptType == 1) {
               this.checkedConditionObj.hasBrandName = this.vague;
               this.checkedConditionObj.noHasBrandName = null;
-              this.checkedConditionObj.applicantNames = null;
             } else if (this.iptType == 2) {
               this.checkedConditionObj.hasBrandName = null;
               this.checkedConditionObj.noHasBrandName = this.vague;
-              this.checkedConditionObj.applicantNames = null;
             } else if (this.iptType == 3) {
               this.checkedConditionObj.hasBrandName = this.vagueA;
               this.checkedConditionObj.noHasBrandName = this.vagueB;
-              this.checkedConditionObj.applicantNames = null;
-            } else if (this.iptType == 4) {
-              this.checkedConditionObj.hasBrandName = null;
-              this.checkedConditionObj.noHasBrandName = null;
-              this.checkedConditionObj.applicantNames = this.vague;
             }
           } else if (item.type == 'shuoming') {
-            this.checkedConditionObj.shuoming = item.shuomingVal;
+            this.checkedConditionObj.shuomingVal = item.dictValue;
+          } else if (item.type == 'shuomingSel') {
+            this.checkedConditionObj.shuomingSel = item.dictValue;
+          } else if (item.type == 'tianbianhao') {
+            this.checkedConditionObj.tianbianhao = item.dictValue;
+          } else if (item.type == 'biaoqian') {
+            this.checkedConditionObj.biaoqian = item.dictValue;
+          } else if (item.type == 'suoshuduankou') {
+            this.checkedConditionObj.suoshuduankou = item.dictValue;
+          } else if (item.type == 'shejishi') {
+            this.checkedConditionObj.shejishi = item.dictValue;
+          } else if (item.type == 'jingpingtian') {
+            this.checkedConditionObj.jingpingtian = item.dictValue;
           } else if (item.type == 'dateRange') {
             this.dateType = item.dictValue.split(';')[0] + '';
             this.dateRange = item.dictValue.split(';')[1].split(',');
@@ -1625,12 +1544,6 @@
             } else if (this.dateType == '4') {
               this.checkedConditionObj.upStartDate = this.dateRange[0];
               this.checkedConditionObj.upEndDate = this.dateRange[1];
-            } else if (this.dateType == '5') {
-              this.checkedConditionObj.downStartDate = this.dateRange[0];
-              this.checkedConditionObj.downEndDate = this.dateRange[1];
-            } else if (this.dateType == '6') {
-              this.checkedConditionObj.tradeStartDate = this.dateRange[0];
-              this.checkedConditionObj.tradeEndDate = this.dateRange[1];
             }
           } else if (item.type == 'structName') {
             this.checkedConditionObj.struct = item.dictValue.split('、');
@@ -1652,8 +1565,6 @@
         Object.assign(that.checkedConditionArr, data);
 
         that.$nextTick(() => {
-          that.checkedConditionObj.brandChineseNumType = arr1;
-          that.checkedConditionObj.brandEnglishNumType = arr2;
           that.selLnArr = arr3;
           that.checkedConditionObj.relateLabelIds = that.selLnArr.join(',');
           that.shejishiselLnArr = arr3;
@@ -8440,7 +8351,7 @@
       },
       confirmDiyFilterPop(column) {
         if (column.prop == 'tianbianhao') {
-          let len = this.diyRegNoIpt.split('\n').length;
+          let len = this.tianbianhaoVal.split('\n').length;
           if (len > 50) {
             this.$message.warning('最多可输入50个申请号');
             return;
@@ -8484,6 +8395,17 @@
             this.setSearchCondition('shuoming', obj);
           } else {
             this.handleCloseCon('shuoming');
+          }
+        } else if (column.prop == 'shuomingSel') {
+          this.checkedConditionObj.shuomingSel = this.shuomingSel || null;
+          if (this.shuomingSel) {
+            let obj = {
+              dictLabel: `说明: ${this.shuomingSel}`,
+              dictValue: this.shuomingSel
+            }
+            this.setSearchCondition('shuomingSel', obj);
+          } else {
+            this.handleCloseCon('shuomingSel');
           }
         }
       },
@@ -8566,6 +8488,22 @@
       },
       batchUpload() {
         this.batchUploadDialogShow = true;
+      },
+      deleteFilter(item) {
+        this.deleteFilterObj = item
+        this.removeTagFlag = true
+      },
+      async deleteById() {
+        let params = {
+          id: this.deleteFilterObj.id
+        }
+        await batchRemove(params).then(res => {
+          if (res.success) {
+            this.removeTagFlag = false
+            this.$message.success('删除成功');
+            this.getConditionListFn();
+          }
+        })
       },
     }
   };
@@ -10193,13 +10131,16 @@
       padding-top: 16px;
     }
   }
-  .proposalDesignDialog{
-    .el-dialog__body{
+
+  .proposalDesignDialog {
+    .el-dialog__body {
       padding: 10px;
     }
-    .el-dialog__header{
+
+    .el-dialog__header {
       padding: 10px 20px !important;
-      .el-dialog__close{
+
+      .el-dialog__close {
         display: none;
       }
     }

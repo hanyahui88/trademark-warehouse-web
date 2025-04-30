@@ -194,7 +194,6 @@
                   :value="item.dictValue"></el-option>
               </el-select>
             </div>
-
             <!-- 商标类别 -->
             <div class="prependSelect" v-if="pageType == '3'">
               <el-popover placement="top" width="160" v-model="visible">
@@ -259,7 +258,7 @@
           </div>
         </div>
 
-        <div class="pendingApproval"  ref="pendingApproval">
+        <div class="pendingApproval" ref="pendingApproval">
           <div class="designImgBox">
             <div class="designItem" v-for="(item, index) in brandList" :key="index">
               <!-- 左上角可勾选，右上角固定显示“设计师”，图片下方分两行，第一行靠左显示，第二行左右靠边布局 -->
@@ -310,6 +309,20 @@
         </div>
       </div>
     </div>
+    <!-- 删除保存筛选 -->
+    <el-dialog :visible.sync="removeTagFlag" width="380px" center :show-close="false" class="confirmDialog">
+      <div class="content-wrapper">
+        <img src="@/assets/images/common/warning.png" alt="" />
+        <div>
+          <div class="title">删除筛选</div>
+          <div class="text">此操作将删除已保存的筛选，确认删除？</div>
+        </div>
+      </div>
+      <div class="btn-wrapper">
+        <div class="btn cancel" @click="removeTagFlag = false">取 消</div>
+        <div class="btn" @click="deleteById()">确 认</div>
+      </div>
+    </el-dialog>
     <el-dialog :visible.sync="proposalDesignDialogShow" top="36px" class="proposalDesignDialog" width="1000px"
       title="提案设计" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog :proposalDesignDialogObj="proposalDesignDialogObj" :pageType="'3'">
@@ -327,6 +340,7 @@
   import {
     getConditionList,
     saveCondition,
+    batchRemove,
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
   import {
     getDepartmentTreeByUserId,
@@ -370,7 +384,6 @@
           announcementEndDate: null,
           regStartDate: null,
           regEndDate: null,
-          intCls: [],
           belongDepartmentIds: [],
         },
         iptType: '1',
@@ -388,15 +401,15 @@
         vagueA: '',
         vagueB: '',
         datePopoverVisible: false,
-        dateType: 1,
+        dateType: '1',
         dateTypeOpts: [{
-          dictValue: 1,
+          dictValue: '1',
           dictLabel: '创建时间'
         }, {
-          dictValue: 2,
+          dictValue: '2',
           dictLabel: '分配时间'
         }, {
-          dictValue: 3,
+          dictValue: '3',
           dictLabel: '设计时间'
         }, ],
         dateRange: [],
@@ -519,6 +532,8 @@
         multipleSelection1: [],
         iconSearchActive: iconSearchActive,
         checkAll: false,
+        deleteFilterObj: null,
+        removeTagFlag: false,
       };
     },
     computed: {
@@ -662,7 +677,6 @@
         if (!data || data.length == 0) {
           return
         }
-        console.log(data);
         that.deletedAllSearchCondition('1');
         CHECKED_CON_MAP = new Map();
 
@@ -698,6 +712,22 @@
               this.checkedConditionObj.noHasBrandName = null;
               this.checkedConditionObj.applicantNames = this.vague;
             }
+          } else if (item.type == 'shejishi') {
+            this.checkedConditionObj.shejishi = item.dictValue;
+          } else if (item.type == 'suoshuduankou') {
+            this.checkedConditionObj.suoshuduankou = item.dictValue;
+          } else if (item.type == 'jingpingtian') {
+            this.checkedConditionObj.jingpingtian = item.dictValue;
+          } else if (item.type == 'niceType') {
+            this.checkedSmallType = [...item.dictValue];
+            this.checkedConditionObj.shangbiaoleibie = item.dictValue;
+            this.checkedConditionObj.shangbiaoleibie.forEach(element => {
+              this.intClsListCy.forEach(elem => {
+                if (element == elem.id) {
+                  elem.active = true;
+                }
+              });
+            });
           } else if (item.type == 'dateRange') {
             this.dateType = item.dictValue.split(';')[0] + '';
             this.dateRange = item.dictValue.split(';')[1].split(',');
@@ -717,16 +747,6 @@
 
         that.$nextTick(() => {
           that.selLnArr = arr3;
-
-          let intCls = []
-          that.checkedSmallType = arr4;
-          that.checkedSmallType.forEach(item => {
-            if (item.length > 3) {} else {
-              intCls.push(Number(item));
-            }
-          })
-          that.checkedConditionObj.intCls = intCls;
-
           that.homePagination.pageNo = 1;
           that.getList();
           that.getWarehouseFieldCountFn();
@@ -900,7 +920,6 @@
         this.checkedConditionObj.noHasBrandName = null;
         this.checkedConditionObj.applicantNames = null;
 
-        this.checkedConditionObj.intCls = [];
         this.checkedSmallType = [];
         this.$refs.niceAllTypeDialog && this.$refs.niceAllTypeDialog.length > 0 && this.$refs.niceAllTypeDialog[0]
           .resetChecked();
@@ -937,8 +956,6 @@
 
         this.lnIptFilter = '';
         this.selLnArr = [];
-        this.checkedConditionObj.intCls = [];
-
 
         this.$nextTick(() => {
           if (clearHis != 1) {
@@ -1158,7 +1175,7 @@
         }
         this.homeLoading = true;
         saveCondition({
-          type: 1,
+          type: Number(this.pageType) + 1,
           conditionName: this.conditionName,
           content: JSON.stringify(this.checkedConditionArr)
         }).then(res => {
@@ -1239,7 +1256,8 @@
         if (this.checkedSmallType.length > 0) {
           let obj = {
             dictLabel: '商标类别: ' + this.checkedSmallType.join(','),
-            type: 'niceCheck'
+            type: 'niceCheck',
+            dictValue: this.checkedSmallType
           }
           this.checkedConditionObj.shangbiaoleibie = this.checkedSmallType
           this.setSearchCondition('niceType', obj);
@@ -1324,6 +1342,22 @@
       handlePaginationChange(params) {
         this.homePagination = params;
         this.getList();
+      },
+      deleteFilter(item) {
+        this.deleteFilterObj = item
+        this.removeTagFlag = true
+      },
+      async deleteById() {
+        let params = {
+          id: this.deleteFilterObj.id
+        }
+        await batchRemove(params).then(res => {
+          if (res.success) {
+            this.removeTagFlag = false
+            this.$message.success('删除成功');
+            this.getConditionListFn();
+          }
+        })
       },
     }
   };
@@ -1977,75 +2011,6 @@
       }
     }
 
-    .filter-search-box {
-      width: 288px;
-      padding: 24px 0 24px 20px;
-
-      .filter-search-content {
-        width: 100%;
-        margin-top: 16px;
-        width: 100%;
-        max-height: 268px;
-        overflow-y: auto;
-
-        .filter-item {
-          width: 262px;
-          padding-left: 10px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-          font-family: MicrosoftYaHei;
-          font-size: 12px;
-          line-height: 32px;
-          cursor: pointer;
-
-          &:hover {
-            background: #F6F6F6;
-            border-radius: 4px;
-          }
-
-          .filter-li {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-
-            img {
-              display: none;
-              width: 20px;
-              height: 20px;
-              margin-right: 10px;
-            }
-
-            .conditionName {
-              display: inline-block;
-              white-space: nowrap;
-              overflow: hidden;
-              text-overflow: ellipsis;
-            }
-          }
-
-          .filter-li:hover {
-            img {
-              display: inline-block;
-            }
-          }
-        }
-      }
-
-      &::v-deep .el-input {
-        width: 272px !important;
-      }
-
-      &::v-deep .el-input__inner {
-        height: 32px !important;
-        line-height: 32px !important;
-      }
-
-      &::v-deep .el-input__icon {
-        line-height: 32px !important;
-      }
-    }
-
     .no-data-img img {
       position: fixed;
       left: calc(50% - 100px);
@@ -2065,12 +2030,81 @@
     }
   }
 
+  .filter-search-box {
+    width: 288px;
+    padding: 24px 0 24px 20px;
+
+    .filter-search-content {
+      width: 100%;
+      margin-top: 16px;
+      width: 100%;
+      max-height: 268px;
+      overflow-y: auto;
+
+      .filter-item {
+        width: 262px;
+        padding-left: 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: MicrosoftYaHei;
+        font-size: 12px;
+        line-height: 32px;
+        cursor: pointer;
+
+        &:hover {
+          background: #F6F6F6;
+          border-radius: 4px;
+        }
+
+        .filter-li {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+
+          img {
+            display: none;
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+          }
+
+          .conditionName {
+            display: inline-block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+        }
+
+        .filter-li:hover {
+          img {
+            display: inline-block;
+          }
+        }
+      }
+    }
+
+    &::v-deep .el-input {
+      width: 272px !important;
+    }
+
+    &::v-deep .el-input__inner {
+      height: 32px !important;
+      line-height: 32px !important;
+    }
+
+    &::v-deep .el-input__icon {
+      line-height: 32px !important;
+    }
+  }
+
   .bottom-section {
     box-sizing: border-box;
     background-color: #f5f5f5;
 
     .left-btn {
-      ::v-deep .el-checkbox__label{
+      ::v-deep .el-checkbox__label {
         font-size: 13px;
         color: #666666;
         line-height: 20px;
@@ -2511,22 +2545,27 @@
       color: #333333;
     }
   }
-  .el-checkbox__inner{
+
+  .el-checkbox__inner {
     display: inline-block;
     width: 16px;
     height: 16px;
-    &::after{
+
+    &::after {
       top: 2px;
       left: 5px;
     }
   }
-  .proposalDesignDialog{
-    .el-dialog__body{
+
+  .proposalDesignDialog {
+    .el-dialog__body {
       padding: 10px;
     }
-    .el-dialog__header{
+
+    .el-dialog__header {
       padding: 10px;
-      .el-dialog__close{
+
+      .el-dialog__close {
         display: none;
       }
     }

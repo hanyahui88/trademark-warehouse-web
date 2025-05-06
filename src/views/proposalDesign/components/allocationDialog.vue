@@ -14,12 +14,15 @@
       </el-form>
     </div>
     <span slot="footer" class="dialog-footer">
-      <el-button type="primary" @click="saveBaseAttr('form')">确 认</el-button>
+      <el-button type="primary" @click="saveBaseAttr()">确 认</el-button>
     </span>
   </div>
 </template>
 
 <script>
+import {
+  updateSubmitPerson,
+} from '@/apis/proposal/proposal';
   export default {
     props: {
       allocationDialogArr: {
@@ -49,7 +52,17 @@
     mounted() {},
 
     methods: {
-      saveBaseAttr() {},
+      saveBaseAttr() {
+        updateSubmitPerson({
+          ids: this.allocationDialogArr,
+          deliveryUserIdStr: this.editBrandAttrForm.designer
+        }).then(res => {
+          if (res.code == '00000') {
+            this.$message.success('分配成功');
+            this.$emit('cancelDialog')
+          }
+        })
+      },
       initData() {
         this.editBrandAttrForm = {
           designer: '1',

@@ -7,8 +7,8 @@
       <el-menu-item index="4">已完成</el-menu-item>
     </el-menu>
     <div class="design-content">
-      <designImgs v-if="activeIndex =='3'" :pageType="activeIndex"></designImgs>
-      <designTable v-else :pageType="activeIndex"></designTable>
+      <designImgs ref="designImgs" v-if="activeIndex =='3'" :pageType="activeIndex"></designImgs>
+      <designTable ref="designtable" v-else :pageType="activeIndex"></designTable>
     </div>
   </div>
 </template>
@@ -38,6 +38,17 @@
     methods: {
       handleSelect(key) {
         this.activeIndex = key;
+        if (key == 3) {
+          if (this.$refs.designImgs) {
+            this.$refs.designImgs.getList();
+            this.$refs.designImgs.clearMultipleSelection();
+          }
+        } else {
+          if (this.$refs.designtable) {
+            this.$refs.designtable.getList();
+            this.$refs.designtable.clearMultipleSelection();
+          }
+        }
       },
 
       changeLoading(flag) {

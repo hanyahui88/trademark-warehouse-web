@@ -1,5 +1,5 @@
 <template>
-  <div id="designImgs">
+  <div id="designImgs" v-loading="homeLoading">
 
     <div id="serchContent">
       <div class="condition-wrapper">
@@ -74,13 +74,13 @@
           </div>
 
           <!-- 展开/收起按钮 -->
-          <div class="slide">
+          <!-- <div class="slide">
             <el-tooltip class="item" effect="dark" :content="isOpen?'收起':'展开'" placement="bottom">
               <img style="width: 15px;cursor: pointer;" @click="toggleOpen()"
                 :src="isOpen ? require('@/assets/images/trademarkWarehouse/icon-shouqi.png') : require('@/assets/images/trademarkWarehouse/icon-zhankai.png')"
                 alt="" />
             </el-tooltip>
-          </div>
+          </div> -->
         </div>
 
         <!-- 筛选条件主体内容 -->
@@ -215,9 +215,9 @@
               </el-popover>
             </div>
 
-            <!-- 精品提案 -->
+            <!-- + -->
             <div class="prependSelect" v-if="pageType == '3'">
-              <span class="label">精品提案</span>
+              <span class="label">精品设计</span>
               <el-select v-model="checkedConditionObj.jingpingtian" @change="changeCondition('jingpingtian')"
                 placeholder="请选择" size="small" class="selectWra">
                 <el-option v-for="item in jingpingtianOpts" :key="item.dictValue" :label="item.dictLabel"
@@ -325,7 +325,7 @@
     </el-dialog>
     <el-dialog :visible.sync="proposalDesignDialogShow" top="36px" class="proposalDesignDialog" width="1000px"
       title="提案设计" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <proposalDesignDialog :proposalDesignDialogObj="proposalDesignDialogObj" :pageType="'3'">
+      <proposalDesignDialog ref="proposalDesignDialog" :proposalDesignDialogObj="proposalDesignDialogObj" :pageType="'3'">
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title=""
@@ -819,6 +819,11 @@
         this.$refs['datePopover'].doClose();
       },
       setSearchCondition(type, item, isNice, isQueryCount, notQu) {
+        this.homePagination = {
+          pageSize: 100,
+          pageNo: 1,
+          total: 0
+        },
         this.selectedHistoryCondition = '';
         this.selectedHistoryConditionName = "";
         this.selectedHistoryConditionSearch = "";
@@ -956,7 +961,11 @@
 
         this.lnIptFilter = '';
         this.selLnArr = [];
-
+        this.homePagination = {
+          pageSize: 100,
+          pageNo: 1,
+          total: 0
+        },
         this.$nextTick(() => {
           if (clearHis != 1) {
             this.getList();
@@ -984,7 +993,7 @@
           this.checkedConditionObj.noHasBrandName = null;
           this.checkedConditionObj.applicantNames = null;
         }
-        //精品提案
+        //精品设计
         if (type == 'jingpingtian') {
           this.checkedConditionObj.jingpingtian = null;
         }
@@ -1310,6 +1319,9 @@
       },
       updateDesign() {
         this.proposalDesignDialogShow = true
+        if(this.$refs.proposalDesignDialog){
+          this.$refs.proposalDesignDialog.getProposalById()
+        }
       },
       passDesign(row) {
         this.batchReviewDialogShow = true
@@ -1359,6 +1371,12 @@
           }
         })
       },
+      clearMultipleSelection(){
+        this.multipleSelection1 = [];
+        this.idStrList = [];
+        this.intClsList = [];
+        this.$refs.tableDataRef1.clearSelection();
+      },
     }
   };
 </script>
@@ -1371,7 +1389,7 @@
     #serchContent {
       background: #fff;
       font-family: MicrosoftYaHei !important;
-      width: calc(100% - 20px);
+      // width: calc(100% - 20px);
       box-sizing: border-box;
       padding: 0 40px;
 

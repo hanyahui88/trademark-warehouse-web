@@ -15,6 +15,9 @@
 </template>
 
 <script>
+  import {
+    batchAudit,
+  } from '@/apis/proposal/proposal';
   export default {
     props: {
       batchReviewDialogArr: {
@@ -39,7 +42,15 @@
         this.$emit('cancelDialog')
       },
       reviewSubmit() {
-        console.log(this.batchReviewDialogArr);
+        batchAudit({
+          auditStatus:1,
+          idStrList: this.batchReviewDialogArr
+        }).then(res => {
+          if (res.code == '00000') {
+            this.$message.success('审核成功');
+            this.$emit('cancelDialog')
+          }
+        })
       }
     },
   }

@@ -190,25 +190,26 @@
         let params = {
           tmName: this.tagObj.tmName,
           intCls: this.tagObj.intCls,
-          businessLabelIds: "string",
-          customerLabelIds: "string",
+          businessLabelIds: "",
+          customerLabelIds: "",
         }
         let tagIds = ''
         this.toggleActiveCheckArr.forEach(element => {
           tagIds += element.dictValue + ','
         });
         if (this.pageType === 'orderMag') {
-          params.customerLabelIds = tagIds
-          params.businessLabelIds = this.labelObj.businessLabelIds
+          params.customerLabelIds = tagIds || ''
+          params.businessLabelIds = this.labelObj.businessLabelIds || ''
         } else if (this.pageType === 'consultMag') {
-          params.businessLabelIds = tagIds
-          params.customerLabelIds = this.labelObj.customerLabelIds
+          params.businessLabelIds = tagIds || ''
+          params.customerLabelIds = this.labelObj.customerLabelIds || ''
         }
         this.saveBrandLabel(params)
       },
       async saveBrandLabel(params) {
-        await saveBrandLabel(params).then(res => {
-        })
+        console.log("🚀 ~ saveBrandLabel ~ params:", params)
+        // await saveBrandLabel(params).then(res => {
+        // })
       },
       tooltipVisibleHide() {
         this.salesmanList = this.salesmanListPro

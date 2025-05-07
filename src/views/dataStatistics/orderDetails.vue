@@ -174,9 +174,24 @@
     mounted() {
       let date = new Date();
       let year = date.getFullYear();
-      let monA = date.getMonth() + 1;
-      let monB = date.getMonth();
-      let da = date.getDate();
+      let monA = '';
+      let monB = '';
+      let da = '';
+      if (date.getMonth() + 1 < 10) {
+        monA = "0" + (date.getMonth() + 1);
+      } else {
+        monA = date.getMonth() + 1;
+      }
+      if (date.getMonth() < 10) {
+        monB = "0" + date.getMonth();
+      } else {
+        monB = date.getMonth();
+      }
+      if (date.getDate() < 10) {
+        da = "0" + date.getDate();
+      } else {
+        da = date.getDate();
+      }
       let timeA = `${year}-${monB}-${da}`;
       let timeB = `${year}-${monA}-${da}`;
       this.consultDate = [timeA, timeB];

@@ -45,6 +45,7 @@
           }
         } else {
           if (this.$refs.designtable) {
+            this.$refs.designtable.deletedAllSearchCondition(1);
             this.$refs.designtable.getList();
             this.$refs.designtable.clearMultipleSelection();
           }

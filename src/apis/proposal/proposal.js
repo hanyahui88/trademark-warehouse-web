@@ -30,4 +30,8 @@ export const updateSubmitPerson = (params) => {
 export const createProposal = (params) => {
   return request.post(mock + '/proposal/createProposal', params);
 };
+// 批量导出
+export const exportProposal = (params) => {
+  return request.post(mock + '/proposal/exportProposal', params);
+};
 

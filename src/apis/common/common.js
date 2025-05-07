@@ -87,9 +87,9 @@ export const getRegNosByBase64 = (params) => {
 };
 // 商标咨询、订单管理 标签保存
 export const saveBrandLabel = (params) => {
-  return request.post(mock + '/baseLabel/saveBrandLabel', params);
+  return request.post(prefix + '/baseLabel/saveBrandLabel', params);
 };
 // 商标咨询、订单管理 标签查询
 export const getBrandLabel = (params) => {
-  return request.post(mock + '/baseLabel/getBrandLabel', params);
+  return request.post(prefix + '/baseLabel/getBrandLabel', params);
 };

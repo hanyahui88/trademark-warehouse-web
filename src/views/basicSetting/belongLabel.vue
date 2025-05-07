@@ -249,7 +249,8 @@
           this.addTagForm = {
             name: item.name,
             type: Number(item.brandCategoryNum),
-            idStr: item.idStr
+            idStr: item.idStr,
+            labelScope: item.labelScope
           }
         }
       },

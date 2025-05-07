@@ -334,7 +334,7 @@
       </div>
     </div>
     <div class="butBox">
-      <div class="tip">
+      <div class="tip" v-if="pageType == '3'">
         <img src="@/assets/images/common/error02.png" alt="" />
         <span>确认保存将自动进入</span>
         <span style="color: #FF7200;">待审核</span>
@@ -400,11 +400,20 @@
         accept: ['image/jpg', 'image/jpeg'],
       }
     },
+    watch: {
+      proposalDesignDialogObj() {
+        this.getProposalById()
+      }
+    },
     mounted() {
       this.getProposalById()
     },
     methods: {
       async getProposalById() {
+        this.detailObj = {
+          baseLabelDtoList: [] // 初始化为响应式数组
+        }
+        this.activities = []
         this.loading = true
         await getProposalById({
           idStr: this.proposalDesignDialogObj.idStr
@@ -418,19 +427,18 @@
             } else {
               this.detailObj = res.data
               this.detailObj.intClsList = res.data.intClsList
-              // this.detailObj.intClsList = res.data.intClsList.join('/')
               this.detailObj.baseLabelDtoList = res.data.baseLabelDtoList
+              // 日志
+              let activities = []
+              res.data.logList.forEach(element => {
+                activities.push({
+                  name: `${element.roleName}-${element.operatorName+element.operatorId}${element.content}`,
+                  content: `${element.content}`,
+                  timestamp: element.createTime
+                })
+              });
+              this.activities = activities
             }
-            // 日志
-            let activities = []
-            res.data.logList.forEach(element => {
-              activities.push({
-                name: `${element.roleName}-${element.operatorName+element.operatorId}${element.content}`,
-                content: `${element.content}`,
-                timestamp: element.createTime
-              })
-            });
-            this.activities = activities
           }
         })
       },
@@ -709,6 +717,10 @@
 
   #proposalDesignDialog {
     height: 760px;
+    box-sizing: border-box;
+    padding: 10px;
+    padding-bottom: 0;
+    position: relative;
 
     .proposal-content {
       height: 100%;
@@ -722,7 +734,7 @@
       height: 70%;
       display: flex;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 20px;
 
       .info-section {
         height: 533px;
@@ -737,7 +749,8 @@
     .bottom-section {
       border: 1px solid #EBEEF5;
       border-radius: 4px;
-      margin-bottom: 58px;
+      margin-bottom: 68px;
+      box-shadow: 0px 2px 6px 0px rgba(12,27,50,0.06);
     }
 
     .section-title {
@@ -1137,9 +1150,9 @@
 
     .operation-list {
       padding: 15px;
-      height: calc(100% - 41px);
       overflow-y: auto;
       padding-bottom: 0;
+      min-height: 85px;
 
       .el-timeline-item {
         padding-bottom: 1px;

@@ -802,8 +802,8 @@
       </div>
     </el-dialog>
     <el-dialog :visible.sync="trademarkTagShow" class="trademarkTag" width="500px" title="商标标签" :show-close="true"
-      :append-to-body="false" :close-on-click-modal="true">
-      <trademarkTag :trademarkTagObj="trademarkTagObj" :pageType="'consultMag'"></trademarkTag>
+      :append-to-body="false" :close-on-click-modal="true" @close="resetTTPage">
+      <trademarkTag ref="trademarkTag" :trademarkTagObj="trademarkTagObj" :pageType="'consultMag'" @refreshConsultList="refreshTTConsultList"></trademarkTag>
     </el-dialog>
   </div>
 </template>
@@ -1599,7 +1599,16 @@ export default {
     setTag(row){
       this.trademarkTagObj = row
       this.trademarkTagShow = true;
+      this.$nextTick(() => {
+        this.$refs.trademarkTag.dataInit();
+      })
     },
+    refreshTTConsultList(){
+      this.trademarkTagShow = false;
+    },
+    resetTTPage() {
+      this.$refs.trademarkTag.resetPage();
+    }
   },
 };
 </script>

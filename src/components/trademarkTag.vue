@@ -129,6 +129,7 @@
         diyMulConKey: 1,
         toggleActiveCheckArr: [],
         loading: false,
+        toggleActiveCheckText: '',
       };
     },
     computed: {
@@ -139,16 +140,18 @@
     },
     watch: {
       trademarkTagObj(val) {
-        this.dataInit()
+        // this.dataInit()
       },
       pageType(val) {
         //consultMag
         //orderMag
-        this.dataInit()
+        // this.dataInit()
       },
       tagObj: {
         handler(newVal) {
-          this.getBrandLabel()
+          if (newVal.tmName.length > 0 && newVal.intCls.length > 0) {
+            // this.getBrandLabel()
+          }
         },
         deep: true,
         immediate: true,
@@ -156,7 +159,6 @@
     },
     created() {},
     mounted() {
-      this.dataInit()
     },
 
     methods: {
@@ -194,28 +196,43 @@
           customerLabelIds: "",
         }
         let tagIds = ''
-        this.toggleActiveCheckArr.forEach(element => {
-          tagIds += element.dictValue + ','
+        this.salesmanList.forEach(element => {
+          if (element.active) {
+            tagIds += element.dictValue + ','
+          }
         });
         if (this.pageType === 'orderMag') {
           params.customerLabelIds = tagIds || ''
+          params.customerLabelIds = [...new Set(tagIds.split(','))].join(',')
           params.businessLabelIds = this.labelObj.businessLabelIds || ''
         } else if (this.pageType === 'consultMag') {
-          params.businessLabelIds = tagIds || ''
+          params.businessLabelIds = [...new Set(tagIds.split(','))].join(',')
           params.customerLabelIds = this.labelObj.customerLabelIds || ''
         }
         this.saveBrandLabel(params)
+        this.resetPage()
+      },
+      resetPage() {
+        console.log(1111);
+        this.toggleActiveCheckArr = []
+        this.followUpPerson = ''
+        this.salesmanList = []
+        this.toggleActiveCheckText = ''
+        this.tooltipVisible = false
+        this.$emit('refreshConsultList')
       },
       async saveBrandLabel(params) {
-        console.log("🚀 ~ saveBrandLabel ~ params:", params)
-        // await saveBrandLabel(params).then(res => {
-        // })
+        await saveBrandLabel(params).then(res => {
+          if (res.code == '00000') {
+            this.$message.success('保存成功');
+          }
+        })
       },
       tooltipVisibleHide() {
         this.salesmanList = this.salesmanListPro
         this.brandSearchInfo = ''
       },
-      getsalesmanListPro(name) {
+      async getsalesmanListPro(name) {
         let params = {
           pageNo: 1,
           pageSize: 1000
@@ -224,16 +241,12 @@
         if (name) {
           params['name'] = name;
         }
-        getBaseLabelList(params).then(res => {
+        await getBaseLabelList(params).then(res => {
           let arr = res.data && res.data.records ? res.data.records : [];
           arr.forEach(item => {
             item.dictValue = item.idStr;
             item.dictLabel = item.name;
           })
-          if(this.toggleActiveCheckArr.length == 0){
-            this.toggleActiveCheckArr = [arr[0]]
-            this.followUpPerson = arr[0].dictLabel
-          }
           arr.forEach(item => {
             this.toggleActiveCheckArr.forEach(element => {
               if (element.dictValue == item.dictValue) {
@@ -244,6 +257,7 @@
           this.salesmanListPro = arr;
           this.salesmanList = arr;
         })
+        await this.getBrandLabel()
       },
       getList() {
         this.getsalesmanListPro(this.brandSearchInfo)
@@ -266,16 +280,19 @@
       hideDiyFilterPop() {
         this.toggleActiveCheckText = ''
         this.toggleActiveCheckArr = []
+        console.log(2222);
         this.followUpPerson = ''
         this.salesmanList.forEach(element => {
           element.active = false
         });
       },
       confirmDiyMulPop() {
+        console.log(3333);
         this.followUpPerson = this.toggleActiveCheckText
         this.tooltipVisible = false
       },
       followUpPersonChage() {
+        console.log(4444);
         this.followUpPerson = this.toggleActiveCheckText
       },
       async getBrandLabel() {
@@ -287,16 +304,36 @@
         await getBrandLabel(params).then(res => {
           this.loading = false;
           if (res.code == '00000') {
+            let checkArr = []
             this.labelObj = res.data;
-            this.productLabelNames = res.data.productLabelNames.split(',')
-            this.businessLabelNames = res.data.businessLabelNames.split(',')
-            this.customerLabelNames = res.data.customerLabelNames.split(',')
+            this.productLabelNames = res.data.productLabelNames ? res.data.productLabelNames.split(',') : []
+            this.businessLabelNames = res.data.businessLabelNames ? res.data.businessLabelNames.split(',') : []
+            this.customerLabelNames = res.data.customerLabelNames ? res.data.customerLabelNames.split(',') : []
             if (this.pageType === 'orderMag') {
-              this.toggleActiveCheckArr = res.data.customerLabelIds.split(',')
-              this.followUpPerson = res.data.businessLabelNames
-            } else if (this.pageType === 'consultMag') {
-              this.toggleActiveCheckArr = res.data.businessLabelIds.split(',')
               this.followUpPerson = res.data.customerLabelNames
+              this.toggleActiveCheckText = res.data.customerLabelNames
+              checkArr = res.data.customerLabelIds ? res.data.customerLabelIds.split(',') : []
+            } else if (this.pageType === 'consultMag') {
+              console.log(222);
+              this.followUpPerson = res.data.businessLabelNames
+              this.toggleActiveCheckText = res.data.businessLabelNames
+              checkArr = res.data.businessLabelIds ? res.data.businessLabelIds.split(',') : []
+            }
+            this.salesmanList.forEach(element => {
+              if (checkArr.includes(element.dictValue)) {
+                element.active = true;
+              }
+            });
+            this.toggleActiveCheckArr = []
+            this.salesmanList.forEach(element => {
+              if (element.active) {
+                this.toggleActiveCheckArr.push(element)
+              }
+            });
+            if (this.toggleActiveCheckArr.length == 0) {
+              this.followUpPerson = this.salesmanList[0].dictLabel
+              this.$set(this.salesmanList[0], 'active', true);
+              this.toggleActiveCheckArr.push(this.salesmanList[0])
             }
           }
         })

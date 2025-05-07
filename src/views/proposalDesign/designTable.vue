@@ -192,7 +192,7 @@
           <el-button type="primary" class="plainBtn" @click="showUpdPropBoutDialog"
             v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">设置精品设计
           </el-button>
-          <el-button type="primary" class="plainBtn"
+          <el-button type="primary" class="plainBtn" @click="exportProposal"
             v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量导出
           </el-button>
           <el-button type="primary" @click="batchUpload()"
@@ -466,6 +466,7 @@
   import {
     getProposalPage,
     updateProposalBoutique,
+    exportProposal,
   } from '@/apis/proposal/proposal';
 
   import {
@@ -1072,11 +1073,11 @@
       },
       setSearchCondition(type, item, isNice, isQueryCount, notQu) {
         this.homePagination = {
-            pageSize: 100,
-            pageNo: 1,
-            total: 0
-          },
-          this.selectedHistoryCondition = '';
+          pageSize: 100,
+          pageNo: 1,
+          total: 0
+        }
+        this.selectedHistoryCondition = '';
         this.selectedHistoryConditionName = "";
         this.selectedHistoryConditionSearch = "";
         if (!isNice && !CHECKED_CON_MAP.has(type)) { // 非45大类
@@ -1162,45 +1163,44 @@
       deletedAllSearchCondition(clearHis) {
         this.chosenGroupIds = []
         this.checkedConditionArr = [];
-        if (clearHis != 1) {
-          this.selectedHistoryCondition = '';
-          this.selectedHistoryConditionName = "";
-          this.selectedHistoryConditionSearch = "";
-          this.historyConditionOptions = this.dcHistoryConditionOptions;
-        }
+        this.selectedHistoryConditionName = "";
+        this.selectedHistoryCondition = '';
+        this.selectedHistoryConditionSearch = "";
+        this.historyConditionOptions = this.dcHistoryConditionOptions;
 
         this.vague = "";
         this.vagueA = "";
         this.vagueB = "";
         this.iptType = '1';
-        this.checkedConditionObj.hasBrandName = null;
-        this.checkedConditionObj.noHasBrandName = null;
-
-        this.checkedConditionObj.intCls = [];
         this.checkedSmallType = [];
         this.$refs.niceAllTypeDialog && this.$refs.niceAllTypeDialog.length > 0 && this.$refs.niceAllTypeDialog[0]
           .resetChecked();
-
-        this.checkedConditionObj.descriptionVal = null;
-        this.checkedConditionObj.descriptionSel = null;
-        this.checkedConditionObj.premiumProposal = null;
         this.dateType = '1';
         this.dateRange = null;
-        this.checkedConditionObj.appStartDate = null;
-        this.checkedConditionObj.appEndDate = null;
-        this.checkedConditionObj.announcementStartDate = null;
-        this.checkedConditionObj.announcementEndDate = null;
-        this.checkedConditionObj.regStartDate = null;
-        this.checkedConditionObj.regEndDate = null;
-        this.checkedConditionObj.upStartDate = null;
-        this.checkedConditionObj.upEndDate = null;
         this.diyRegNoIpt = null;
         this.bdIptType = '1';
         this.diyBrandDefinitionIpt = null;
         this.diyNoBrandDefinitionIpt = null;
         this.diyScopeIpt = null;
         this.diyRemarkIpt = null;
-        this.checkedConditionObj.struct = [];
+        this.checkedConditionObj = {
+          intCls: [],
+          hasBrandName: null,
+          noHasBrandName: null,
+          premiumProposal: null,
+          appStartDate: null,
+          appEndDate: null,
+          announcementStartDate: null,
+          announcementEndDate: null,
+          regStartDate: null,
+          regEndDate: null,
+          upStartDate: null,
+          upEndDate: null,
+          struct: [],
+          relateLabelIds: null,
+          intCls: [],
+          belongDepartmentIds: [],
+        }
         this.brandStructOpts.forEach(item => {
           this.$set(item, 'active', false);
         })
@@ -1229,9 +1229,7 @@
         this.designerStrlnIptFilter = '';
         this.selLnArr = [];
         this.designerStrselLnArr = [];
-        this.checkedConditionObj.relateLabelIds = null;
 
-        this.checkedConditionObj.intCls = [];
         this.homePagination = {
             pageSize: 100,
             pageNo: 1,
@@ -2077,15 +2075,15 @@
         })
       },
       showUpdPropBoutDialog(){
-        if (this.idStrList.length == 0) {
-          this.$message.warning('请选择要操作的数据');
-          return
-        }
         this.updPropBoutDialogShow = true
       },
       async updateProposalBoutique() {
+        if(this.updPropBoutVal.length == 0){
+          this.$message.warning('请输入提案编号');
+          return
+        }
         let params = {
-          proposalNo: this.idStrList.join(','),
+          proposalNo: this.updPropBoutVal,
           boutiqueStatus: this.updPropBoutFlag,
         }
         await updateProposalBoutique(params).then(res => {
@@ -2101,7 +2099,23 @@
         this.$set(this.multipleSelection1,0,[]);
         this.idStrList = [];
         this.intClsList = [];
-        this.$refs.tableDataRef1.clearSelection();
+      },
+      async exportProposal() {
+        if(this.idStrList.length == 0){
+          this.$message.warning('请选择要操作的数据');
+          return
+        }
+        let params = {
+          proposalNo: this.idStrList,
+        }
+        await exportProposal(params).then(res => {
+          if (res.code == '00000') {
+            let fileUrl = res.data.fileUrl
+            // 根据fileUrl下载文件
+            window.open(fileUrl, '_blank');
+            this.$message.success('导出成功');
+          }
+        })
       },
     }
   };
@@ -3732,7 +3746,7 @@
 
   .proposalDesignDialog {
     .el-dialog__body {
-      padding: 10px;
+      padding: 0;
     }
 
     .el-dialog__header {

@@ -327,8 +327,8 @@
       </upload-orderfile>
     </el-dialog>
     <el-dialog :visible.sync="trademarkTagShow" class="trademarkTag" width="500px" title="商标标签" :show-close="true"
-      :append-to-body="false" :close-on-click-modal="true">
-      <trademarkTag :trademarkTagObj="trademarkTagObj" :pageType="'orderMag'"></trademarkTag>
+      :append-to-body="false" :close-on-click-modal="true" @close="resetTTPage">
+      <trademarkTag ref="trademarkTag" :trademarkTagObj="trademarkTagObj" :pageType="'orderMag'" @refreshConsultList="refreshTTConsultList"></trademarkTag>
     </el-dialog>
   </div>
 </template>
@@ -597,7 +597,16 @@
       setTag(row) {
         this.trademarkTagObj = row
         this.trademarkTagShow = true;
+        this.$nextTick(() => {
+          this.$refs.trademarkTag.dataInit();
+        })
       },
+      refreshTTConsultList() {
+        this.trademarkTagShow = false;
+      },
+      resetTTPage() {
+        this.$refs.trademarkTag.resetPage();
+      }
     }
   };
 </script>
@@ -1187,7 +1196,8 @@
     max-width: 50%;
     line-height: 18px;
   }
-  .trademarkTag{
+
+  .trademarkTag {
     .el-dialog__body {
       padding-top: 20px;
     }

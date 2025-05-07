@@ -1375,7 +1375,6 @@
         this.multipleSelection1 = [];
         this.idStrList = [];
         this.intClsList = [];
-        this.$refs.tableDataRef1.clearSelection();
       },
     }
   };
@@ -2577,7 +2576,7 @@
 
   .proposalDesignDialog {
     .el-dialog__body {
-      padding: 10px;
+      padding: 0;
     }
 
     .el-dialog__header {

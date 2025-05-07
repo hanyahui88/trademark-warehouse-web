@@ -21,7 +21,7 @@
 
 <script>
 import {
-  updateSubmitPerson,
+  batchAssign,
 } from '@/apis/proposal/proposal';
   export default {
     props: {
@@ -53,7 +53,7 @@ import {
 
     methods: {
       saveBaseAttr() {
-        updateSubmitPerson({
+        batchAssign({
           ids: this.allocationDialogArr,
           deliveryUserIdStr: this.editBrandAttrForm.designer
         }).then(res => {

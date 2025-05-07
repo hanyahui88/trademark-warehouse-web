@@ -258,18 +258,16 @@
           </div>
         </div>
 
-        <div class="pendingApproval" ref="pendingApproval">
+        <div class="pendingApproval" v-if="brandList.length > 0" ref="pendingApproval">
           <div class="designImgBox">
             <div class="designItem" v-for="(item, index) in brandList" :key="index">
-              <!-- 左上角可勾选，右上角固定显示“设计师”，图片下方分两行，第一行靠左显示，第二行左右靠边布局 -->
-              <!-- <img src="@/assets/images/tradeMarkSales/dgjBg.png" alt="" /> -->
               <div class="item-header">
                 <el-checkbox v-model="item.checked"></el-checkbox>
-                <span class="designer-label">设计师</span>
+                <el-tooltip class="item" effect="light" :content="item.designerStr" placement="top-start">
+                  <span class="designer-label">{{item.designerStr}}</span>
+                </el-tooltip>
               </div>
               <div class="item-content">
-                <!-- <img src="@/assets/images/tradeMarkSales/icon-search-active.png" alt="" /> -->
-                <!-- 使用element的el-image组件，点击查看大图 -->
                 <el-image :preview-src-list="[iconSearchActive]" class="img" :src="iconSearchActive" fit="fill">
                 </el-image>
                 <div class="content-info">
@@ -277,12 +275,13 @@
                   <div class="info-row">
                     <el-popover :key="index" placement="top" width="400" trigger="hover">
                       <span class="popover-brandInfo">
-                        <span>09,25,25,25,25,25,25</span>
-                        <span>商标名称商标名称商标名称商标名称商标名称商标名称</span>
+                        <span>{{item.intClsList||'--'}}</span>
+                        <!-- <span>{{item.intClsList.join(',')||'--'}}</span> -->
+                        <span>{{item.brandName||'--'}}</span>
                       </span>
                       <span class="brandInfo" slot="reference">
-                        <span>09,25,25...</span>
-                        <span>商标名称商标名称商标名称</span>
+                        <span style="margin-right: 10px;">{{ formatIntClsList(item.intClsList) }}</span>
+                        <span>{{item.brandName||'--'}}</span>
                       </span>
                     </el-popover>
                   </div>
@@ -294,6 +293,9 @@
               </div>
             </div>
           </div>
+        </div>
+        <div v-else class="empty">
+          暂无数据
         </div>
       </div>
       <div class="homePaginationWra">
@@ -325,7 +327,8 @@
     </el-dialog>
     <el-dialog :visible.sync="proposalDesignDialogShow" top="36px" class="proposalDesignDialog" width="1000px"
       title="提案设计" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <proposalDesignDialog ref="proposalDesignDialog" :proposalDesignDialogObj="proposalDesignDialogObj" :pageType="'3'">
+      <proposalDesignDialog ref="proposalDesignDialog" :proposalDesignDialogObj="proposalDesignDialogObj"
+        :pageType="'3'">
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title=""
@@ -342,6 +345,9 @@
     saveCondition,
     batchRemove,
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
+  import {
+    getDesignPage,
+  } from '@/apis/proposal/proposal';
   import {
     getDepartmentTreeByUserId,
   } from '@/apis/trademarkSales/consultMag';
@@ -483,47 +489,7 @@
         },
         checkedDepart: [],
         brandStructOpts: [],
-        brandList: [{
-            name: 1,
-            checked: false,
-          },
-          {
-            name: 2,
-            checked: false,
-          },
-          {
-            name: 3,
-            checked: false,
-          },
-          {
-            name: 4,
-            checked: false,
-          },
-          {
-            name: 5,
-            checked: false,
-          },
-          {
-            name: 6,
-            checked: false,
-          },
-          {
-            name: 7,
-            checked: false,
-          },
-          {
-            name: 8,
-            checked: false,
-          },
-          {
-            name: 9,
-            checked: false,
-          },
-          {
-            name: 10,
-            checked: false,
-          },
-        ],
+        brandList: [],
         proposalDesignDialogShow: false,
         proposalDesignDialogObj: {},
         batchReviewDialogShow: false,
@@ -644,7 +610,7 @@
     created() {},
     mounted() {
       this.getConditionListFn()
-      this.getDepartmentList()
+      this.getDesignPage()
     },
     methods: {
       changeSelCondition(item) {
@@ -748,7 +714,7 @@
         that.$nextTick(() => {
           that.selLnArr = arr3;
           that.homePagination.pageNo = 1;
-          that.getList();
+          that.getDesignPage();
           that.getWarehouseFieldCountFn();
         })
       },
@@ -823,7 +789,7 @@
           pageSize: 100,
           pageNo: 1,
           total: 0
-        },
+        }
         this.selectedHistoryCondition = '';
         this.selectedHistoryConditionName = "";
         this.selectedHistoryConditionSearch = "";
@@ -903,7 +869,7 @@
             if (isQueryCount != 1) {
               this.getWarehouseFieldCountFn();
             }
-            this.getList()
+            this.getDesignPage()
           }
         })
       },
@@ -965,10 +931,10 @@
           pageSize: 100,
           pageNo: 1,
           total: 0
-        },
+        }
         this.$nextTick(() => {
           if (clearHis != 1) {
-            this.getList();
+            this.getDesignPage();
             this.getWarehouseFieldCountFn();
           }
         })
@@ -1012,7 +978,7 @@
           if (isQueryCount != 1) {
             this.getWarehouseFieldCountFn();
           }
-          this.getList()
+          this.getDesignPage()
         })
       },
       handleCloseCon(lType, isCou) {
@@ -1134,28 +1100,36 @@
         var that = this;
         let params = {
           ...this.checkedConditionObj, // 合并筛选条件
-          departmentId: that.roleDepartmentId || that.$store.state.userInfo.roleDepartmentId, // 部门ID
           pageNo: 1, // 固定第一页
           pageSize: 999, // 大页容量获取全部数据
           userIdStr: that.warehouseLoginInfoOffice.userId // 用户ID
         }
-        console.log("🚀 ~ getWarehouseFieldCountFn ~ params:", params)
       },
-      getList() {
+      async getDesignPage() {
         var that = this;
         that.homeLoading = true; // 设置加载状态
 
-        this.tableData1 = [] // 清空表格数据
+        this.brandList = [] // 清空表格数据
         let params = {
           ...that.checkedConditionObj, // 合并筛选条件
           fieldSort: that.fieldSort, // 排序字段
           sort: that.sort, // 排序方式
-          departmentId: that.roleDepartmentId || this.$store.state.userInfo.roleDepartmentId, // 部门ID
           pageNo: 1, // 当前页码
           pageSize: 10, // 每页条数
-          userIdStr: that.warehouseLoginInfoOffice.userId // 用户ID
+          userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
+          designStatus: '10',
         }
-        console.log("🚀 ~ getList ~ params:", params)
+
+        await getDesignPage(params).then(res => {
+          that.homeLoading = false;
+          if (res.code == '00000') {
+            res.data.records.forEach(item => {
+              item['checked'] = false;
+            });
+            that.brandList = res.data.records || [];
+            that.homePagination.total = res.data.total;
+          }
+        })
       },
       // 显示日期提示框
       showDatePopoverVisible() {
@@ -1259,7 +1233,7 @@
         let checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'niceType');
         this.checkedConditionArr = [...checkedConditionArr]
         this.checkedConditionObj.shangbiaoleibie = []
-        this.getList()
+        this.getDesignPage()
       },
       niceCheck() {
         if (this.checkedSmallType.length > 0) {
@@ -1274,7 +1248,7 @@
           let checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'niceType');
           this.checkedConditionArr = [...checkedConditionArr]
           this.checkedConditionObj.shangbiaoleibie = []
-          this.getList()
+          this.getDesignPage()
         }
         this.visible = false
       },
@@ -1319,7 +1293,7 @@
       },
       updateDesign() {
         this.proposalDesignDialogShow = true
-        if(this.$refs.proposalDesignDialog){
+        if (this.$refs.proposalDesignDialog) {
           this.$refs.proposalDesignDialog.getProposalById()
         }
       },
@@ -1353,7 +1327,7 @@
       },
       handlePaginationChange(params) {
         this.homePagination = params;
-        this.getList();
+        this.getDesignPage();
       },
       deleteFilter(item) {
         this.deleteFilterObj = item
@@ -1371,11 +1345,22 @@
           }
         })
       },
-      clearMultipleSelection(){
+      clearMultipleSelection() {
         this.multipleSelection1 = [];
         this.idStrList = [];
         this.intClsList = [];
       },
+      formatIntClsList(list) {
+        return list
+        // if (!list || list.length === 0) return '--';
+
+        // if (list.length <= 3) {
+        //   return list.join(',');
+        // } else {
+        //   // 只显示前三个，后面加省略号
+        //   return list.slice(0, 3).join(',') + ',...';
+        // }
+      }
     }
   };
 </script>
@@ -2193,6 +2178,12 @@
           .designer-label {
             color: #666;
             font-size: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-sizing: border-box;
+            padding-left: 5px;
+            cursor: default;
           }
         }
 
@@ -2273,7 +2264,15 @@
         }
       }
     }
+  }
 
+  .empty {
+    width: 100%;
+    height: calc(100vh - 346px);
+    text-align: center;
+    padding-top: 12%;
+    color: #909399;
+    font-size: 12px;
   }
 
   .homePaginationWra {

@@ -118,7 +118,8 @@
               <span class="value" v-if="pageType != '1'">{{ detailObj.description }}</span>
               <span style="flex: 1;" v-else>
                 <!-- 输入框 -->
-                <el-input class="itemIpt" v-model="detailObj.description" :rows="4" type="textarea" placeholder="请输入..."></el-input>
+                <el-input class="itemIpt" v-model="detailObj.description" :rows="4" type="textarea"
+                  placeholder="请输入..."></el-input>
               </span>
             </div>
           </div>
@@ -134,10 +135,11 @@
               </span>
               <span class="value">
                 <span class="uploadBoxA">
-                  <span>
-                    <el-upload v-show="!blackAWhite" ref="blackAWhite" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'blackAWhite')" :auto-upload="false"
-                      :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" :accept="accept.join(',')" style="position: relative;">
+                  <span style="height: 94px;">
+                    <el-upload v-show="!brandDrawImage" ref="brandDrawImage" action=""
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'brandDrawImage')"
+                      :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                      :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
                         <div class="upload-item-no">
                           <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
@@ -145,28 +147,29 @@
                         </div>
                       </div>
                     </el-upload>
-                    <div class="upload-item upload-hover" v-show="blackAWhite">
+                    <div class="upload-item upload-hover" v-show="brandDrawImage">
                       <img class="file-img" :src="
-                      blackAWhite.indexOf('http://') > -1 ||
-                      blackAWhite.indexOf('https://') > -1
-                      ? blackAWhite
-                      : imgBaseUrl + blackAWhite
-                      " alt="" v-if="blackAWhite.indexOf('.pdf') == -1" />
+                      brandDrawImage.indexOf('http://') > -1 ||
+                      brandDrawImage.indexOf('https://') > -1
+                      ? brandDrawImage
+                      : imgBaseUrl + brandDrawImage
+                      " alt="" v-if="brandDrawImage.indexOf('.pdf') == -1" />
                       <img class="file-img" :src="pdf" alt="" v-else />
                       <div class="upload-hove-loading">
-                        <p @click="onPreview('blackAWhite')">查看</p>
-                        <p @click="downLoadFile('blackAWhite')">下载</p>
-                        <p @click="againUpload('blackAWhite')">重传</p>
+                        <p @click="onPreview('brandDrawImage')">查看</p>
+                        <p @click="downLoadFile('brandDrawImage')">下载</p>
+                        <p @click="againUpload('brandDrawImage')">重传</p>
                       </div>
                     </div>
                   </span>
                   <span class="label" style="margin-left: 25px;width: 55px !important;">
                     彩色图：
                   </span>
-                  <span>
-                    <el-upload v-show="!colorMap" ref="colorMap" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'colorMap')" :auto-upload="false"
-                      :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" :accept="accept.join(',')" style="position: relative;">
+                  <span style="height: 94px;">
+                    <el-upload v-show="!brandEffectImage" ref="brandEffectImage" action=""
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'brandEffectImage')"
+                      :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                      :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
                         <div class="upload-item-no">
                           <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
@@ -174,18 +177,18 @@
                         </div>
                       </div>
                     </el-upload>
-                    <div class="upload-item upload-hover" v-show="colorMap">
+                    <div class="upload-item upload-hover" v-show="brandEffectImage">
                       <img class="file-img" :src="
-                      colorMap.indexOf('http://') > -1 ||
-                      colorMap.indexOf('https://') > -1
-                      ? colorMap
-                      : imgBaseUrl + colorMap
-                      " alt="" v-if="colorMap.indexOf('.pdf') == -1" />
+                      brandEffectImage.indexOf('http://') > -1 ||
+                      brandEffectImage.indexOf('https://') > -1
+                      ? brandEffectImage
+                      : imgBaseUrl + brandEffectImage
+                      " alt="" v-if="brandEffectImage.indexOf('.pdf') == -1" />
                       <img class="file-img" :src="pdf" alt="" v-else />
                       <div class="upload-hove-loading">
-                        <p @click="onPreview('colorMap')">查看</p>
-                        <p @click="downLoadFile('colorMap')">下载</p>
-                        <p @click="againUpload('colorMap')">重传</p>
+                        <p @click="onPreview('brandEffectImage')">查看</p>
+                        <p @click="downLoadFile('brandEffectImage')">下载</p>
+                        <p @click="againUpload('brandEffectImage')">重传</p>
                       </div>
                     </div>
                   </span>
@@ -198,79 +201,28 @@
               </span>
               <span class="value">
                 <span class="upload">
-                  <el-upload ref="colorMapSource" action=""
-                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'colorMapSource')" :auto-upload="false"
-                    :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
-                    style="position: relative;display: inline-block;">
-                    <span>上传</span>
-                  </el-upload>
-                </span>
-                <span class="uplTip">5M以内</span>
-                <span class="checkPrtFile" v-show="colorMapSource">查看源件</span>
-              </span>
-            </div>
-            <div class="info-item">
-              <span class="label">
-                应用效果图：
-              </span>
-              <span class="value">
-                <span class="uploadBoxB">
-                  <span>
-                    <el-upload v-show="!appliRender" ref="appliRender" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'appliRender')" :auto-upload="false"
-                      :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" :accept="accept.join(',')" style="position: relative;">
-                      <div class="upload-item">
-                        <div class="upload-item-no">
-                          <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
-                          <span>JPG / 2M以内</span>
-                        </div>
-                      </div>
-                    </el-upload>
-                    <div class="upload-item upload-hover" v-show="appliRender">
-                      <img class="file-img" :src="
-                      appliRender.indexOf('http://') > -1 ||
-                      appliRender.indexOf('https://') > -1
-                      ? appliRender
-                      : imgBaseUrl + appliRender
-                      " alt="" v-if="appliRender.indexOf('.pdf') == -1" />
-                      <img class="file-img" :src="pdf" alt="" v-else />
-                      <div class="upload-hove-loading">
-                        <p @click="onPreview('appliRender')">查看</p>
-                        <p @click="downLoadFile('appliRender')">下载</p>
-                        <p @click="againUpload('appliRender')">重传</p>
-                      </div>
-                    </div>
-                  </span>
-                </span>
-              </span>
-            </div>
-            <div class="info-item">
-              <span class="label">
-                图样源件：
-              </span>
-              <span class="value">
-                <span class="upload">
-                  <el-upload ref="appliRenderSource" action=""
-                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'appliRenderSource')"
+                  <el-upload ref="drawImageOriginal" action=""
+                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'drawImageOriginal')"
                     :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                     style="position: relative;display: inline-block;">
                     <span>上传</span>
                   </el-upload>
                 </span>
                 <span class="uplTip">5M以内</span>
-                <span class="checkPrtFile" v-show="appliRenderSource">查看源件</span>
+                <span class="checkPrtFile" @click="onPreview('drawImageOriginal')" v-show="detailObj.drawImageOriginal">查看源件</span>
               </span>
             </div>
             <div class="info-item">
               <span class="label">
-                VI效果图：
+                应用效果图：
               </span>
-              <span class="value">
+              <span class="value" style="height: 94px;">
                 <span class="uploadBoxB">
                   <span>
-                    <el-upload v-show="!VIRender" ref="VIRender" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'VIRender')" :auto-upload="false"
-                      :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" :accept="accept.join(',')" style="position: relative;">
+                    <el-upload v-show="!applicationImage" ref="applicationImage" action=""
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'applicationImage')"
+                      :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                      :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
                         <div class="upload-item-no">
                           <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
@@ -278,18 +230,18 @@
                         </div>
                       </div>
                     </el-upload>
-                    <div class="upload-item upload-hover" v-show="VIRender">
+                    <div class="upload-item upload-hover" v-show="applicationImage">
                       <img class="file-img" :src="
-                      VIRender.indexOf('http://') > -1 ||
-                      VIRender.indexOf('https://') > -1
-                      ? VIRender
-                      : imgBaseUrl + VIRender
-                      " alt="" v-if="VIRender.indexOf('.pdf') == -1" />
+                      applicationImage.indexOf('http://') > -1 ||
+                      applicationImage.indexOf('https://') > -1
+                      ? applicationImage
+                      : imgBaseUrl + applicationImage
+                      " alt="" v-if="applicationImage.indexOf('.pdf') == -1" />
                       <img class="file-img" :src="pdf" alt="" v-else />
                       <div class="upload-hove-loading">
-                        <p @click="onPreview('VIRender')">查看</p>
-                        <p @click="downLoadFile('VIRender')">下载</p>
-                        <p @click="againUpload('VIRender')">重传</p>
+                        <p @click="onPreview('applicationImage')">查看</p>
+                        <p @click="downLoadFile('applicationImage')">下载</p>
+                        <p @click="againUpload('applicationImage')">重传</p>
                       </div>
                     </div>
                   </span>
@@ -302,15 +254,68 @@
               </span>
               <span class="value">
                 <span class="upload">
-                  <el-upload ref="VIRenderSource" action=""
-                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'VIRenderSource')" :auto-upload="false"
-                    :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                  <el-upload ref="applicationImageOriginal" action=""
+                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'applicationImageOriginal')"
+                    :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                     style="position: relative;display: inline-block;">
                     <span>上传</span>
                   </el-upload>
                 </span>
                 <span class="uplTip">5M以内</span>
-                <span class="checkPrtFile" v-show="VIRenderSource">查看源件</span>
+                <span class="checkPrtFile" v-show="applicationImageOriginal">查看源件</span>
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="label">
+                VI效果图：
+              </span>
+              <span class="value" style="height: 94px;">
+                <span class="uploadBoxB">
+                  <span>
+                    <el-upload v-show="!viImage" ref="viImage" action=""
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'viImage')" :auto-upload="false"
+                      :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                      :accept="accept.join(',')" style="position: relative;">
+                      <div class="upload-item">
+                        <div class="upload-item-no">
+                          <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
+                          <span>JPG / 2M以内</span>
+                        </div>
+                      </div>
+                    </el-upload>
+                    <div class="upload-item upload-hover" v-show="viImage">
+                      <img class="file-img" :src="
+                      viImage.indexOf('http://') > -1 ||
+                      viImage.indexOf('https://') > -1
+                      ? viImage
+                      : imgBaseUrl + viImage
+                      " alt="" v-if="viImage.indexOf('.pdf') == -1" />
+                      <img class="file-img" :src="pdf" alt="" v-else />
+                      <div class="upload-hove-loading">
+                        <p @click="onPreview('viImage')">查看</p>
+                        <p @click="downLoadFile('viImage')">下载</p>
+                        <p @click="againUpload('viImage')">重传</p>
+                      </div>
+                    </div>
+                  </span>
+                </span>
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="label">
+                VI源件：
+              </span>
+              <span class="value">
+                <span class="upload">
+                  <el-upload ref="viImageOriginal" action=""
+                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'viImageOriginal')"
+                    :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                    style="position: relative;display: inline-block;">
+                    <span>上传</span>
+                  </el-upload>
+                </span>
+                <span class="uplTip">5M以内</span>
+                <span class="checkPrtFile" v-show="viImageOriginal">查看源件</span>
               </span>
             </div>
           </div>
@@ -353,13 +358,16 @@
   } from '@/apis/common/common';
   import {
     intClsList,
-    groupsData
   } from '@/utils/js/constant'
   import _validate from "@/utils/js/validate.js";
   import {
-    getProposalById,
-    createProposal,
+    updateDesign,
+    getDesignById,
+    createDesign,
   } from '@/apis/proposal/proposal';
+  import {
+    getBaseLabelList,
+  } from '@/apis/basicSetting/basicSetting';
   export default {
     name: 'ProposalDesignDialog',
     props: {
@@ -382,13 +390,13 @@
         checkedSmallType: [],
         duankou: '',
         shuoming: '',
-        blackAWhite: '',
-        colorMap: '',
-        appliRender: '',
-        VIRender: '',
-        colorMapSource: '',
-        appliRenderSource: '',
-        VIRenderSource: '',
+        brandDrawImage: '',
+        brandEffectImage: '',
+        applicationImage: '',
+        viImage: '',
+        drawImageOriginal: '',
+        applicationImageOriginal: '',
+        viImageOriginal: '',
         applicantIdMap: {},
         applicantData: {},
         imgBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
@@ -402,20 +410,20 @@
     },
     watch: {
       proposalDesignDialogObj() {
-        this.getProposalById()
+        this.getDesignById()
       }
     },
     mounted() {
-      this.getProposalById()
+      this.getDesignById()
     },
     methods: {
-      async getProposalById() {
+      async getDesignById() {
         this.detailObj = {
           baseLabelDtoList: [] // 初始化为响应式数组
         }
         this.activities = []
         this.loading = true
-        await getProposalById({
+        await getDesignById({
           idStr: this.proposalDesignDialogObj.idStr
         }).then(res => {
           this.loading = false
@@ -464,32 +472,44 @@
           element.active = false
         });
         this.detailObj.baseLabelDtoList = []
-        // this.getBaseLabelList()
         this.visible = false
       },
-      niceCheck() {
+      getBaseLabelList(brandCategoryNum) {
+        this.belongLabelLoading = true;
+        let params = {
+          pageNo: 1,
+          pageSize: 100,
+          brandCategoryNum
+        }
+        return getBaseLabelList(params).then(res => {
+          return res.data.records
+        })
+      },
+      async niceCheck() {
         if (this.checkedSmallType.length > 0) {
           let baseLabelDtoList = []
-          this.checkedSmallType.forEach(element => {
-            baseLabelDtoList.push({
-              brandCategoryNum: element,
-              tag: '1',
-              tags: [{
-                value: '1',
-                label: '黄金糕'
-              }, {
-                value: '2',
-                label: '双皮奶'
-              }],
-              // 添加唯一 key（如果需要）
-              id: `${element}-${Date.now()}`
+
+          for (const element of this.checkedSmallType) {
+            await this.getBaseLabelList(element).then(res => {
+              let tags = []
+              res.forEach(item => {
+                tags.push({
+                  value: item.idStr,
+                  label: item.name
+                })
+              })
+              baseLabelDtoList.push({
+                brandCategoryNum: element,
+                tag: res[0].idStr,
+                tags,
+                id: `${element}-${Date.now()}`
+              })
             })
-          });
+          };
           this.detailObj.baseLabelDtoList = [...baseLabelDtoList];
         } else {
           this.detailObj.baseLabelDtoList = []
         }
-        // this.getBaseLabelList()
         this.visible = false
       },
       async uploadFile(file, fileUrl) {
@@ -502,21 +522,13 @@
           sign: new Date().getTime(),
           format: 'json'
         });
-        console.log("🚀 ~ uploadFile ~ params:", params)
         let res = await zyImgUpload(params);
         return res;
       },
       handleFileUrl(file, name) {
         let url = 'zhongyuan/';
-        let fMap = new Map([
-          ['blackAWhite', 'apply_effect/'],
-          ['colorMap', 'apply_effect/'],
-          ['appliRender', 'apply_effect/'],
-          ['VIRender', 'apply_effect/'],
-        ]);
-        // url = url + fMap.get(name) + this.detailObj.regNo + "/" + this.detailObj.intCls + '/' + file.name;
-        url = url + fMap.get(name) + 'blackAWhite/' + file.name;
-        console.log(url);
+        url = url + name + '/' + file.name;
+        // url = url + name + '/' + new Date().getTime() + '_' + file.name;
         return url;
       },
       async onUploadChange(file, fileList, name) {
@@ -536,39 +548,66 @@
             attachmentUrl: res.data,
           }
           switch (name) {
-            case 'blackAWhite':
-              self.blackAWhite = res.data;
-              params['attachmentType'] = 7;
+            case 'brandDrawImage':
+              self.brandDrawImage = res.data;
+              params['attachmentType'] = '7';
               params['attachmentName'] = '黑白图';
-              if (self.applicantIdMap['blackAWhite']) {
-                params['idStr'] = self.applicantIdMap['blackAWhite'];
+              if (self.applicantIdMap['brandDrawImage']) {
+                params['idStr'] = self.applicantIdMap['brandDrawImage'];
               }
               this.save(params)
               break;
-            case 'colorMap':
-              self.colorMap = res.data;
-              params['attachmentType'] = 8;
+            case 'brandEffectImage':
+              self.brandEffectImage = res.data;
+              params['attachmentType'] = '8';
               params['attachmentName'] = '彩色图';
-              if (self.applicantIdMap['colorMap']) {
-                params['idStr'] = self.applicantIdMap['colorMap'];
+              if (self.applicantIdMap['brandEffectImage']) {
+                params['idStr'] = self.applicantIdMap['brandEffectImage'];
               }
               this.save(params)
               break;
-            case 'appliRender':
-              self.appliRender = res.data;
-              params['attachmentType'] = 9;
+            case 'applicationImage':
+              self.applicationImage = res.data;
+              params['attachmentType'] = '9';
               params['attachmentName'] = '应用效果图';
-              if (self.applicantIdMap['appliRender']) {
-                params['idStr'] = self.applicantIdMap['appliRender'];
+              if (self.applicantIdMap['applicationImage']) {
+                params['idStr'] = self.applicantIdMap['applicationImage'];
               }
               this.save(params)
               break;
-            case 'VIRender':
-              self.VIRender = res.data;
-              params['attachmentType'] = 10;
+            case 'viImage':
+              self.viImage = res.data;
+              params['attachmentType'] = '10';
               params['attachmentName'] = 'VI效果图';
-              if (self.applicantIdMap['VIRender']) {
-                params['idStr'] = self.applicantIdMap['VIRender'];
+              if (self.applicantIdMap['viImage']) {
+                params['idStr'] = self.applicantIdMap['viImage'];
+              }
+              this.save(params)
+              break;
+            case 'drawImageOriginal':
+              self.drawImageOriginal = res.data;
+              params['attachmentType'] = '11';
+              params['attachmentName'] = '商标图样源件';
+              if (self.applicantIdMap['drawImageOriginal']) {
+                params['idStr'] = self.applicantIdMap['viImage'];
+              }
+              this.save(params)
+              break;
+            case 'applicationImageOriginal':
+              self.applicationImageOriginal = res.data;
+              params['attachmentType'] = '12';
+              params['attachmentName'] = '应用效果图源件';
+              if (self.applicantIdMap['applicationImageOriginal']) {
+                params['idStr'] = self.applicantIdMap['viImage'];
+              }
+              this.save(params)
+              break;
+            case 'viImageOriginal':
+              self.viImageOriginal = res.data;
+              params['attachmentType'] = '13';
+              params['attachmentName'] = 'VI源件';
+              if (self.applicantIdMap['viImageOriginal']) {
+                params['idStr'] = self.applicantIdMap['viImage'];
               }
               this.save(params)
               break;
@@ -581,70 +620,108 @@
         }
         setTimeout(() => {
           // this.getOperateLoglist();
-          this.getAttachmentListByWarehouseId();
         }, 5000);
         self.$refs[name].clearFiles();
       },
       async saveBaseAttr() {
+        if (!this.detailObj.brandDrawImage) {
+          this.$message.warning('请上传黑白图')
+          return
+        }
+        let intClsList = []
+        let labelList = []
+        if (this.checkedSmallType.length > 0) {
+          this.checkedSmallType.forEach(element => {
+            intClsList.push(element)
+          })
+        }
+        if (this.detailObj.baseLabelDtoList.length > 0) {
+          this.detailObj.baseLabelDtoList.forEach(element => {
+            labelList.push(element.tag)
+          })
+        }
         let params = {
           ...this.detailObj,
+          intClsList,
+          labelList,
+          planningDirection: '自主提案'
         }
-        await createProposal(params).then(res => {
-          if (res.code == '00000') {
-            this.$message.success('保存成功')
-            this.$emit('cancelDialog')
-          }
-        })
+        if (this.pageType == '1') {
+          await createDesign(params).then(res => {
+            if (res.code == '00000') {
+              this.$message.success('保存成功')
+              this.$emit('cancelDialog')
+            }
+          })
+        } else {
+          await updateDesign(params).then(res => {
+            if (res.code == '00000') {
+              this.$message.success('保存成功')
+              this.$emit('cancelDialog')
+            }
+          })
+        }
       },
-      save(){},
-      async getAttachmentListByWarehouseId() {
-        // await getAttachmentListByWarehouseId({
-        //   warehouseId: this.prarmIdStr
-        // }).then(res => {
-        //   if (res.data.length > 0) {
-        //     res.data.forEach(element => {
-        //       if (element.attachmentType == '1') {
-        //         this.appEffect = element.attachmentUrl;
-        //         this.applicantData['appEffect'] = element.attachmentUrl;
-        //         this.applicantIdMap['appEffect'] = element.idStr;
-        //       } else if (element.attachmentType == '2') {
-        //         this.designSketch = element.attachmentUrl;
-        //         this.applicantData['designSketch'] = element.attachmentUrl;
-        //         this.applicantIdMap['designSketch'] = element.idStr;
-        //       } else if (element.attachmentType == '5') {
-        //         this.eCert = element.attachmentUrl;
-        //         this.applicantData['eCert'] = element.attachmentUrl;
-        //         this.applicantIdMap['eCert'] = element.idStr;
-        //       } else if (element.attachmentType == '6') {
-        //         this.pCert = element.attachmentUrl;
-        //         this.applicantData['pCert'] = element.attachmentUrl;
-        //         this.applicantIdMap['pCert'] = element.idStr;
-        //       } else if (element.attachmentType == '3') {
-        //         this.rightOrigin = element.attachmentUrl;
-        //       } else if (element.attachmentType == '4') {
-        //         this.leftOrigin = element.attachmentUrl;
-        //       }
-        //     });
-        //   }
-        // })
+      save(params) {
+        console.log("🚀 ~ save ~ params:", params)
+        // attachmentName: "黑白图"
+        // attachmentType: "7"
+        // attachmentUrl: "https://other.quandashi.com/zhongyuan/brandDrawImage/1746599452117_72450588_33_2_33-35-至樽大典.jpg"
+        let detailObj = this.detailObj
+        switch (params.attachmentType) {
+          case '7':
+            detailObj['brandDrawImage'] = params.attachmentUrl
+            break;
+          case '8':
+            detailObj['brandEffectImage'] = params.attachmentUrl
+            break;
+          case '9':
+            detailObj['applicationImage'] = params.attachmentUrl
+            break;
+          case '10':
+            detailObj['viImage'] = params.attachmentUrl
+            break;
+          case '11':
+            detailObj['drawImageOriginal'] = params.attachmentUrl
+            break;
+          case '12':
+            detailObj['attachmentType'] = params.attachmentUrl
+            break;
+          case '13':
+            detailObj['viImageOriginal'] = params.attachmentUrl
+            break;
+          default:
+            break;
+        }
+        this.detailObj = { ...detailObj }
       },
       // 上传限制PDF JPG 2
       beforeAvatarPJUpload(file) {
         let isPDF = "";
-        if (file.type == "image/jpeg" || file.type == "application/pdf") {
+        if (file.type == "image/jpeg" || file.type == "'image/jpg'") {
           isPDF = file.type;
         }
-        const isLt2M = file.size / 1024 / 1024 < 2;
+        const isLt2M = file.size / 1024 / 1024 < 5;
         return new Promise((resolve, reject) => {
-          // if (!isPDF) {
-          //   this.$message.error("上传文件只能是 PDF或JPG 格式!");
-          //   reject();
-          // } else if (!isLt2M) {
-          //   this.$message.error("上传文件大小不能超过 2MB!");
-          //   reject();
-          // } else {
-          //   resolve();
-          // }
+          if (!isPDF) {
+            this.$message.error("上传文件只能是 PDF或JPG 格式!");
+            reject();
+          } else if (!isLt2M) {
+            this.$message.error("上传文件大小不能超过 2MB!");
+            reject();
+          } else {
+            resolve();
+          }
+          resolve();
+        });
+      },
+      beforeAvatarPJUploadSource(file) {
+        const isLt2M = file.size / 1024 / 1024 < 5;
+        return new Promise((resolve, reject) => {
+          if (!isLt2M) {
+            this.$message.error("上传文件大小不能超过 5MB!");
+            reject();
+          }
           resolve();
         });
       },
@@ -671,16 +748,16 @@
           this.applicantData[type] :
           this.imgBaseUrl + this.applicantData[type];
         switch (type) {
-          case 'blackAWhite':
+          case 'brandDrawImage':
             filename = '黑白图';
             break;
-          case 'colorMap':
+          case 'brandEffectImage':
             filename = '彩色图';
             break;
-          case 'appliRender':
+          case 'applicationImage':
             filename = '应用效果图';
             break;
-          case 'VIRender':
+          case 'viImage':
             filename = 'VI效果图';
             break;
           default:
@@ -750,7 +827,7 @@
       border: 1px solid #EBEEF5;
       border-radius: 4px;
       margin-bottom: 68px;
-      box-shadow: 0px 2px 6px 0px rgba(12,27,50,0.06);
+      box-shadow: 0px 2px 6px 0px rgba(12, 27, 50, 0.06);
     }
 
     .section-title {
@@ -1035,8 +1112,8 @@
       align-items: center;
 
       .file-img {
-        width: 80px;
-        height: 113px;
+        width: 94px;
+        height: 94px;
         object-fit: contain;
       }
 

@@ -93,3 +93,7 @@ export const saveBrandLabel = (params) => {
 export const getBrandLabel = (params) => {
   return request.post(prefix + '/baseLabel/getBrandLabel', params);
 };
+// 查询用户数据权限的用户的所有部门
+export const getDeptByDataPermission = (params) => {
+  return request.post(prefix + '/department/getDeptByDataPermission', params);
+};

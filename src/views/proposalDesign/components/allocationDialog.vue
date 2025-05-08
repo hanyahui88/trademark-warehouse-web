@@ -7,7 +7,7 @@
         </el-form-item>
         <el-form-item class="addMargin" label="设计师：">
           <el-select v-model="editBrandAttrForm.designer" placeholder="请选择">
-            <el-option v-for="(item, index) in designerArr" :key="index" :label="item.label" :value="item.value">
+            <el-option v-for="(item, index) in designerStrlabelNameOptsAllocation" :key="index" :label="item.dictLabel" :value="item.dictValue">
             </el-option>
           </el-select>
         </el-form-item>
@@ -28,6 +28,10 @@ import {
       allocationDialogArr: {
         type: Array,
         default: null
+      },
+      designerStrlabelNameOptsAllocation: {
+        type: Array,
+        default: null
       }
     },
     name: '',
@@ -35,27 +39,24 @@ import {
     data() {
       return {
         editBrandAttrForm: {
-          designer: '1',
+          designer: '',
         },
-        designerArr: [{
-          label: '设计师1',
-          value: '1'
-        }, {
-          label: '设计师2',
-          value: '2'
-        }],
       };
     },
     computed: {},
     watch: {},
     created() {},
-    mounted() {},
+    mounted() {
+      this.editBrandAttrForm = {
+        designer: this.designerStrlabelNameOptsAllocation[0].dictValue,
+      }
+    },
 
     methods: {
       saveBaseAttr() {
         batchAssign({
-          ids: this.allocationDialogArr,
-          deliveryUserIdStr: this.editBrandAttrForm.designer
+          idStrList: this.allocationDialogArr,
+          designerStr: this.editBrandAttrForm.designer
         }).then(res => {
           if (res.code == '00000') {
             this.$message.success('分配成功');
@@ -65,7 +66,7 @@ import {
       },
       initData() {
         this.editBrandAttrForm = {
-          designer: '1',
+          designer: this.designerStrlabelNameOptsAllocation[0].dictValue,
         }
       },
     },

@@ -24,7 +24,7 @@
               </span>
               <span class="value">
                 <span class="cantEdit">
-                  {{detailObj.struct}}
+                  {{brandStructOptsMap[detailObj.struct]}}
                 </span>
               </span>
             </div>
@@ -33,7 +33,8 @@
                 <span class="requiredIcon"><span>*</span></span>
                 商标类别：
               </span>
-              <span class="value" v-if="pageType != '1'">{{detailObj.intClsList}}类</span>
+              <span class="value"
+                v-if="pageType != '1'">{{detailObj.intClsList?detailObj.intClsList.join('/'):''}}类</span>
               <span class="value prependSelect" v-else>
                 <el-popover placement="top" width="160" v-model="visible">
                   <el-button slot="reference" size="small" type="text" class="brandType noNice">
@@ -209,7 +210,7 @@
                   </el-upload>
                 </span>
                 <span class="uplTip">5M以内</span>
-                <span class="checkPrtFile" @click="onPreview('drawImageOriginal')" v-show="detailObj.drawImageOriginal">查看源件</span>
+                <span class="checkPrtFile" @click="onPreview('drawImageOriginal')" v-show="drawImageOriginal">查看源件</span>
               </span>
             </div>
             <div class="info-item">
@@ -262,7 +263,7 @@
                   </el-upload>
                 </span>
                 <span class="uplTip">5M以内</span>
-                <span class="checkPrtFile" v-show="applicationImageOriginal">查看源件</span>
+                <span class="checkPrtFile" @click="onPreview('applicationImageOriginal')" v-show="applicationImageOriginal">查看源件</span>
               </span>
             </div>
             <div class="info-item">
@@ -315,7 +316,7 @@
                   </el-upload>
                 </span>
                 <span class="uplTip">5M以内</span>
-                <span class="checkPrtFile" v-show="viImageOriginal">查看源件</span>
+                <span class="checkPrtFile" @click="onPreview('viImageOriginal')" v-show="viImageOriginal">查看源件</span>
               </span>
             </div>
           </div>
@@ -378,7 +379,11 @@
       proposalDesignDialogObj: {
         type: Object,
         default: null
-      }
+      },
+      brandStructOptsMap: {
+        type: Object,
+        default: null
+      },
     },
     data() {
       return {
@@ -401,7 +406,9 @@
         applicantData: {},
         imgBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
         detailObj: {
-          baseLabelDtoList: [] // 初始化为响应式数组
+          baseLabelDtoList: [],
+          struct: '0',
+          brandName: '图形',
         },
         loading: false,
         // , 'image/png'
@@ -411,6 +418,22 @@
     watch: {
       proposalDesignDialogObj() {
         this.getDesignById()
+      },
+      pageType() {
+        this.detailObj = Object.assign({}, this.detailObj, {
+          baseLabelDtoList: [],
+          struct: '0',
+          brandName: '图形',
+        })
+        // 图片
+        this.brandDrawImage = ''
+        this.brandEffectImage = ''
+        this.applicationImage = ''
+        this.viImage = ''
+        this.drawImageOriginal = ''
+        this.applicationImageOriginal = ''
+        this.viImageOriginal = ''
+
       }
     },
     mounted() {
@@ -418,37 +441,52 @@
     },
     methods: {
       async getDesignById() {
-        this.detailObj = {
-          baseLabelDtoList: [] // 初始化为响应式数组
-        }
-        this.activities = []
-        this.loading = true
-        await getDesignById({
-          idStr: this.proposalDesignDialogObj.idStr
-        }).then(res => {
-          this.loading = false
-          if (res.code == '00000') {
-            if (this.pageType == '1') {
-              this.detailObj.brandName = '图形'
-              this.detailObj.struct = '图形'
-              this.detailObj.baseLabelDtoList = []
-            } else {
+        if (this.pageType == '1') {} else {
+          this.activities = []
+          this.loading = true
+          await getDesignById({
+            idStr: this.proposalDesignDialogObj.idStr
+          }).then(res => {
+            this.loading = false
+            if (res.code == '00000') {
               this.detailObj = res.data
               this.detailObj.intClsList = res.data.intClsList
               this.detailObj.baseLabelDtoList = res.data.baseLabelDtoList
+              // 图片
+              this.brandDrawImage = res.data.brandDrawImage || ''
+              this.brandEffectImage = res.data.brandEffectImage || ''
+              this.applicationImage = res.data.applicationImage || ''
+              this.viImage = res.data.viImage || ''
+              this.drawImageOriginal = res.data.drawImageOriginal || ''
+              this.applicationImageOriginal = res.data.applicationImageOriginal || ''
+              this.viImageOriginal = res.data.viImageOriginal || ''
+              this.applicantData['brandDrawImage'] = res.data.brandDrawImage || '';
+              this.applicantData['brandEffectImage'] = res.data.brandEffectImage || '';
+              this.applicantData['applicationImage'] = res.data.applicationImage || '';
+              this.applicantData['viImage'] = res.data.viImage || '';
+              this.applicantData['drawImageOriginal'] = res.data.drawImageOriginal || '';
+              this.applicantData['applicationImageOriginal'] = res.data.applicationImageOriginal || '';
+              this.applicantData['viImageOriginal'] = res.data.viImageOriginal || '';
+
               // 日志
               let activities = []
               res.data.logList.forEach(element => {
                 activities.push({
-                  name: `${element.roleName}-${element.operatorName+element.operatorId}${element.content}`,
+                  name: `${element.roleName}-${element.operatorName+element.operatorId}`,
                   content: `${element.content}`,
                   timestamp: element.createTime
                 })
               });
               this.activities = activities
+              delete this.detailObj.brandEffectImage
+              delete this.detailObj.applicationImage
+              delete this.detailObj.viImage
+              delete this.detailObj.drawImageOriginal
+              delete this.detailObj.applicationImageOriginal
+              delete this.detailObj.viImageOriginal
             }
-          }
-        })
+          })
+        }
       },
       // 点大类
       clickActive(item, index) {
@@ -488,7 +526,7 @@
       async niceCheck() {
         if (this.checkedSmallType.length > 0) {
           let baseLabelDtoList = []
-
+          this.loading = true
           for (const element of this.checkedSmallType) {
             await this.getBaseLabelList(element).then(res => {
               let tags = []
@@ -510,6 +548,7 @@
         } else {
           this.detailObj.baseLabelDtoList = []
         }
+        this.loading = false
         this.visible = false
       },
       async uploadFile(file, fileUrl) {
@@ -527,8 +566,7 @@
       },
       handleFileUrl(file, name) {
         let url = 'zhongyuan/';
-        url = url + name + '/' + file.name;
-        // url = url + name + '/' + new Date().getTime() + '_' + file.name;
+        url = url + name + '/' + new Date().getTime() + '_' + file.name;
         return url;
       },
       async onUploadChange(file, fileList, name) {
@@ -589,7 +627,7 @@
               params['attachmentType'] = '11';
               params['attachmentName'] = '商标图样源件';
               if (self.applicantIdMap['drawImageOriginal']) {
-                params['idStr'] = self.applicantIdMap['viImage'];
+                params['idStr'] = self.applicantIdMap['drawImageOriginal'];
               }
               this.save(params)
               break;
@@ -598,7 +636,7 @@
               params['attachmentType'] = '12';
               params['attachmentName'] = '应用效果图源件';
               if (self.applicantIdMap['applicationImageOriginal']) {
-                params['idStr'] = self.applicantIdMap['viImage'];
+                params['idStr'] = self.applicantIdMap['applicationImageOriginal'];
               }
               this.save(params)
               break;
@@ -607,7 +645,7 @@
               params['attachmentType'] = '13';
               params['attachmentName'] = 'VI源件';
               if (self.applicantIdMap['viImageOriginal']) {
-                params['idStr'] = self.applicantIdMap['viImage'];
+                params['idStr'] = self.applicantIdMap['viImageOriginal'];
               }
               this.save(params)
               break;
@@ -644,8 +682,10 @@
           ...this.detailObj,
           intClsList,
           labelList,
-          planningDirection: '自主提案'
+          planningDirection: null,
+          struct: '0',
         }
+        delete params.baseLabelDtoList
         if (this.pageType == '1') {
           await createDesign(params).then(res => {
             if (res.code == '00000') {
@@ -654,6 +694,18 @@
             }
           })
         } else {
+          params = {
+            brandDrawImage: this.brandDrawImage,
+            brandEffectImage: this.brandEffectImage,
+            applicationImage: this.applicationImage,
+            viImage: this.viImage,
+            drawImageOriginal: this.drawImageOriginal,
+            applicationImageOriginal: this.applicationImageOriginal,
+            viImageOriginal: this.viImageOriginal,
+            idStr: this.proposalDesignDialogObj.idStr,
+            proposalNo: params.proposalNo,
+            brandName: params.brandName,
+          }
           await updateDesign(params).then(res => {
             if (res.code == '00000') {
               this.$message.success('保存成功')
@@ -663,10 +715,6 @@
         }
       },
       save(params) {
-        console.log("🚀 ~ save ~ params:", params)
-        // attachmentName: "黑白图"
-        // attachmentType: "7"
-        // attachmentUrl: "https://other.quandashi.com/zhongyuan/brandDrawImage/1746599452117_72450588_33_2_33-35-至樽大典.jpg"
         let detailObj = this.detailObj
         switch (params.attachmentType) {
           case '7':
@@ -685,7 +733,7 @@
             detailObj['drawImageOriginal'] = params.attachmentUrl
             break;
           case '12':
-            detailObj['attachmentType'] = params.attachmentUrl
+            detailObj['applicationImageOriginal'] = params.attachmentUrl
             break;
           case '13':
             detailObj['viImageOriginal'] = params.attachmentUrl
@@ -693,7 +741,9 @@
           default:
             break;
         }
-        this.detailObj = { ...detailObj }
+        this.detailObj = {
+          ...detailObj
+        }
       },
       // 上传限制PDF JPG 2
       beforeAvatarPJUpload(file) {

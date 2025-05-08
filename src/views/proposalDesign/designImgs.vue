@@ -264,19 +264,18 @@
               <div class="item-header">
                 <el-checkbox v-model="item.checked"></el-checkbox>
                 <el-tooltip class="item" effect="light" :content="item.designerStr" placement="top-start">
-                  <span class="designer-label">{{item.designerStr}}</span>
+                  <span class="designer-label">{{item.designerName}}</span>
                 </el-tooltip>
               </div>
               <div class="item-content">
-                <el-image :preview-src-list="[iconSearchActive]" class="img" :src="iconSearchActive" fit="fill">
+                <el-image :preview-src-list="[item.brandDrawImage]" class="img" :src="item.brandDrawImage" fit="fill">
                 </el-image>
                 <div class="content-info">
                   <div class="info-row"></div>
                   <div class="info-row">
                     <el-popover :key="index" placement="top" width="400" trigger="hover">
                       <span class="popover-brandInfo">
-                        <span>{{item.intClsList||'--'}}</span>
-                        <!-- <span>{{item.intClsList.join(',')||'--'}}</span> -->
+                        <span>{{item.intClsList.join('/')||'--'}}</span>
                         <span>{{item.brandName||'--'}}</span>
                       </span>
                       <span class="brandInfo" slot="reference">
@@ -286,7 +285,7 @@
                     </el-popover>
                   </div>
                   <div class="info-row bottom">
-                    <span class="btn upLoad" @click="updateDesign()">上传</span>
+                    <span class="btn upLoad" @click="updateDesign(item)">上传</span>
                     <span class="btn pass" @click="passDesign(item.name)">通过</span>
                   </div>
                 </div>
@@ -328,7 +327,7 @@
     <el-dialog :visible.sync="proposalDesignDialogShow" top="36px" class="proposalDesignDialog" width="1000px"
       title="提案设计" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog ref="proposalDesignDialog" :proposalDesignDialogObj="proposalDesignDialogObj"
-        :pageType="'3'">
+        :brandStructOptsMap="brandStructOptsMap" :pageType="'3'">
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title=""
@@ -500,6 +499,7 @@
         checkAll: false,
         deleteFilterObj: null,
         removeTagFlag: false,
+        brandStructOptsMap: {},
       };
     },
     computed: {
@@ -613,6 +613,23 @@
       this.getDesignPage()
     },
     methods: {
+
+      querySearchCondition() {
+        this.brandStructOpts = [];
+        let promiseArr = [
+          sysDict({
+            dictType: "BRAND_STRUCT"
+          }), // 商标结构
+        ];
+        Promise.all(promiseArr).then((res) => {
+          this.brandStructOpts = res[0].data;
+          this.brandStructOpts.forEach(item => {
+            this.$set(this.brandStructOptsMap, item.dictValue, item.dictLabel);
+          })
+        }, (err) => {
+          console.log('筛选条件查询失败');
+        });
+      },
       changeSelCondition(item) {
         this.selectedHistoryCondition = item.id;
         this.selectedHistoryConditionName = item.conditionName;
@@ -1291,11 +1308,9 @@
       handleDepartChange(data, checked, indeterminate) {
         // console.log(data, checked, indeterminate);
       },
-      updateDesign() {
+      updateDesign(row) {
+        this.proposalDesignDialogObj = row
         this.proposalDesignDialogShow = true
-        if (this.$refs.proposalDesignDialog) {
-          this.$refs.proposalDesignDialog.getProposalById()
-        }
       },
       passDesign(row) {
         this.batchReviewDialogShow = true
@@ -1351,15 +1366,14 @@
         this.intClsList = [];
       },
       formatIntClsList(list) {
-        return list
-        // if (!list || list.length === 0) return '--';
+        if (!list || list.length === 0) return '--';
 
-        // if (list.length <= 3) {
-        //   return list.join(',');
-        // } else {
-        //   // 只显示前三个，后面加省略号
-        //   return list.slice(0, 3).join(',') + ',...';
-        // }
+        if (list.length <= 3) {
+          return list.join('/');
+        } else {
+          // 只显示前三个，后面加省略号
+          return list.slice(0, 3).join('/') + ',...';
+        }
       }
     }
   };
@@ -2188,18 +2202,20 @@
         }
 
         ::v-deep .item-content {
+          margin-top: 5px;
           .el-image {
             width: 140px;
             height: 120px;
             background: #FFFFFF;
             border-radius: 2px;
             text-align: center;
+            display: flex;
+            align-items: center;
           }
 
           img {
-            height: 100%;
-            width: unset;
-            object-fit: contain;
+            width: 100%;
+            height: auto
           }
 
           .content-info {
@@ -2559,6 +2575,7 @@
       display: block;
       font-size: 12px;
       color: #333333;
+      line-height: 20px;
     }
   }
 

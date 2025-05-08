@@ -325,7 +325,7 @@ export default {
       color: #ff7200;
     }
   }
-  
+
 }
 .innerDialogWrapper{
   ::v-deep .el-dialog__header {

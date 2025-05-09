@@ -186,6 +186,9 @@ import {
 </script>
 
 <style lang='scss' scoped>
+  .form-info{
+    width: 892px;
+  }
   .nice-classify {
     font-family: MicrosoftYaHei !important;
     padding: 10px;

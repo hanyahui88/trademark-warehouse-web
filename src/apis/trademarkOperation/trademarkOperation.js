@@ -4,9 +4,66 @@ let qdsuaa = '/qdsuaa'
 let prefix = '/api/warehouse';
 let bsPreFix = '/bsapi';
 
-// 商标属性
-// 商标属性列表
-export const getBaseAttrList = (params) => {
-  return request.post(prefix + '/baseAttr/getBaseAttrList', params);
+// 商标注册
+// 查询商标注册列表
+export const getBrandRegisterPageList = (params) => {
+  return request.post(prefix + '/brandRegister/getBrandRegisterPageList', params);
+};
+// 导出excel
+export const brandRegisterExport = (params) => {
+  return request.post(prefix + '/brandRegister/export', params);
+};
+// 导出excel
+export const brandRegisterImport = (params) => {
+  return request.postMul(prefix + '/brandRegister/batchImport', params);
+};
+// 批量修改状态
+export const updateSubmitStatus = (params) => {
+  return request.post(prefix + '/brandRegister/updateSubmitStatus', params);
+};
+// 批量分配人员
+export const brandRegisterSubmitPerson = (params) => {
+  return request.post(prefix + '/brandRegister/updateSubmitPerson', params);
+};
+
+
+// 商标公证
+// 查询商标公证列表
+export const getBrandNotarizationPageList = (params) => {
+  return request.post(prefix + '/brandNotarization/getBrandNotarizationPageList', params);
+};
+// 批量导入
+export const brandNotarizationImport = (params) => {
+  return request.postMul(prefix + '/brandNotarization/batchImport', params);
+};
+// 导出excel
+export const brandNotarizationExport = (params) => {
+  return request.post(prefix + '/brandNotarization/export', params);
+};
+// 批量分配人员
+export const brandNotarizationSubmitPerson = (params) => {
+  return request.post(prefix + '/brandNotarization/updateSubmitPerson', params);
+};
+
+// 转让商标
+// 查询商标转让列表
+export const getBrandTransferPageList = (params) => {
+  return request.post(prefix + '/brandTransfer/getBrandTransferPageList', params);
+};
+// 导出excel
+export const brandTransferExport = (params) => {
+  return request.post(prefix + '/brandTransfer/export', params);
+};
+// 导出excel
+export const brandTransferImport = (params) => {
+  return request.postMul(prefix + '/brandTransfer/batchImport', params);
+};
+// 批量分配人员
+export const brandTransferSubmitPerson = (params) => {
+  return request.post(prefix + '/brandTransfer/updateSubmitPerson', params);
+};
+// 批量修改转让进度
+export const brandTransferSubmitProgress = (params) => {
+  return request.post(prefix + '/brandTransfer/updateTransferProgress', params);
 };
 

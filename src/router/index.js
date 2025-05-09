@@ -312,30 +312,33 @@ router.beforeEach(async (to, from, next) => {
       return
     }
 
-    // 判断是否灰度账号
-    let optRes = await queryConstantOptimizeInfo({
-      appKey: "quandashi4106565062",
-      signMethod: "md5",
-      inputType: 1,
-      v: "1.0",
-      executor: "140fcf1dfb9b6368d33e1d16d14fcad3",
-      inputType: 1,
-      timestamp: new Date().getTime(),
-      sign: new Date().getTime(),
-      format: "json",
-      type: "grayscale_phone",
-    })
-    if (optRes.code == 9091 && optRes.subCode == 10002) {
-      if (
-        optRes.data &&
-        optRes.data.content &&
-        optRes.data.content.indexOf(parseLoginInfo.userPhone) > -1
-      ) {
-        base.setCookie("qds_version_id", "v2")
-      } else {
-        base.clearCookie("qds_version_id")
+    if (to.path == "/trademarkWarehouse"){
+      // 判断是否灰度账号
+      let optRes = await queryConstantOptimizeInfo({
+        appKey: "quandashi4106565062",
+        signMethod: "md5",
+        inputType: 1,
+        v: "1.0",
+        executor: "140fcf1dfb9b6368d33e1d16d14fcad3",
+        inputType: 1,
+        timestamp: new Date().getTime(),
+        sign: new Date().getTime(),
+        format: "json",
+        type: "grayscale_phone",
+      })
+      if (optRes.code == 9091 && optRes.subCode == 10002) {
+        if (
+          optRes.data &&
+          optRes.data.content &&
+          optRes.data.content.indexOf(parseLoginInfo.userPhone) > -1
+        ) {
+          base.setCookie("qds_version_id", "v2")
+        } else {
+          base.clearCookie("qds_version_id")
+        }
       }
     }
+    
     next()
   } else {
     initLoginInfo()

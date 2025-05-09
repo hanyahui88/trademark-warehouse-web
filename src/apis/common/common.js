@@ -97,3 +97,9 @@ export const getBrandLabel = (params) => {
 export const getDeptByDataPermission = (params) => {
   return request.post(prefix + '/department/getDeptByDataPermission', params);
 };
+
+// 查询导入模板
+// params: {importType:导入类型 1-策划方向 2-商标设计 3-商标注册 4-商标公证 5-商标转让}
+export const getImportTemplate = (params) => {
+  return request.post(prefix + '/importTemplate/getImportTemplate', params);
+};

@@ -158,8 +158,7 @@
       },
     },
     created() {},
-    mounted() {
-    },
+    mounted() {},
 
     methods: {
       dataInit() {
@@ -446,6 +445,10 @@
         color: #999999;
         line-height: 18px;
       }
+    }
+
+    .el-form-item__content {
+      line-height: 40px;
     }
   }
 

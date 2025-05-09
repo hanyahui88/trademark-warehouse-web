@@ -145,42 +145,20 @@
             <!-- 所属部门 -->
             <div class="prependSelect" v-if="pageType == '3'">
               <span class="label">所属部门</span>
-              <el-popover ref="departPopover" placement="bottom-end" width="200" content=""
-                :visible.sync="departPopoverVisible" @show="showDepartPopoverVisible" @hide="hideDepartPopoverVisible">
-                <div class="departPopoverWrapper">
-                  <div class="departWra">
-                    <el-tree class="tree" :data="departmentList" show-checkbox :props="defaultProps" node-key="idStr"
-                      :default-checked-keys="checkedDepart" ref="departTree" highlight-current default-expand-all
-                      :expand-on-click-node="false" @check-change="handleDepartChange">
-                      <span class="custom-tree-node" slot-scope="{ node }">
-                        <el-tooltip v-if="node.label.length > 6" class="item" effect="light" :content="node.label"
-                          placement="top-start">
-                          <span class="nodeLabel">{{ node.label }}</span>
-                        </el-tooltip>
-                        <span v-else class="nodeLabel">{{ node.label }}</span>
-                      </span>
-                    </el-tree>
-                  </div>
-                  <div class="departFoot">
-                    <div class="resetBtn" @click="resetDepart()">重 置</div>
-                    <div class="confirmBtn" @click="changeCondition('department')">确 认</div>
-                  </div>
-                </div>
-                <span slot="reference" class="brandType"
-                  @click="departPopoverVisible = true, checkedDepart = checkedConditionObj.belongDepartmentIds">
-                  {{ checkedConditionObj.belongDepartmentIds.length ? `已选 ${checkedConditionObj.belongDepartmentIds.length} 个` : '请选择' }}
-                  <i :class="checkedConditionObj.belongDepartmentIds.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'"
-                    class="icon-down"></i>
-                </span>
-              </el-popover>
+              <el-select v-model="checkedConditionObj.departmentId" size="small" class="selectWra"
+                @change="changeCondition('departmentName')">
+                <el-option v-for="item in departmentNameOpts" :key="item.dictValue" :label="item.dictLabel"
+                  :value="item.dictValue">
+                </el-option>
+              </el-select>
             </div>
 
             <!-- 设计师 -->
             <div class="prependSelect" v-if="pageType == '3'">
               <span class="label">设计师</span>
-              <el-select v-model="checkedConditionObj.shejishi" @change="changeCondition('shejishi')" placeholder="请选择"
+              <el-select v-model="checkedConditionObj.designer" @change="changeCondition('designer')" placeholder="请选择"
                 size="small" class="selectWra">
-                <el-option v-for="item in shejishiOpts" :key="item.dictValue" :label="item.dictLabel"
+                <el-option v-for="item in designerStrlabelNameOpts" :key="item.dictValue" :label="item.dictLabel"
                   :value="item.dictValue"></el-option>
               </el-select>
             </div>
@@ -188,9 +166,9 @@
             <!-- 所属端口 -->
             <div class="prependSelect" v-if="pageType == '3'">
               <span class="label">所属端口</span>
-              <el-select v-model="checkedConditionObj.suoshuduankou" @change="changeCondition('suoshuduankou')"
+              <el-select v-model="checkedConditionObj.belongPort" @change="changeCondition('belongPort')"
                 placeholder="请选择" size="small" class="selectWra">
-                <el-option v-for="item in suoshuduankouOpts" :key="item.dictValue" :label="item.dictLabel"
+                <el-option v-for="item in belongPortOpts" :key="item.dictValue" :label="item.dictLabel"
                   :value="item.dictValue"></el-option>
               </el-select>
             </div>
@@ -215,10 +193,9 @@
               </el-popover>
             </div>
 
-            <!-- + -->
             <div class="prependSelect" v-if="pageType == '3'">
               <span class="label">精品设计</span>
-              <el-select v-model="checkedConditionObj.jingpingtian" @change="changeCondition('jingpingtian')"
+              <el-select v-model="checkedConditionObj.designBoutique" @change="changeCondition('designBoutique')"
                 placeholder="请选择" size="small" class="selectWra">
                 <el-option v-for="item in jingpingtianOpts" :key="item.dictValue" :label="item.dictLabel"
                   :value="item.dictValue"></el-option>
@@ -263,7 +240,7 @@
             <div class="designItem" v-for="(item, index) in brandList" :key="index">
               <div class="item-header">
                 <el-checkbox v-model="item.checked"></el-checkbox>
-                <el-tooltip class="item" effect="light" :content="item.designerStr" placement="top-start">
+                <el-tooltip class="item" effect="light" :content="item.designerName" placement="top-start">
                   <span class="designer-label">{{item.designerName}}</span>
                 </el-tooltip>
               </div>
@@ -346,8 +323,16 @@
   } from '@/apis/trademarkWarehouse/trademarkWarehouse';
   import {
     getDesignPage,
+    updateDesignBoutique,
+    exportDesign,
+    getBelongPortList,
   } from '@/apis/proposal/proposal';
   import {
+    sysDict,
+    getDeptByDataPermission
+  } from '@/apis/common/common';
+  import {
+    getDataPermissionUserList,
     getDepartmentTreeByUserId,
   } from '@/apis/trademarkSales/consultMag';
   import proposalDesignDialog from './components/proposalDesignDialog.vue';
@@ -382,7 +367,7 @@
           hasBrandName: null,
           noHasBrandName: null,
           applicantNames: null,
-          jingpingtian: null,
+          designBoutique: null,
           appStartDate: null,
           appEndDate: null,
           announcementStartDate: null,
@@ -452,24 +437,8 @@
             dictValue: 0
           },
         ],
-        shejishiOpts: [{
-            dictLabel: '设计师1',
-            dictValue: 1
-          },
-          {
-            dictLabel: '设计师2',
-            dictValue: 0
-          },
-        ],
-        suoshuduankouOpts: [{
-            dictLabel: '端口1',
-            dictValue: 1
-          },
-          {
-            dictLabel: '端口2',
-            dictValue: 0
-          },
-        ],
+        designerStrlabelNameOpts: [],
+        belongPortOpts: [],
         homePagination: {
           pageSize: 100,
           pageNo: 1,
@@ -500,6 +469,7 @@
         deleteFilterObj: null,
         removeTagFlag: false,
         brandStructOptsMap: {},
+        departmentNameOpts: [],
       };
     },
     computed: {
@@ -611,9 +581,61 @@
     mounted() {
       this.getConditionListFn()
       this.getDesignPage()
+      this.getBelongPortList()
+      this.getdepartmentListPro()
+      this.getDeptByDataPermission()
     },
     methods: {
-
+      async getDeptByDataPermission() {
+        await getDeptByDataPermission({
+          menuCode: 'brand_plan',
+        }).then(res => {
+          if (res.code == '00000') {
+            this.departmentNameOpts = []
+            res.data.forEach(element => {
+              this.departmentNameOpts.push({
+                dictValue: element.idStr,
+                dictLabel: element.name
+              })
+            });
+          }
+        })
+      },
+      getdepartmentListPro() {
+        getDataPermissionUserList({
+          userIdStr: this.warehouseLoginInfoOffice.userId,
+          menuCode: 'data_statistics'
+        }).then(res => {
+          let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          let arr2 = JSON.parse(JSON.stringify(arr))
+          arr2 = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          arr2.forEach(item => {
+            item.dictValue = item.userIdStr;
+            item.dictLabel = item.name;
+          })
+          this.designerStrlabelNameOptsAllocation = [...arr2];
+          arr2.unshift({
+            dictValue: 'all',
+            dictLabel: '全部人员'
+          })
+          this.designerStrlabelNameOpts = arr2;
+          this.salesmanVal = []
+          arr2.forEach(element => {
+            this.salesmanVal.push(element.dictValue)
+          });
+        })
+      },
+      async getBelongPortList() {
+        await getBelongPortList().then(res => {
+          if (res.code == '00000') {
+            res.data.forEach(element => {
+              element['dictValue'] = element.belongPort
+              element['dictLabel'] = element.belongPort
+            });
+            this.belongPortOpts = res.data
+          }
+        })
+      },
       querySearchCondition() {
         this.brandStructOpts = [];
         let promiseArr = [
@@ -695,16 +717,16 @@
               this.checkedConditionObj.noHasBrandName = null;
               this.checkedConditionObj.applicantNames = this.vague;
             }
-          } else if (item.type == 'shejishi') {
-            this.checkedConditionObj.shejishi = item.dictValue;
-          } else if (item.type == 'suoshuduankou') {
-            this.checkedConditionObj.suoshuduankou = item.dictValue;
-          } else if (item.type == 'jingpingtian') {
-            this.checkedConditionObj.jingpingtian = item.dictValue;
+          } else if (item.type == 'designer') {
+            this.checkedConditionObj.designer = item.dictValue;
+          } else if (item.type == 'belongPort') {
+            this.checkedConditionObj.belongPort = item.dictValue;
+          } else if (item.type == 'designBoutique') {
+            this.checkedConditionObj.designBoutique = item.dictValue;
           } else if (item.type == 'niceType') {
             this.checkedSmallType = [...item.dictValue];
-            this.checkedConditionObj.shangbiaoleibie = item.dictValue;
-            this.checkedConditionObj.shangbiaoleibie.forEach(element => {
+            this.checkedConditionObj.intClsList = item.dictValue;
+            this.checkedConditionObj.intClsList.forEach(element => {
               this.intClsListCy.forEach(elem => {
                 if (element == elem.id) {
                   elem.active = true;
@@ -912,7 +934,7 @@
         this.$refs.niceAllTypeDialog && this.$refs.niceAllTypeDialog.length > 0 && this.$refs.niceAllTypeDialog[0]
           .resetChecked();
 
-        this.checkedConditionObj.jingpingtian = null;
+        this.checkedConditionObj.designBoutique = null;
         this.dateType = '1';
         this.dateRange = null;
         this.checkedConditionObj.appStartDate = null;
@@ -927,7 +949,24 @@
         this.diyNoBrandDefinitionIpt = null;
         this.diyScopeIpt = null;
         this.diyRemarkIpt = null;
+        this.checkedSmallType = []
+        this.checkedConditionObj.belongPort = null;
+        this.checkedConditionObj.departmentId = '';
+        this.checkedConditionObj.designer = '';
+        this.checkedConditionObj.intClsList = [];
         this.brandStructOpts.forEach(item => {
+          this.$set(item, 'active', false);
+        })
+        this.intClsListCy.forEach(element => {
+          element.active = false
+        });
+        this.belongPortOpts.forEach(item => {
+          this.$set(item, 'active', false);
+        })
+        this.departmentNameOpts.forEach(item => {
+          this.$set(item, 'active', false);
+        })
+        this.designerStrlabelNameOpts.forEach(item => {
           this.$set(item, 'active', false);
         })
 
@@ -977,8 +1016,8 @@
           this.checkedConditionObj.applicantNames = null;
         }
         //精品设计
-        if (type == 'jingpingtian') {
-          this.checkedConditionObj.jingpingtian = null;
+        if (type == 'designBoutique') {
+          this.checkedConditionObj.designBoutique = null;
         }
         if (type == 'dateRange') {
           this.dateType = '1';
@@ -989,6 +1028,32 @@
           this.checkedConditionObj.announcementEndDate = null;
           this.checkedConditionObj.regStartDate = null;
           this.checkedConditionObj.regEndDate = null;
+        }
+        if (type == 'niceType') {
+          this.checkedConditionObj.intClsList = []
+          this.checkedConditionObj.intClsNameList = []
+          this.checkedSmallType = []
+          this.intClsListCy.forEach(element => {
+            element.active = false
+          });
+        }
+        if (type == 'belongPort') {
+          this.checkedConditionObj.belongPort = null;
+          this.belongPortOpts.forEach(item => {
+            this.$set(item, 'active', false);
+          })
+        }
+        if (type == 'departmentName') {
+          this.checkedConditionObj.departmentId = '';
+          this.departmentNameOpts.forEach(item => {
+            this.$set(item, 'active', false);
+          })
+        }
+        if (type == 'designer') {
+          this.checkedConditionObj.designer = '';
+          this.designerStrlabelNameOpts.forEach(item => {
+            this.$set(item, 'active', false);
+          })
         }
         this.$nextTick(() => {
           this.homePagination.pageNo = 1;
@@ -1013,52 +1078,55 @@
         }
       },
       changeCondition(type) {
-        if (type == 'shejishi') {
-          let str = this.shejishiOpts.filter(ele => ele.dictValue == this.checkedConditionObj
-            .shejishi)[0].dictLabel;
-          if (this.checkedConditionObj.shejishi !== null) {
+        if (type == 'designer') {
+          let str = this.designerStrlabelNameOpts.filter(ele => ele.dictValue == this.checkedConditionObj
+            .designer)[0].dictLabel;
+          if (this.checkedConditionObj.designer !== null) {
             let obj = {
               dictLabel: str,
-              dictValue: this.checkedConditionObj.shejishi
+              dictValue: this.checkedConditionObj.designer
             };
             this.setSearchCondition(type, obj);
           } else {
-            this.handleCloseCon('shejishi');
+            this.handleCloseCon('designer');
           }
-        } else if (type == 'suoshuduankou') {
-          let str = this.suoshuduankouOpts.filter(ele => ele.dictValue == this.checkedConditionObj
-            .suoshuduankou)[0].dictLabel;
-          if (this.checkedConditionObj.suoshuduankou !== null) {
+        } else if (type == 'belongPort') {
+          let str = this.belongPortOpts.filter(ele => ele.dictValue == this.checkedConditionObj
+            .belongPort)[0].dictLabel;
+          if (this.checkedConditionObj.belongPort !== null) {
             let obj = {
               dictLabel: str,
-              dictValue: this.checkedConditionObj.suoshuduankou
+              dictValue: this.checkedConditionObj.belongPort
             };
             this.setSearchCondition(type, obj);
           } else {
-            this.handleCloseCon('suoshuduankou');
+            this.handleCloseCon('belongPort');
           }
-        } else if (type == 'jingpingtian') {
+        } else if (type == 'designBoutique') {
           let str = this.jingpingtianOpts.filter(ele => ele.dictValue == this.checkedConditionObj
-            .jingpingtian)[0].dictLabel;
-          if (this.checkedConditionObj.jingpingtian !== null) {
+            .designBoutique)[0].dictLabel;
+          if (this.checkedConditionObj.designBoutique !== null) {
             let obj = {
               dictLabel: str,
-              dictValue: this.checkedConditionObj.jingpingtian
+              dictValue: this.checkedConditionObj.designBoutique
             };
             this.setSearchCondition(type, obj);
           } else {
-            this.handleCloseCon('jingpingtian');
+            this.handleCloseCon('designBoutique');
           }
-        } else if (type == 'department') {
-          this.confirmDepart();
+        } else if (type == 'departmentName') {
+          let str = this.departmentNameOpts.filter(ele => ele.dictValue == this.checkedConditionObj.departmentId)[0]
+            .dictLabel;
+          if (this.checkedConditionObj.departmentId !== null) {
+            let obj = {
+              dictLabel: str,
+              dictValue: this.checkedConditionObj.departmentId
+            };
+            this.setSearchCondition(type, obj);
+          } else {
+            this.handleCloseCon('departmentId');
+          }
         }
-      },
-      confirmDepart() {
-        const checkedNodes = this.$refs.departTree.getCheckedNodes();
-        let arr = checkedNodes.map(node => node.idStr);
-        this.checkedConditionObj.belongDepartmentIds = arr;
-        this.departPopoverVisible = false;
-        this.$refs['departPopover'].doClose();
       },
       handleSelIpt() {
         // 如果vague、vagueA、vagueB中有任意一个不为空
@@ -1249,7 +1317,7 @@
         this.visible = false
         let checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'niceType');
         this.checkedConditionArr = [...checkedConditionArr]
-        this.checkedConditionObj.shangbiaoleibie = []
+        this.checkedConditionObj.intClsList = []
         this.getDesignPage()
       },
       niceCheck() {
@@ -1259,12 +1327,12 @@
             type: 'niceCheck',
             dictValue: this.checkedSmallType
           }
-          this.checkedConditionObj.shangbiaoleibie = this.checkedSmallType
+          this.checkedConditionObj.intClsList = this.checkedSmallType
           this.setSearchCondition('niceType', obj);
         } else {
           let checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'niceType');
           this.checkedConditionArr = [...checkedConditionArr]
-          this.checkedConditionObj.shangbiaoleibie = []
+          this.checkedConditionObj.intClsList = []
           this.getDesignPage()
         }
         this.visible = false
@@ -2203,6 +2271,7 @@
 
         ::v-deep .item-content {
           margin-top: 5px;
+
           .el-image {
             width: 140px;
             height: 120px;
@@ -2527,6 +2596,7 @@
     font-size: 12px;
     color: #666;
     margin-left: 12px;
+    margin-top: 20px;
 
     li {
       float: left;

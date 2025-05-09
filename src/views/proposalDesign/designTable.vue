@@ -315,7 +315,7 @@
                       </span>
                     </el-popover>
                   </div>
-                  <div v-else-if="column.prop == 'belongPort' || column.prop == 'designBoutique'">
+                  <div v-else-if="column.prop == 'belongPort' || column.prop == 'designBoutique' || column.prop == 'departmentName'">
                     <el-select v-if="column.prop == 'belongPort'" v-model="column.curSelect" size="small"
                       class="headerSelWra" @change="changeHeaderSel($event,column)">
                       <el-option v-for="item in belongPortOpts" :key="item.dictValue" :label="item.dictLabel"
@@ -328,32 +328,12 @@
                         :value="item.dictValue">
                       </el-option>
                     </el-select>
-                  </div>
-                  <div v-else-if="column.prop == 'departmentName'" :title="column.label">
-                    <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
-                      :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
-                      @hide="() => hideDiyFilterPop(column)">
-                      <div v-if="column.prop == 'departmentName'" class="diyMulPopoverWrapper">
-                        <div v-if="departmentNameOpts.length > 0" class="diyMulCon">
-                          <div v-for="(mul) in departmentNameOpts" :key="mul.dictValue" class="mulDictLabel"
-                            :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">
-                            {{mul.dictLabel}}</div>
-                        </div>
-                        <div v-else class="diyMulCon">
-                          <div class="nd">暂无数据</div>
-                        </div>
-                        <div class="footer">
-                          <span class="resetBtn" @click="hideDiyFilterPop(column)">取消</span>
-                          <span class="confirmBtn" @click="departmentDiyMulPop(column)">确认</span>
-                        </div>
-                      </div>
-                      <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
-                        {{ column.label }}
-                        <img class="searIcon" style="width: 10px;"
-                          :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')"
-                          alt="" />
-                      </span>
-                    </el-popover>
+                    <el-select v-if="column.prop == 'departmentName'" v-model="column.curSelect" size="small"
+                      class="headerSelWra" @change="changeHeaderSel($event,column)">
+                      <el-option v-for="item in departmentNameOpts" :key="item.dictValue" :label="item.dictLabel"
+                        :value="item.dictValue">
+                      </el-option>
+                    </el-select>
                   </div>
                   <div v-else-if="column.prop == 'designerName'">
                     <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
@@ -458,14 +438,15 @@
     </el-dialog>
     <el-dialog :visible.sync="proposalDesignDialogShow" class="proposalDesignDialog" width="1000px" title="提案设计"
       top="36px" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <proposalDesignDialog ref="proposalDesignDialog" v-if="proposalDesignDialogShow" :proposalDesignDialogObj="proposalDesignDialogObj" :brandStructOptsMap="brandStructOptsMap"
-        :pageType="pageType" @cancelDialog="cancelDialog">
+      <proposalDesignDialog ref="proposalDesignDialog" v-if="proposalDesignDialogShow"
+        :proposalDesignDialogObj="proposalDesignDialogObj" :brandStructOptsMap="brandStructOptsMap" :pageType="pageType"
+        @cancelDialog="cancelDialog">
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="allocationDialogShow" class="allocationDialog" width="500px" title="分配设计"
       :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <allocationDialog ref="allocationDialog" @cancelDialog="cancelDialog"
-        :allocationDialogArr="allocationDialogArr" :designerStrlabelNameOptsAllocation="designerStrlabelNameOptsAllocation"></allocationDialog>
+      <allocationDialog ref="allocationDialog" @cancelDialog="cancelDialog" :allocationDialogArr="allocationDialogArr"
+        :designerStrlabelNameOptsAllocation="designerStrlabelNameOptsAllocation"></allocationDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchUploadDialogShow" class="batchUploadDialog" width="520px" title="批量上传图片"
       :show-close="true" :append-to-body="false" :close-on-click-modal="true">
@@ -552,14 +533,14 @@
           hasBrandName: null,
           noHasBrandName: null,
           premiumProposal: null,
-          appStartDate: null,
-          appEndDate: null,
-          announcementStartDate: null,
-          announcementEndDate: null,
-          regStartDate: null,
-          regEndDate: null,
-          upStartDate: null,
-          upEndDate: null,
+          createTimeStart: null,
+          createTimeEnd: null,
+          assignTimeStart: null,
+          assignTimeEnd: null,
+          designTimeStart: null,
+          designTimeEnd: null,
+          designAuditTimeStart: null,
+          designAuditTimeEnd: null,
           struct: [],
           labelList: null,
           intCls: [],
@@ -580,7 +561,7 @@
         vagueA: '',
         vagueB: '',
         datePopoverVisible: false,
-        dateType: 1,
+        dateType: '1',
         dateTypeOpts: [],
         dateRange: [],
         pickerOptions: {},
@@ -668,6 +649,7 @@
         }, {
           label: '所属部门',
           prop: 'departmentName',
+          curSelect: null,
           width: "105",
           isFixed: false,
           sortable: false,
@@ -1188,7 +1170,10 @@
               })
               this.$set(this.departmentMap, element.idStr, element.name)
             });
-            console.log("🚀 ~ getDeptByDataPermission ~ res:", res)
+            this.departmentNameOpts.unshift({
+              dictValue: null,
+              dictLabel: '所属部门'
+            })
           }
         })
       },
@@ -1200,42 +1185,42 @@
       },
       confirmDate() {
         // 日期筛选
-        this.checkedConditionObj.appStartDate = null;
-        this.checkedConditionObj.appEndDate = null;
-        this.checkedConditionObj.announcementStartDate = null;
-        this.checkedConditionObj.announcementEndDate = null;
-        this.checkedConditionObj.regStartDate = null;
-        this.checkedConditionObj.regEndDate = null;
-        this.checkedConditionObj.upStartDate = null;
-        this.checkedConditionObj.upEndDate = null;
+        this.checkedConditionObj.createTimeStart = null;
+        this.checkedConditionObj.createTimeEnd = null;
+        this.checkedConditionObj.assignTimeStart = null;
+        this.checkedConditionObj.assignTimeEnd = null;
+        this.checkedConditionObj.designTimeStart = null;
+        this.checkedConditionObj.designTimeEnd = null;
+        this.checkedConditionObj.designAuditTimeStart = null;
+        this.checkedConditionObj.designAuditTimeEnd = null;
         if (this.dateRange) {
           if (this.dateType == '1') {
-            this.checkedConditionObj.appStartDate = this.dateRange[0];
-            this.checkedConditionObj.appEndDate = this.dateRange[1];
+            this.checkedConditionObj.createTimeStart = this.dateRange[0];
+            this.checkedConditionObj.createTimeEnd = this.dateRange[1];
             let obj = {
               dictLabel: `创建时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
             }
             this.setSearchCondition('dateRange', obj);
           } else if (this.dateType == '2') {
-            this.checkedConditionObj.announcementStartDate = this.dateRange[0];
-            this.checkedConditionObj.announcementEndDate = this.dateRange[1];
+            this.checkedConditionObj.assignTimeStart = this.dateRange[0];
+            this.checkedConditionObj.assignTimeEnd = this.dateRange[1];
             let obj = {
               dictLabel: `分配时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
             }
             this.setSearchCondition('dateRange', obj);
           } else if (this.dateType == '3') {
-            this.checkedConditionObj.regStartDate = this.dateRange[0];
-            this.checkedConditionObj.regEndDate = this.dateRange[1];
+            this.checkedConditionObj.designTimeStart = this.dateRange[0];
+            this.checkedConditionObj.designTimeEnd = this.dateRange[1];
             let obj = {
               dictLabel: `设计时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
             }
             this.setSearchCondition('dateRange', obj);
           } else if (this.dateType == '4') {
-            this.checkedConditionObj.upStartDate = this.dateRange[0];
-            this.checkedConditionObj.upEndDate = this.dateRange[1];
+            this.checkedConditionObj.designAuditTimeStart = this.dateRange[0];
+            this.checkedConditionObj.designAuditTimeEnd = this.dateRange[1];
             let obj = {
               dictLabel: `审核时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
@@ -1333,7 +1318,6 @@
         this.$nextTick(() => {
           if (notQu != 1) {
             if (isQueryCount != 1) {
-              this.getWarehouseFieldCountFn();
             }
             this.getList()
           }
@@ -1367,14 +1351,14 @@
           hasBrandName: null,
           noHasBrandName: null,
           premiumProposal: null,
-          appStartDate: null,
-          appEndDate: null,
-          announcementStartDate: null,
-          announcementEndDate: null,
-          regStartDate: null,
-          regEndDate: null,
-          upStartDate: null,
-          upEndDate: null,
+          createTimeStart: null,
+          createTimeEnd: null,
+          assignTimeStart: null,
+          assignTimeEnd: null,
+          designTimeStart: null,
+          designTimeEnd: null,
+          designAuditTimeStart: null,
+          designAuditTimeEnd: null,
           struct: [],
           labelList: null,
           intCls: [],
@@ -1390,9 +1374,9 @@
           this.$set(item, 'active', false);
         })
 
-        // this.colData1.forEach(col => {
-        //   this.$set(col, 'curSelect', null);
-        // })
+        this.colData1.forEach(col => {
+          this.$set(col, 'curSelect', null);
+        })
         this.$emit('setCurSelectNull')
 
         this.bcNumMin = '';
@@ -1418,7 +1402,6 @@
           this.$nextTick(() => {
             if (clearHis != 1) {
               this.getList();
-              this.getWarehouseFieldCountFn();
             }
           })
       },
@@ -1450,7 +1433,8 @@
           this.checkedConditionObj.description = null;
         }
         if (type == 'labelNames') {
-          this.checkedConditionObj.labelNames = null;
+          this.selLnArr = this.selLnArr.filter(item => item != curItem.dictValue);
+          this.checkedConditionObj.labelList = this.selLnArr;
         }
         if (type == 'describeFlag') {
           this.checkedConditionObj.describeFlag = null;
@@ -1458,14 +1442,14 @@
         if (type == 'dateRange') {
           this.dateType = '1';
           this.dateRange = null;
-          this.checkedConditionObj.appStartDate = null;
-          this.checkedConditionObj.appEndDate = null;
-          this.checkedConditionObj.announcementStartDate = null;
-          this.checkedConditionObj.announcementEndDate = null;
-          this.checkedConditionObj.regStartDate = null;
-          this.checkedConditionObj.regEndDate = null;
-          this.checkedConditionObj.upStartDate = null;
-          this.checkedConditionObj.upEndDate = null;
+          this.checkedConditionObj.createTimeStart = null;
+          this.checkedConditionObj.createTimeEnd = null;
+          this.checkedConditionObj.assignTimeStart = null;
+          this.checkedConditionObj.assignTimeEnd = null;
+          this.checkedConditionObj.designTimeStart = null;
+          this.checkedConditionObj.designTimeEnd = null;
+          this.checkedConditionObj.designAuditTimeStart = null;
+          this.checkedConditionObj.designAuditTimeEnd = null;
         }
 
         if (type == 'struct') {
@@ -1475,26 +1459,27 @@
           })
         }
         if (type == 'departmentName') {
-          this.checkedConditionObj.departmentName = [];
-          this.departmentNameOpts.forEach(item => {
-            this.$set(item, 'active', false);
+          this.checkedConditionObj.departmentId = null;
+          this.colData1.forEach(col => {
+            if (col.prop == type) {
+              this.$set(col, 'curSelect', null);
+            }
           })
         }
         if (type == 'belongPort') {
-          this.checkedConditionObj.belongPort = '';
+          this.checkedConditionObj.belongPort = null;
           this.belongPortOpts.forEach(item => {
             this.$set(item, 'active', false);
           })
-        }
-        if (type == 'departmentName') {
-          this.checkedConditionObj.departmentName = [];
-          this.departmentNameOpts.forEach(item => {
-            this.$set(item, 'active', false);
+          this.colData1.forEach(col => {
+            if (col.prop == type) {
+              this.$set(col, 'curSelect', null);
+            }
           })
         }
         if (type == 'designerName') {
-          this.designerStrselLnArr = this.designerStrselLnArr.filter(item => item != curItem.dictValue);
-          this.checkedConditionObj.labelList = this.designerStrselLnArr;
+          this.designerStrselLnArr = [];
+          this.checkedConditionObj.designer = '';
         }
         if (type == '45types') {
           let intCls = []
@@ -1523,9 +1508,6 @@
         }
         this.$nextTick(() => {
           this.homePagination.pageNo = 1;
-          if (isQueryCount != 1) {
-            this.getWarehouseFieldCountFn();
-          }
           this.getList()
         })
       },
@@ -1558,35 +1540,6 @@
           this.hideDiyFilterPop(column);
         })
       },
-      departmentDiyMulPop(column) {
-        if (column.prop == 'departmentName') {
-          let arr1 = [];
-          let arr2 = [];
-          if (this.checkedConditionArr.length > 0) {
-            this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'departmentName');
-          }
-          this.departmentNameOpts.forEach(item => {
-            if (item.active && item.active == true) {
-              arr1.push(item.dictValue);
-              arr2.push(item.dictLabel);
-            }
-          })
-
-          this.checkedConditionObj.departmentName = arr1;
-          if (arr1 && arr1.length > 0) {
-            let obj = {
-              dictLabel: `所属部门: ${arr2.join('、')}`,
-              dictValue: arr1.join('、')
-            }
-            this.setSearchCondition('departmentName', obj, false, 1);
-          } else {
-            this.handleCloseCon('departmentName', 1);
-          }
-        }
-        this.$nextTick(() => {
-          this.hideDiyFilterPop(column);
-        })
-      },
       handleCloseCon(lType, isCou) {
         if (this.checkedConditionArr && this.checkedConditionArr.length > 0) {
           let curItem = null;
@@ -1602,9 +1555,6 @@
             lType == 'description') {
             this.$nextTick(() => {
               this.homePagination.pageNo = 1;
-              if (isCou != 1) {
-                this.getWarehouseFieldCountFn();
-              }
               this.getList()
             })
           }
@@ -1672,16 +1622,6 @@
           this.checkedConditionObj.noHasBrandName = null;
           this.handleCloseCon('containVague');
         }
-      },
-      getWarehouseFieldCountFn() {
-        var that = this;
-        let params = {
-          ...this.checkedConditionObj, // 合并筛选条件
-          pageNo: 1, // 固定第一页
-          pageSize: 999, // 大页容量获取全部数据
-          userIdStr: that.warehouseLoginInfoOffice.userId // 用户ID
-        }
-        console.log("🚀 ~ getWarehouseFieldCountFn ~ params:", params)
       },
       // 显示日期提示框
       showDatePopoverVisible() {
@@ -1801,17 +1741,17 @@
             this.dateType = item.dictValue.split(';')[0] + '';
             this.dateRange = item.dictValue.split(';')[1].split(',');
             if (this.dateType == '1') {
-              this.checkedConditionObj.appStartDate = this.dateRange[0];
-              this.checkedConditionObj.appEndDate = this.dateRange[1];
+              this.checkedConditionObj.createTimeStart = this.dateRange[0];
+              this.checkedConditionObj.createTimeEnd = this.dateRange[1];
             } else if (this.dateType == '2') {
-              this.checkedConditionObj.announcementStartDate = this.dateRange[0];
-              this.checkedConditionObj.announcementEndDate = this.dateRange[1];
+              this.checkedConditionObj.assignTimeStart = this.dateRange[0];
+              this.checkedConditionObj.assignTimeEnd = this.dateRange[1];
             } else if (this.dateType == '3') {
-              this.checkedConditionObj.regStartDate = this.dateRange[0];
-              this.checkedConditionObj.regEndDate = this.dateRange[1];
+              this.checkedConditionObj.designTimeStart = this.dateRange[0];
+              this.checkedConditionObj.designTimeEnd = this.dateRange[1];
             } else if (this.dateType == '4') {
-              this.checkedConditionObj.upStartDate = this.dateRange[0];
-              this.checkedConditionObj.upEndDate = this.dateRange[1];
+              this.checkedConditionObj.designAuditTimeStart = this.dateRange[0];
+              this.checkedConditionObj.designAuditTimeEnd = this.dateRange[1];
             }
           } else if (item.type == 'struct') {
             this.checkedConditionObj.struct = item.dictValue.split('、');
@@ -1842,9 +1782,9 @@
 
         that.$nextTick(() => {
           that.selLnArr = arr3;
-          that.checkedConditionObj.labelList = that.selLnArr;
+          // that.checkedConditionObj.labelList = that.selLnArr;
           that.designerStrselLnArr = arr3;
-          that.checkedConditionObj.labelList = that.designerStrselLnArr;
+          that.checkedConditionObj.designer = that.designerStrselLnArr.join(',');
 
           let intCls = []
           that.checkedSmallType = arr4;
@@ -1857,7 +1797,6 @@
 
           that.homePagination.pageNo = 1;
           that.getList();
-          that.getWarehouseFieldCountFn();
         })
       },
       toggleOpen() {
@@ -1948,11 +1887,15 @@
         })
       },
       handleSortChange(column) {
+        let propMap = {
+          'designCreateTime': 'designCreateTime',
+          'designTime': 'assignTime',
+          'designAuditTime': 'designTime',
+        }
+        this.fieldSort = propMap[column.prop]; //  当前排序的字段
         if (column.order === 'descending') {
-          this.fieldSort = column.prop; //  当前排序的字段
           this.sort = 1; // 降序
         } else {
-          this.fieldSort = column.prop
           this.sort = 0; // 升序
         }
         this.homePagination.pageNo = 1;
@@ -2026,7 +1969,6 @@
           this.getBaseLabelListFn();
           this.homePagination.pageNo = 1;
           this.getList();
-          this.getWarehouseFieldCountFn();
         })
       },
       designerStrlnFilterMethod(query) {
@@ -2163,63 +2105,17 @@
         this.hideDiyFilterPop(column);
       },
       setHeaderIpt(column) {
-        if (column.prop == 'proposalNo') {
-          this.checkedConditionObj.proposalNo = this.proposalNoVal.split('\n').join(',') || null;
-          if (this.proposalNoVal) {
-            let vagueArr = this.proposalNoVal.split(/[\n,，]+/).filter(item => item.trim() !== "") || [];
-            let obj = {
-              dictLabel: vagueArr.length > 2 ? "提案编号:" + vagueArr[0] + ',' + vagueArr[1] + '...' + '共' + vagueArr
-                .length + '件' : "提案编号:" + this.proposalNoVal,
-              dictValue: this.proposalNoVal
-            }
-            this.setSearchCondition('proposalNo', obj);
-          } else {
-            this.handleCloseCon('proposalNo');
+        this.checkedConditionObj.proposalNo = this.proposalNoVal.split('\n').join(',') || null;
+        if (this.proposalNoVal) {
+          let vagueArr = this.proposalNoVal.split(/[\n,，]+/).filter(item => item.trim() !== "") || [];
+          let obj = {
+            dictLabel: vagueArr.length > 2 ? "提案编号:" + vagueArr[0] + ',' + vagueArr[1] + '...' + '共' + vagueArr
+              .length + '件' : "提案编号:" + this.proposalNoVal,
+            dictValue: this.proposalNoVal
           }
-        } else if (column.prop == 'labelIds') {
-          this.checkedConditionObj.labelIds = this.labelIdsVal || null;
-          if (this.labelIdsVal) {
-            let obj = {
-              dictLabel: `标签: ${this.labelIdsVal}`,
-              dictValue: this.labelIdsVal
-            }
-            this.setSearchCondition('labelIds', obj);
-          } else {
-            this.handleCloseCon('labelIds');
-          }
-        } else if (column.prop == 'description') {
-          this.checkedConditionObj.description = this.descriptionVal || null;
-          if (this.descriptionVal) {
-            let obj = {
-              dictLabel: `说明: ${this.descriptionVal}`,
-              dictValue: this.descriptionVal
-            }
-            this.setSearchCondition('description', obj);
-          } else {
-            this.handleCloseCon('description');
-          }
-        } else if (column.prop == 'labelNames') {
-          this.checkedConditionObj.labelNamesVal = this.labelNamesVal || null;
-          if (this.labelNamesVal) {
-            let obj = {
-              dictLabel: `说明: ${this.labelNamesVal}`,
-              dictValue: this.labelNamesVal
-            }
-            this.setSearchCondition('labelNames', obj);
-          } else {
-            this.handleCloseCon('labelNames');
-          }
-        } else if (column.prop == 'describeFlag') {
-          this.checkedConditionObj.describeFlag = this.describeFlag || null;
-          if (this.describeFlag) {
-            let obj = {
-              dictLabel: `说明: ${this.describeFlag}`,
-              dictValue: this.describeFlag
-            }
-            this.setSearchCondition('describeFlag', obj);
-          } else {
-            this.handleCloseCon('describeFlag');
-          }
+          this.setSearchCondition('proposalNo', obj);
+        } else {
+          this.handleCloseCon('proposalNo');
         }
       },
       addDesign() {
@@ -2273,6 +2169,18 @@
             }
             this.setSearchCondition('designBoutique', obj);
           }
+        } else if (column.prop == 'departmentName') {
+          this.checkedConditionObj.departmentId = column.curSelect;
+          if (evt == null) {
+            this.handleCloseCon('departmentName');
+          } else {
+            let str = this.departmentNameOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
+            let obj = {
+              dictLabel: `所属部门: ${str}`,
+              dictValue: column.curSelect
+            }
+            this.setSearchCondition('departmentName', obj);
+          }
         }
       },
       designerConfirmDiyLnPop(column) {
@@ -2307,7 +2215,6 @@
           this.hideDiyFilterPop(column);
           this.homePagination.pageNo = 1;
           this.getList();
-          this.getWarehouseFieldCountFn();
         })
         this.labelNameOptsSave = this.labelNameOpts.filter(element => element.active)
       },
@@ -2387,7 +2294,7 @@
           }
         })
       },
-      cancelDialog(){
+      cancelDialog() {
         this.proposalDesignDialogShow = false
         this.allocationDialogShow = false
         this.batchUploadDialogShow = false
@@ -3305,7 +3212,7 @@
   }
 
   .form-info {
-    width: 950px;
+    width: 890px !important;
   }
 
   .nice-classify {
@@ -3858,7 +3765,7 @@
 
   .diyLnPopoverWrapper {
     width: 308px;
-    min-height: 330px;
+    min-height: 370px;
 
     .lnWra {
       padding: 20px 15px;

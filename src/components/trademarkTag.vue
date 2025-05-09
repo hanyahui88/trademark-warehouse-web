@@ -447,7 +447,7 @@
       }
     }
 
-    .el-form-item__content {
+    ::v-deep .el-form-item__content {
       line-height: 40px;
     }
   }

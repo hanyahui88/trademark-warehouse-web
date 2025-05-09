@@ -1097,6 +1097,7 @@ let CHECKED_CON_MAP = new Map();
         diyScopeIpt: '',
         diyRemarkIpt: '',
         brandStructOpts: [],
+        suoshuduankouOpts: [],
         upOrDownOpts: [
           { dictValue: null, dictLabel: '挂售状态' },
           { dictValue: 1, dictLabel: '上架' },
@@ -2639,7 +2640,7 @@ let CHECKED_CON_MAP = new Map();
             if(item.active && item.active == true){
               arr1.push(item.dictValue);
               arr2.push(item.dictLabel);
-              // this.setSearchCondition('storeName', item, false, 1);
+              // this.setSearchCondition('soreName', item, false, 1);
             }
           })
           this.checkedConditionObj.relateStoreId = arr1;
@@ -3997,8 +3998,8 @@ let CHECKED_CON_MAP = new Map();
         width: 142px;
         &::v-deep .el-input__inner {
           font-size: 12px !important;
-          height: 26px !important;
-          line-height: 26px !important;
+          height: 24px !important;
+          line-height: 24px !important;
           border: none !important;
           padding-left: 0;
         }

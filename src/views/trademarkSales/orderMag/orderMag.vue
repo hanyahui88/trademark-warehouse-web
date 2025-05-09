@@ -83,7 +83,8 @@
           </div>
           <div class="prependSelect">
             <span class="label">业务员</span>
-            <el-select v-model="businessId" @change="changeCondition('businessId')" placeholder="请选择" size="small" class="selectWra">
+            <el-select v-model="businessId" @change="changeCondition('businessId')" placeholder="请选择" size="small"
+              class="selectWra">
               <el-option v-for="item in salesmanList" :key="item.dictValue" :label="item.dictLabel"
                 :value="item.dictValue"></el-option>
             </el-select>
@@ -120,6 +121,8 @@
                     </div>
                   </el-popover>
                 </div>
+                <p class="setTag" @click="setTag(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-tag.png"
+                    alt="" />标签</p>
               </template>
             </el-table-column>
             <el-table-column label="交易双方" min-width="180">
@@ -323,6 +326,10 @@
         @closeDialog="closeDialog">
       </upload-orderfile>
     </el-dialog>
+    <el-dialog :visible.sync="trademarkTagShow" class="trademarkTag" width="500px" title="商标标签" :show-close="true"
+      :append-to-body="false" :close-on-click-modal="true" @close="resetTTPage">
+      <trademarkTag ref="trademarkTag" :trademarkTagObj="trademarkTagObj" :pageType="'orderMag'" @refreshConsultList="refreshTTConsultList"></trademarkTag>
+    </el-dialog>
   </div>
 </template>
 
@@ -332,6 +339,7 @@
   import uploadOrderfile from './uploadOrderFile.vue'
   import cancelOrder from '../orderMagDetail/components/cancelOrder.vue'
   import base from '@/utils/js/base';
+  import trademarkTag from '@/components/trademarkTag';
   import {
     getOrderPageList,
     queryContractAttachment,
@@ -396,6 +404,8 @@
             }
           }
         },
+        trademarkTagShow: false,
+        trademarkTagObj: {},
       };
     },
     mounted() {
@@ -406,6 +416,7 @@
       GPagination,
       uploadOrderfile,
       cancelOrder,
+      trademarkTag,
     },
     computed: {
       ...mapState('userInfo', {
@@ -583,6 +594,19 @@
         }
         this.getOrderPageList()
       },
+      setTag(row) {
+        this.trademarkTagObj = row
+        this.trademarkTagShow = true;
+        this.$nextTick(() => {
+          this.$refs.trademarkTag.dataInit();
+        })
+      },
+      refreshTTConsultList() {
+        this.trademarkTagShow = false;
+      },
+      resetTTPage() {
+        this.$refs.trademarkTag.resetPage();
+      }
     }
   };
 </script>
@@ -934,6 +958,27 @@
           display: inline-block;
           padding-right: 10px;
         }
+
+        .setTag {
+          width: 50px;
+          height: 20px;
+          background: #F2F2F2;
+          border-radius: 2px;
+          text-align: center;
+          cursor: pointer;
+
+          img {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            position: relative;
+            top: 1px;
+          }
+
+          font-size: 12px;
+          color: #666666;
+          line-height: 20px;
+        }
       }
 
       .custom-div {
@@ -1090,21 +1135,26 @@
   ::v-deep .el-input__suffix {
     line-height: 27px;
   }
-  .departPopoverWrapper{
+
+  .departPopoverWrapper {
     padding: 10px;
     width: 160px;
-    .departWra{
+
+    .departWra {
       height: 300px;
       overflow: auto;
     }
-    .nodeLabel{
+
+    .nodeLabel {
       font-size: 12px;
     }
-    .departFoot{
+
+    .departFoot {
       margin-top: 21px;
       display: flex;
       justify-content: flex-end;
-      .resetBtn{
+
+      .resetBtn {
         background: #ffffff;
         border: 1px solid #cccccc;
         color: #666666;
@@ -1113,13 +1163,15 @@
         line-height: 26px;
         text-align: center;
         cursor: pointer;
-        &:hover{
+
+        &:hover {
           border: 1px solid #ffdcc0;
           background: #fff7f1;
           color: #ff7200;
         }
       }
-      .confirmBtn{
+
+      .confirmBtn {
         margin-left: 24px;
         width: 80px;
         height: 28px;
@@ -1130,17 +1182,24 @@
         color: #ffffff;
         font-size: 14px;
         cursor: pointer;
-        &:hover{
+
+        &:hover {
           background: rgba(255, 114, 0, 0.8);
         }
       }
     }
   }
 </style>
-<style>
+<style lang="scss">
   .VFTooltip {
     display: inline-block;
     max-width: 50%;
     line-height: 18px;
+  }
+
+  .trademarkTag {
+    .el-dialog__body {
+      padding-top: 20px;
+    }
   }
 </style>

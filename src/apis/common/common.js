@@ -3,6 +3,7 @@ let request = new BaseRequest('');
 let qdsuaa = '/qdsuaa'
 let prefix = '/api/warehouse';
 let bsPreFix = '/bsapi';
+let mock = '/mock';
 
 // 查询顶部菜单接口
 export const getTopMenuTree = (params) => {
@@ -83,4 +84,22 @@ export function getRegion(params) {
 // 图形检索_返回所有数据
 export const getRegNosByBase64 = (params) => {
   return request.post(bsPreFix + '/brand/图形检索_返回所有数据', params);
+};
+// 商标咨询、订单管理 标签保存
+export const saveBrandLabel = (params) => {
+  return request.post(prefix + '/baseLabel/saveBrandLabel', params);
+};
+// 商标咨询、订单管理 标签查询
+export const getBrandLabel = (params) => {
+  return request.post(prefix + '/baseLabel/getBrandLabel', params);
+};
+// 查询用户数据权限的用户的所有部门
+export const getDeptByDataPermission = (params) => {
+  return request.post(prefix + '/department/getDeptByDataPermission', params);
+};
+
+// 查询导入模板
+// params: {importType:导入类型 1-策划方向 2-商标设计 3-商标注册 4-商标公证 5-商标转让}
+export const getImportTemplate = (params) => {
+  return request.post(prefix + '/importTemplate/getImportTemplate', params);
 };

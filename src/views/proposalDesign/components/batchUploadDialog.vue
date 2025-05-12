@@ -105,7 +105,6 @@
         });
       },
       uploadRecord(file) {
-        console.log("🚀 ~ uploadRecord ~ file:", file)
         var that = this;
         this.requested = true;
         let ext = file.name.split('.').pop();

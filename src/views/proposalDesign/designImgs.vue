@@ -228,7 +228,7 @@
           </div>
           <div class="right-btn">
             <span class="batchAllocation" @click='batchAllocation()'
-              v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">
+              v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_examine')">
               <img src="@/assets/images/trademarkWarehouse/icon-to-examine.png" alt="" />
               批量审核
             </span>
@@ -262,8 +262,8 @@
                     </el-popover>
                   </div>
                   <div class="info-row bottom">
-                    <span class="btn upLoad" @click="updateDesign(item)">上传</span>
-                    <span class="btn pass" @click="passDesign(item.name)">通过</span>
+                    <span class="btn upLoad" v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_upload')" @click="updateDesign(item)">上传</span>
+                    <span class="btn pass" v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_examine')" @click="passDesign(item.name)">通过</span>
                   </div>
                 </div>
               </div>
@@ -304,12 +304,13 @@
     <el-dialog :visible.sync="proposalDesignDialogShow" top="36px" class="proposalDesignDialog" width="1000px"
       title="提案设计" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog ref="proposalDesignDialog" :proposalDesignDialogObj="proposalDesignDialogObj"
-        :brandStructOptsMap="brandStructOptsMap" :pageType="'3'">
+        :brandStructOptsMap="brandStructOptsMap" :pageType="'3'"
+        @cancelDialog="cancelDialog">
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title=""
       :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <batchReviewDialog @cancelDialog="batchReviewDialogShow = false" :batchReviewDialogArr="batchReviewDialogArr">
+      <batchReviewDialog @cancelDialog="cancelDialog" :batchReviewDialogArr="batchReviewDialogArr">
       </batchReviewDialog>
     </el-dialog>
   </div>
@@ -1442,7 +1443,12 @@
           // 只显示前三个，后面加省略号
           return list.slice(0, 3).join('/') + ',...';
         }
-      }
+      },
+      cancelDialog() {
+        this.proposalDesignDialogShow = false
+        this.batchReviewDialogShow = false
+        this.getDesignPage()
+      },
     }
   };
 </script>
@@ -2188,7 +2194,8 @@
     background-color: #f5f5f5;
 
     .left-btn {
-      ::v-deep .el-checkbox__label {
+      margin-bottom: 13px;
+        ::v-deep .el-checkbox__label {
         font-size: 13px;
         color: #666666;
         line-height: 20px;

@@ -174,29 +174,29 @@
       <div style="background-color: #fff;box-sizing: border-box;padding: 20px;">
         <div class="right-btn" v-if="pageType == '1'">
           <el-button type="primary" class="plainBtn" @click="batchAllocation()"
-            v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量分配
+            v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_allocation')">批量分配
           </el-button>
-          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')"
+          <el-button type="primary" v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_add')"
             @click="addDesign()">新增设计
           </el-button>
         </div>
         <div class="right-btn" v-if="pageType == '2'">
           <el-button type="primary" class="plainBtn" @click="batchAllocation()"
-            v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量分配
+            v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_allocation')">批量分配
           </el-button>
           <el-button type="primary" @click="batchUpload()"
-            v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量上传
+            v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_upload')">批量上传
           </el-button>
         </div>
         <div class="right-btn" v-if="pageType == '4'">
           <el-button type="primary" class="plainBtn" @click="showUpdPropBoutDialog"
-            v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">设置精品设计
+            v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_premium')">设置精品设计
           </el-button>
           <el-button type="primary" class="plainBtn" @click="exportDesign"
-            v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量导出
+            v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_export')">批量导出
           </el-button>
           <el-button type="primary" @click="batchUpload()"
-            v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_customer_add')">批量上传
+            v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_upload')">批量上传
           </el-button>
         </div>
 
@@ -315,7 +315,8 @@
                       </span>
                     </el-popover>
                   </div>
-                  <div v-else-if="column.prop == 'belongPort' || column.prop == 'designBoutique' || column.prop == 'departmentName'">
+                  <div
+                    v-else-if="column.prop == 'belongPort' || column.prop == 'designBoutique' || column.prop == 'departmentName'">
                     <el-select v-if="column.prop == 'belongPort'" v-model="column.curSelect" size="small"
                       class="headerSelWra" @change="changeHeaderSel($event,column)">
                       <el-option v-for="item in belongPortOpts" :key="item.dictValue" :label="item.dictLabel"
@@ -400,9 +401,9 @@
             <el-table-column fixed="right" label="操作" width="60" align="center">
               <template slot-scope="scope">
                 <!-- 详情按钮 -->
-                <el-button v-if="pageType == '1'" style="width: unset;" size="small" type="text"
+                <el-button v-if="pageType == '1' && rolePermissionList.some(obj => obj.code == 'brand_design_manage_allocation')" style="width: unset;" size="small" type="text"
                   @click="goBrandInfo(scope.row)">分配</el-button>
-                <el-button v-else style="width: unset;" size="small" type="text" @click="updateDesignInfo(scope.row)">上传
+                <el-button v-else-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_upload')" style="width: unset;" size="small" type="text" @click="updateDesignInfo(scope.row)">上传
                 </el-button>
               </template>
             </el-table-column>
@@ -1234,8 +1235,6 @@
         this.$refs['datePopover'].doClose();
       },
       setSearchCondition(type, item, isNice, isQueryCount, notQu) {
-        console.log("🚀 ~ setSearchCondition ~ type, item, isNice, isQueryCount, notQu:", type, item, isNice,
-          isQueryCount, notQu)
         this.homePagination = {
           pageSize: 100,
           pageNo: 1,
@@ -1317,8 +1316,7 @@
         }
         this.$nextTick(() => {
           if (notQu != 1) {
-            if (isQueryCount != 1) {
-            }
+            if (isQueryCount != 1) {}
             this.getList()
           }
         })
@@ -1558,6 +1556,8 @@
               this.getList()
             })
           }
+        }else{
+          this.getList()
         }
       },
       changeCondition(type) {
@@ -2187,6 +2187,7 @@
         if (this.designerStrselLnArr.length == 0) {
           this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'designerName');
           this.checkedConditionObj.designer = ''
+          this.handleCloseCon('designerName')
         } else {
           let designerName = [];
           this.designerStrselTmpList.forEach(item => {
@@ -3276,6 +3277,7 @@
       display: flex;
       justify-content: flex-end;
       align-items: center;
+      height: 32px;
 
       button {
         background-color: #ff7200;

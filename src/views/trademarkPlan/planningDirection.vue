@@ -92,13 +92,13 @@
             <span slot="reference" title="筛选列" class="filterIconWra"> <span class="filterIcon"></span> </span>
           </el-popover>
 
-          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_wh_wh_import_picture')" size="small"
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_scheme_add')" size="small"
             class="plainBtn" @click="showUpload()">批量导入</el-button>
 
-          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_wh_wh_import_picture')" size="small"
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_scheme_export')" size="small"
             class="plainBtn" @click="showBatchExportDia()">批量导出</el-button>
 
-          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_wh_wh_import_picture')" size="small"
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_scheme_add')" size="small"
             class="plainBtn" @click="showEdit()">新增方向</el-button>
         </div>
       </div>
@@ -184,8 +184,8 @@
 
           <el-table-column label="操作" width="100" align="center" fixed="right">
             <template slot-scope="scope">
-              <span class="normalPlainBtn" @click="showEdit(scope.row.idStr)">编辑</span>
-              <span class="defaultPlainBtn" @click="showProposalDia(scope.row)">新增提案</span>
+              <span v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_scheme_update')" class="normalPlainBtn" @click="showEdit(scope.row.idStr)">编辑</span>
+              <span v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_add')" class="defaultPlainBtn" @click="showProposalDia(scope.row)">新增提案</span>
             </template>
           </el-table-column>
 

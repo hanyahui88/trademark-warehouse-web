@@ -14,7 +14,8 @@
               <div class="titOpts">
                 <el-input size="mini" class="searchIpt" v-model="ipt1" placeholder="搜索" prefix-icon="el-icon-search" @input="highlightMatches('1',$event)"></el-input>
                 <el-tooltip class="item" effect="light" content="编辑" placement="top">
-                  <img src="@/assets/images/trademarkPlan/icon-edit-full.png" class="editIcon" alt="" @click="showEditDia(1)" />
+                  <img src="@/assets/images/trademarkPlan/icon-edit-full.png" class="editIcon" alt="" 
+                  v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_material_update')" @click="showEditDia(1)" />
                 </el-tooltip>
               </div>
             </div>
@@ -29,7 +30,8 @@
               <div class="titOpts">
                 <el-input size="mini" class="searchIpt" v-model="ipt2" placeholder="搜索" prefix-icon="el-icon-search" @input="highlightMatches('2',$event)"></el-input>
                 <el-tooltip class="item" effect="light" content="编辑" placement="top">
-                  <img src="@/assets/images/trademarkPlan/icon-edit-full.png" class="editIcon" alt="" @click="showEditDia(2)" />
+                  <img src="@/assets/images/trademarkPlan/icon-edit-full.png" class="editIcon" alt="" 
+                  v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_material_update')" @click="showEditDia(2)" />
                 </el-tooltip>
               </div>
             </div>
@@ -44,7 +46,8 @@
               <div class="titOpts">
                 <el-input size="mini" class="searchIpt" v-model="ipt3" placeholder="搜索" prefix-icon="el-icon-search" @input="highlightMatches('3',$event)"></el-input>
                 <el-tooltip class="item" effect="light" content="编辑" placement="top">
-                  <img src="@/assets/images/trademarkPlan/icon-edit-full.png" class="editIcon" alt="" @click="showEditDia(3)" />
+                  <img src="@/assets/images/trademarkPlan/icon-edit-full.png" class="editIcon" alt="" 
+                  v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_material_update')" @click="showEditDia(3)" />
                 </el-tooltip>
               </div>
             </div>
@@ -59,7 +62,8 @@
               <div class="titOpts">
                 <el-input size="mini" class="searchIpt" v-model="ipt4" placeholder="搜索" prefix-icon="el-icon-search" @input="highlightMatches('4',$event)"></el-input>
                 <el-tooltip class="item" effect="light" content="编辑" placement="top">
-                  <img src="@/assets/images/trademarkPlan/icon-edit-full.png" class="editIcon" alt="" @click="showEditDia(4)" />
+                  <img src="@/assets/images/trademarkPlan/icon-edit-full.png" class="editIcon" alt="" 
+                  v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_material_update')" @click="showEditDia(4)" />
                 </el-tooltip>
               </div>
             </div>
@@ -74,7 +78,8 @@
               <div class="titOpts">
                 <el-input size="mini" class="searchIpt" v-model="ipt5" placeholder="搜索" prefix-icon="el-icon-search" @input="highlightMatches('5',$event)"></el-input>
                 <el-tooltip class="item" effect="light" content="编辑" placement="top">
-                  <img src="@/assets/images/trademarkPlan/icon-edit-full.png" class="editIcon" alt="" @click="showEditDia(5)" />
+                  <img src="@/assets/images/trademarkPlan/icon-edit-full.png" class="editIcon" alt="" 
+                  v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_material_update')" @click="showEditDia(5)" />
                 </el-tooltip>
               </div>
             </div>
@@ -89,7 +94,8 @@
               <div class="titOpts">
                 <el-input size="mini" class="searchIpt" v-model="ipt6" placeholder="搜索" prefix-icon="el-icon-search" @input="highlightMatches('6',$event)"></el-input>
                 <el-tooltip class="item" effect="light" content="编辑" placement="top">
-                  <img src="@/assets/images/trademarkPlan/icon-edit-full.png" class="editIcon" alt="" @click="showEditDia(6)" />
+                  <img src="@/assets/images/trademarkPlan/icon-edit-full.png" class="editIcon" alt="" 
+                  v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_material_update')" @click="showEditDia(6)" />
                 </el-tooltip>
               </div>
             </div>
@@ -105,7 +111,8 @@
             <div class="titOpts">
               <el-input size="mini" class="searchIpt" v-model="ipt7" placeholder="搜索" prefix-icon="el-icon-search" @input="searchStory"></el-input>
               <el-tooltip class="item" effect="light" content="新增" placement="top">
-                <img src="@/assets/images/trademarkPlan/icon-add.png" class="editIcon" alt="" @click="showStoryEditDia()" />
+                <img src="@/assets/images/trademarkPlan/icon-add.png" class="editIcon" alt="" 
+                v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_material_add')" @click="showStoryEditDia()" />
               </el-tooltip>
             </div>
           </div>
@@ -113,7 +120,7 @@
             <div v-if="brandStoryList.length == 0" class="noData">暂无素材</div>
             <div v-else>
               <div class="storyItem" v-for="(item, index) in brandStoryList" :key="item.idStr">
-                <div class="storyOpt">故事{{ index+1 }} <span class="editIcon" @click="showStoryEditDia(item)"></span></div>
+                <div class="storyOpt">故事{{ index+1 }} <span class="editIcon" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_material_update')" @click="showStoryEditDia(item)"></span></div>
                 <div class="storyCon">{{ item.materialContent }}</div>
               </div>
             </div>

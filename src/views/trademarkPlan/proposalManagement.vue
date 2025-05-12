@@ -144,18 +144,22 @@
             <span slot="reference" title="筛选列" class="filterIconWra"> <span class="filterIcon"></span> </span>
           </el-popover>
 
-          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_wh_wh_import_picture') && (activeTab == 15 || activeTab == 20)" size="small"
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_premium') && (activeTab == 15 || activeTab == 20)" size="small"
             class="plainBtn" @click="showSetJPDia()">设置精品提案</el-button>
-          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_wh_wh_import_picture')" size="small"
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_export')" size="small"
             class="plainBtn" @click="showBatchExportDia()">批量导出</el-button>
 
-            <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_wh_wh_import_picture') && (activeTab == 5 || activeTab == 10)" size="small"
-            class="plainBtn" @click="showBatchAuditDia()">{{ activeTab == 5 ? '批量初选' : '批量终选' }}</el-button>
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_primary') && (activeTab == 5)" size="small"
+            class="plainBtn" @click="showBatchAuditDia()">批量初选</el-button>
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_final') && (activeTab == 10)" size="small"
+            class="plainBtn" @click="showBatchAuditDia()">批量终选</el-button>
 
-            <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_wh_wh_import_picture') && (activeTab == 1 || activeTab == 15)" size="small"
-            class="plainBtn" @click="showBatchSubmitDia()">{{ activeTab == 1 ? '批量提交选名' : '批量完成' }}</el-button>
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_submit') && (activeTab == 1)" size="small"
+            class="plainBtn" @click="showBatchSubmitDia()">批量提交选名</el-button>
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_complete') && (activeTab == 15)" size="small"
+            class="plainBtn" @click="showBatchSubmitDia()">批量完成</el-button>
 
-          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_wh_wh_import_picture')" size="small"
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_add')" size="small"
             class="plainBtn" @click="showEdit()">新增提案</el-button>
         </div>
       </div>
@@ -380,11 +384,11 @@
 
           <el-table-column label="操作" width="100" align="center" fixed="right">
             <template slot-scope="scope">
-              <span class="normalPlainBtn" v-if="activeTab != 20" @click="showEdit(scope.row.idStr)">编辑</span>
-              <span class="defaultPlainBtn" v-if="activeTab == 1" @click="showBatchSubmitDia(scope.row)">提交</span>
-              <span class="defaultPlainBtn" v-if="activeTab == 5" @click="showBatchAuditDia(scope.row)">初选</span>
-              <span class="defaultPlainBtn" v-if="activeTab == 10" @click="showBatchAuditDia(scope.row)">终选</span>
-              <span class="defaultPlainBtn" v-if="activeTab == 15" @click="showBatchSubmitDia(scope.row)">完成</span>
+              <span class="normalPlainBtn" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_update') && activeTab != 20" @click="showEdit(scope.row.idStr)">编辑</span>
+              <span class="defaultPlainBtn" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_submit') && activeTab == 1" @click="showBatchSubmitDia(scope.row)">提交</span>
+              <span class="defaultPlainBtn" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_primary') && activeTab == 5" @click="showBatchAuditDia(scope.row)">初选</span>
+              <span class="defaultPlainBtn" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_final') && activeTab == 10" @click="showBatchAuditDia(scope.row)">终选</span>
+              <span class="defaultPlainBtn" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_complete') && activeTab == 15" @click="showBatchSubmitDia(scope.row)">完成</span>
             </template>
           </el-table-column>
 

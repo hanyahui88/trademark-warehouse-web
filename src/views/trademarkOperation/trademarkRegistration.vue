@@ -124,8 +124,9 @@
         </div>
       </div>
       <div class="table-content" ref="tableContent">
-        <el-table :data="tableData1" ref="tableDataRef1" width="100%" height="inherit" highlight-current-row
-          row-key="idStr" @selection-change="handleSelectionChange1" @sort-change="handleSortChange">
+        <el-table
+          :data="tableData1" ref="tableDataRef1" width="100%" height="100%" highlight-current-row row-key="idStr"
+          @selection-change="handleSelectionChange1" @sort-change="handleSortChange">
           <el-table-column type="selection" width="50" align="center" :reserve-selection="true"></el-table-column>
 
           <template v-for="(column) in colData1">
@@ -291,6 +292,7 @@
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
     <batchUpdateSubmitStatus :show-visible="showBatchUpdateStatusDiaVisible" :idStrList="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitStatus>
     <batchUpdateSubmitPerson :show-visible="showBatchUpdatePersonDiaVisible" :idStrList="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitPerson>
+    <storeSyncDia :show-visible="storeSyncDiaVisible" :storeSyncResult="storeSyncResult" @closeDialog="closeUploadDialog"></storeSyncDia>
   </div>
 </template>
 <script>
@@ -300,11 +302,12 @@ import NiceTypeDialog from "./components/niceTypeDialog.vue";
 import batchUploadDia from "./components/registration/batchUploadDia.vue";
 import batchUpdateSubmitStatus from './components/registration/batchUpdateSubmitStatus.vue';
 import batchUpdateSubmitPerson from './components/registration/batchUpdateSubmitPerson.vue';
+import storeSyncDia from "./components/registration/storeSyncDia.vue";
 
 import { mapState } from 'vuex';
 
 import { sysDict } from '@/apis/common/common';
-import { getWarehousePageList, getBaseLabelList } from '@/apis/trademarkWarehouse/trademarkWarehouse';
+import { getBaseLabelList } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 import { getBrandRegisterPageList, brandRegisterExport } from "@/apis/trademarkOperation/trademarkOperation";
 let CHECKED_CON_MAP = new Map();
 export default {
@@ -314,7 +317,8 @@ export default {
     NiceTypeDialog,
     batchUploadDia,
     batchUpdateSubmitStatus,
-    batchUpdateSubmitPerson
+    batchUpdateSubmitPerson,
+    storeSyncDia
   },
   data() {
     return {
@@ -456,6 +460,9 @@ export default {
       screenWidth: '',
       screenHeight: '',
 
+      // 同步结果
+      storeSyncResult: null,
+      storeSyncDiaVisible: false,
     };
   },
   computed: {
@@ -468,7 +475,7 @@ export default {
   watch: {
     colOptions1(valArr) {
       var that = this;
-      localStorage.setItem('whPlanDirectionFieldList_' + document.domain, JSON.stringify(valArr));
+      // localStorage.setItem('whPlanDirectionFieldList_' + document.domain, JSON.stringify(valArr));
       var arr = that.colSelect1.filter(i => valArr.indexOf(i) < 0); // 未选中
       that.colData1.filter(i => {
         if (arr.indexOf(i.label) != -1) {
@@ -637,13 +644,13 @@ export default {
     this.getList();
     this.querySearchCondition();
     this.getBaseLabelListFn();
+    this.getStoreSyncResult();
     this.$nextTick(() => {
       this.setTableHeight('default');
     })
   },
 
   methods: {
-    
     toggleOpen() {
       this.isOpen = !this.isOpen;
       let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
@@ -708,9 +715,9 @@ export default {
       if (tableDom) {
         if (type == 'default') {
           if (this.screenWidth >= 1575) {
-            tableDom.style.height = 'calc(100vh - 262px)'; // 原298,减少一行 36px
+            tableDom.style.height = 'calc(100vh - 300px)'; // 原298,减少一行 36px
           } else {
-            tableDom.style.height = 'calc(100vh - 300px)';
+            tableDom.style.height = 'calc(100vh - 300px)'; 
           }
         } else if (type == 'init') {
           tableDom.style.height = 'calc(100vh - 210px)';
@@ -727,6 +734,16 @@ export default {
       let searchDom = this.$refs.searchContent;
       if (searchDom) {
         searchDom.style.height = height ? `${height}px` : 'auto';
+      }
+    },
+
+    async getStoreSyncResult(){
+      // TODO
+      let data = {id:'xx',successBrands: ['xxx','婴托帮','真彪','酒加九','闲啡','花晓颜','闲啡','花晓颜','闲啡'],failBrands: ['xxx','イビテクノ','イビテクノ','吴多',]};
+      this.storeSyncResult = data;
+      let storageStoreId = localStorage.getItem('storageStoreId') || '';
+      if(data && data.id && (!storageStoreId || storageStoreId != this.storeSyncResult.id)){
+        this.storeSyncDiaVisible = true;
       }
     },
 
@@ -770,7 +787,6 @@ export default {
         pageSize: that.homePagination.pageSize,
         userIdStr: that.warehouseLoginInfoOffice.userId
       }
-      // TODO
       getBrandRegisterPageList(params).then(res => {
         that.homeLoading = false;
         if (res.code == '00000') {
@@ -1433,6 +1449,7 @@ export default {
     },
 
     refreshWarehouseList() {
+      this.clearSelection();
       this.homePagination.pageNo = 1;
       this.getList();
     },
@@ -1448,7 +1465,6 @@ export default {
         return;
       }
       this.homeLoading = true;
-      // TODO
       brandRegisterExport({ ids: this.idStrList }).then(res => {
         this.homeLoading = false;
         if (res.code == '00000') {
@@ -1476,6 +1492,7 @@ export default {
       this.showBatchUploadDiaVisible = false;
       this.showBatchUpdateStatusDiaVisible = false;
       this.showBatchUpdatePersonDiaVisible = false;
+      this.storeSyncDiaVisible = false;
       if (payload == 'refresh') {
         this.homePagination.pageNo = 1;
         this.getList();
@@ -1487,6 +1504,7 @@ export default {
         return;
       }
       // TODO 
+      this.$message.success('同步中，请稍后刷新查看...')
     },
     showUpdate(type){
       if (this.idStrList.length == 0 || this.multipleSelection1.length == 0) {
@@ -2101,6 +2119,15 @@ export default {
         }
       }
 
+      /* 强制横向滚动条始终显示 */
+      .el-table__body-wrapper {
+        overflow-x: auto !important;
+      }
+
+      /* 强制纵向滚动条始终显示 */
+      .el-table__body-wrapper {
+        overflow-y: auto !important;
+      }
       // margin-top: 14px;
       &::v-deep .el-table {
         font-size: $font-size-small;

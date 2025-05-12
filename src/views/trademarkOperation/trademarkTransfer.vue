@@ -137,7 +137,7 @@
                     @changeTypes="changeTypes"></nice-type-dialog>
                 </div>
                 <div
-                  v-else-if="column.prop == 'sellerUserName' || column.prop == 'regNo' || column.prop == 'applicant' || column.prop == 'assigneeUserName' || column.prop == 'deliveryUserName' || column.prop == 'deliveryPlatform' || column.prop == 'describe'">
+                  v-else-if="column.prop == 'sellerUserName' || column.prop == 'regNo' || column.prop == 'applicant' || column.prop == 'assigneeUserName' || column.prop == 'deliveryUserName' || column.prop == 'deliveryPlatform' || column.prop == 'remark'">
                   <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
                     :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
                     @hide="() => hideDiyFilterPop(column)">
@@ -155,7 +155,7 @@
                           class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                         <el-input v-if="column.prop == 'deliveryPlatform'" v-model="diyDeliveryPlatformIpt" class="diyFilterIpt"
                           placeholder="请输入筛选内容" size="small"></el-input>
-                        <el-input v-if="column.prop == 'describe'" v-model="diyDescribeIpt" class="diyFilterIpt"
+                        <el-input v-if="column.prop == 'remark'" v-model="diyDescribeIpt" class="diyFilterIpt"
                           placeholder="请输入筛选内容" size="small"></el-input>
                       </div>
                       <div class="footer">
@@ -225,7 +225,7 @@
                 <div v-else-if="column.prop == 'transferProgressName'">
                   <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,column)">
                     <el-option
-                      v-for="item in notarizationStatusOpts"
+                      v-for="item in transferProgressOpts"
                       :key="item.dictValue"
                       :label="item.dictLabel"
                       :value="item.dictValue"
@@ -238,7 +238,7 @@
               </template>
 
               <template slot-scope="scope">
-                <div class="mulEllipsis" v-if="column.prop == 'describe' || column.prop == 'labelNames'">
+                <div class="mulEllipsis" v-if="column.prop == 'remark' || column.prop == 'labelNames'">
                   <el-tooltip class="item" popper-class="diyTooltip" effect="dark"
                     :content="scope.row[column.prop] || '--'" placement="top">
                     <span class="mulEllipsis">{{ scope.row[column.prop] || '--' }}</span>
@@ -286,7 +286,7 @@ import batchUpdateSubmitPerson from './components/transfer/batchUpdateSubmitPers
 import { mapState } from 'vuex';
 
 import { sysDict } from '@/apis/common/common';
-import { getWarehousePageList, getBaseLabelList } from '@/apis/trademarkWarehouse/trademarkWarehouse';
+import { getBaseLabelList } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 import { getBrandTransferPageList, brandTransferExport } from "@/apis/trademarkOperation/trademarkOperation";
 let CHECKED_CON_MAP = new Map();
 export default {
@@ -340,7 +340,7 @@ export default {
         assigneeUserName: null,
         deliveryUserName: null,
         deliveryPlatform: null,
-        describe: null,
+        remark: null,
         
       },
 
@@ -386,7 +386,7 @@ export default {
         // { label: '所属标签', prop: 'labelNames', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         
         { label: '转让进度', prop: 'transferProgressName', curSelect: null, width: "105", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
-        { label: '说明', prop: 'describe', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
+        { label: '说明', prop: 'remark', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
       ],
       tableData1: [],
       multipleSelection1: [],
@@ -407,10 +407,15 @@ export default {
       selTmpList: [],
       getBaseLabelListFnThrot: false,
 
-      notarizationStatusOpts: [
+      transferProgressOpts: [
         { dictLabel: '转让进度 ', dictValue: null },
-        { dictLabel: '未下证', dictValue: 1 },
-        { dictLabel: '已下证', dictValue: 2 }
+        { dictLabel: '待递交', dictValue: 1 },
+        { dictLabel: '转让中', dictValue: 2 },
+        { dictLabel: '转让补正', dictValue: 3 },
+        { dictLabel: '转让不予核准', dictValue: 4 },
+        { dictLabel: '转让成功', dictValue: 5 },
+        { dictLabel: '重注册', dictValue: 6 },
+        { dictLabel: '已退款', dictValue: 7 },
       ],
 
       showBatchUploadDiaVisible: false,
@@ -672,7 +677,7 @@ export default {
       if (tableDom) {
         if (type == 'default') {
           if (this.screenWidth >= 1575) {
-            tableDom.style.height = 'calc(100vh - 262px)'; // 原298,减少一行 36px
+            tableDom.style.height = 'calc(100vh - 300px)'; // 原298,减少一行 36px
           } else {
             tableDom.style.height = 'calc(100vh - 300px)';
           }
@@ -734,8 +739,7 @@ export default {
         pageSize: that.homePagination.pageSize,
         userIdStr: that.warehouseLoginInfoOffice.userId
       }
-      // TODO getBrandTransferPageList
-      getWarehousePageList(params).then(res => {
+      getBrandTransferPageList(params).then(res => {
         that.homeLoading = false;
         if (res.code == '00000') {
           that.tableData1 = res.data.records || [];
@@ -913,9 +917,9 @@ export default {
         this.diyDeliveryPlatformIpt = null;
         this.checkedConditionObj.deliveryPlatform = null;
       }
-      if (type == 'describe') {
+      if (type == 'remark') {
         this.diyDescribeIpt = null;
-        this.checkedConditionObj.describe = null;
+        this.checkedConditionObj.remark = null;
       }
 
       if (type == 'labelNames') {
@@ -1071,7 +1075,7 @@ export default {
       this.diyDeliveryPlatformIpt = null;
       this.checkedConditionObj.deliveryPlatform = null;
       this.diyDescribeIpt = null;
-      this.checkedConditionObj.describe = null;
+      this.checkedConditionObj.remark = null;
 
 
       this.checkedConditionObj.isDescribe = null
@@ -1212,7 +1216,7 @@ export default {
         this.diyDeliveryUserNameIpt = '';
       } else if (column.prop == 'deliveryPlatform') {
         this.diyDeliveryPlatformIpt = '';
-      } else if (column.prop == 'describe') {
+      } else if (column.prop == 'remark') {
         this.diyDescribeIpt = '';
       }
       
@@ -1229,7 +1233,7 @@ export default {
         if (evt == null) {
           this.handleCloseCon('transferProgressName');
         } else {
-          let str = this.notarizationStatusOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
+          let str = this.transferProgressOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
           let obj = { dictLabel: `转让进度: ${str}`, dictValue: column.curSelect }
           this.setSearchCondition('transferProgressName', obj);
         }
@@ -1322,18 +1326,19 @@ export default {
         } else {
           this.handleCloseCon('deliveryPlatform');
         }
-      } else if (column.prop == 'describe') {
-        this.checkedConditionObj.describe = this.diyDescribeIpt || null;
+      } else if (column.prop == 'remark') {
+        this.checkedConditionObj.remark = this.diyDescribeIpt || null;
         if (this.diyDescribeIpt) {
           let obj = { dictLabel: `说明: ${this.diyDescribeIpt}`, dictValue: this.diyDescribeIpt }
-          this.setSearchCondition('describe', obj);
+          this.setSearchCondition('remark', obj);
         } else {
-          this.handleCloseCon('describe');
+          this.handleCloseCon('remark');
         }
       }
     },
 
     refreshWarehouseList() {
+      this.clearSelection();
       this.homePagination.pageNo = 1;
       this.getList();
     },
@@ -1349,7 +1354,6 @@ export default {
         return;
       }
       this.homeLoading = true;
-      // TODO
       brandTransferExport({ ids: this.idStrList }).then(res => {
         this.homeLoading = false;
         if (res.code == '00000') {

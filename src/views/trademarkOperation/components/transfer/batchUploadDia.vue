@@ -76,7 +76,7 @@
 <script>
 
 import { mapState } from 'vuex';
-import { sysDict } from '@/apis/common/common';
+import { getImportTemplate } from '@/apis/common/common';
 import { brandTransferImport } from "@/apis/trademarkOperation/trademarkOperation";
 export default {
   props: {
@@ -114,13 +114,11 @@ export default {
   },
   methods: {
     getDownloadTemplateFile() {
-      // TODO
-      let dictType = 'warehouse_import_picture';
-      sysDict({ dictType: dictType }).then((res) => {
+      getImportTemplate({importType: 5}).then(res=>{
         if (res.code == "00000") {
-          this.downloadTemplateUrl = res.data && res.data.length > 0 ? res.data[0].dictValue : '';
+          this.downloadTemplateUrl = res.data && res.data.importUrl ? res.data.importUrl : '';
         }
-      });
+      })
     },
     // 关闭弹窗
     handleCloseDialog() {
@@ -158,7 +156,6 @@ export default {
         return false
       }
       that.loading = true;
-      // TODO
       brandTransferImport({
         userId: that.warehouseLoginInfoOffice.userId,
         file: that.tempFiles

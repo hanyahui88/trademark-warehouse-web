@@ -156,7 +156,6 @@ export default {
         return false
       }
       that.loading = true;
-      // TODO
       brandNotarizationImport({
         userId: that.warehouseLoginInfoOffice.userId,
         file: that.tempFiles

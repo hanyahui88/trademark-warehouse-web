@@ -212,7 +212,6 @@
         this.resetPage()
       },
       resetPage() {
-        console.log(1111);
         this.toggleActiveCheckArr = []
         this.followUpPerson = ''
         this.salesmanList = []
@@ -279,19 +278,16 @@
       hideDiyFilterPop() {
         this.toggleActiveCheckText = ''
         this.toggleActiveCheckArr = []
-        console.log(2222);
         this.followUpPerson = ''
         this.salesmanList.forEach(element => {
           element.active = false
         });
       },
       confirmDiyMulPop() {
-        console.log(3333);
         this.followUpPerson = this.toggleActiveCheckText
         this.tooltipVisible = false
       },
       followUpPersonChage() {
-        console.log(4444);
         this.followUpPerson = this.toggleActiveCheckText
       },
       async getBrandLabel() {
@@ -313,7 +309,6 @@
               this.toggleActiveCheckText = res.data.customerLabelNames
               checkArr = res.data.customerLabelIds ? res.data.customerLabelIds.split(',') : []
             } else if (this.pageType === 'consultMag') {
-              console.log(222);
               this.followUpPerson = res.data.businessLabelNames
               this.toggleActiveCheckText = res.data.businessLabelNames
               checkArr = res.data.businessLabelIds ? res.data.businessLabelIds.split(',') : []

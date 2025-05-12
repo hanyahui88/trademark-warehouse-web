@@ -570,7 +570,6 @@
         return url;
       },
       async onUploadChange(file, fileList, name) {
-        console.log(name);
         let fileUrl = this.handleFileUrl(file, name);
         let res = await this.uploadFile(file, fileUrl);
         this.handleAvatarSuccessPDF(res, file, name, {

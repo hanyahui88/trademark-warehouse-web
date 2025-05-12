@@ -181,7 +181,7 @@
                   </el-popover>
                 </div>
 
-                <div v-else-if="column.prop == 'labelNames'">
+                <div v-else-if="column.prop == 'relateLabelNames'">
                   <el-popover
                     :ref="'diyPopover' + column.prop"
                     placement="bottom"
@@ -257,7 +257,7 @@
               </template>
 
               <template slot-scope="scope">
-                <div class="mulEllipsis" v-if="column.prop == 'describe' || column.prop == 'labelNames'">
+                <div class="mulEllipsis" v-if="column.prop == 'describe' || column.prop == 'relateLabelNames'">
                   <el-tooltip class="item" popper-class="diyTooltip" effect="dark"
                     :content="scope.row[column.prop] || '--'" placement="top">
                     <span class="mulEllipsis">{{ scope.row[column.prop] || '--' }}</span>
@@ -363,6 +363,8 @@ export default {
         deliveryStatus: null,
         syncStatus: null,
 
+        relateLabelIds: null,
+
         proposalUserName: null,
         deliveryUserName: null,
         designerUserName: null,
@@ -409,7 +411,7 @@ export default {
         { label: '注册证号', prop: 'regNo', width: "120", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '申请人', prop: 'applicant', width: "120", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '申请人地址', prop: 'applicantAddress', width: "120", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
-        { label: '所属标签', prop: 'labelNames', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
+        { label: '所属标签', prop: 'relateLabelNames', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         
         { label: '递交状态', prop: 'deliveryStatusName', curSelect: null, width: "105", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '同步状态', prop: 'syncStatusName', curSelect: null, width: "105", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
@@ -828,7 +830,7 @@ export default {
             this.selLnArr = []
             let checkedConditionArr = [];
             this.checkedConditionArr.forEach(element => {
-              if (element.type === "labelNames") {
+              if (element.type === "relateLabelNames") {
                 const match = this.labelNameOpts.find(item => item.dictLabel === element.dictLabel);
                 if (match) {
                   checkedConditionArr.push(element);
@@ -839,19 +841,19 @@ export default {
               }
             });
             this.checkedConditionArr = checkedConditionArr;
-            this.checkedConditionObj.labelList = this.selLnArr;
+            this.checkedConditionObj.relateLabelIds = this.selLnArr.join(',');
           })
         }
         this.getBaseLabelListFnThrot = true
       } else {//最后一个大类清空后，删除所有标签
         let checkedConditionArr = [];
         this.checkedConditionArr.forEach(element => {
-          if (element.type != "labelNames") {
+          if (element.type != "relateLabelNames") {
             checkedConditionArr.push(element);
           }
         })
         this.checkedConditionArr = checkedConditionArr;
-        this.checkedConditionObj.labelList = '';
+        this.checkedConditionObj.relateLabelIds = null;
       }
     },
     querySearchCondition() {
@@ -983,9 +985,9 @@ export default {
       }
       
 
-      if (type == 'labelNames') {
+      if (type == 'relateLabelNames') {
         this.selLnArr = this.selLnArr.filter(item => item != curItem.dictValue);
-        this.checkedConditionObj.labelList = this.selLnArr;
+        this.checkedConditionObj.relateLabelIds = this.selLnArr.join(',');
       }
 
       if (type == '45types') {
@@ -1165,7 +1167,7 @@ export default {
 
       this.lnIptFilter = '';
       this.selLnArr = [];
-      this.checkedConditionObj.labelList = null;
+      this.checkedConditionObj.relateLabelIds = null;
       this.labelNameOpts.forEach(item => {
         this.$set(item, 'active', false);
       })
@@ -1264,7 +1266,7 @@ export default {
         }
       })
 
-      if (column.prop == 'labelNames') {
+      if (column.prop == 'relateLabelNames') {
         that.getBaseLabelListFn();
       }
       that.$nextTick(() => {
@@ -1347,14 +1349,14 @@ export default {
     },
     confirmDiyLnPop(column) {
       if (this.checkedConditionArr.length > 0) {
-        this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'labelNames');
+        this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'relateLabelNames');
       }
       this.selTmpList.forEach(item => {
         this.$set(item, 'active', true);
-        this.setSearchCondition('labelNames', item, true, 0, 1);
+        this.setSearchCondition('relateLabelNames', item, true, 0, 1);
       })
 
-      this.checkedConditionObj.labelList = this.selLnArr;
+      this.checkedConditionObj.relateLabelIds = this.selLnArr.join(',');
       this.$nextTick(() => {
         this.hideDiyFilterPop(column);
         this.homePagination.pageNo = 1;

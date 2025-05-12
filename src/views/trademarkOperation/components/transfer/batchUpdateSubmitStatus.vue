@@ -72,13 +72,12 @@ export default {
     showVisible(val) {
       this.showRemark = val;
       if(val){
-        // TODO 获取递交人员列表
       }
     }
   },
   methods: {
     handleSubmit(){
-      if(!this.reason){
+      if(!this.transferProgress){
         this.$message.warning('请选择转让进度');
         return
       }

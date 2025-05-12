@@ -1126,7 +1126,6 @@ export default {
       this.homeLoading = true;
       exportPlanningDirection({idStrList: this.idStrList}).then(res=>{
         this.homeLoading = false;
-        debugger
         if(res.code == '00000'){
           if(res.data && res.data.fileUrl){
             let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data.fileUrl}`

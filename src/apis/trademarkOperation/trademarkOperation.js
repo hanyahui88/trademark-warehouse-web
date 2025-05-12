@@ -18,7 +18,7 @@ export const brandRegisterImport = (params) => {
   return request.postMul(prefix + '/brandRegister/batchImport', params);
 };
 // 批量修改状态
-export const updateSubmitStatus = (params) => {
+export const brandRegisterUpdateSubmitStatus = (params) => {
   return request.post(prefix + '/brandRegister/updateSubmitStatus', params);
 };
 // 批量分配人员
@@ -67,3 +67,8 @@ export const brandTransferSubmitProgress = (params) => {
   return request.post(prefix + '/brandTransfer/updateTransferProgress', params);
 };
 
+
+// 查询部门下所有用户
+export const getUserByDepartment = (params) => {
+  return request.post(prefix + '/user/getUserByDepartment', params);
+};

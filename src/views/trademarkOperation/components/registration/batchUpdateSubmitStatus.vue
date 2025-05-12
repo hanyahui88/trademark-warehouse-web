@@ -21,7 +21,7 @@
         <div class="label">递交状态：</div>
         <div class="con">
           <el-radio-group v-model="deliveryStatus">
-            <el-radio :label="1">未递交</el-radio>
+            <el-radio :label="1">待递交</el-radio>
             <el-radio :label="2">已递交</el-radio>
             <el-radio :label="3">已取消</el-radio>
           </el-radio-group>
@@ -37,7 +37,7 @@
 </template>
 <script>
 
-import { updateSubmitStatus } from "@/apis/trademarkOperation/trademarkOperation";
+import { brandRegisterUpdateSubmitStatus } from "@/apis/trademarkOperation/trademarkOperation";
 export default {
   props: {
     showVisible: {
@@ -56,7 +56,7 @@ export default {
       loading: false,
       showRemark: false,
 
-      deliveryStatus: 1,
+      deliveryStatus: null,
     }
   },
   watch: {
@@ -69,8 +69,11 @@ export default {
   },
   methods: {
     handleSubmit(){
+      if(!this.deliveryStatus){
+        return this.$message.warning('请选择递交状态');
+      }
       this.loading = true;
-      updateSubmitStatus({ids: this.idStrList, deliveryStatus: this.deliveryStatus}).then(res=>{
+      brandRegisterUpdateSubmitStatus({ids: this.idStrList, deliveryStatus: this.deliveryStatus}).then(res=>{
         this.loading = false;
         if(res.code=='00000'){
           this.$message.success('操作成功');
@@ -81,7 +84,7 @@ export default {
     },
     // 关闭弹窗
     handleCloseDialog() {
-      this.deliveryStatus = 1;
+      this.deliveryStatus = null;
       this.$emit('closeDialog');
     },
 

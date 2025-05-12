@@ -22,7 +22,7 @@
         <div class="label">递交人员：</div>
         <div class="con">
           <el-select v-model="deliveryUserIdStr" placeholder="请选择递交人员" size="small" class="selectWra">
-            <el-option v-for="item in deliveryUserOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
+            <el-option v-for="item in deliveryUserOpts" :key="item.userIdStr" :label="item.name" :value="item.userIdStr"></el-option>
           </el-select>
         </div>
       </div>
@@ -36,7 +36,7 @@
 </template>
 <script>
 
-import { brandNotarizationSubmitPerson } from "@/apis/trademarkOperation/trademarkOperation";
+import { brandNotarizationSubmitPerson, getUserByDepartment } from "@/apis/trademarkOperation/trademarkOperation";
 export default {
   props: {
     showVisible: {
@@ -56,31 +56,25 @@ export default {
       showRemark: false,
 
       deliveryUserIdStr: '',
-      deliveryUserOpts: [
-        {dictLabel: '请选择递交人员',dictValue: ''},
-        {dictLabel: '字词搭配过于繁琐/复杂 ',dictValue: '1'},
-        {dictLabel: '读音不够顺口',dictValue: '2'},
-        {dictLabel: '含义冗杂/不明确/难以理解',dictValue: '3'},
-        {dictLabel: '跟品类/行业贴合度不高',dictValue: '4'},
-        {dictLabel: '过于拼凑/臆造',dictValue: '5'},
-        {dictLabel: '缺乏创意/亮点',dictValue: '6'},
-        {dictLabel: '含有高风险字词',dictValue: '7'},
-        {dictLabel: '整体显著性不强',dictValue: '8'},
-        {dictLabel: '其它',dictValue: '99'}
-      ],
+      deliveryUserOpts: [],
     }
   },
   watch: {
     showVisible(val) {
       this.showRemark = val;
       if(val){
-        // TODO 获取递交人员列表
+        this.getUserByDepartmentId();
       }
     }
   },
   methods: {
+    async getUserByDepartmentId(){
+      let res = await getUserByDepartment({departmentId: 'Jl'});
+      console.log(res);
+      this.deliveryUserOpts = res.data || [];
+    },
     handleSubmit(){
-      if(!this.reason){
+      if(!this.deliveryUserIdStr){
         this.$message.warning('请选择递交人员');
         return
       }

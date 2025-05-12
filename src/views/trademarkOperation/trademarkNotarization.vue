@@ -137,7 +137,7 @@
                     @changeTypes="changeTypes"></nice-type-dialog>
                 </div>
                 <div
-                  v-else-if="column.prop == 'sellerUserName' || column.prop == 'regNo' || column.prop == 'applicant' || column.prop == 'ownerUserName' || column.prop == 'assigneeUserName' || column.prop == 'deliveryUserName' || column.prop == 'notarizationPlatform' || column.prop == 'describe' || column.prop == 'notarizationOffice' || column.prop == 'contactName' || column.prop == 'channel'">
+                  v-else-if="column.prop == 'sellerUserName' || column.prop == 'regNo' || column.prop == 'applicant' || column.prop == 'ownerUserName' || column.prop == 'assigneeUserName' || column.prop == 'deliveryUserName' || column.prop == 'notarizationPlatform' || column.prop == 'remark' || column.prop == 'notarizationOffice' || column.prop == 'contactName' || column.prop == 'channel'">
                   <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
                     :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
                     @hide="() => hideDiyFilterPop(column)">
@@ -157,7 +157,7 @@
                           class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                         <el-input v-if="column.prop == 'notarizationPlatform'" v-model="diyNotarizationPlatformIpt" class="diyFilterIpt"
                           placeholder="请输入筛选内容" size="small"></el-input>
-                        <el-input v-if="column.prop == 'describe'" v-model="diyDescribeIpt" class="diyFilterIpt"
+                        <el-input v-if="column.prop == 'remark'" v-model="diyDescribeIpt" class="diyFilterIpt"
                           placeholder="请输入筛选内容" size="small"></el-input>
                         <el-input v-if="column.prop == 'notarizationOffice'" v-model="diyNotarizationOfficeIpt" class="diyFilterIpt"
                           placeholder="请输入筛选内容" size="small"></el-input>
@@ -246,7 +246,7 @@
               </template>
 
               <template slot-scope="scope">
-                <div class="mulEllipsis" v-if="column.prop == 'describe' || column.prop == 'labelNames'">
+                <div class="mulEllipsis" v-if="column.prop == 'remark' || column.prop == 'labelNames'">
                   <el-tooltip class="item" popper-class="diyTooltip" effect="dark"
                     :content="scope.row[column.prop] || '--'" placement="top">
                     <span class="mulEllipsis">{{ scope.row[column.prop] || '--' }}</span>
@@ -345,7 +345,7 @@ export default {
         assigneeUserName: null,
         deliveryUserName: null,
         notarizationPlatform: null,
-        describe: null,
+        remark: null,
         notarizationOffice: null,
         contactName: null,
         channel: null,
@@ -401,7 +401,7 @@ export default {
         
         { label: '下证状态', prop: 'notarizationStatus', curSelect: null, width: "105", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '递交人员', prop: 'deliveryUserName', width: "120", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
-        { label: '说明', prop: 'describe', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
+        { label: '说明', prop: 'remark', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
       ],
       tableData1: [],
       multipleSelection1: [],
@@ -687,7 +687,7 @@ export default {
       if (tableDom) {
         if (type == 'default') {
           if (this.screenWidth >= 1575) {
-            tableDom.style.height = 'calc(100vh - 262px)'; // 原298,减少一行 36px
+            tableDom.style.height = 'calc(100vh - 300px)'; // 原298,减少一行 36px
           } else {
             tableDom.style.height = 'calc(100vh - 300px)';
           }
@@ -749,7 +749,6 @@ export default {
         pageSize: that.homePagination.pageSize,
         userIdStr: that.warehouseLoginInfoOffice.userId
       }
-      // TODO 
       getBrandNotarizationPageList(params).then(res => {
         that.homeLoading = false;
         if (res.code == '00000') {
@@ -930,9 +929,9 @@ export default {
         this.diyNotarizationPlatformIpt = null;
         this.checkedConditionObj.notarizationPlatform = null;
       }
-      if (type == 'describe') {
+      if (type == 'remark') {
         this.diyDescribeIpt = null;
-        this.checkedConditionObj.describe = null;
+        this.checkedConditionObj.remark = null;
       }
       if (type == 'notarizationOffice') {
         this.diyNotarizationOfficeIpt = null;
@@ -1100,7 +1099,7 @@ export default {
       this.diyNotarizationPlatformIpt = null;
       this.checkedConditionObj.notarizationPlatform = null;
       this.diyDescribeIpt = null;
-      this.checkedConditionObj.describe = null;
+      this.checkedConditionObj.remark = null;
       this.diyNotarizationOfficeIpt = null;
       this.checkedConditionObj.notarizationOffice = null;
       this.diyContactNameIpt = null;
@@ -1244,7 +1243,7 @@ export default {
         this.diyDeliveryUserNameIpt = '';
       } else if (column.prop == 'notarizationPlatform') {
         this.diyNotarizationPlatformIpt = '';
-      } else if (column.prop == 'describe') {
+      } else if (column.prop == 'remark') {
         this.diyDescribeIpt = '';
       } else if (column.prop == 'notarizationOffice') {
         this.diyNotarizationOfficeIpt = '';
@@ -1368,13 +1367,13 @@ export default {
         } else {
           this.handleCloseCon('notarizationPlatform');
         }
-      } else if (column.prop == 'describe') {
-        this.checkedConditionObj.describe = this.diyDescribeIpt || null;
+      } else if (column.prop == 'remark') {
+        this.checkedConditionObj.remark = this.diyDescribeIpt || null;
         if (this.diyDescribeIpt) {
           let obj = { dictLabel: `说明: ${this.diyDescribeIpt}`, dictValue: this.diyDescribeIpt }
-          this.setSearchCondition('describe', obj);
+          this.setSearchCondition('remark', obj);
         } else {
-          this.handleCloseCon('describe');
+          this.handleCloseCon('remark');
         }
       } else if (column.prop == 'notarizationOffice') {
         this.checkedConditionObj.notarizationOffice = this.diyNotarizationOfficeIpt || null;
@@ -1404,6 +1403,7 @@ export default {
     },
 
     refreshWarehouseList() {
+      this.clearSelection();
       this.homePagination.pageNo = 1;
       this.getList();
     },
@@ -1419,7 +1419,6 @@ export default {
         return;
       }
       this.homeLoading = true;
-      // TODO
       brandNotarizationExport({ ids: this.idStrList }).then(res => {
         this.homeLoading = false;
         if (res.code == '00000') {

@@ -1,5 +1,5 @@
 <template>
-  <div id="batchUploadDialog">
+  <div id="batchUploadDialog" v-loading="loading">
     <div class="batchUploadTip">
       <div class="batchUploadTipTitle">
         <img src="@/assets/images/common/warning03.png" alt="" />
@@ -135,10 +135,6 @@
           return false
         }
         that.loading = true;
-        console.log({
-          userId: that.warehouseLoginInfoOffice.userId,
-          file: that.tempFiles
-        });
         batchImportImage({
           userId: that.warehouseLoginInfoOffice.userId,
           file: that.tempFiles
@@ -146,10 +142,11 @@
           that.loading = false;
           that.requested = false;
           if (res.code == '00000') {
-            that.$message({
-              message: '导入中，请稍后刷新页面查看数据处理结果',
-              type: 'success',
-              duration: 5000
+            this.$alert('导入中，请稍后刷新页面查看数据处理结果', '提示', {
+              confirmButtonText: '确定',
+              callback: action => {
+                this.$emit('cancelDialog', 'refresh');
+              }
             });
             that.innerVisible = true;
           }

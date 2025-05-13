@@ -1,7 +1,8 @@
 <template>
   <div style="height: calc(100vh - 60px);background: #fff;" v-loading="belongLabelLoading" id="designManage">
     <el-menu :default-active="activeIndex" class="el-menu-demo" mode="horizontal" @select="handleSelect">
-      <el-menu-item index="1">待分配</el-menu-item>
+      <el-menu-item v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_pending_allocation')"
+        index="1">待分配</el-menu-item>
       <el-menu-item index="2">待设计</el-menu-item>
       <el-menu-item index="3">待审核</el-menu-item>
       <el-menu-item index="4">已完成</el-menu-item>
@@ -16,6 +17,9 @@
 <script>
   import designTable from './designTable.vue'
   import designImgs from './designImgs.vue'
+  import {
+    mapState
+  } from 'vuex';
 
   export default {
     name: 'DesignManage',
@@ -29,11 +33,22 @@
         belongLabelLoading: false
       };
     },
-    computed: {},
-    watch: {},
-    created() {
-      this.activeIndex = '1';
+    computed: {
+      ...mapState('userInfo', {
+        rolePermissionList: state => state.rolePermissionList, // 角色权限列表
+      }),
     },
+    watch: {
+      rolePermissionList(newval) {
+        console.log("🚀 ~ rolePermissionList ~ newval:", newval)
+        if (newval.some(obj => obj.code == 'brand_plan_proposal_pending_allocation')) {
+          this.activeIndex = '1';
+        } else {
+          this.activeIndex = '2';
+        }
+      }
+    },
+    created() {},
     mounted() {},
     methods: {
       handleSelect(key) {

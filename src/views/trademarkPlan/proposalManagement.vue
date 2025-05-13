@@ -1057,10 +1057,14 @@ export default {
           that.homePagination.total = res.data.total;
           this.tableData1.forEach(item=>{
             item.structName = that.brandStructOpts.filter(item1 => item1.dictValue == item.struct)[0].dictLabel || '',
-            item.intClsName = that.getIntClsName(item.intClsList),
+            // item.intClsName = item.intClsList.join('/') + ' 类',
             item.boutiqueStatusName = item.boutiqueStatus == 1 ? '是' : '否',
             item.auditReasonDesc = item.auditReason && item.auditReason == 99 ? item.auditReasonDescribe : that.auditReasonOpts.filter(item1 => item1.dictValue == item.auditReason)[0]?.dictLabel || ''
-
+            let intClsNameArr = [];
+            item.intClsList.forEach(int => {
+              intClsNameArr.push(String(int).padStart(2, '0'))
+            })
+            item.intClsName = intClsNameArr.join('/') + ' 类';
           })
         }
       })

@@ -656,13 +656,9 @@ export default {
           that.tableData1.forEach(async item => {
             let intClsNameArr = [];
             item.intClsList.forEach(int => {
-              that.cgList.forEach(cgItem => {
-                if(Number(int) == Number(cgItem.dictValue)){
-                  intClsNameArr.push(cgItem.dictLabel)
-                }
-              })
+              intClsNameArr.push(String(int).padStart(2, '0'))
             })
-            item.intClsName = intClsNameArr.join('、');
+            item.intClsName = intClsNameArr.join('/') + ' 类';
           })
           that.homePagination.total = res.data.total;
         }

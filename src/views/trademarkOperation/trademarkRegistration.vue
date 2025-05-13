@@ -308,7 +308,7 @@ import { mapState } from 'vuex';
 
 import { sysDict } from '@/apis/common/common';
 import { getBaseLabelList } from '@/apis/trademarkWarehouse/trademarkWarehouse';
-import { getBrandRegisterPageList, brandRegisterExport } from "@/apis/trademarkOperation/trademarkOperation";
+import { getBrandRegisterPageList, brandRegisterExport, batchSyncWarehouse } from "@/apis/trademarkOperation/trademarkOperation";
 let CHECKED_CON_MAP = new Map();
 export default {
   name: '',
@@ -646,7 +646,7 @@ export default {
     this.getList();
     this.querySearchCondition();
     this.getBaseLabelListFn();
-    this.getStoreSyncResult();
+    // this.getStoreSyncResult(); // TODO
     this.$nextTick(() => {
       this.setTableHeight('default');
     })
@@ -739,12 +739,12 @@ export default {
       }
     },
 
-    async getStoreSyncResult(){
+    async getStoreSyncResult(data = null){
       // TODO
-      let data = {id:'xx',successBrands: ['xxx','婴托帮','真彪','酒加九','闲啡','花晓颜','闲啡','花晓颜','闲啡'],failBrands: ['xxx','イビテクノ','イビテクノ','吴多',]};
+      // data = {batchNo:'xx',succList: ['xxx','婴托帮','真彪','酒加九','闲啡','花晓颜','闲啡','花晓颜','闲啡'],failList: ['xxx','イビテクノ','イビテクノ','吴多',]};
       this.storeSyncResult = data;
       let storageStoreId = localStorage.getItem('storageStoreId') || '';
-      if(data && data.id && (!storageStoreId || storageStoreId != this.storeSyncResult.id)){
+      if(data && data.batchNo && (!storageStoreId || storageStoreId != this.storeSyncResult.batchNo)){
         this.storeSyncDiaVisible = true;
       }
     },
@@ -1500,13 +1500,22 @@ export default {
         this.getList();
       }
     },
-    handleSyncStore(id = null) {
+    async handleSyncStore(id = null) {
       if (this.idStrList.length == 0 || this.multipleSelection1.length == 0) {
         this.$message.warning('请选择要操作的数据');
         return;
       }
-      // TODO 
-      this.$message.success('同步中，请稍后刷新查看...')
+      this.homeLoading = true;
+      let res = await batchSyncWarehouse({ ids: this.idStrList })
+      this.homeLoading = false;
+      if(res.code == '00000'){
+        let data = res.data;
+        if(data.code == 1){
+          this.getStoreSyncResult();
+        } else {
+          this.$message.error(data.message)
+        }
+      }
     },
     showUpdate(type){
       if (this.idStrList.length == 0 || this.multipleSelection1.length == 0) {

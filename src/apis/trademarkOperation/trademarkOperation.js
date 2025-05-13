@@ -25,6 +25,10 @@ export const brandRegisterUpdateSubmitStatus = (params) => {
 export const brandRegisterSubmitPerson = (params) => {
   return request.post(prefix + '/brandRegister/updateSubmitPerson', params);
 };
+// 批量同步至仓库
+export const batchSyncWarehouse = (params) => {
+  return request.post(prefix + '/brandRegister/batchSyncWarehouse', params);
+};
 
 
 // 商标公证

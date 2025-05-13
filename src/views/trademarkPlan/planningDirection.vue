@@ -92,11 +92,11 @@
             <span slot="reference" title="筛选列" class="filterIconWra"> <span class="filterIcon"></span> </span>
           </el-popover>
 
-          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_scheme_add')" size="small"
-            class="plainBtn" @click="showUpload()">批量导入</el-button>
-
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_scheme_export')" size="small"
             class="plainBtn" @click="showBatchExportDia()">批量导出</el-button>
+            
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_scheme_add')" size="small"
+            class="plainBtn" @click="showUpload()">批量新增</el-button>
 
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_scheme_add')" size="small"
             class="plainBtn" @click="showEdit()">新增方向</el-button>

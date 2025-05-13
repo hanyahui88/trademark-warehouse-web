@@ -109,11 +109,11 @@
             <span slot="reference" title="筛选列" class="filterIconWra"> <span class="filterIcon"></span> </span>
           </el-popover>
 
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_register_export')" size="small"
+            class="plainBtn" @click="showBatchExportDia()">批量导出</el-button>
+
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_register_import')" size="small"
             class="plainBtn" @click="showUpload()">批量导入</el-button>
-
-          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_register_export')" size="small"
-            class="plainBtn" @click="showBatchExportDia()">导出Excel</el-button>
 
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_register_synchronous')" size="small"
             class="plainBtn" @click="handleSyncStore()">批量同步至仓库</el-button>

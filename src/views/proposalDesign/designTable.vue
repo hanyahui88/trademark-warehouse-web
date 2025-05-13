@@ -450,7 +450,7 @@
         :designerStrlabelNameOptsAllocation="designerStrlabelNameOptsAllocation"></allocationDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchUploadDialogShow" class="batchUploadDialog" width="520px" title="批量上传图片"
-      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      :show-close="true" :append-to-body="false" :close-on-click-modal="false">
       <batchUploadDialog ref="batchUploadDialog" @cancelDialog="cancelDialog"
         :batchUploadDialogShow="batchUploadDialogShow"></batchUploadDialog>
     </el-dialog>

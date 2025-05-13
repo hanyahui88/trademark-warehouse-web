@@ -21,7 +21,7 @@
             </div>
             <div class="itemWraCon">
               <div v-if="!highlightedMaterial1" class="noData">暂无素材</div>
-              <div v-else v-html="highlightedMaterial1"></div>
+              <div class="mainCont" v-else v-html="highlightedMaterial1"></div>
             </div>
           </div>
           <div class="itemWra">
@@ -37,7 +37,7 @@
             </div>
             <div class="itemWraCon">
               <div v-if="!highlightedMaterial2" class="noData">暂无素材</div>
-              <div v-else v-html="highlightedMaterial2"></div>
+              <div class="mainCont" v-else v-html="highlightedMaterial2"></div>
             </div>
           </div>
           <div class="itemWra">
@@ -53,7 +53,7 @@
             </div>
             <div class="itemWraCon">
               <div v-if="!highlightedMaterial3" class="noData">暂无素材</div>
-              <div v-else v-html="highlightedMaterial3"></div>
+              <div class="mainCont" v-else v-html="highlightedMaterial3"></div>
             </div>
           </div>
           <div class="itemWra">
@@ -69,7 +69,7 @@
             </div>
             <div class="itemWraCon">
               <div v-if="!highlightedMaterial4" class="noData">暂无素材</div>
-              <div v-else v-html="highlightedMaterial4"></div>
+              <div class="mainCont" v-else v-html="highlightedMaterial4"></div>
             </div>
           </div>
           <div class="itemWra">
@@ -85,7 +85,7 @@
             </div>
             <div class="itemWraCon">
               <div v-if="!highlightedMaterial5" class="noData">暂无素材</div>
-              <div v-else v-html="highlightedMaterial5"></div>
+              <div class="mainCont" v-else v-html="highlightedMaterial5"></div>
             </div>
           </div>
           <div class="itemWra">
@@ -101,7 +101,7 @@
             </div>
             <div class="itemWraCon">
               <div v-if="!highlightedMaterial6" class="noData">暂无素材</div>
-              <div v-else v-html="highlightedMaterial6"></div>
+              <div class="mainCont" v-else v-html="highlightedMaterial6"></div>
             </div>
           </div>
         </div>
@@ -435,6 +435,7 @@ export default {
       height: 326px;
       padding: 14px 8px;
       box-sizing: border-box;
+      overflow: hidden;
       .itemWraTit{
         height: 28px;
         display: flex;
@@ -486,6 +487,10 @@ export default {
         font-size: 12px;
         color: #333333;
         line-height: 22px;
+        .mainCont{
+          word-wrap: break-word;
+          overflow-wrap: break-word;
+        }
       }
       .storyWraCon{
         width: 100%;
@@ -529,7 +534,7 @@ export default {
             display: -webkit-box;
             -webkit-line-clamp: 3;     /* 限制显示的行数 */
             -webkit-box-orient: vertical;
-            overflow: hidden;
+            overflow: auto;
             text-overflow: ellipsis;
           }
         }

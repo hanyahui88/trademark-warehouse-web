@@ -109,16 +109,17 @@
             <span slot="reference" title="筛选列" class="filterIconWra"> <span class="filterIcon"></span> </span>
           </el-popover>
 
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_transfer_export')" size="small"
+            class="plainBtn" @click="showBatchExportDia()">批量导出</el-button>
+
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_transfer_import')" size="small"
             class="plainBtn" @click="showUpload()">批量导入</el-button>
 
-          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_transfer_export')" size="small"
-            class="plainBtn" @click="showBatchExportDia()">导出Excel</el-button>
+          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_transfer_allocation')" size="small"
+            class="plainBtn" @click="showUpdate(2)">批量分配人员</el-button>
 
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_transfer_modify_state')" size="small"
-            class="plainBtn" @click="showUpdate(1)">批量修改转让状态</el-button>
-          <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_transfer_allocation')" size="small"
-            class="mainBtn" @click="showUpdate(2)">批量分配人员</el-button>
+            class="mainBtn" @click="showUpdate(1)">批量修改转让状态</el-button>
         </div>
       </div>
       <div class="table-content" ref="tableContent">

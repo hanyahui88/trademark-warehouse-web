@@ -655,10 +655,10 @@ export default {
           that.tableData1 = res.data.records || [];
           that.tableData1.forEach(async item => {
             let intClsNameArr = [];
-            item.intClsList.forEach(int => {
+            item.intClsList && item.intClsList.forEach(int => {
               intClsNameArr.push(String(int).padStart(2, '0'))
             })
-            item.intClsName = intClsNameArr.join('/') + ' 类';
+            item.intClsName = intClsNameArr.length > 0 ? intClsNameArr.join('/') + ' 类' : '';
           })
           that.homePagination.total = res.data.total;
         }
@@ -1164,11 +1164,20 @@ export default {
       this.showDirectionEditDiaVisible = true;
     },
     showProposalDia(item){
-      this.otherInfo = {
-        planningDirectionName: item.keywords || '自主择安',
-        planningDirection: item.idStr || '1111',
-        belongPort: item.belongPort || '所属端口',
-      };
+      if(item.keywords){
+        this.otherInfo = {
+          planningDirectionName: item.keywords,
+          planningDirection: item.idStr || 'XZ',
+          belongPort: item.belongPort || '',
+        };
+      } else {
+        this.otherInfo = {
+          planningDirectionName: '自主提案',
+          planningDirection: 'XZ',
+          belongPort: '',
+        };
+      }
+      
       this.showProposalDiaVisible = true;
     },
   },

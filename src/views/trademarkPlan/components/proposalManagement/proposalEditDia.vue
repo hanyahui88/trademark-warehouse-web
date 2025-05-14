@@ -253,7 +253,9 @@ export default {
           this.diaTitle = '编辑提案';
           this.getProposalDetail();
         } else {
-          this.diaTitle = '新增提案'
+          this.diaTitle = '新增提案';
+          this.planningDirectionName = '自主提案';
+          this.planningDirection = 'XZ';
         }
         if(this.otherInfo && this.otherInfo.planningDirection){
           this.planningDirectionName = this.otherInfo.planningDirectionName
@@ -338,7 +340,10 @@ export default {
         keywords: this.planningDirectionNameIpt,
       });
       if(res.code == '00000'){
-        this.planningDirectionList = res.data.records;
+        this.planningDirectionList = res.data.records.filter(item => item.keywords != null && item.keywords !== "");
+        if(this.planningDirectionList.length > 0){
+          this.planningDirectionList.unshift({keywords: '自主提案', idStr: 'XZ', belongPort: ''});
+        }
       } else {
         this.planningDirectionList = [];
       }
@@ -379,7 +384,7 @@ export default {
 
         this.proposalNo = detailInfo.proposalNo;
         this.planningStatus = detailInfo.planningStatus;
-        this.planningDirectionName = detailInfo.planningDirectionDto?.keywords || '请选择';
+        this.planningDirectionName = detailInfo.planningDirectionDto?.keywords || (this.planningDirection=='XZ'?'自主提案':'请选择') || '请选择';
       }
     },
     async handleSubmit() {

@@ -247,7 +247,7 @@ export default {
       if(res.code == '00000'){
         let mockData = {
           name: res.data.name,
-          intClsList: res.data.intClsList,
+          intClsList: res.data.intClsList.map(item=>String(item)),
           demand: res.data.demand,
           style: res.data.style,
           keywords: res.data.keywords,

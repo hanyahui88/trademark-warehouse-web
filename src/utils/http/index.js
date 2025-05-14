@@ -70,6 +70,7 @@ export default class BaseRequest {
         config.headers["ip"] = localStorage.getItem("IP_CITY");
         if (whTokenValue != "") {
           config.headers['token'] = whTokenValue;
+          config.headers['qdsToken'] = whTokenValue;
         }
         if (qds_version_id && qds_version_id != "" && qds_version_id != undefined) {
           config.headers['qds_version_id'] = 'v2';
@@ -96,7 +97,7 @@ export default class BaseRequest {
           }
         }
         let isFromClient = window.location.href.indexOf('fromPath=qdsClient') > -1 || window.navigator.userAgent.indexOf('Electron') > -1 ? true : false;
-        if (response.data.subCode == 10004 || response.data.code == 10004 || (response.data.subCode == 10001 && response.data.subMessage.indexOf('token') > -1)) {
+        if (response.data.subCode == 10004 || response.data.subCode == 10005 || response.data.code == 10004 || (response.data.subCode == 10001 && response.data.subMessage.indexOf('token') > -1)) {
           let date = new Date();
           let year = date.getFullYear();
           let mon = date.getMonth() + 1;

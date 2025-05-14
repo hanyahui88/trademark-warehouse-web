@@ -138,6 +138,7 @@ async function getLoginInfoByToken(token) {
         warehouseLoginInfoOffice
       )
     } else {
+      debugger
       if(reu.subCode == 10001 && reu.subMessage.indexOf('token')>-1){
         window.parent.postMessage("logout", "*");
       }

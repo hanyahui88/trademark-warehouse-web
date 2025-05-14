@@ -531,11 +531,14 @@ export default {
           }
           .storyCon{
             width: calc(100% - 50px);
-            display: -webkit-box;
-            -webkit-line-clamp: 3;     /* 限制显示的行数 */
-            -webkit-box-orient: vertical;
+            // display: -webkit-box;
+            // -webkit-line-clamp: 3;     /* 限制显示的行数 */
+            // -webkit-box-orient: vertical;
+            // overflow: auto;
+            // text-overflow: ellipsis;
+            max-height: 66px;
+            line-height: 22px;
             overflow: auto;
-            text-overflow: ellipsis;
           }
         }
       }

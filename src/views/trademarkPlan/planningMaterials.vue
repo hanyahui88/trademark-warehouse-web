@@ -254,6 +254,7 @@ export default {
     },
 
     refreshWarehouseList() {
+      this.ipt7 = '';
       this.getMaterialsList();
     },
     closeDialog() {

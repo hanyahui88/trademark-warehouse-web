@@ -166,12 +166,9 @@ export default {
           that.$message.success('上传成功，请稍后刷新查看');
           that.showRemark = true;
           that.innerVisible = true;
-        } else {
-          that.$message.error("文件上传失败，请重新上传");
         }
       }).catch((e) => {
         that.requested = false
-        that.$message.error("文件上传失败，请重新上传");
       })
     },
     delImg(){

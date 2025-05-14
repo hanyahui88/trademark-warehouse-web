@@ -97,6 +97,7 @@ export default class BaseRequest {
         }
         let isFromClient = window.location.href.indexOf('fromPath=qdsClient') > -1 || window.navigator.userAgent.indexOf('Electron') > -1 ? true : false;
         if (response.data.subCode == 10004 || response.data.code == 10004 || (response.data.subCode == 10001 && response.data.subMessage.indexOf('token') > -1)) {
+          debugger
           let date = new Date();
           let year = date.getFullYear();
           let mon = date.getMonth() + 1;

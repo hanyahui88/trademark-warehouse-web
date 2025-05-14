@@ -210,6 +210,8 @@ export default {
     color: #333333;
     line-height: 22px;
     margin-bottom: 12px;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .line3{
     display: flex;

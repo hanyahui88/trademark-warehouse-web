@@ -488,8 +488,8 @@ export default {
         color: #333333;
         line-height: 22px;
         .mainCont{
-          word-wrap: break-word;
           overflow-wrap: break-word;
+          word-break: break-word;
         }
       }
       .storyWraCon{

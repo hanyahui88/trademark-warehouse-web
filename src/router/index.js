@@ -138,7 +138,6 @@ async function getLoginInfoByToken(token) {
         warehouseLoginInfoOffice
       )
     } else {
-      debugger
       if(reu.subCode == 10001 && reu.subMessage.indexOf('token')>-1){
         window.parent.postMessage("logout", "*");
       }
@@ -207,7 +206,6 @@ router.beforeEach(async (to, from, next) => {
     setTitle()
   }
 
-  debugger
   if (
     (to.path == "/trademarkWarehouse" ||
       to.path == "/trademarkDetails" ||
@@ -265,7 +263,6 @@ router.beforeEach(async (to, from, next) => {
 
   console.log(tokenStr)
   if (!tokenStr) {
-    debugger
     let info = {
       userId: "",
       userImg: "",
@@ -289,7 +286,6 @@ router.beforeEach(async (to, from, next) => {
       }
       next()
     } else {
-      debugger
       if (req.subCode == 10001 && req.subMessage.indexOf("token") > -1) {
         window.parent.postMessage("logout", "*")
       }
@@ -308,7 +304,6 @@ router.beforeEach(async (to, from, next) => {
         })
       store.commit(`userInfo/${type.setRoleDepartmentId}`, arr.join(","))
     } else {
-      debugger
       if (rer.subCode == 10001 && rer.subMessage.indexOf("token") > -1) {
         window.parent.postMessage("logout", "*")
       }
@@ -346,7 +341,6 @@ router.beforeEach(async (to, from, next) => {
     
     next()
   } else {
-    debugger
     initLoginInfo()
     window.parent.postMessage("logout", "*")
     next()

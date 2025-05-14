@@ -198,7 +198,6 @@ export default {
           }
         }).catch((e) => {
           that.requested = false
-          that.$message.error("文件上传失败，请重新上传");
         })
       } else if(that.fileType=='brand'){
         batchImport({
@@ -214,7 +213,6 @@ export default {
           }
         }).catch((e) => {
           that.requested = false
-          that.$message.error("文件上传失败，请重新上传");
         })
       }
     },

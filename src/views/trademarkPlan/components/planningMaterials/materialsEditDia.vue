@@ -131,7 +131,6 @@ export default {
       this.loading = true;
       let content = this.materialContents.split(',')
               .flatMap(item => item.split('，'))
-              .flatMap(item => item.split('、'))
               .flatMap(item => item.split('\n'))
               .map(item => item.trim())
               .filter(item => item);

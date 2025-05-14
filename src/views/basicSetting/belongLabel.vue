@@ -199,7 +199,7 @@
               name: this.addTagForm.name,
               brandCategoryName: name,
               brandCategoryNum: this.addTagForm.type,
-              labelScope: this.addTagForm.labelScope||'',
+              labelScope: (Number(this.addTagForm.labelScope) < 10 ? "0" + this.addTagForm.labelScope : this.addTagForm.labelScope)||'',
             }
             if (this.addTagForm.idStr) {
               params['idStr'] = this.addTagForm.idStr

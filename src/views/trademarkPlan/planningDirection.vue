@@ -32,15 +32,6 @@
         </div>
         <div class="flex conditionContent">
           <div class="mainCondition">
-            <div class="prependSelect">
-              <span class="label">备注</span>
-              <el-select v-model="checkedConditionObj.remarkFlag" @change="changeCondition('remarkFlag')"
-                placeholder="请选择" size="small" class="selectWra">
-                <el-option v-for="item in remarkOpts" :key="item.dictValue" :label="item.dictLabel"
-                  :value="item.dictValue"></el-option>
-              </el-select>
-            </div>
-
             <el-popover ref="datePopover" placement="bottom" width="200" content="" :visible.sync="datePopoverVisible"
               @show="showDatePopoverVisible" @hide="hideDatePopoverVisible">
               <div class="popoverWrapper">
@@ -68,6 +59,15 @@
                   :src="datePopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')"
                   style="width: 10px;" alt="" /></span>
             </el-popover>
+
+            <div class="prependSelect">
+              <span class="label">备注</span>
+              <el-select v-model="checkedConditionObj.remarkFlag" @change="changeCondition('remarkFlag')"
+                placeholder="请选择" size="small" class="selectWra">
+                <el-option v-for="item in remarkOpts" :key="item.dictValue" :label="item.dictLabel"
+                  :value="item.dictValue"></el-option>
+              </el-select>
+            </div>
           </div>
 
         </div>

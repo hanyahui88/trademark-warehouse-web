@@ -217,6 +217,7 @@ router.beforeEach(async (to, from, next) => {
     to.query.qdsToken != null &&
     to.query.qdsToken != "null"
   ) {
+    base.localStorageSet("whTokenValue", to.query.qdsToken)
     await getLoginInfoByToken(to.query.qdsToken)
   }
 

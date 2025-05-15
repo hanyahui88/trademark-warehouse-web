@@ -239,13 +239,7 @@
               </template>
 
               <template slot-scope="scope">
-                <div class="mulEllipsis" v-if="column.prop == 'remark' || column.prop == 'labelNames'">
-                  <el-tooltip class="item" popper-class="diyTooltip" effect="dark"
-                    :content="scope.row[column.prop] || '--'" placement="top">
-                    <span class="mulEllipsis">{{ scope.row[column.prop] || '--' }}</span>
-                  </el-tooltip>
-                </div>
-                <div v-else class="ellipsis" :title="scope.row[column.prop]">{{ scope.row[column.prop] || '--' }}</div>
+                <div class="ellipsis" :title="scope.row[column.prop]">{{ scope.row[column.prop] || '--' }}</div>
               </template>
             </el-table-column>
           </template>

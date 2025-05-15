@@ -198,8 +198,8 @@
             let params = {
               name: this.addTagForm.name,
               brandCategoryName: name,
-              brandCategoryNum: this.addTagForm.type,
-              labelScope: (Number(this.addTagForm.labelScope) < 10 ? "0" + this.addTagForm.labelScope : this.addTagForm.labelScope)||'',
+              brandCategoryNum: (Number(this.addTagForm.type) < 10 ? "0" + this.addTagForm.type : this.addTagForm.type)||'',
+              labelScope:  this.addTagForm.labelScope,
             }
             if (this.addTagForm.idStr) {
               params['idStr'] = this.addTagForm.idStr

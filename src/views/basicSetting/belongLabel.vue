@@ -76,7 +76,8 @@
             </el-select>
           </el-form-item>
           <el-form-item label="适用范围：" prop="type">
-            <el-input style="margin-top: 8px;" type="textarea" :rows="6" placeholder="请按群组+商品方式填写适用范围，如4301咖啡馆..." v-model="addTagForm.labelScope">
+            <el-input style="margin-top: 8px;" type="textarea" :rows="6" placeholder="请按群组+商品方式填写适用范围，如4301咖啡馆..."
+              v-model="addTagForm.labelScope">
             </el-input>
           </el-form-item>
           <el-tooltip class="dialogTooltip" effect="light" content="可通过输入快速查找商标类别" placement="bottom">
@@ -185,6 +186,13 @@
           this.searchName = ''
         })
       },
+      resetPagination() {
+        this.labelPagination = {
+          pageSize: 100,
+          pageNo: 1,
+          total: 0
+        };
+      },
       async saveBaseLabel(formName) {
         this.$refs[formName].validate(async (valid) => {
           if (valid) {
@@ -198,12 +206,14 @@
             let params = {
               name: this.addTagForm.name,
               brandCategoryName: name,
-              brandCategoryNum: (Number(this.addTagForm.type) < 10 ? "0" + this.addTagForm.type : this.addTagForm.type)||'',
-              labelScope:  this.addTagForm.labelScope,
+              brandCategoryNum: (Number(this.addTagForm.type) < 10 ? "0" + this.addTagForm.type : this
+                .addTagForm.type) || '',
+              labelScope: this.addTagForm.labelScope,
             }
             if (this.addTagForm.idStr) {
               params['idStr'] = this.addTagForm.idStr
             }
+            this.resetPagination()
             await saveBaseLabel(params).then(res => {
               this.getBaseLabelList()
               this.addTagFlag = false;
@@ -223,6 +233,7 @@
           idStr: this.delId
         }).then(res => {
           if (res) {
+            this.resetPagination()
             this.getBaseLabelList()
             this.removeTagFlag = false
             if (res.code === '00000') {
@@ -234,8 +245,8 @@
       },
       search() {
         this.searchName = this.input
+        this.resetPagination()
         this.getBaseLabelList()
-
       },
       addTag(item) {
         this.editFlag = false
@@ -266,11 +277,13 @@
         this.intClsListCy.forEach(element => {
           element.active = false
         });
+        this.resetPagination()
         this.getBaseLabelList()
         this.intClsListCyKey++
         this.visible = false
       },
       niceCheck() {
+        this.resetPagination()
         this.getBaseLabelList()
         this.intClsListCyKey++
         this.visible = false
@@ -283,14 +296,14 @@
       clickActive(item, index) {
         if (item.active) {
           item.active = false
-          let selectId = this.checkedSmallType.indexOf(String(item.id<10?"0"+item.id:item.id));
+          let selectId = this.checkedSmallType.indexOf(String(item.id < 10 ? "0" + item.id : item.id));
           if (selectId !== -1) {
             this.checkedSmallType.splice(selectId, 1);
           }
         } else {
           item.active = true
           this.checkedSmallType = [...this.checkedSmallType]
-          this.checkedSmallType.push(String(item.id<10?"0"+item.id:item.id))
+          this.checkedSmallType.push(String(item.id < 10 ? "0" + item.id : item.id))
         }
         const setData = new Set(this.checkedSmallType);
         this.checkedSmallType = [...setData];

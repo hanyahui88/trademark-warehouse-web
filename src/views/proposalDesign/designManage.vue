@@ -40,7 +40,6 @@
     },
     watch: {
       rolePermissionList(newval) {
-        console.log("🚀 ~ rolePermissionList ~ newval:", newval)
         if (newval.some(obj => obj.code == 'brand_plan_proposal_pending_allocation')) {
           this.activeIndex = '1';
         } else {

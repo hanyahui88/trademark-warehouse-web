@@ -4,14 +4,14 @@
       <el-form-item label="商标名称：" prop="type" :rules="[
             { required: true, message: '商标名称不能为空', trigger: 'blur' },
           ]">
-        <el-radio-group v-model="tagObj.tmName">
+        <el-radio-group v-model="tagObj.tmName" @change="tmNameChange()">
           <el-radio border size="mini" v-for="(item,index) in mingchengArr" :key="index" :label="item"></el-radio>
         </el-radio-group>
       </el-form-item>
       <el-form-item label="商标类别：" prop="type" :rules="[
             { required: true, message: '商标类别不能为空', trigger: 'blur' },
           ]">
-        <el-radio-group v-model="tagObj.intCls">
+        <el-radio-group v-model="tagObj.intCls" @change="intClsChange()">
           <el-radio border size="mini" v-for="(item,index) in intCls" :key="index" :label="item"></el-radio>
         </el-radio-group>
       </el-form-item>
@@ -230,6 +230,13 @@
         this.salesmanList = this.salesmanListPro
         this.brandSearchInfo = ''
       },
+      tmNameChange(){
+        this.getBrandLabel() // 已有标签
+      },
+      intClsChange() {
+        this.getBrandLabel() // 已有标签
+        this.getsalesmanListPro() // 获取下拉标签
+      },
       async getsalesmanListPro(name) {
         let params = {
           pageNo: 1,
@@ -239,6 +246,7 @@
         if (name) {
           params['name'] = name;
         }
+        params['brandCategoryNum'] = this.tagObj.intCls;
         await getBaseLabelList(params).then(res => {
           let arr = res.data && res.data.records ? res.data.records : [];
           arr.forEach(item => {

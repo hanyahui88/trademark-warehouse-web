@@ -109,7 +109,7 @@
                 <span class="requiredIcon"></span>
                 设计师：
               </span>
-              <span class="value">{{detailObj.designerStr}}</span>
+              <span class="value">{{designerStrMap[detailObj.designerStr]}}</span>
             </div>
             <div class="info-item">
               <span class="label">
@@ -369,6 +369,13 @@
   import {
     getBaseLabelList,
   } from '@/apis/basicSetting/basicSetting';
+  import {
+    mapState
+  } from 'vuex';
+  import {
+    getDataPermissionUserList,
+  } from '@/apis/trademarkSales/consultMag';
+import { forEach } from 'jszip';
   export default {
     name: 'ProposalDesignDialog',
     props: {
@@ -413,6 +420,7 @@
         loading: false,
         // , 'image/png'
         accept: ['image/jpg', 'image/jpeg'],
+        designerStrMap: {},
       }
     },
     watch: {
@@ -437,9 +445,27 @@
       }
     },
     mounted() {
+      this.getdepartmentListPro()
       this.getDesignById()
     },
+    computed: {
+      ...mapState('userInfo', {
+        warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice, // 仓库登录信息
+      }),
+    },
     methods: {
+      getdepartmentListPro() {
+        getDataPermissionUserList({
+          userIdStr: this.warehouseLoginInfoOffice.userId,
+          menuCode: 'data_statistics'
+        }).then(res => {
+          if(res.code == '00000'){
+            res.data[0].userDtoList.forEach(element => {
+              this.designerStrMap[element.userIdStr] = element.name
+            });
+          }
+        })
+      },
       async getDesignById() {
         if (this.pageType == '1') {} else {
           this.activities = []
@@ -450,7 +476,9 @@
             this.loading = false
             if (res.code == '00000') {
               this.detailObj = res.data
-              this.detailObj.intClsList = res.data.intClsList
+              this.detailObj.intClsList = res.data.intClsList.map(item => {
+                return item < 10 ? '0' + item : item;
+              })
               this.detailObj.baseLabelDtoList = res.data.baseLabelDtoList
               // 图片
               this.brandDrawImage = res.data.brandDrawImage || ''

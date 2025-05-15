@@ -1213,6 +1213,11 @@
               item['checked'] = false;
             });
             that.brandList = res.data.records || [];
+            that.brandList.forEach(elem => {
+              elem.intClsList = elem.intClsList.map(item => {
+                return item < 10 ? '0' + item : item;
+              })
+            });
             that.homePagination.total = res.data.total;
           }
         })

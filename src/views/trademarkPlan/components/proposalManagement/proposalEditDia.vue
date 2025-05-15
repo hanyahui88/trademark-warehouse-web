@@ -85,7 +85,7 @@
                     width="200"
                     trigger="click">
                     <div class="dirBtn" slot="reference">
-                      <span>{{ planningDirectionName }}</span>
+                      <span class="w400" :title="planningDirectionName">{{ planningDirectionName }}</span>
                       <i class="el-icon-caret-bottom caret"></i>
                     </div>
                     <div class="dirPopoverWrapper">
@@ -95,7 +95,10 @@
                         <div class="dirListWra">
                           <div v-for="(item, index) in planningDirectionList" :key="index" class="dirItem" :class="{'activeDir': item.idStr == planningDirection}" @click="handleSelectPlanningDirection(item)">
                             <span class="dirLabel" :title="item.keywords">{{ item.keywords }}</span>
-                            <span class="rightIcon" @mouseover="handleMouseover(item)" @mouseout="handleMouseout()"></span>
+                            <div class="dirIcon" @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
+                              <span class="rightIcon" ></span>
+                            </div>
+                            
                           </div>
                         </div>
                       </div>
@@ -355,6 +358,7 @@ export default {
     },
     handleMouseover(item){
       this.viewDirInfo = item;
+      this.viewDirInfo.intClsList = this.viewDirInfo.intClsList.map(int=>String(int).padStart(2, '0'));
     },
     handleMouseout(){
       this.viewDirInfo = {};
@@ -674,6 +678,13 @@ export default {
     font-size: 13px;
     color: #333;
     cursor: pointer;
+    .w400{
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      max-width: 400px;
+    }
     .caret{
       font-size: 16px;
       color: #666666;
@@ -709,7 +720,7 @@ export default {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 10px;
+      padding-left: 10px;
       font-size: 12px;
       color: #222222;
       cursor: pointer;
@@ -722,15 +733,26 @@ export default {
         overflow: hidden;
         text-overflow: ellipsis;
       }
+      .dirIcon{
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        &:hover .rightIcon{
+          background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
+        }
+      }
       .rightIcon{
         width: 10px;
         height: 10px;
+        display: inline-block;
         background-image: url('@/assets/images/trademarkPlan/icon-right.png');
         background-size: cover; /* 让背景图片覆盖整个元素 */
         transition: background-image 0.3s ease; /* 添加过渡效果 */
-        &:hover{
-          background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
-        }
+        // &:hover{
+        //   background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
+        // }
       }
     }
   }
@@ -748,6 +770,10 @@ export default {
       }
       .cont{
         flex: 1;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;     /* 限制行数 */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
       }
     }
   }

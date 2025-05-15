@@ -540,6 +540,7 @@ export default {
             max-height: 66px;
             line-height: 22px;
             overflow: auto;
+            word-break: break-word;
           }
         }
       }

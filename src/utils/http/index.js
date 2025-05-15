@@ -8,6 +8,7 @@ import {
 import initGeetest from "@/assets/js/gt";
 import base from "@/utils/js/base";
 import * as type from "@/store/mutation-types";
+import Vue from 'vue';
 
 const baseUrlMap = new Map([
   ["localhost", `http://${location.host}/`],
@@ -96,54 +97,118 @@ export default class BaseRequest {
           }
         }
         let isFromClient = window.location.href.indexOf('fromPath=qdsClient') > -1 || window.navigator.userAgent.indexOf('Electron') > -1 ? true : false;
-        if (response.data.subCode == 10004 || response.data.code == 10004 || (response.data.subCode == 10001 && response.data.subMessage.indexOf('token') > -1)) {
-          let date = new Date();
-          let year = date.getFullYear();
-          let mon = date.getMonth() + 1;
-          let da = date.getDate();
-          let h = date.getHours();
-          let m = date.getMinutes();
-          let s = date.getSeconds();
-          let time = `${year}-${mon}-${da} ${h}:${m}:${s}`;
-          let uid = base.getCookie('warehouseLoginInfoOffice_' + document.domain) && JSON.parse(decodeURIComponent(base.getCookie('warehouseLoginInfoOffice_' + document.domain))).userId || localStorage.getItem('warehouseLoginInfoOffice_' + document.domain) && JSON.parse(decodeURIComponent(localStorage.getItem('warehouseLoginInfoOffice_' + document.domain))).userId;
-          console.log(uid);
-          let historyExpiredQdsToken = localStorage.getItem('warehouse_history_expired_token_' + document.domain) && JSON.parse(localStorage.getItem('warehouse_history_expired_token_' + document.domain)) || [];
-          if (historyExpiredQdsToken && historyExpiredQdsToken.length >= 20) {
-            historyExpiredQdsToken.pop();
+        if (response.data.subCode == 10004 || response.data.code == 10005 || response.data.subCode == 10005 || response.data.code == 10005 || (response.data.subCode == 10001 && (response.data.subMessage.toUpperCase().indexOf('TOKEN') > -1 ))) {
+          let alertMsg = ''
+          if (response.data.subCode == 10004 || response.data.code == 10005 || (response.data.subCode == 10001 && (response.data.subMessage.indexOf('token') > -1 || response.data.subMessage.indexOf('Token') > -1))) {
+            alertMsg = '亲~ 您的账号登录已过期，为保护账号安全，当前账号已自动登出，如需使用请重新登录，感谢您的支持！'
+          } else if (response.data.subCode == 10005 || response.data.code == 10005) {
+            alertMsg = '亲~ 系统检测到该账号已在其他终端设备登录，为避免被他人非正常使用产生风险，当前账号已自动登出，请重新登录并尽快修改账号密码，感谢您的支持！'
           }
-          let expiredObj = {
-            token: localStorage.getItem("whTokenValue") && JSON.parse(localStorage.getItem("whTokenValue")).ldata || response.config.data && (JSON.parse(response.config.data))['token'] || '',
-            userId: uid,
-            timeStamp: time
-          };
-          historyExpiredQdsToken.unshift(expiredObj);
-          localStorage.setItem('warehouse_history_expired_token_' + document.domain, JSON.stringify(historyExpiredQdsToken));
-          localStorage.removeItem("whTokenValue");
-          localStorage.removeItem("whTokenName");
-          localStorage.removeItem("storageWhAgencyId");
-          localStorage.removeItem("storageWhAgencyName");
-          localStorage.removeItem("storageWhSaToken");
-          localStorage.removeItem("warehouseLoginInfoOffice_" + document.domain);
-          let info = {
-            userId: "",
-            userImg: "",
-            userName: "",
-            userPhone: "",
-          };
-          let commonObj = {
-            storageWhAgencyId: null,
-            storageWhAgencyName: null,
-            storageWhSaToken: null,
-            whTokenValue: null
-          };
+          Vue.prototype.$alert(alertMsg, '', {
+            confirmButtonText: '我知道了',
+            showClose: false,
+            callback: action => {
+              let date = new Date();
+              let year = date.getFullYear();
+              let mon = date.getMonth() + 1;
+              let da = date.getDate();
+              let h = date.getHours();
+              let m = date.getMinutes();
+              let s = date.getSeconds();
+              let time = `${year}-${mon}-${da} ${h}:${m}:${s}`;
+              let uid = base.getCookie('warehouseLoginInfoOffice_' + document.domain) && JSON.parse(decodeURIComponent(base.getCookie('warehouseLoginInfoOffice_' + document.domain))).userId || localStorage.getItem('warehouseLoginInfoOffice_' + document.domain) && JSON.parse(decodeURIComponent(localStorage.getItem('warehouseLoginInfoOffice_' + document.domain))).userId;
+              console.log(uid);
+              let historyExpiredQdsToken = localStorage.getItem('warehouse_history_expired_token_' + document.domain) && JSON.parse(localStorage.getItem('warehouse_history_expired_token_' + document.domain)) || [];
+              if (historyExpiredQdsToken && historyExpiredQdsToken.length >= 20) {
+                historyExpiredQdsToken.pop();
+              }
+              let expiredObj = {
+                token: localStorage.getItem("whTokenValue") && JSON.parse(localStorage.getItem("whTokenValue")).ldata || response.config.data && (JSON.parse(response.config.data))['token'] || '',
+                userId: uid,
+                timeStamp: time
+              };
+              historyExpiredQdsToken.unshift(expiredObj);
+              localStorage.setItem('warehouse_history_expired_token_' + document.domain, JSON.stringify(historyExpiredQdsToken));
+              localStorage.removeItem("whTokenValue");
+              localStorage.removeItem("whTokenName");
+              localStorage.removeItem("storageWhAgencyId");
+              localStorage.removeItem("storageWhAgencyName");
+              localStorage.removeItem("storageWhSaToken");
+              localStorage.removeItem("warehouseLoginInfoOffice_" + document.domain);
+              let info = {
+                userId: "",
+                userImg: "",
+                userName: "",
+                userPhone: "",
+              };
+              let commonObj = {
+                storageWhAgencyId: null,
+                storageWhAgencyName: null,
+                storageWhSaToken: null,
+                whTokenValue: null
+              };
 
-          store.commit(`userInfo/${type.setLoginInfoOffice}`, info);
-          store.commit(`userInfo/${type.setCommonInfo}`, commonObj);
+              store.commit(`userInfo/${type.setLoginInfoOffice}`, info);
+              store.commit(`userInfo/${type.setCommonInfo}`, commonObj);
 
-          base.clearCookie("warehouseLoginInfoOffice_" + document.domain);
+              base.clearCookie("warehouseLoginInfoOffice_" + document.domain);
 
-          window.parent.postMessage("logout", "*");
+              window.parent.postMessage("logout", "*");
+              return Promise.resolve(response.data);
+            }
+          });
+          let messageWrap = document.getElementsByClassName("el-message-box__wrapper")[0];
+          messageWrap.getElementsByClassName("el-button--default")[0].style.background = '#ff7200';
+          messageWrap.getElementsByClassName("el-button--default")[0].style.border = 'none';
           return Promise.resolve(response.data);
+
+          // let date = new Date();
+          // let year = date.getFullYear();
+          // let mon = date.getMonth() + 1;
+          // let da = date.getDate();
+          // let h = date.getHours();
+          // let m = date.getMinutes();
+          // let s = date.getSeconds();
+          // let time = `${year}-${mon}-${da} ${h}:${m}:${s}`;
+          // let uid = base.getCookie('warehouseLoginInfoOffice_' + document.domain) && JSON.parse(decodeURIComponent(base.getCookie('warehouseLoginInfoOffice_' + document.domain))).userId || localStorage.getItem('warehouseLoginInfoOffice_' + document.domain) && JSON.parse(decodeURIComponent(localStorage.getItem('warehouseLoginInfoOffice_' + document.domain))).userId;
+          // console.log(uid);
+          // let historyExpiredQdsToken = localStorage.getItem('warehouse_history_expired_token_' + document.domain) && JSON.parse(localStorage.getItem('warehouse_history_expired_token_' + document.domain)) || [];
+          // if (historyExpiredQdsToken && historyExpiredQdsToken.length >= 20) {
+          //   historyExpiredQdsToken.pop();
+          // }
+          // let expiredObj = {
+          //   token: localStorage.getItem("whTokenValue") && JSON.parse(localStorage.getItem("whTokenValue")).ldata || response.config.data && (JSON.parse(response.config.data))['token'] || '',
+          //   userId: uid,
+          //   timeStamp: time
+          // };
+          // historyExpiredQdsToken.unshift(expiredObj);
+          // localStorage.setItem('warehouse_history_expired_token_' + document.domain, JSON.stringify(historyExpiredQdsToken));
+          // localStorage.removeItem("whTokenValue");
+          // localStorage.removeItem("whTokenName");
+          // localStorage.removeItem("storageWhAgencyId");
+          // localStorage.removeItem("storageWhAgencyName");
+          // localStorage.removeItem("storageWhSaToken");
+          // localStorage.removeItem("warehouseLoginInfoOffice_" + document.domain);
+          // let info = {
+          //   userId: "",
+          //   userImg: "",
+          //   userName: "",
+          //   userPhone: "",
+          // };
+          // let commonObj = {
+          //   storageWhAgencyId: null,
+          //   storageWhAgencyName: null,
+          //   storageWhSaToken: null,
+          //   whTokenValue: null
+          // };
+
+          // store.commit(`userInfo/${type.setLoginInfoOffice}`, info);
+          // store.commit(`userInfo/${type.setCommonInfo}`, commonObj);
+
+          // base.clearCookie("warehouseLoginInfoOffice_" + document.domain);
+
+          // window.parent.postMessage("logout", "*");
+          // return Promise.resolve(response.data);
         } else {
           let geeTestInterface = [
             "/api/source/brandSourceList",

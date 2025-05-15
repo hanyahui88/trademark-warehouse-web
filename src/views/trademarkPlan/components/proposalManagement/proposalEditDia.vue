@@ -407,9 +407,9 @@ export default {
       this.baseLabelArr.forEach(item => {
         item.value && this.labelList.push(item.value)
       })
-      if(this.intClsList.length != this.labelList.length){
-        return this.$message.error('请完善所有类别标签');
-      }
+      // if(this.intClsList.length != this.labelList.length){
+      //   return this.$message.error('请完善所有类别标签');
+      // }
       this.loading = true;
       let res = null;
       if(this.editProposalId){

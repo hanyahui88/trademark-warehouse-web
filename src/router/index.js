@@ -194,6 +194,7 @@ async function getLoginInfoByToken(token) {
  * 这里的逻辑1. 头部信息那未读数据和合伙人接口每个页面都调用； 2. 除首页外其他页面需要进行登录校验
  */
 router.beforeEach(async (to, from, next) => {
+  localStorage.setItem('wh_hasAlertShown', 0);
   if (to && to.meta && to.meta.name) {
     setTitle(to.meta.name)
   } else {

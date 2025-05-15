@@ -1873,6 +1873,11 @@
           that.homeLoading = false;
           if (res.code == '00000') {
             that.tableData1 = res.data.records || [];
+            that.tableData1.forEach(elem => {
+              elem.intClsList = elem.intClsList.map(item => {
+                return item < 10 ? '0' + item : item;
+              })
+            });
             that.homePagination.total = res.data.total;
           }
         })

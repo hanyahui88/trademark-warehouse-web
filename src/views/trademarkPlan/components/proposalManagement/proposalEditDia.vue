@@ -176,7 +176,7 @@
                   :key="index"
                   :timestamp="activity.createTime">
                   <div class="logCon">
-                    {{ activity.roleName }} {{activity.content}}
+                    {{ activity.roleName }} - {{activity.operatorName}} {{activity.content}}
                   </div>
                 </el-timeline-item>
               </el-timeline>

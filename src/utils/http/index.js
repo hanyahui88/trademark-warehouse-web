@@ -97,9 +97,11 @@ export default class BaseRequest {
             }
           }
         }
+        let wh_hasAlertShown = Number(localStorage.getItem('wh_hasAlertShown')) || 0;
         let isFromClient = window.location.href.indexOf('fromPath=qdsClient') > -1 || window.navigator.userAgent.indexOf('Electron') > -1 ? true : false;
-        if (response.data.subCode == 10004 || response.data.code == 10005 || response.data.subCode == 10005 || response.data.code == 10005 || (response.data.subCode == 10001 && (response.data.subMessage.toUpperCase().indexOf('TOKEN') > -1 ))) {
+        if (!wh_hasAlertShown && (response.data.subCode == 10004 || response.data.code == 10005 || response.data.subCode == 10005 || response.data.code == 10005 || (response.data.subCode == 10001 && (response.data.subMessage.toUpperCase().indexOf('TOKEN') > -1 )))) {
           let alertMsg = ''
+          localStorage.setItem('wh_hasAlertShown', 1);
           if (response.data.subCode == 10004 || response.data.code == 10005 || (response.data.subCode == 10001 && (response.data.subMessage.indexOf('token') > -1 || response.data.subMessage.indexOf('Token') > -1))) {
             alertMsg = '亲~ 您的账号登录已过期，为保护账号安全，当前账号已自动登出，如需使用请重新登录，感谢您的支持！'
           } else if (response.data.subCode == 10005 || response.data.code == 10005) {

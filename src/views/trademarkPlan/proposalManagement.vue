@@ -2012,7 +2012,7 @@ export default {
         this.homeLoading = false;
         if (res.code == '00000') {
           if (res.data) {
-            let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`
+            let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data.fileUrl}`
             // 创建一个隐藏的<a>标签
             var link = document.createElement('a');
             link.style.display = 'none';

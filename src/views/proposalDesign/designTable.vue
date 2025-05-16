@@ -401,9 +401,11 @@
             <el-table-column fixed="right" label="操作" width="60" align="center">
               <template slot-scope="scope">
                 <!-- 详情按钮 -->
-                <el-button v-if="pageType == '1' && rolePermissionList.some(obj => obj.code == 'brand_design_manage_allocation')" style="width: unset;" size="small" type="text"
-                  @click="goBrandInfo(scope.row)">分配</el-button>
-                <el-button v-else-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_upload')" style="width: unset;" size="small" type="text" @click="updateDesignInfo(scope.row)">上传
+                <el-button
+                  v-if="pageType == '1' && rolePermissionList.some(obj => obj.code == 'brand_design_manage_allocation')"
+                  style="width: unset;" size="small" type="text" @click="goBrandInfo(scope.row)">分配</el-button>
+                <el-button v-else-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_upload')"
+                  style="width: unset;" size="small" type="text" @click="updateDesignInfo(scope.row)">上传
                 </el-button>
               </template>
             </el-table-column>
@@ -441,17 +443,18 @@
       top="36px" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog ref="proposalDesignDialog" v-if="proposalDesignDialogShow"
         :proposalDesignDialogObj="proposalDesignDialogObj" :brandStructOptsMap="brandStructOptsMap" :pageType="pageType"
-        @cancelDialog="cancelDialog">
+        @cancelDialog="cancelDialog" @submited="submited">
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="allocationDialogShow" class="allocationDialog" width="500px" title="分配设计"
       :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <allocationDialog ref="allocationDialog" @cancelDialog="cancelDialog" :allocationDialogArr="allocationDialogArr"
+      <allocationDialog ref="allocationDialog" @cancelDialog="cancelDialog" @submited="submited"
+        :allocationDialogArr="allocationDialogArr"
         :designerStrlabelNameOptsAllocation="designerStrlabelNameOptsAllocation"></allocationDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchUploadDialogShow" class="batchUploadDialog" width="520px" title="批量上传图片"
       :show-close="true" :append-to-body="false" :close-on-click-modal="false">
-      <batchUploadDialog ref="batchUploadDialog" @cancelDialog="cancelDialog"
+      <batchUploadDialog ref="batchUploadDialog" @cancelDialog="cancelDialog" @submited="submited"
         :batchUploadDialogShow="batchUploadDialogShow"></batchUploadDialog>
     </el-dialog>
     <el-dialog :visible.sync="updPropBoutDialogShow" class="updPropBoutDialog" width="520px" title="设置精品提案"
@@ -1556,7 +1559,7 @@
               this.getList()
             })
           }
-        }else{
+        } else {
           this.getList()
         }
       },
@@ -2306,6 +2309,13 @@
         this.batchUploadDialogShow = false
         this.getList()
       },
+      submited() {
+        this.proposalDesignDialogShow = false //  新增、详情
+        this.allocationDialogShow = false // 分配
+        this.batchUploadDialogShow = false // 批量上传
+        this.clearMultipleSelection() // 清除多选
+        this.deletedAllSearchCondition() // 删除搜索条件
+      }
     }
   };
 </script>

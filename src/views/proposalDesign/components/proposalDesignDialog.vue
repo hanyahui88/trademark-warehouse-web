@@ -210,7 +210,8 @@
                   </el-upload>
                 </span>
                 <span class="uplTip">5M以内</span>
-                <span class="checkPrtFile" @click="onPreview('drawImageOriginal')" v-show="drawImageOriginal">查看源件</span>
+                <span class="checkPrtFile" @click="onPreview('drawImageOriginal')"
+                  v-show="drawImageOriginal">查看源件</span>
               </span>
             </div>
             <div class="info-item">
@@ -263,7 +264,8 @@
                   </el-upload>
                 </span>
                 <span class="uplTip">5M以内</span>
-                <span class="checkPrtFile" @click="onPreview('applicationImageOriginal')" v-show="applicationImageOriginal">查看源件</span>
+                <span class="checkPrtFile" @click="onPreview('applicationImageOriginal')"
+                  v-show="applicationImageOriginal">查看源件</span>
               </span>
             </div>
             <div class="info-item">
@@ -375,7 +377,9 @@
   import {
     getDataPermissionUserList,
   } from '@/apis/trademarkSales/consultMag';
-import { forEach } from 'jszip';
+  import {
+    forEach
+  } from 'jszip';
   export default {
     name: 'ProposalDesignDialog',
     props: {
@@ -459,7 +463,7 @@ import { forEach } from 'jszip';
           userIdStr: this.warehouseLoginInfoOffice.userId,
           menuCode: 'data_statistics'
         }).then(res => {
-          if(res.code == '00000'){
+          if (res.code == '00000') {
             res.data[0].userDtoList.forEach(element => {
               this.designerStrMap[element.userIdStr] = element.name
             });
@@ -566,7 +570,7 @@ import { forEach } from 'jszip';
               })
               baseLabelDtoList.push({
                 brandCategoryNum: element,
-                tag: res[0].idStr,
+                tag: res.length ? res[0].idStr : '',
                 tags,
                 id: `${element}-${Date.now()}`
               })
@@ -717,7 +721,7 @@ import { forEach } from 'jszip';
           await createDesign(params).then(res => {
             if (res.code == '00000') {
               this.$message.success('保存成功')
-              this.$emit('cancelDialog')
+              this.$emit('submited')
             }
           })
         } else {
@@ -736,7 +740,7 @@ import { forEach } from 'jszip';
           await updateDesign(params).then(res => {
             if (res.code == '00000') {
               this.$message.success('保存成功')
-              this.$emit('cancelDialog')
+              this.$emit('submited')
             }
           })
         }

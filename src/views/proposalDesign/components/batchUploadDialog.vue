@@ -145,7 +145,7 @@
             this.$alert('导入中，请稍后刷新页面查看数据处理结果', '提示', {
               confirmButtonText: '确定',
               callback: action => {
-                this.$emit('cancelDialog', 'refresh');
+                this.$emit('submited')
               }
             });
             that.innerVisible = true;

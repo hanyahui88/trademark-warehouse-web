@@ -7,7 +7,8 @@
         </el-form-item>
         <el-form-item class="addMargin" label="设计师：">
           <el-select v-model="editBrandAttrForm.designer" placeholder="请选择">
-            <el-option v-for="(item, index) in designerStrlabelNameOptsAllocation" :key="index" :label="item.dictLabel" :value="item.dictValue">
+            <el-option v-for="(item, index) in designerStrlabelNameOptsAllocation" :key="index" :label="item.dictLabel"
+              :value="item.dictValue">
             </el-option>
           </el-select>
         </el-form-item>
@@ -20,9 +21,9 @@
 </template>
 
 <script>
-import {
-  batchAssign,
-} from '@/apis/proposal/proposal';
+  import {
+    batchAssign,
+  } from '@/apis/proposal/proposal';
   export default {
     props: {
       allocationDialogArr: {
@@ -60,7 +61,7 @@ import {
         }).then(res => {
           if (res.code == '00000') {
             this.$message.success('分配成功');
-            this.$emit('cancelDialog')
+            this.$emit('submited')
           }
         })
       },

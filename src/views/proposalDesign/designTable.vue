@@ -945,6 +945,7 @@
       pageType: {
         handler(newVal) {
           this.getConditionListFn()
+          this.getBelongPortList()
           let dateTypeOpts = []
           if (newVal == '1') {
             dateTypeOpts = [{
@@ -1091,7 +1092,14 @@
         })
       },
       async getBelongPortList() {
-        await getBelongPortList().then(res => {
+        let designStatusMap = {
+          '1': '1',
+          '2': '5',
+          '4': '15'
+        }
+        await getBelongPortList({
+          designStatus: designStatusMap[this.pageType]
+        }).then(res => {
           if (res.code == '00000') {
             res.data.forEach(element => {
               element['dictValue'] = element.belongPort

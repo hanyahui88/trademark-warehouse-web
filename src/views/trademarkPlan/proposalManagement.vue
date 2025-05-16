@@ -1474,6 +1474,13 @@ export default {
       this.checkedSmallType = [];
       this.$refs.niceAllTypeDialog && this.$refs.niceAllTypeDialog.length > 0 && this.$refs.niceAllTypeDialog[0].resetChecked();
 
+      this.vague = "";
+      this.vagueA = "";
+      this.vagueB = "";
+      this.iptType = '1';
+      this.checkedConditionObj.hasBrandName = null;
+      this.checkedConditionObj.noHasBrandName = null;
+
       this.dateType = '1';
       this.dateRange = null;
       this.checkedConditionObj.createTimeStart = null;

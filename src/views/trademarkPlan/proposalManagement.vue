@@ -336,7 +336,9 @@
                 <div v-else-if="column.prop == 'belongPort'">
                   <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,column)">
                     <el-option
+                      style="width: 100%; max-width: 200px;"
                       v-for="item in belongPortList"
+                      :title="item.dictLabel"
                       :key="item.dictValue"
                       :label="item.dictLabel"
                       :value="item.dictValue"
@@ -830,11 +832,11 @@ export default {
     };
     this.pickerOptions = base.pickerOptions;
 
+    this.changeTab('1')
     this.getDeptList();
     this.getBelongPortList();
     this.getBaseLabelListFn();
     this.getPlannerList();
-    this.changeTab('1')
 
     this.getBaseAttrListFn();
     this.querySearchCondition();
@@ -872,7 +874,7 @@ export default {
     },
     async getBelongPortList() {
       this.belongPortList = []
-      let res = await getBelongPortList()
+      let res = await getBelongPortList({planningStatus: this.activeTab})
       if(res.code == '00000'){
         let data = res.data || [];
         data.forEach(item => {
@@ -2760,6 +2762,12 @@ export default {
           font-weight: bold;
           color: #222222;
           padding-left: 0 !important;
+        }
+        .el-select-dropdown__item{
+          max-width: 280px !important; /* 设置最大宽度 */
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         &::v-deep .el-select__caret {

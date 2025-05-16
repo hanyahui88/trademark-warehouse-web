@@ -555,6 +555,7 @@
       pageType: {
         handler(newVal) {
           this.getConditionListFn()
+          this.getBelongPortList()
         }
       },
       brandList: {
@@ -627,7 +628,7 @@
         })
       },
       async getBelongPortList() {
-        await getBelongPortList().then(res => {
+        await getBelongPortList({designStatus:'10'}).then(res => {
           if (res.code == '00000') {
             res.data.forEach(element => {
               element['dictValue'] = element.belongPort

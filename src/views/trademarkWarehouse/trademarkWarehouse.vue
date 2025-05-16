@@ -1725,6 +1725,14 @@ let CHECKED_CON_MAP = new Map();
               this.getList()
             })
           }
+        } else if(lType=='statusName' || lType=='sellStatus' || lType== 'storeName' || lType== 'downReason' || lType== 'structName' || lType == 'attrName'){
+          this.$nextTick(()=>{
+            this.homePagination.pageNo = 1;
+            if(isCou != 1){
+              this.getWarehouseFieldCountFn();
+            }
+            this.getList()
+          })
         }
       },
       // 关闭当前筛选条件

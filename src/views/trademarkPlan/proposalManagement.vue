@@ -1224,6 +1224,12 @@ export default {
             this.getList()
           })
         }
+      } else if (lType == 'structName' || lType == 'attrName') {
+        this.$nextTick(() => {
+          this.homePagination.pageNo = 1;
+          console.log(1);
+          this.getList()
+        })
       }
     },
     // 关闭当前筛选条件

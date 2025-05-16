@@ -1494,6 +1494,9 @@ export default {
         this.$set(item, 'active', false);
       })
 
+      this.checkedConditionObj.createUser = '';
+      this.selectedDesigners = [];
+
       this.diyProposalNoIpt = null;
       this.checkedConditionObj.proposalNo = null;
       this.checkedConditionObj.struct = [];

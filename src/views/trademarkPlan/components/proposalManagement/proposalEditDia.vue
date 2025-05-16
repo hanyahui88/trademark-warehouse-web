@@ -554,11 +554,24 @@ export default {
     .section-content {
       height: calc(100% - 36px);
       overflow: auto;
+      padding-right: 12px;
+      box-sizing: border-box;
       .noData{
         display: flex;
         justify-content: center;
         align-items: center;
         margin-top: 250px;
+      }
+      &::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      &::-webkit-scrollbar-thumb {
+        background-color: #E5E5E5;
+        border-radius: 8px;
+      }
+      &::-webkit-scrollbar-track {
+        background-color: #fefefe;
       }
     }
     .proInfo {

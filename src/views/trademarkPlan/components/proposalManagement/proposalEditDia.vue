@@ -252,6 +252,7 @@ export default {
     showVisible(val) {
       this.showRemark = val;
       if (val) {
+        this.logList = [];
         if (this.editProposalId) {
           this.diaTitle = '编辑提案';
           this.getProposalDetail();

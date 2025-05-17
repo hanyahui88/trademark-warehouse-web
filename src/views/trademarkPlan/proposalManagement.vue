@@ -834,7 +834,6 @@ export default {
 
     this.changeTab('1')
     this.getDeptList();
-    this.getBelongPortList();
     this.getBaseLabelListFn();
     this.getPlannerList();
 
@@ -854,6 +853,7 @@ export default {
       this.deletedAllSearchCondition(1);
       this.clearSelection();
       setTimeout(() => {
+        this.getBelongPortList();
         this.homePagination.pageNo = 1;
         this.getList();
       }, 200);

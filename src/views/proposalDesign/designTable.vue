@@ -978,7 +978,7 @@
             }, ]
             this.colData1.splice(6, 1, {
               label: '分配时间',
-              prop: 'designTime',
+              prop: 'assignTime',
               width: "125",
               isFixed: false,
               sortable: 'custom',

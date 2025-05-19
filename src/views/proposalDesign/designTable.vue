@@ -1071,7 +1071,7 @@
       getdepartmentListPro() {
         getDataPermissionUserList({
           userIdStr: this.warehouseLoginInfoOffice.userId,
-          menuCode: 'data_statistics'
+          menuCode: 'brand_design'
         }).then(res => {
           let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
           let arr2 = JSON.parse(JSON.stringify(arr))
@@ -1489,7 +1489,7 @@
         }
         if (type == 'designerName') {
           this.designerStrselLnArr = [];
-          this.checkedConditionObj.designer = '';
+          this.checkedConditionObj.designer = null;
         }
         if (type == '45types') {
           let intCls = []
@@ -1873,7 +1873,8 @@
           '4': '15'
         }
         this.tableData1 = [] // 清空表格数据
-        let proposalNo = that.checkedConditionObj.proposalNo?that.checkedConditionObj.proposalNo.replace(/，/g, ','):'';
+        let proposalNo = that.checkedConditionObj.proposalNo ? that.checkedConditionObj.proposalNo.replace(/，/g,
+          ',') : '';
         let params = {
           ...that.checkedConditionObj, // 合并筛选条件
           fieldSort: that.fieldSort, // 排序字段
@@ -1883,6 +1884,7 @@
           userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
           designStatus: designStatusMap[this.pageType],
           proposalNo: proposalNo,
+          designer: that.checkedConditionObj.designer=='all'?null:that.checkedConditionObj.designer,
         }
         await getDesignPage(params).then(res => {
           that.homeLoading = false;
@@ -2115,6 +2117,15 @@
           this.beNumMax = '';
         }
       },
+      resetDiyFilterPop(column) {
+        if (column.prop == 'proposalNo') {
+          this.proposalNoVal = '';
+        }
+        if (column.prop == 'description') {
+          this.handleCloseCon('proposalNo');
+          this.descriptionVal = '';
+        }
+      },
       confirmDiyFilterPop(column) {
         if (column.prop == 'proposalNo') {
           let len = this.proposalNoVal.split('\n').length;
@@ -2122,8 +2133,16 @@
             this.$message.warning('最多可输入50个申请号');
             return;
           }
+          this.setHeaderIpt(column);
         }
-        this.setHeaderIpt(column);
+        if (column.prop == 'description') {
+          if (this.descriptionVal) {
+            this.checkedConditionObj.description = this.descriptionVal;
+            this.setSearchCondition('description', this.descriptionVal);
+          } else {
+            this.handleCloseCon('description');
+          }
+        }
         this.hideDiyFilterPop(column);
       },
       setHeaderIpt(column) {
@@ -2208,7 +2227,7 @@
       designerConfirmDiyLnPop(column) {
         if (this.designerStrselLnArr.length == 0) {
           this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'designerName');
-          this.checkedConditionObj.designer = ''
+          this.checkedConditionObj.designer = null
           this.handleCloseCon('designerName')
         } else {
           let designerName = [];

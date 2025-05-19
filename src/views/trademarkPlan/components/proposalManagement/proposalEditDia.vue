@@ -98,7 +98,7 @@
                             <div class="dirIcon" @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
                               <span class="rightIcon" ></span>
                             </div>
-                            
+
                           </div>
                         </div>
                       </div>
@@ -287,7 +287,7 @@ export default {
         console.log('筛选条件查询失败');
       });
     },
-   
+
     handleInitClsChange() {
       if (this.intClsList.length > 0) {
         this.handleLabel();
@@ -457,7 +457,7 @@ export default {
         } else {
           this.errorMsg = `亲~ 提案【${res.data.duplicate.intCls}类 - ${res.data.duplicate.brandName}】已存在，请修改后重试...`
         }
-        
+
       }
     },
     // 关闭弹窗

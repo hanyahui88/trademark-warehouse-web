@@ -68,8 +68,14 @@
                   <div v-if="pageType != '1'" class="tag noDrop">
                     {{ item.name }}
                   </div>
-                  <el-select v-else class="tag" v-model="item.tag" placeholder="请选择" :key="index">
+                  <!-- <el-select v-else class="tag" v-model="item.tag" placeholder="请选择" :key="index">
                     <el-option v-for="item in item.tags" :key="item.value" :label="item.label" :value="item.value">
+                    </el-option>
+                  </el-select> -->
+                  <el-select v-else v-model="item.value" size="mini" placeholder="请选择" filterable remote
+                    :remote-method="(query) => handleRemoteSearch(query, item.brandCategoryNum, item)"
+                    @focus="(query) => handleRemoteSearch('', item.brandCategoryNum, item)">
+                    <el-option v-for="la in item.children" :key="la.idStr" :value="la.idStr" :label="la.name">
                     </el-option>
                   </el-select>
                 </span>
@@ -81,9 +87,66 @@
                 策划方向：
               </span>
               <span class="value">
-                <span class="cantEdit">
-                  自主提案
-                </span>
+                <el-popover placement="bottom-start" width="200" trigger="click">
+                  <div class="dirBtn" slot="reference">
+                    <span class="w400" :title="planningDirectionName">{{ planningDirectionName }}</span>
+                    <i class="el-icon-caret-bottom caret"></i>
+                  </div>
+                  <div class="dirPopoverWrapper">
+                    <div class="popLeft popWra">
+                      <el-input size="small" placeholder="输入关键字检索" v-model="planningDirectionNameIpt"
+                        suffix-icon="el-input__icon el-icon-search" @input="handleSearchPlanningDirection"></el-input>
+
+                      <div class="dirListWra">
+                        <div v-for="(item, index) in planningDirectionList" :key="index" class="dirItem"
+                          :class="{'activeDir': item.idStr == planningDirection}"
+                          @click="handleSelectPlanningDirection(item)">
+                          <span class="dirLabel" :title="item.keywords">{{ item.keywords }}</span>
+                          <div class="dirIcon" @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
+                            <span class="rightIcon"></span>
+                          </div>
+
+                        </div>
+                      </div>
+                    </div>
+                    <div class="popRight popWra">
+                      <div v-if="viewDirInfo.idStr">
+                        <div class="viewDirItem">
+                          <div class="label">产品服务：</div>
+                          <div class="cont">{{ viewDirInfo.name }}</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">商标类别：</div>
+                          <div class="cont">{{ viewDirInfo.intClsList?viewDirInfo.intClsList.join(','):'' }}类</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">方向要求：</div>
+                          <div class="cont">{{ viewDirInfo.demand }}</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">风格要求：</div>
+                          <div class="cont">{{ viewDirInfo.style }}</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">关键字词：</div>
+                          <div class="cont">{{ viewDirInfo.keywords }}</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">参考案例：</div>
+                          <div class="cont">{{ viewDirInfo.referenceCases }}</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">所属端口：</div>
+                          <div class="cont">{{ viewDirInfo.belongPort }}</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">方向来源：</div>
+                          <div class="cont">{{ viewDirInfo.source }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </el-popover>
               </span>
             </div>
             <div class="info-item">
@@ -91,7 +154,7 @@
                 <span class="requiredIcon"></span>
                 所属端口：
               </span>
-              <span class="value" v-if="pageType != '1'">{{detailObj.belongPort}}</span>
+              <span class="value" v-if="pageType != '1'">{{detailObj.belongPort||'--'}}</span>
               <span style="flex: 1;" v-else>
                 <!-- 输入框 -->
                 <el-input class="itemIpt" v-model="detailObj.belongPort" placeholder="请输入..."></el-input>
@@ -109,14 +172,14 @@
                 <span class="requiredIcon"></span>
                 设计师：
               </span>
-              <span class="value">{{designerStrMap[detailObj.designerStr]}}</span>
+              <span class="value">{{designerStrMap[detailObj.designerStr]||'--'}}</span>
             </div>
             <div class="info-item">
               <span class="label">
                 <span class="requiredIcon"></span>
                 说明：
               </span>
-              <span class="value" v-if="pageType != '1'">{{ detailObj.description }}</span>
+              <span class="value" v-if="pageType != '1'">{{ detailObj.description||'--' }}</span>
               <span style="flex: 1;" v-else>
                 <!-- 输入框 -->
                 <el-input class="itemIpt" v-model="detailObj.description" :rows="4" type="textarea"
@@ -380,6 +443,9 @@
   import {
     forEach
   } from 'jszip';
+  import {
+    getPlanningDirectionPage,
+  } from "@/apis/trademarkPlan/trademarkPlan";
   export default {
     name: 'ProposalDesignDialog',
     props: {
@@ -425,10 +491,16 @@
         // , 'image/png'
         accept: ['image/jpg', 'image/jpeg'],
         designerStrMap: {},
+        planningDirectionName: '请选择',
+        planningDirectionNameIpt: '',
+        planningDirectionList: [],
+        viewDirInfo: {},
+        planningDirection: '',
       }
     },
     watch: {
       proposalDesignDialogObj() {
+        this.handleSearchPlanningDirection();
         this.getDesignById()
       },
       pageType() {
@@ -449,6 +521,7 @@
       }
     },
     mounted() {
+      this.handleSearchPlanningDirection();
       this.getdepartmentListPro()
       this.getDesignById()
     },
@@ -458,6 +531,43 @@
       }),
     },
     methods: {
+      async handleSearchPlanningDirection() {
+        this.planningDirectionName = '自主提案';
+        this.planningDirection = 'XZ';
+        let res = await getPlanningDirectionPage({
+          pageNo: 1,
+          pageSize: 20,
+          keywords: this.planningDirectionNameIpt,
+        });
+        if (res.code == '00000') {
+          this.planningDirectionList = res.data.records.filter(item => item.keywords != null && item.keywords !== "");
+          if (this.planningDirectionList.length > 0) {
+            this.planningDirectionList.unshift({
+              keywords: '自主提案',
+              idStr: 'XZ',
+              belongPort: ''
+            });
+          }
+        } else {
+          this.planningDirectionList = [];
+        }
+      },
+      handleMouseover(item) {
+        this.viewDirInfo = item;
+        if (!this.viewDirInfo.intClsList) {
+          this.viewDirInfo = {}
+          return
+        }
+        this.viewDirInfo.intClsList = this.viewDirInfo.intClsList.map(int => String(int).padStart(2, '0'));
+      },
+      handleMouseout() {
+        this.viewDirInfo = {};
+      },
+      handleSelectPlanningDirection(item) {
+        this.planningDirectionName = item.keywords;
+        this.planningDirection = item.idStr;
+        this.detailObj.belongPort = item.belongPort;
+      },
       getdepartmentListPro() {
         getDataPermissionUserList({
           userIdStr: this.warehouseLoginInfoOffice.userId,
@@ -561,17 +671,14 @@
           this.loading = true
           for (const element of this.checkedSmallType) {
             await this.getBaseLabelList(element).then(res => {
-              let tags = []
+              let children = []
               res.forEach(item => {
-                tags.push({
-                  value: item.idStr,
-                  label: item.name
-                })
+                children.push(item)
               })
               baseLabelDtoList.push({
                 brandCategoryNum: element,
-                tag: res.length ? res[0].idStr : '',
-                tags,
+                value: res.length ? res[0].idStr : '',
+                children,
                 id: `${element}-${Date.now()}`
               })
             })
@@ -701,9 +808,13 @@
           })
         }
         if (this.detailObj.baseLabelDtoList.length > 0) {
-          this.detailObj.baseLabelDtoList.forEach(element => {
-            labelList.push(element.tag)
-          })
+          for (let index = 0; index < this.detailObj.baseLabelDtoList.length; index++) {
+            if (this.detailObj.baseLabelDtoList[index].value == '') {
+              this.$message.warning('请选择标签')
+              return
+            }
+            labelList.push(this.detailObj.baseLabelDtoList[index].value)
+          }
         }
         if (labelList.length == 0) {
           this.$message.warning('请选择商标类别')
@@ -824,6 +935,25 @@
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }
       },
+      async handleRemoteSearch(query, intCls, curLabelInfo, isDefault = 0) {
+        var that = this;
+        let params = {
+          pageNo: 1,
+          pageSize: 20,
+          name: query,
+          brandCategoryNum: (intCls + '').padStart(2, '0')
+        };
+        let res = await getBaseLabelList(params);
+        if (res.code == '00000') {
+          let arr = res.data.records || [];
+          that.$set(curLabelInfo, 'children', arr);
+          if (isDefault == 1 && arr.length > 0) {
+            curLabelInfo.value = arr[0].idStr;
+          }
+        } else {
+          that.$set(curLabelInfo, 'children', []);
+        }
+      },
       // 下载
       downLoadFile(type) {
         let filename = ''
@@ -868,6 +998,9 @@
         self.$refs[name].$children[0].$refs.input.click();
       },
       cancel() {
+        this.intClsListCy.forEach(element => {
+          element.active = false
+        });
         this.$emit('cancelDialog')
       },
     }
@@ -1380,6 +1513,34 @@
       }
     }
   }
+
+  .dirBtn {
+    width: 370px;
+    height: 30px;
+    border: 1px solid #dddddd;
+    border-radius: 2px;
+    padding: 0 15px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #333;
+    cursor: pointer;
+
+    .w400 {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      max-width: 400px;
+    }
+
+    .caret {
+      font-size: 16px;
+      color: #666666;
+    }
+  }
 </style>
 <style lang="scss">
   .nice-classify {
@@ -1441,5 +1602,108 @@
   ::v-deep .hasNice {
     color: #FF7200;
     background: rgba(255, 114, 0, 0.1);
+  }
+
+  .dirPopoverWrapper {
+    width: 470px;
+    box-shadow: 0px 2px 6px 2px rgba(12, 27, 50, 0.1);
+    border-radius: 2px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+
+    .popWra {
+      flex: 1;
+      padding: 10px 15px;
+      box-sizing: border-box;
+    }
+
+    .popLeft {
+      border-right: 1px solid #eeeeee;
+
+      .dirListWra {
+        width: 100%;
+        height: 256px;
+        overflow: auto;
+      }
+
+      .activeDir {
+        color: #FF7200 !important;
+      }
+
+      .dirItem {
+        height: 32px;
+        line-height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-left: 10px;
+        font-size: 12px;
+        color: #222222;
+        cursor: pointer;
+
+        &:hover {
+          background: #F6F6F6;
+        }
+
+        .dirLabel {
+          max-width: 140px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .dirIcon {
+          width: 32px;
+          height: 32px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          &:hover .rightIcon {
+            background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
+          }
+        }
+
+        .rightIcon {
+          width: 10px;
+          height: 10px;
+          display: inline-block;
+          background-image: url('@/assets/images/trademarkPlan/icon-right.png');
+          background-size: cover;
+          /* 让背景图片覆盖整个元素 */
+          transition: background-image 0.3s ease;
+          /* 添加过渡效果 */
+          // &:hover{
+          //   background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
+          // }
+        }
+      }
+    }
+
+    .popRight {
+      padding-top: 16px;
+
+      .viewDirItem {
+        display: flex;
+        line-height: 20px;
+        font-size: 12px;
+        color: #333333;
+        margin-bottom: 5px;
+
+        .label {
+          width: 60px;
+          color: #999999;
+        }
+
+        .cont {
+          flex: 1;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          /* 限制行数 */
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
+      }
+    }
   }
 </style>

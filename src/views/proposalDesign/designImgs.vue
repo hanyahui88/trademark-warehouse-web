@@ -1156,6 +1156,8 @@
         if (this.vague || this.vagueA || this.vagueB) {
           // 将vague中的中文逗号替换为英文逗号
           this.vague = this.vague.replace(/，/g, ',');
+          this.vagueA = this.vagueA.replace(/，/g, ',');
+          this.vagueB = this.vagueB.replace(/，/g, ',');
           // 根据iptType的值，设置checkedConditionObj的属性
           if (this.iptType == 1) {
             this.checkedConditionObj.hasBrandName = this.vague;

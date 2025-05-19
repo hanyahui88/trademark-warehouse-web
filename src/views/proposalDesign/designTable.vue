@@ -386,7 +386,8 @@
                   <div class="ellipsis" v-if="column.prop == 'designBoutique'" :title="scope.row[column.prop]?'是':'否'">
                     {{ scope.row[column.prop]?'是':'否' }}</div>
                   <div class="ellipsis" v-else-if="column.prop == 'intClsList'"
-                    :title="scope.row[column.prop].join('/')">{{ scope.row[column.prop].join('/') }}</div>
+                    :title="scope.row[column.prop]?scope.row[column.prop].join('/'):''">
+                    {{ scope.row[column.prop]?scope.row[column.prop].join('/'):'' }}</div>
                   <div class="ellipsis" v-else-if="column.prop == 'struct'"
                     :title="brandStructOptsMap[scope.row[column.prop]]">{{ brandStructOptsMap[scope.row[column.prop]] }}
                   </div>
@@ -1885,9 +1886,11 @@
           if (res.code == '00000') {
             that.tableData1 = res.data.records || [];
             that.tableData1.forEach(elem => {
-              elem.intClsList = elem.intClsList.map(item => {
-                return item < 10 ? '0' + item : item;
-              })
+              if (elem.intClsList && elem.intClsList.length > 0) {
+                elem.intClsList = elem.intClsList.map(item => {
+                  return item < 10 ? '0' + item : item;
+                })
+              }
             });
             that.homePagination.total = res.data.total;
           }

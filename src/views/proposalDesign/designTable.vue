@@ -1922,7 +1922,7 @@
       handleSortChange(column) {
         let propMap = {
           'designCreateTime': 'designCreateTime',
-          'designTime': 'assignTime',
+          'assignTime': 'assignTime',
           'designAuditTime': 'designTime',
         }
         this.fieldSort = propMap[column.prop]; //  当前排序的字段

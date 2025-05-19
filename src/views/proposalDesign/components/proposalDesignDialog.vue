@@ -58,7 +58,7 @@
             </div>
             <div class="info-item">
               <span class="label">
-                <span class="requiredIcon"></span>
+                <span class="requiredIcon"><span>*</span></span>
                 标签：
               </span>
               <span class="tagsBox">
@@ -463,7 +463,7 @@
           userIdStr: this.warehouseLoginInfoOffice.userId,
           menuCode: 'data_statistics'
         }).then(res => {
-          if (res.code == '00000') {
+          if (res.code == '00000' && res.data.length > 0) {
             res.data[0].userDtoList.forEach(element => {
               this.designerStrMap[element.userIdStr] = element.name
             });
@@ -693,10 +693,6 @@
         self.$refs[name].clearFiles();
       },
       async saveBaseAttr() {
-        if (!this.detailObj.brandDrawImage) {
-          this.$message.warning('请上传黑白图')
-          return
-        }
         let intClsList = []
         let labelList = []
         if (this.checkedSmallType.length > 0) {
@@ -708,6 +704,14 @@
           this.detailObj.baseLabelDtoList.forEach(element => {
             labelList.push(element.tag)
           })
+        }
+        if (labelList.length == 0) {
+          this.$message.warning('请选择商标类别')
+          return
+        }
+        if (!this.detailObj.brandDrawImage) {
+          this.$message.warning('请上传黑白图')
+          return
         }
         let params = {
           ...this.detailObj,

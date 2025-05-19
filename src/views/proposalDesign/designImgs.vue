@@ -375,6 +375,9 @@
           announcementEndDate: null,
           regStartDate: null,
           regEndDate: null,
+          departmentId: null,
+          belongPort: null,
+          designer:'all',
           belongDepartmentIds: [],
         },
         iptType: '1',
@@ -430,6 +433,9 @@
           }
         ],
         jingpingtianOpts: [{
+            dictLabel: '全部',
+            dictValue: null
+          },{
             dictLabel: '精品',
             dictValue: 1
           },
@@ -600,6 +606,10 @@
                 dictLabel: element.name
               })
             });
+            this.departmentNameOpts.unshift({
+              dictValue: null,
+              dictLabel: '全部'
+            })
           }
         })
       },
@@ -635,6 +645,10 @@
               element['dictLabel'] = element.belongPort
             });
             this.belongPortOpts = res.data
+            this.belongPortOpts.unshift({
+              dictValue: null,
+              dictLabel: '全部'
+            })
           }
         })
       },
@@ -953,8 +967,8 @@
         this.diyRemarkIpt = null;
         this.checkedSmallType = []
         this.checkedConditionObj.belongPort = null;
-        this.checkedConditionObj.departmentId = '';
-        this.checkedConditionObj.designer = '';
+        this.checkedConditionObj.departmentId = nul;
+        this.checkedConditionObj.designer = null;
         this.checkedConditionObj.intClsList = [];
         this.brandStructOpts.forEach(item => {
           this.$set(item, 'active', false);
@@ -1052,7 +1066,7 @@
           })
         }
         if (type == 'designer') {
-          this.checkedConditionObj.designer = '';
+          this.checkedConditionObj.designer = null;
           this.designerStrlabelNameOpts.forEach(item => {
             this.$set(item, 'active', false);
           })
@@ -1205,6 +1219,7 @@
           pageSize: 10, // 每页条数
           userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
           designStatus: '10',
+          designer: that.checkedConditionObj.designer=='all'?null:that.checkedConditionObj.designer,
         }
 
         await getDesignPage(params).then(res => {
@@ -1394,8 +1409,9 @@
       batchAllocation() {
         this.idStrList = []
         this.brandList.forEach(element => {
+        console.log("🚀 ~ batchAllocation ~ element:", element)
           if (element.checked) {
-            this.idStrList.push(element.name)
+            this.idStrList.push(element.idStr)
           }
         })
         if (this.idStrList.length == 0) {

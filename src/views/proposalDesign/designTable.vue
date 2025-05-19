@@ -1178,7 +1178,7 @@
       },
       async getDeptByDataPermission() {
         await getDeptByDataPermission({
-          menuCode: 'brand_plan',
+          menuCode: 'brand_design',
         }).then(res => {
           if (res.code == '00000') {
             this.departmentNameOpts = []

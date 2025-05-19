@@ -68,8 +68,14 @@
                   <div v-if="pageType != '1'" class="tag noDrop">
                     {{ item.name }}
                   </div>
-                  <el-select v-else class="tag" v-model="item.tag" placeholder="请选择" :key="index">
+                  <!-- <el-select v-else class="tag" v-model="item.tag" placeholder="请选择" :key="index">
                     <el-option v-for="item in item.tags" :key="item.value" :label="item.label" :value="item.value">
+                    </el-option>
+                  </el-select> -->
+                  <el-select v-model="item.value" size="mini" placeholder="请选择" filterable remote
+                    :remote-method="(query) => handleRemoteSearch(query, item.brandCategoryNum, item)"
+                    @focus="(query) => handleRemoteSearch('', item.brandCategoryNum, item)">
+                    <el-option v-for="la in item.children" :key="la.idStr" :value="la.idStr" :label="la.name">
                     </el-option>
                   </el-select>
                 </span>
@@ -665,17 +671,14 @@
           this.loading = true
           for (const element of this.checkedSmallType) {
             await this.getBaseLabelList(element).then(res => {
-              let tags = []
+              let children = []
               res.forEach(item => {
-                tags.push({
-                  value: item.idStr,
-                  label: item.name
-                })
+                children.push(item)
               })
               baseLabelDtoList.push({
                 brandCategoryNum: element,
-                tag: res.length ? res[0].idStr : '',
-                tags,
+                value: res.length ? res[0].idStr : '',
+                children,
                 id: `${element}-${Date.now()}`
               })
             })
@@ -934,6 +937,25 @@
           window.open(url, "_blank");
         } else {
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
+        }
+      },
+      async handleRemoteSearch(query, intCls, curLabelInfo, isDefault = 0) {
+        var that = this;
+        let params = {
+          pageNo: 1,
+          pageSize: 20,
+          name: query,
+          brandCategoryNum: (intCls + '').padStart(2, '0')
+        };
+        let res = await getBaseLabelList(params);
+        if (res.code == '00000') {
+          let arr = res.data.records || [];
+          that.$set(curLabelInfo, 'children', arr);
+          if (isDefault == 1 && arr.length > 0) {
+            curLabelInfo.value = arr[0].idStr;
+          }
+        } else {
+          that.$set(curLabelInfo, 'children', []);
         }
       },
       // 下载

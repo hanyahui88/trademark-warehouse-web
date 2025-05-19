@@ -49,7 +49,7 @@
     created() {},
     mounted() {
       this.editBrandAttrForm = {
-        designer: this.designerStrlabelNameOptsAllocation[0].dictValue,
+        designer: this.designerStrlabelNameOptsAllocation.length > 0? this.designerStrlabelNameOptsAllocation[0].dictValue : '',
       }
     },
 
@@ -67,7 +67,7 @@
       },
       initData() {
         this.editBrandAttrForm = {
-          designer: this.designerStrlabelNameOptsAllocation[0].dictValue,
+          designer: this.designerStrlabelNameOptsAllocation.length > 0?this.designerStrlabelNameOptsAllocation[0].dictValue:'',
         }
       },
     },

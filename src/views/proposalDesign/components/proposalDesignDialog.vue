@@ -463,7 +463,7 @@
           userIdStr: this.warehouseLoginInfoOffice.userId,
           menuCode: 'data_statistics'
         }).then(res => {
-          if (res.code == '00000') {
+          if (res.code == '00000' && res.data.length > 0) {
             res.data[0].userDtoList.forEach(element => {
               this.designerStrMap[element.userIdStr] = element.name
             });

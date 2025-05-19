@@ -65,10 +65,10 @@
       <div class="footer">
         <span class="batchUplBtn" @click="batchUpl">导入历史</span>
         <span style="display: flex;">
-          <el-button class="normalBtn btn" size="small" @click="handleCloseDialog()">
-            <a :href="downloadTemplateUrl"> 下载模板</a>
-            </el-button>
-            <el-upload
+          <a :href="downloadTemplateUrl" >
+            <el-button class="normalBtn btn" size="small" > 下载模板 </el-button>
+          </a>
+          <el-upload
             ref="upload"
             class="upload-demo"
             action="doUpload"
@@ -77,7 +77,7 @@
             :file-list="templateFileList"
             :before-upload="uploadRecord"
             >
-          <el-button slot="trigger" v-preventReClick="2000" :loading="requested" class="mainBtn btn" size="small">上传</el-button>
+            <el-button slot="trigger" v-preventReClick="2000" :loading="requested" class="mainBtn btn" size="small">上传</el-button>
           </el-upload>
       </span>
       </div>
@@ -198,7 +198,6 @@ export default {
           }
         }).catch((e) => {
           that.requested = false
-          that.$message.error("文件上传失败，请重新上传");
         })
       } else if(that.fileType=='brand'){
         batchImport({
@@ -214,7 +213,6 @@ export default {
           }
         }).catch((e) => {
           that.requested = false
-          that.$message.error("文件上传失败，请重新上传");
         })
       }
     },
@@ -325,7 +323,7 @@ export default {
       color: #ff7200;
     }
   }
-  
+
 }
 .innerDialogWrapper{
   ::v-deep .el-dialog__header {

@@ -2256,6 +2256,8 @@ let CHECKED_CON_MAP = new Map();
       handleSelIpt(){
         if(this.vague||this.vagueA||this.vagueB){
           this.vague = this.vague.replace(/，/g, ',');
+          this.vagueA = this.vagueA.replace(/，/g, ',');
+          this.vagueB = this.vagueB.replace(/，/g, ',');
           if(this.iptType==1){
             this.checkedConditionObj.hasBrandName = this.vague;
             this.checkedConditionObj.noHasBrandName = null;

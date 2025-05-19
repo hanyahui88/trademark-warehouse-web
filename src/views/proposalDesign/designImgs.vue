@@ -487,6 +487,7 @@
         rolePermissionList: state => state.rolePermissionList, // 角色权限列表
         roleDepartmentId: state => state.roleDepartmentId, // 角色部门ID
         warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice, // 仓库登录信息
+        roleInfo: state => state.roleInfo,
       }),
       selectedTotal() {
         return this.multipleSelection1.length;
@@ -617,11 +618,10 @@
         })
       },
       getdepartmentListPro() {
-        let departmentId = JSON.parse(sessionStorage.getItem('trademark-warehouse')).userInfo.roleInfo.departmentId
         getDataPermissionUserList({
           userIdStr: this.warehouseLoginInfoOffice.userId,
           menuCode: 'brand_design',
-          departmentId:departmentId
+          departmentId: this.roleInfo.departmentId
         }).then(res => {
           let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
           let arr2 = JSON.parse(JSON.stringify(arr))
@@ -974,7 +974,7 @@
         this.diyRemarkIpt = null;
         this.checkedSmallType = []
         this.checkedConditionObj.belongPort = null;
-        this.checkedConditionObj.departmentId = nul;
+        this.checkedConditionObj.departmentId = null;
         this.checkedConditionObj.designer = null;
         this.checkedConditionObj.intClsList = [];
         this.brandStructOpts.forEach(item => {

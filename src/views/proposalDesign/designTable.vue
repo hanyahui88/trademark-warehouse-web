@@ -1073,9 +1073,11 @@
     },
     methods: {
       getdepartmentListPro() {
+        let departmentId = JSON.parse(sessionStorage.getItem('trademark-warehouse')).userInfo.roleInfo.departmentId
         getDataPermissionUserList({
           userIdStr: this.warehouseLoginInfoOffice.userId,
-          menuCode: 'brand_design'
+          menuCode: 'brand_design',
+          departmentId:departmentId
         }).then(res => {
           let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
           let arr2 = JSON.parse(JSON.stringify(arr))
@@ -2305,6 +2307,11 @@
       async updateDesignBoutique() {
         if (this.updPropBoutVal.length == 0) {
           this.$message.warning('请输入提案编号');
+          return
+        }
+        let proposalNoArr = this.updPropBoutVal.split(/[\n,，]+/).filter(item => item.trim() !== "") || [];
+        if (proposalNoArr.length > 50) {
+          this.$message.warning('最多可输入50个申请号');
           return
         }
         let params = {

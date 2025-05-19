@@ -262,8 +262,12 @@
                     </el-popover>
                   </div>
                   <div class="info-row bottom">
-                    <span class="btn upLoad" v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_upload')" @click="updateDesign(item)">上传</span>
-                    <span class="btn pass" v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_examine')" @click="passDesign(item.name)">通过</span>
+                    <span class="btn upLoad"
+                      v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_upload')"
+                      @click="updateDesign(item)">上传</span>
+                    <span class="btn pass"
+                      v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_examine')"
+                      @click="passDesign(item.name)">通过</span>
                   </div>
                 </div>
               </div>
@@ -304,8 +308,7 @@
     <el-dialog :visible.sync="proposalDesignDialogShow" top="36px" class="proposalDesignDialog" width="1000px"
       title="提案设计" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog ref="proposalDesignDialog" :proposalDesignDialogObj="proposalDesignDialogObj"
-        :brandStructOptsMap="brandStructOptsMap" :pageType="'3'"
-        @cancelDialog="cancelDialog">
+        :brandStructOptsMap="brandStructOptsMap" :pageType="'3'" @cancelDialog="cancelDialog">
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title=""
@@ -377,7 +380,7 @@
           regEndDate: null,
           departmentId: null,
           belongPort: null,
-          designer:'all',
+          designer: 'all',
           belongDepartmentIds: [],
         },
         iptType: '1',
@@ -435,7 +438,7 @@
         jingpingtianOpts: [{
             dictLabel: '全部',
             dictValue: null
-          },{
+          }, {
             dictLabel: '精品',
             dictValue: 1
           },
@@ -614,9 +617,11 @@
         })
       },
       getdepartmentListPro() {
+        let departmentId = JSON.parse(sessionStorage.getItem('trademark-warehouse')).userInfo.roleInfo.departmentId
         getDataPermissionUserList({
           userIdStr: this.warehouseLoginInfoOffice.userId,
-          menuCode: 'data_statistics'
+          menuCode: 'brand_design',
+          departmentId:departmentId
         }).then(res => {
           let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
           let arr2 = JSON.parse(JSON.stringify(arr))
@@ -638,7 +643,9 @@
         })
       },
       async getBelongPortList() {
-        await getBelongPortList({designStatus:'10'}).then(res => {
+        await getBelongPortList({
+          designStatus: '10'
+        }).then(res => {
           if (res.code == '00000') {
             res.data.forEach(element => {
               element['dictValue'] = element.belongPort
@@ -1219,7 +1226,7 @@
           pageSize: 10, // 每页条数
           userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
           designStatus: '10',
-          designer: that.checkedConditionObj.designer=='all'?null:that.checkedConditionObj.designer,
+          designer: that.checkedConditionObj.designer == 'all' ? null : that.checkedConditionObj.designer,
         }
 
         await getDesignPage(params).then(res => {
@@ -1409,7 +1416,7 @@
       batchAllocation() {
         this.idStrList = []
         this.brandList.forEach(element => {
-        console.log("🚀 ~ batchAllocation ~ element:", element)
+          console.log("🚀 ~ batchAllocation ~ element:", element)
           if (element.checked) {
             this.idStrList.push(element.idStr)
           }
@@ -2217,7 +2224,8 @@
 
     .left-btn {
       margin-bottom: 13px;
-        ::v-deep .el-checkbox__label {
+
+      ::v-deep .el-checkbox__label {
         font-size: 13px;
         color: #666666;
         line-height: 20px;

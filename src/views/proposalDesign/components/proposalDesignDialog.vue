@@ -614,7 +614,7 @@
               let activities = []
               res.data.logList.forEach(element => {
                 activities.push({
-                  name: `${element.roleName}-${element.operatorName+element.operatorId}`,
+                  name: `${element.roleName}-${element.operatorName}`,
                   content: `${element.content}`,
                   timestamp: element.createTime
                 })

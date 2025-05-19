@@ -83,7 +83,7 @@
             </div>
             <div class="info-item" v-if="pageType == '1'">
               <span class="label">
-                <span class="requiredIcon"><span>*</span></span>
+                <span class="requiredIcon"></span>
                 策划方向：
               </span>
               <span class="value">
@@ -151,7 +151,7 @@
             </div>
             <div class="info-item">
               <span class="label">
-                <span class="requiredIcon"><span>*</span></span>
+                <span class="requiredIcon"></span>
                 所属端口：
               </span>
               <span class="value" v-if="pageType != '1'">{{detailObj.belongPort}}</span>
@@ -809,19 +809,15 @@
         }
         if (this.detailObj.baseLabelDtoList.length > 0) {
           for (let index = 0; index < this.detailObj.baseLabelDtoList.length; index++) {
-            if (this.detailObj.baseLabelDtoList[index].tag == '') {
+            if (this.detailObj.baseLabelDtoList[index].value == '') {
               this.$message.warning('请选择标签')
               return
             }
-            labelList.push(this.detailObj.baseLabelDtoList[index].tag)
+            labelList.push(this.detailObj.baseLabelDtoList[index].value)
           }
         }
         if (labelList.length == 0) {
           this.$message.warning('请选择商标类别')
-          return
-        }
-        if (!this.detailObj.belongPort) {
-          this.$message.warning('请填写所属端口')
           return
         }
         if (!this.detailObj.brandDrawImage) {

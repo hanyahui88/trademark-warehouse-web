@@ -52,7 +52,7 @@
                 </div>
               </div>
               <div class="section-item" style="align-items: flex-start;">
-                <div class="label " style="padding-top: 5px;">标签：</div>
+                <div class="label required" style="padding-top: 5px;">标签：</div>
                 <div class="cont">
                   <span v-if="intClsList.length == 0" class="tip">请先选择标签...</span>
                   <div v-else class="labelWra">
@@ -317,9 +317,14 @@ export default {
       })
       this.baseLabelArr = Object.values(newBaseLabelObj);
       console.log('标签:', this.baseLabelArr);
+      this.baseLabelArr?.forEach(async item => {
+        if(!item.value){
+          await this.handleRemoteSearch('', item.type, item, 1);
+        }
+      })
 
     },
-    async handleRemoteSearch(query, intCls,curLabelInfo){
+    async handleRemoteSearch(query, intCls,curLabelInfo, isDefault = 0){
       console.log(curLabelInfo);
       console.log(query, intCls, curLabelInfo, '查询');
       var that = this;
@@ -333,6 +338,9 @@ export default {
       if(res.code == '00000'){
         let arr = res.data.records || [];
         that.$set(curLabelInfo, 'children', arr);
+        if(isDefault == 1 && arr.length > 0){
+          curLabelInfo.value = arr[0].idStr;
+        }
       } else {
         that.$set(curLabelInfo, 'children', []);
       }
@@ -408,9 +416,9 @@ export default {
       this.baseLabelArr.forEach(item => {
         item.value && this.labelList.push(item.value)
       })
-      // if(this.intClsList.length != this.labelList.length){
-      //   return this.$message.error('请完善所有类别标签');
-      // }
+      if(this.intClsList.length != this.labelList.length){
+        return this.$message.error('请完善所有类别标签');
+      }
       this.loading = true;
       let res = null;
       if(this.editProposalId){

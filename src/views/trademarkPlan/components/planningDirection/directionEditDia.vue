@@ -180,6 +180,12 @@ export default {
         demand: [
           { required: true, message: "请输入方向要求", trigger: "blur" },
         ],
+        keywords: [
+          { required: true, message: "请输入关键字词", trigger: "blur" },
+        ],
+        belongPort: [
+          { required: true, message: "请输入所属端口", trigger: "blur" },
+        ],
       },
     }
   },

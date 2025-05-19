@@ -550,6 +550,7 @@
           labelList: null,
           intCls: [],
           belongDepartmentIds: [],
+          describeFlag: null,
         },
         iptType: '1',
         iptTypeOptions: [{
@@ -827,6 +828,9 @@
         idStrList: [],
         intClsList: [],
         description: [{
+            dictValue: null,
+            dictLabel: '全部'
+          },{
             dictValue: 1,
             dictLabel: '有说明'
           },
@@ -869,6 +873,7 @@
         rolePermissionList: state => state.rolePermissionList, // 角色权限列表
         roleDepartmentId: state => state.roleDepartmentId, // 角色部门ID
         warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice, // 仓库登录信息
+        roleInfo: state => state.roleInfo,
       }),
       selectedTotal() {
         return this.multipleSelection1.length;
@@ -973,7 +978,7 @@
             }, ]
             this.colData1.splice(6, 1, {
               label: '分配时间',
-              prop: 'designTime',
+              prop: 'assignTime',
               width: "125",
               isFixed: false,
               sortable: 'custom',
@@ -1071,7 +1076,8 @@
       getdepartmentListPro() {
         getDataPermissionUserList({
           userIdStr: this.warehouseLoginInfoOffice.userId,
-          menuCode: 'brand_design'
+          menuCode: 'brand_design',
+          departmentId: this.roleInfo.departmentId
         }).then(res => {
           let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
           let arr2 = JSON.parse(JSON.stringify(arr))
@@ -1172,7 +1178,7 @@
       },
       async getDeptByDataPermission() {
         await getDeptByDataPermission({
-          menuCode: 'brand_plan',
+          menuCode: 'brand_design',
         }).then(res => {
           if (res.code == '00000') {
             this.departmentNameOpts = []
@@ -1373,6 +1379,7 @@
           labelList: null,
           intCls: [],
           belongDepartmentIds: [],
+          describeFlag: null,
         }
         this.brandStructOpts.forEach(item => {
           this.$set(item, 'active', false);
@@ -2300,6 +2307,11 @@
       async updateDesignBoutique() {
         if (this.updPropBoutVal.length == 0) {
           this.$message.warning('请输入提案编号');
+          return
+        }
+        let proposalNoArr = this.updPropBoutVal.split(/[\n,，]+/).filter(item => item.trim() !== "") || [];
+        if (proposalNoArr.length > 50) {
+          this.$message.warning('最多可输入50个申请号');
           return
         }
         let params = {

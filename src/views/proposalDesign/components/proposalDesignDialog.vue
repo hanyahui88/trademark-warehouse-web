@@ -72,7 +72,7 @@
                     <el-option v-for="item in item.tags" :key="item.value" :label="item.label" :value="item.value">
                     </el-option>
                   </el-select> -->
-                  <el-select v-model="item.value" size="mini" placeholder="请选择" filterable remote
+                  <el-select v-else v-model="item.value" size="mini" placeholder="请选择" filterable remote
                     :remote-method="(query) => handleRemoteSearch(query, item.brandCategoryNum, item)"
                     @focus="(query) => handleRemoteSearch('', item.brandCategoryNum, item)">
                     <el-option v-for="la in item.children" :key="la.idStr" :value="la.idStr" :label="la.name">
@@ -154,7 +154,7 @@
                 <span class="requiredIcon"></span>
                 所属端口：
               </span>
-              <span class="value" v-if="pageType != '1'">{{detailObj.belongPort}}</span>
+              <span class="value" v-if="pageType != '1'">{{detailObj.belongPort||'--'}}</span>
               <span style="flex: 1;" v-else>
                 <!-- 输入框 -->
                 <el-input class="itemIpt" v-model="detailObj.belongPort" placeholder="请输入..."></el-input>
@@ -172,14 +172,14 @@
                 <span class="requiredIcon"></span>
                 设计师：
               </span>
-              <span class="value">{{designerStrMap[detailObj.designerStr]}}</span>
+              <span class="value">{{designerStrMap[detailObj.designerStr]||'--'}}</span>
             </div>
             <div class="info-item">
               <span class="label">
                 <span class="requiredIcon"></span>
                 说明：
               </span>
-              <span class="value" v-if="pageType != '1'">{{ detailObj.description }}</span>
+              <span class="value" v-if="pageType != '1'">{{ detailObj.description||'--' }}</span>
               <span style="flex: 1;" v-else>
                 <!-- 输入框 -->
                 <el-input class="itemIpt" v-model="detailObj.description" :rows="4" type="textarea"

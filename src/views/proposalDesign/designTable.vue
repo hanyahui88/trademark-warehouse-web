@@ -1740,7 +1740,8 @@
           } else if (item.type == 'describeFlag') {
             this.checkedConditionObj.describeFlag = item.dictValue;
           } else if (item.type == 'proposalNo') {
-            this.checkedConditionObj.proposalNo = item.dictValue;
+            let proposalNo = item.dictValue.replace(/，/g, ',');
+            this.checkedConditionObj.proposalNo = proposalNo;
           } else if (item.type == 'labelIds') {
             this.checkedConditionObj.labelIds = item.dictValue;
           } else if (item.type == 'belongPort') {
@@ -1872,6 +1873,7 @@
           '4': '15'
         }
         this.tableData1 = [] // 清空表格数据
+        let proposalNo = that.checkedConditionObj.proposalNo?that.checkedConditionObj.proposalNo.replace(/，/g, ','):'';
         let params = {
           ...that.checkedConditionObj, // 合并筛选条件
           fieldSort: that.fieldSort, // 排序字段
@@ -1880,6 +1882,7 @@
           pageSize: this.homePagination.pageSize, // 每页条数
           userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
           designStatus: designStatusMap[this.pageType],
+          proposalNo: proposalNo,
         }
         await getDesignPage(params).then(res => {
           that.homeLoading = false;
@@ -2247,7 +2250,8 @@
         this.selLnArr.splice(this.selLnArr.indexOf(item.dictValue), 1);
       },
       labelResetDiyLn() {
-        this.designerStrselLnArr = [];
+        this.selTmpList = []
+        this.selLnArr = []
       },
       designerResetDiyLn() {
         this.designerStrselLnArr = [];

@@ -1478,7 +1478,7 @@
       cancelDialog() {
         this.proposalDesignDialogShow = false
         this.batchReviewDialogShow = false
-        this.getDesignPage()
+        // this.getDesignPage()
       },
     }
   };

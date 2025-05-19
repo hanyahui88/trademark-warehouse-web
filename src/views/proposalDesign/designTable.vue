@@ -2355,7 +2355,7 @@
         this.proposalDesignDialogShow = false
         this.allocationDialogShow = false
         this.batchUploadDialogShow = false
-        this.getList()
+        // this.getList()
       },
       submited() {
         this.proposalDesignDialogShow = false //  新增、详情

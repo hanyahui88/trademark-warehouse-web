@@ -550,6 +550,7 @@
           labelList: null,
           intCls: [],
           belongDepartmentIds: [],
+          describeFlag: null,
         },
         iptType: '1',
         iptTypeOptions: [{
@@ -827,6 +828,9 @@
         idStrList: [],
         intClsList: [],
         description: [{
+            dictValue: null,
+            dictLabel: '全部'
+          },{
             dictValue: 1,
             dictLabel: '有说明'
           },
@@ -1373,6 +1377,7 @@
           labelList: null,
           intCls: [],
           belongDepartmentIds: [],
+          describeFlag: null,
         }
         this.brandStructOpts.forEach(item => {
           this.$set(item, 'active', false);

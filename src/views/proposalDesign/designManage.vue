@@ -1,5 +1,6 @@
 <template>
-  <div v-if="activeIndex" style="height: calc(100vh - 60px);background: #fff;" v-loading="belongLabelLoading" id="designManage">
+  <div v-if="activeIndex" style="height: calc(100vh - 60px);background: #fff;" v-loading="belongLabelLoading"
+    id="designManage">
     <el-menu :default-active="activeIndex" class="el-menu-demo" mode="horizontal" @select="handleSelect">
       <el-menu-item v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_pending_allocation')"
         index="1">待分配</el-menu-item>
@@ -48,7 +49,13 @@
       }
     },
     created() {},
-    mounted() {},
+    mounted() {
+      if (this.rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_pending_allocation')) {
+        this.activeIndex = '1';
+      } else {
+        this.activeIndex = '2';
+      }
+    },
     methods: {
       handleSelect(key) {
         this.activeIndex = key;

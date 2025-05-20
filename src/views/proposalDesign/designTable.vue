@@ -2349,8 +2349,7 @@
         }
         await exportDesign(params).then(res => {
           if (res.code == '00000') {
-            let fileUrl = res.data.fileUrl
-            // 根据fileUrl下载文件
+            let fileUrl = 'https://tm-files.oss-cn-beijing.aliyuncs.com/' + res.data.fileUrl
             window.open(fileUrl, '_blank');
             this.$message.success('导出成功');
           }

@@ -267,7 +267,7 @@
                       @click="updateDesign(item)">上传</span>
                     <span class="btn pass"
                       v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_examine')"
-                      @click="passDesign(item.name)">通过</span>
+                      @click="passDesign(item)">通过</span>
                   </div>
                 </div>
               </div>
@@ -308,7 +308,7 @@
     <el-dialog :visible.sync="proposalDesignDialogShow" top="36px" class="proposalDesignDialog" width="1000px"
       title="提案设计" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog ref="proposalDesignDialog" :proposalDesignDialogObj="proposalDesignDialogObj"
-        :brandStructOptsMap="brandStructOptsMap" :pageType="'3'" @cancelDialog="cancelDialog">
+        :brandStructOptsMap="brandStructOptsMap" :pageType="'3'" @cancelDialog="cancelDialog" @submited="submited">
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title=""
@@ -596,6 +596,7 @@
       this.getBelongPortList()
       this.getdepartmentListPro()
       this.getDeptByDataPermission()
+      this.querySearchCondition()
     },
     methods: {
       async getDeptByDataPermission() {
@@ -1413,12 +1414,11 @@
       },
       passDesign(row) {
         this.batchReviewDialogShow = true
-        this.batchReviewDialogArr = [row]
+        this.batchReviewDialogArr = [row.idStr]
       },
       batchAllocation() {
         this.idStrList = []
         this.brandList.forEach(element => {
-          console.log("🚀 ~ batchAllocation ~ element:", element)
           if (element.checked) {
             this.idStrList.push(element.idStr)
           }
@@ -1480,6 +1480,11 @@
         this.batchReviewDialogShow = false
         // this.getDesignPage()
       },
+      submited() {
+        this.proposalDesignDialogShow = false //  新增、详情
+        this.clearMultipleSelection() // 清除多选
+        this.deletedAllSearchCondition() // 删除搜索条件
+      }
     }
   };
 </script>

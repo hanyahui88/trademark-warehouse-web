@@ -830,7 +830,7 @@
         description: [{
             dictValue: null,
             dictLabel: '全部'
-          },{
+          }, {
             dictValue: 1,
             dictLabel: '有说明'
           },
@@ -1072,6 +1072,7 @@
       this.getBaseLabelListFn();
       this.getBelongPortList()
       this.getdepartmentListPro()
+      this.getdepartmentListProAll()
     },
     methods: {
       getdepartmentListPro() {
@@ -1088,16 +1089,28 @@
             item.dictLabel = item.name;
           })
           this.designerStrlabelNameOptsAllocation = [...arr2];
+        })
+      },
+      getdepartmentListProAll() {
+        getDataPermissionUserList({
+          userIdStr: this.warehouseLoginInfoOffice.userId,
+          menuCode: 'brand_design',
+        }).then(res => {
+          let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          let arr2 = JSON.parse(JSON.stringify(arr))
+          arr2 = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          arr2.forEach(item => {
+            item.dictValue = item.userIdStr;
+            item.dictLabel = item.name;
+          })
           arr2.unshift({
             dictValue: 'all',
             dictLabel: '全部人员'
           })
           this.designerStrlabelNameOpts = arr2;
-          this.designerStrlabelNameOptsOld = {...this.designerStrlabelNameOpts};
-          this.salesmanVal = []
-          arr2.forEach(element => {
-            this.salesmanVal.push(element.dictValue)
-          });
+          this.designerStrlabelNameOptsOld = {
+            ...this.designerStrlabelNameOpts
+          };
         })
       },
       async getBelongPortList() {
@@ -1444,8 +1457,13 @@
           this.checkedConditionObj.noHasBrandName = null;
         }
         //精品设计
-        if (type == 'premiumProposal') {
-          this.checkedConditionObj.premiumProposal = null;
+        if (type == 'designBoutique') {
+          this.checkedConditionObj.designBoutique = null;
+          this.colData1.forEach(col => {
+            if (col.prop == type) {
+              this.$set(col, 'curSelect', null);
+            }
+          })
         }
         // 说明
         if (type == 'description') {
@@ -1880,7 +1898,7 @@
           userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
           designStatus: designStatusMap[this.pageType],
           proposalNo: proposalNo,
-          designer: that.checkedConditionObj.designer=='all'?null:that.checkedConditionObj.designer,
+          designer: that.checkedConditionObj.designer == 'all' ? null : that.checkedConditionObj.designer,
         }
         await getDesignPage(params).then(res => {
           that.homeLoading = false;

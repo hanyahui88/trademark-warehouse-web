@@ -222,7 +222,7 @@
                       <div class="upload-hove-loading">
                         <p @click="onPreview('brandDrawImage')">查看</p>
                         <p @click="downLoadFile('brandDrawImage')">下载</p>
-                        <p @click="againUpload('brandDrawImage')">重传</p>
+                        <p v-if="pageType != '4'" @click="againUpload('brandDrawImage')">重传</p>
                       </div>
                     </div>
                   </span>

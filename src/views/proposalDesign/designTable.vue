@@ -1928,7 +1928,7 @@
         let propMap = {
           'designCreateTime': 'designCreateTime',
           'assignTime': 'assignTime',
-          'designAuditTime': 'designTime',
+          'designAuditTime': 'designAuditTime',
         }
         this.fieldSort = propMap[column.prop]; //  当前排序的字段
         if (column.order === 'descending') {
@@ -2322,7 +2322,7 @@
           return
         }
         let params = {
-          proposalNo: this.updPropBoutVal,
+          proposalNo: proposalNoArr.join(','),
           boutiqueStatus: String(this.updPropBoutFlag),
         }
         await updateDesignBoutique(params).then(res => {
@@ -2349,8 +2349,7 @@
         }
         await exportDesign(params).then(res => {
           if (res.code == '00000') {
-            let fileUrl = res.data.fileUrl
-            // 根据fileUrl下载文件
+            let fileUrl = 'https://tm-files.oss-cn-beijing.aliyuncs.com/' + res.data.fileUrl
             window.open(fileUrl, '_blank');
             this.$message.success('导出成功');
           }

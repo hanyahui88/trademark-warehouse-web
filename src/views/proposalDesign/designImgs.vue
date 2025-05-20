@@ -380,7 +380,7 @@
           regEndDate: null,
           departmentId: null,
           belongPort: null,
-          designer: 'all',
+          designer: null,
           belongDepartmentIds: [],
         },
         iptType: '1',
@@ -633,7 +633,7 @@
           })
           this.designerStrlabelNameOptsAllocation = [...arr2];
           arr2.unshift({
-            dictValue: 'all',
+            dictValue: null,
             dictLabel: '全部人员'
           })
           this.designerStrlabelNameOpts = arr2;
@@ -761,14 +761,14 @@
             this.dateType = item.dictValue.split(';')[0] + '';
             this.dateRange = item.dictValue.split(';')[1].split(',');
             if (this.dateType == '1') {
-              this.checkedConditionObj.appStartDate = this.dateRange[0];
-              this.checkedConditionObj.appEndDate = this.dateRange[1];
+              this.checkedConditionObj.createTimeStart = this.dateRange[0];
+              this.checkedConditionObj.createTimeEnd = this.dateRange[1];
             } else if (this.dateType == '2') {
-              this.checkedConditionObj.announcementStartDate = this.dateRange[0];
-              this.checkedConditionObj.announcementEndDate = this.dateRange[1];
+              this.checkedConditionObj.assignTimeStart = this.dateRange[0];
+              this.checkedConditionObj.assignTimeEnd = this.dateRange[1];
             } else if (this.dateType == '3') {
-              this.checkedConditionObj.regStartDate = this.dateRange[0];
-              this.checkedConditionObj.regEndDate = this.dateRange[1];
+              this.checkedConditionObj.designTimeStart = this.dateRange[0];
+              this.checkedConditionObj.designTimeEnd = this.dateRange[1];
             }
           }
         })
@@ -1068,7 +1068,7 @@
           })
         }
         if (type == 'departmentName') {
-          this.checkedConditionObj.departmentId = '';
+          this.checkedConditionObj.departmentId = null;
           this.departmentNameOpts.forEach(item => {
             this.$set(item, 'active', false);
           })
@@ -1088,6 +1088,7 @@
         })
       },
       handleCloseCon(lType, isCou) {
+        console.log("🚀 ~ handleCloseCon ~ lType, isCou:", lType, isCou)
         if (this.checkedConditionArr && this.checkedConditionArr.length > 0) {
           let curItem = null;
           for (var i = 0; i < this.checkedConditionArr.length; i++) {
@@ -1148,7 +1149,7 @@
             };
             this.setSearchCondition(type, obj);
           } else {
-            this.handleCloseCon('departmentId');
+            this.handleCloseCon('departmentName');
           }
         }
       },
@@ -1229,7 +1230,7 @@
           pageSize: 10, // 每页条数
           userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
           designStatus: '10',
-          designer: that.checkedConditionObj.designer == 'all' ? null : that.checkedConditionObj.designer,
+          designer: that.checkedConditionObj.designer == null ? null : that.checkedConditionObj.designer,
         }
 
         await getDesignPage(params).then(res => {

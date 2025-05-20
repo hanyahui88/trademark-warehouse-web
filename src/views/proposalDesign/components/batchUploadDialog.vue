@@ -56,6 +56,7 @@
   } from '@/apis/common/common';
   import {
     batchImportImage,
+    getImportTemplate,
   } from '@/apis/proposal/proposal';
   export default {
     name: '',
@@ -95,12 +96,11 @@
     },
     methods: {
       getDownloadTemplateFile() {
-        let dictType = 'warehouse_import_picture';
-        sysDict({
-          dictType: dictType
+        getImportTemplate({
+          importType: 2
         }).then((res) => {
           if (res.code == "00000") {
-            this.downloadTemplateUrl = res.data && res.data.length > 0 ? res.data[0].dictValue : '';
+            this.downloadTemplateUrl = res.data ? res.data.importUrl : '';
           }
         });
       },

@@ -48,7 +48,7 @@
         }).then(res => {
           if (res.code == '00000') {
             this.$message.success('审核成功');
-            this.$emit('cancelDialog')
+            this.$emit('submited')
           }
         })
       }

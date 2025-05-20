@@ -405,7 +405,7 @@
       </div>
     </div>
     <div class="butBox">
-      <div class="tip" v-if="pageType == '3'">
+      <div class="tip" v-if="pageType == '2'||pageType == '3'">
         <img src="@/assets/images/common/error02.png" alt="" />
         <span>确认保存将自动进入</span>
         <span style="color: #FF7200;">待审核</span>

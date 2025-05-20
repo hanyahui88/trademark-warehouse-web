@@ -866,6 +866,7 @@
           dictLabel: '全部人员'
         }],
         designerStrlabelNameOptsAllocation: [],
+        designerStrlabelNameOptsOld: [],
       };
     },
     computed: {
@@ -1092,6 +1093,7 @@
             dictLabel: '全部人员'
           })
           this.designerStrlabelNameOpts = arr2;
+          this.designerStrlabelNameOptsOld = {...this.designerStrlabelNameOpts};
           this.salesmanVal = []
           arr2.forEach(element => {
             this.salesmanVal.push(element.dictValue)
@@ -1718,10 +1720,7 @@
         CHECKED_CON_MAP = new Map();
 
 
-        let arr1 = [],
-          arr2 = [],
-          arr3 = [],
-          arr4 = [];
+        let arr4 = [];
         data.forEach(item => {
           CHECKED_CON_MAP.set(item.type, item);
           if (item.type == 'containVague') {
@@ -1789,25 +1788,13 @@
                 this.$set(this.departmentNameOpts[i], 'active', true);
               }
             }
-          } else if (item.type == 'designerName') {
-            let ss = this.designerStrlabelNameOpts.find(it => it.dictValue === item.dictValue) ? item.dictValue :
-              null;
-            ss && arr3.push(ss);
           } else if (item.type == '45types') {
             arr4.push(item.dictValue + '');
-            // if(item.dictValue.length > 2){
-            //   item.dictLabel = item.dictValue.substring(0,2) + ' ' + item.dictLabel;
-            // }
           }
         })
         Object.assign(that.checkedConditionArr, data);
 
         that.$nextTick(() => {
-          that.selLnArr = arr3;
-          // that.checkedConditionObj.labelList = that.selLnArr;
-          that.designerStrselLnArr = arr3;
-          that.checkedConditionObj.designer = that.designerStrselLnArr.join(',');
-
           let intCls = []
           that.checkedSmallType = arr4;
           that.checkedSmallType.forEach(item => {
@@ -2012,7 +1999,7 @@
             }
           })
         } else {
-          this.designerStrlabelNameOpts = this.designerStrlabelNameOpts;
+          this.designerStrlabelNameOpts = this.designerStrlabelNameOptsOld;
         }
       },
       lnFilterMethod(query) {

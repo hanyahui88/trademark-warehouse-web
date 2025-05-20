@@ -1928,7 +1928,7 @@
         let propMap = {
           'designCreateTime': 'designCreateTime',
           'assignTime': 'assignTime',
-          'designAuditTime': 'designTime',
+          'designAuditTime': 'designAuditTime',
         }
         this.fieldSort = propMap[column.prop]; //  当前排序的字段
         if (column.order === 'descending') {
@@ -2322,7 +2322,7 @@
           return
         }
         let params = {
-          proposalNo: this.updPropBoutVal,
+          proposalNo: proposalNoArr.join(','),
           boutiqueStatus: String(this.updPropBoutFlag),
         }
         await updateDesignBoutique(params).then(res => {

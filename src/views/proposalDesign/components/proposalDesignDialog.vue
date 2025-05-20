@@ -1009,6 +1009,9 @@
         fetch(httpsUrl)
           .then(response => response.blob()) // 获取Blob对象
           .then(blob => {
+            // 动态获取文件扩展名（如 .jpg、.png）
+            const extension = url.split('.').pop().split(/\#|\?/)[0];
+            filename = `${filename}.${extension}`; // 例如 "黑白图.jpg"
             const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
             const link = document.createElement('a'); // 创建a标签
             link.href = objectUrl;

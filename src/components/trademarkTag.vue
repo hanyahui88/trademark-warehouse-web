@@ -66,7 +66,7 @@
             </div>
           </div>
           <el-input slot="reference" clearable @clear="hideDiyFilterPop" v-model="followUpPerson"
-            @input="followUpPersonChage" class="name followUpPerson" size="small" placeholder="标签"></el-input>
+            @input="followUpPersonChage" class="tagName followUpPerson" size="small" placeholder="标签"></el-input>
         </el-popover>
         <div class="submit" @click="submit()">添加</div>
       </el-form-item>
@@ -593,7 +593,7 @@
     }
   }
 
-  .name {
+  .tagName {
     height: 29px;
     width: 225px;
 

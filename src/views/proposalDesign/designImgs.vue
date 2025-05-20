@@ -313,7 +313,7 @@
     </el-dialog>
     <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title=""
       :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <batchReviewDialog @cancelDialog="cancelDialog" :batchReviewDialogArr="batchReviewDialogArr">
+      <batchReviewDialog @cancelDialog="cancelDialog" :batchReviewDialogArr="batchReviewDialogArr" @submited="submited">
       </batchReviewDialog>
     </el-dialog>
   </div>
@@ -1482,8 +1482,10 @@
       },
       submited() {
         this.proposalDesignDialogShow = false //  新增、详情
+        this.batchReviewDialogShow = false //  审核
         this.clearMultipleSelection() // 清除多选
         this.deletedAllSearchCondition() // 删除搜索条件
+        this.getDesignPage()
       }
     }
   };

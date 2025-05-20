@@ -172,7 +172,7 @@
                 <span class="requiredIcon"></span>
                 设计师：
               </span>
-              <span class="value">{{designerStrMap[detailObj.designerStr]||'--'}}</span>
+              <span class="value">{{detailObj.designerName||'--'}}</span>
             </div>
             <div class="info-item">
               <span class="label">
@@ -201,7 +201,7 @@
                 <span class="uploadBoxA">
                   <span style="height: 94px;">
                     <el-upload v-show="!brandDrawImage" ref="brandDrawImage" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'brandDrawImage')"
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'brandDrawImage', 'brandDrawImage')"
                       :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                       :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
@@ -231,7 +231,7 @@
                   </span>
                   <span style="height: 94px;">
                     <el-upload v-show="!brandEffectImage" ref="brandEffectImage" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'brandEffectImage')"
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'brandEffectImage', 'brandEffectImage')"
                       :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                       :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
@@ -266,7 +266,7 @@
               <span class="value">
                 <span class="upload">
                   <el-upload ref="drawImageOriginal" action=""
-                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'drawImageOriginal')"
+                    :on-change="(file, fileList)=>onUploadChangeSource(file, fileList, 'drawImageOriginal', 'drawImageOriginal')"
                     :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                     style="position: relative;display: inline-block;">
                     <span>上传</span>
@@ -285,7 +285,7 @@
                 <span class="uploadBoxB">
                   <span>
                     <el-upload v-show="!applicationImage" ref="applicationImage" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'applicationImage')"
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'applicationImage', 'applicationImage')"
                       :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                       :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
@@ -320,7 +320,7 @@
               <span class="value">
                 <span class="upload">
                   <el-upload ref="applicationImageOriginal" action=""
-                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'applicationImageOriginal')"
+                    :on-change="(file, fileList)=>onUploadChangeSource(file, fileList, 'applicationImageOriginal', 'applicationImageOriginal')"
                     :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                     style="position: relative;display: inline-block;">
                     <span>上传</span>
@@ -339,7 +339,7 @@
                 <span class="uploadBoxB">
                   <span>
                     <el-upload v-show="!viImage" ref="viImage" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'viImage')" :auto-upload="false"
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'viImage', 'viImage')" :auto-upload="false"
                       :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                       :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
@@ -374,7 +374,7 @@
               <span class="value">
                 <span class="upload">
                   <el-upload ref="viImageOriginal" action=""
-                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'viImageOriginal')"
+                    :on-change="(file, fileList)=>onUploadChangeSource(file, fileList, 'viImageOriginal', 'viImageOriginal')"
                     :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                     style="position: relative;display: inline-block;">
                     <span>上传</span>
@@ -708,13 +708,40 @@
         url = url + name + '/' + new Date().getTime() + '_' + file.name;
         return url;
       },
-      async onUploadChange(file, fileList, name) {
-        let fileUrl = this.handleFileUrl(file, name);
-        let res = await this.uploadFile(file, fileUrl);
-        this.handleAvatarSuccessPDF(res, file, name, {
-          type: '',
-          ocr: false
-        });
+      async onUploadChange(file, fileList, name, item) {
+        let isPDF = "";
+        if (file.raw.type == "image/jpeg" || file.raw.type == "'image/jpg'") {
+          isPDF = file.raw.type;
+        }
+        const isLt2M = file.raw.size / 1024 / 1024 < 2;
+        if (!isPDF) {
+          this.$message.error("上传文件只能是 JPG 格式!");
+          this.$refs[item].clearFiles();
+        } else if (!isLt2M) {
+          this.$message.error("上传文件大小不能超过 2MB!");
+          this.$refs[item].clearFiles();
+        } else {
+          let fileUrl = this.handleFileUrl(file, name);
+          let res = await this.uploadFile(file, fileUrl);
+          this.handleAvatarSuccessPDF(res, file, name, {
+            type: '',
+            ocr: false
+          });
+        }
+      },
+      async onUploadChangeSource(file, fileList, name, item) {
+        const isLt2M = file.raw.size / 1024 / 1024 < 5;
+        if (!isLt2M) {
+          this.$message.error("上传文件大小不能超过 5MB!");
+          this.$refs[item].clearFiles();
+        } else {
+          let fileUrl = this.handleFileUrl(file, name);
+          let res = await this.uploadFile(file, fileUrl);
+          this.handleAvatarSuccessPDF(res, file, name, {
+            type: '',
+            ocr: false
+          });
+        }
       },
       // 上传成功回调PDF
       handleAvatarSuccessPDF(res, file, name, obj) {
@@ -897,10 +924,10 @@
         if (file.type == "image/jpeg" || file.type == "'image/jpg'") {
           isPDF = file.type;
         }
-        const isLt2M = file.size / 1024 / 1024 < 5;
+        const isLt2M = file.size / 1024 / 1024 < 2;
         return new Promise((resolve, reject) => {
           if (!isPDF) {
-            this.$message.error("上传文件只能是 PDF或JPG 格式!");
+            this.$message.error("上传文件只能是 JPG 格式!");
             reject();
           } else if (!isLt2M) {
             this.$message.error("上传文件大小不能超过 2MB!");

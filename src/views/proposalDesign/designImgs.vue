@@ -757,6 +757,8 @@
                 }
               });
             });
+          } else if (item.type == 'departmentName') {
+            this.checkedConditionObj.departmentId = item.dictValue;
           } else if (item.type == 'dateRange') {
             this.dateType = item.dictValue.split(';')[0] + '';
             this.dateRange = item.dictValue.split(';')[1].split(',');

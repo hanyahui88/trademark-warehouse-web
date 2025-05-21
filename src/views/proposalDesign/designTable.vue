@@ -2157,7 +2157,11 @@
         if (column.prop == 'description') {
           if (this.descriptionVal) {
             this.checkedConditionObj.description = this.descriptionVal;
-            this.setSearchCondition('description', this.descriptionVal);
+            let obj = {
+              dictLabel: '说明：'+this.descriptionVal,
+              dictValue: this.descriptionVal
+            };
+            this.setSearchCondition('description', obj);
           } else {
             this.handleCloseCon('description');
           }

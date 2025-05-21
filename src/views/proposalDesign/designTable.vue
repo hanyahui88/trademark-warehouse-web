@@ -1800,10 +1800,15 @@
               }
             }
           } else if (item.type == 'departmentName') {
-            this.checkedConditionObj.departmentName = item.dictValue.split('、');
+            this.checkedConditionObj.departmentId = item.dictValue;
             for (let i = 0; i < this.departmentNameOpts.length; i++) {
               if (item.dictValue.indexOf(this.departmentNameOpts[i].dictValue) > -1) {
                 this.$set(this.departmentNameOpts[i], 'active', true);
+              }
+            }
+            for (let index = 0; index < this.colData1.length; index++) {
+              if (this.colData1[index].prop == 'departmentName') {
+                this.$set(this.colData1[index], 'curSelect', item.dictValue);
               }
             }
           } else if (item.type == '45types') {

@@ -2353,6 +2353,10 @@
           this.$message.warning('请选择要操作的数据');
           return
         }
+        if (this.idStrList.length > 100) {
+          this.$message.warning('最多可导出100条数据');
+          return
+        }
         let params = {
           idStrList: this.idStrList,
         }

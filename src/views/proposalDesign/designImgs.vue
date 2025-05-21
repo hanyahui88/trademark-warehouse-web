@@ -372,12 +372,12 @@
           noHasBrandName: null,
           applicantNames: null,
           designBoutique: null,
-          appStartDate: null,
-          appEndDate: null,
-          announcementStartDate: null,
-          announcementEndDate: null,
-          regStartDate: null,
-          regEndDate: null,
+          createTimeStart: null,
+          createTimeEnd: null,
+          assignTimeStart: null,
+          assignTimeEnd: null,
+          designTimeStart: null,
+          designTimeEnd: null,
           departmentId: null,
           belongPort: null,
           designer: null,
@@ -595,6 +595,7 @@
       this.getDesignPage()
       this.getBelongPortList()
       this.getdepartmentListPro()
+      this.getdepartmentListProAll()
       this.getDeptByDataPermission()
       this.querySearchCondition()
     },
@@ -632,15 +633,28 @@
             item.dictLabel = item.name;
           })
           this.designerStrlabelNameOptsAllocation = [...arr2];
+        })
+      },
+      getdepartmentListProAll() {
+        getDataPermissionUserList({
+          userIdStr: this.warehouseLoginInfoOffice.userId,
+          menuCode: 'brand_design',
+        }).then(res => {
+          let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          let arr2 = JSON.parse(JSON.stringify(arr))
+          arr2 = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          arr2.forEach(item => {
+            item.dictValue = item.userIdStr;
+            item.dictLabel = item.name;
+          })
           arr2.unshift({
             dictValue: null,
             dictLabel: '全部人员'
           })
           this.designerStrlabelNameOpts = arr2;
-          this.salesmanVal = []
-          arr2.forEach(element => {
-            this.salesmanVal.push(element.dictValue)
-          });
+          this.designerStrlabelNameOptsOld = {
+            ...this.designerStrlabelNameOpts
+          };
         })
       },
       async getBelongPortList() {
@@ -811,32 +825,32 @@
         }
       },
       confirmDate() {
-        this.checkedConditionObj.appStartDate = null;
-        this.checkedConditionObj.appEndDate = null;
-        this.checkedConditionObj.announcementStartDate = null;
-        this.checkedConditionObj.announcementEndDate = null;
-        this.checkedConditionObj.regStartDate = null;
-        this.checkedConditionObj.regEndDate = null;
+        this.checkedConditionObj.createTimeStart = null;
+        this.checkedConditionObj.createTimeEnd = null;
+        this.checkedConditionObj.assignTimeStart = null;
+        this.checkedConditionObj.assignTimeEnd = null;
+        this.checkedConditionObj.designTimeStart = null;
+        this.checkedConditionObj.designTimeEnd = null;
         if (this.dateRange) {
           if (this.dateType == '1') {
-            this.checkedConditionObj.appStartDate = this.dateRange[0];
-            this.checkedConditionObj.appEndDate = this.dateRange[1];
+            this.checkedConditionObj.createTimeStart = this.dateRange[0];
+            this.checkedConditionObj.createTimeEnd = this.dateRange[1];
             let obj = {
               dictLabel: `创建时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
             }
             this.setSearchCondition('dateRange', obj);
           } else if (this.dateType == '2') {
-            this.checkedConditionObj.announcementStartDate = this.dateRange[0];
-            this.checkedConditionObj.announcementEndDate = this.dateRange[1];
+            this.checkedConditionObj.assignTimeStart = this.dateRange[0];
+            this.checkedConditionObj.assignTimeEnd = this.dateRange[1];
             let obj = {
               dictLabel: `分配时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
             }
             this.setSearchCondition('dateRange', obj);
           } else if (this.dateType == '3') {
-            this.checkedConditionObj.regStartDate = this.dateRange[0];
-            this.checkedConditionObj.regEndDate = this.dateRange[1];
+            this.checkedConditionObj.designTimeStart = this.dateRange[0];
+            this.checkedConditionObj.designTimeEnd = this.dateRange[1];
             let obj = {
               dictLabel: `设计时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
@@ -963,12 +977,12 @@
         this.checkedConditionObj.designBoutique = null;
         this.dateType = '1';
         this.dateRange = null;
-        this.checkedConditionObj.appStartDate = null;
-        this.checkedConditionObj.appEndDate = null;
-        this.checkedConditionObj.announcementStartDate = null;
-        this.checkedConditionObj.announcementEndDate = null;
-        this.checkedConditionObj.regStartDate = null;
-        this.checkedConditionObj.regEndDate = null;
+        this.checkedConditionObj.createTimeStart = null;
+        this.checkedConditionObj.createTimeEnd = null;
+        this.checkedConditionObj.assignTimeStart = null;
+        this.checkedConditionObj.assignTimeEnd = null;
+        this.checkedConditionObj.designTimeStart = null;
+        this.checkedConditionObj.designTimeEnd = null;
         this.diyRegNoIpt = null;
         this.bdIptType = '1';
         this.diyBrandDefinitionIpt = null;
@@ -1048,12 +1062,12 @@
         if (type == 'dateRange') {
           this.dateType = '1';
           this.dateRange = null;
-          this.checkedConditionObj.appStartDate = null;
-          this.checkedConditionObj.appEndDate = null;
-          this.checkedConditionObj.announcementStartDate = null;
-          this.checkedConditionObj.announcementEndDate = null;
-          this.checkedConditionObj.regStartDate = null;
-          this.checkedConditionObj.regEndDate = null;
+          this.checkedConditionObj.createTimeStart = null;
+          this.checkedConditionObj.createTimeEnd = null;
+          this.checkedConditionObj.assignTimeStart = null;
+          this.checkedConditionObj.assignTimeEnd = null;
+          this.checkedConditionObj.designTimeStart = null;
+          this.checkedConditionObj.designTimeEnd = null;
         }
         if (type == 'niceType') {
           this.checkedConditionObj.intClsList = []

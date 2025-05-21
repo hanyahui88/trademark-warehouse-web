@@ -412,9 +412,9 @@
                         <span v-else-if="brandInfo.sellStatus=='在售'" class="zsStatus">在售</span>
                         <span v-else class="oStatus">{{ brandInfo.sellStatus }}</span>
                       </template>
-
                     </div>
                   </div>
+                  <p class="setTag" style="margin-bottom: 10px;" @click="setTag(brandInfo)"><img src="@/assets/images/tradeMarkSales/icon-tag.png" alt="" />标签</p>
                   <div class="btmLine">
                     <div class="c666">{{ brandInfo.sellPrice ? '￥ '+ brandInfo.sellPrice / 100 : '--'}}</div>
                     <div class="c999 csTime" :title="brandInfo.consultTime">{{ brandInfo.consultTime }}</div>
@@ -609,6 +609,7 @@
               <el-table-column prop="brandInfo" label="咨询商标" min-width="10%" :show-overflow-tooltip="true">
                 <template slot-scope="scope">
                   <p class="ellipsis">{{ scope.row.tmName }} - {{ scope.row.regNo }}</p>
+                  <p class="setTag" @click="setTag(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-tag.png" alt="" />标签</p>
                 </template>
               </el-table-column>
               <el-table-column prop="brandInfo" label="商标类别" min-width="8%">

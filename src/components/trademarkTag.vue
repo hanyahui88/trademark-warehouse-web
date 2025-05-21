@@ -217,7 +217,8 @@
         this.salesmanList = []
         this.toggleActiveCheckText = ''
         this.tooltipVisible = false
-        this.$emit('refreshConsultList')
+        // this.$emit('refreshConsultList')
+        this.dataInit()
       },
       async saveBrandLabel(params) {
         await saveBrandLabel(params).then(res => {

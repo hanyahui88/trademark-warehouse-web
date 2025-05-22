@@ -21,8 +21,8 @@
         <div class="label">递交状态：</div>
         <div class="con">
           <el-radio-group v-model="deliveryStatus">
-            <el-radio :label="1">待递交</el-radio>
             <el-radio :label="2">已递交</el-radio>
+            <el-radio :label="1">待递交</el-radio>
             <el-radio :label="3">已取消</el-radio>
           </el-radio-group>
         </div>
@@ -56,7 +56,7 @@ export default {
       loading: false,
       showRemark: false,
 
-      deliveryStatus: null,
+      deliveryStatus: 2,
     }
   },
   watch: {
@@ -84,7 +84,7 @@ export default {
     },
     // 关闭弹窗
     handleCloseDialog() {
-      this.deliveryStatus = null;
+      this.deliveryStatus = 2;
       this.$emit('closeDialog');
     },
 

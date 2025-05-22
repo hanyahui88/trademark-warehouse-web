@@ -322,8 +322,6 @@ export default {
 
         isRemark: null,
 
-        proposalStartTime: null,
-        proposalEndTime: null,
         deliveryStartTime: null,
         deliveryEndTime: null,
 
@@ -352,7 +350,7 @@ export default {
       datePopoverVisible: false,
       pickerOptions: this.pickerOptions,
       dateType: '1',
-      dateTypeOpts: [{ dictValue: '1', dictLabel: '提案日期' }, { dictValue: '2', dictLabel: '更递交日期' }],
+      dateTypeOpts: [ { dictValue: '1', dictLabel: '递交日期' }],
       dateRange: null,
 
       cgList: [],
@@ -885,8 +883,6 @@ export default {
       if (type == 'dateRange') {
         this.dateType = '1';
         this.dateRange = null;
-        this.checkedConditionObj.proposalStartTime = null;
-        this.checkedConditionObj.proposalEndTime = null;
         this.checkedConditionObj.deliveryStartTime = null;
         this.checkedConditionObj.deliveryEndTime = null;
       }
@@ -1060,8 +1056,6 @@ export default {
 
       this.dateType = '1';
       this.dateRange = null;
-      this.checkedConditionObj.proposalStartTime = null;
-      this.checkedConditionObj.proposalEndTime = null;
       this.checkedConditionObj.deliveryStartTime = null;
       this.checkedConditionObj.deliveryEndTime = null;
 
@@ -1157,22 +1151,15 @@ export default {
       this.dateRange = null;
     },
     confirmDate() {
-      this.checkedConditionObj.proposalStartTime = null;
-      this.checkedConditionObj.proposalEndTime = null;
       this.checkedConditionObj.deliveryStartTime = null;
       this.checkedConditionObj.deliveryEndTime = null;
       if (this.dateRange) {
         if (this.dateType == '1') {
-          this.checkedConditionObj.proposalStartTime = this.dateRange[0];
-          this.checkedConditionObj.proposalEndTime = this.dateRange[1];
-          let obj = { dictLabel: `提案日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`, dictValue: `${this.dateType};${this.dateRange}` }
-          this.setSearchCondition('dateRange', obj);
-        } else if (this.dateType == '2') {
           this.checkedConditionObj.deliveryStartTime = this.dateRange[0];
           this.checkedConditionObj.deliveryEndTime = this.dateRange[1];
           let obj = { dictLabel: `递交日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`, dictValue: `${this.dateType};${this.dateRange}` }
           this.setSearchCondition('dateRange', obj);
-        }
+        } 
       } else {
         this.handleCloseCon('dateRange');
       }

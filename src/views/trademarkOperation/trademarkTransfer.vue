@@ -79,7 +79,7 @@
 
             <div class="prependSelect">
               <span class="label">说明</span>
-              <el-select v-model="checkedConditionObj.isDescribe" @change="changeCondition('isDescribe')"
+              <el-select v-model="checkedConditionObj.isRemark" @change="changeCondition('isRemark')"
                 placeholder="请选择" size="small" class="selectWra">
                 <el-option v-for="item in describeOpts" :key="item.dictValue" :label="item.dictLabel"
                   :value="item.dictValue"></el-option>
@@ -320,7 +320,7 @@ export default {
         
         intCls: [],
 
-        isDescribe: null,
+        isRemark: null,
 
         proposalStartTime: null,
         proposalEndTime: null,
@@ -957,8 +957,8 @@ export default {
         })
       }
 
-      if (type == 'isDescribe') {
-        this.checkedConditionObj.isDescribe = null
+      if (type == 'isRemark') {
+        this.checkedConditionObj.isRemark = null
         this.describeOpts.forEach(item => {
           this.$set(item, 'active', false);
         })
@@ -1082,7 +1082,7 @@ export default {
       this.checkedConditionObj.remark = null;
 
 
-      this.checkedConditionObj.isDescribe = null
+      this.checkedConditionObj.isRemark = null
       this.describeOpts.forEach(item => {
         this.$set(item, 'active', false);
       })
@@ -1134,13 +1134,13 @@ export default {
       })
     },
     changeCondition(type) {
-      if (type == 'isDescribe') {
-        let str = this.describeOpts.filter(ele => ele.dictValue == this.checkedConditionObj.isDescribe)[0].dictLabel;
-        if (this.checkedConditionObj.isDescribe !== null) {
-          let obj = { dictLabel: str, dictValue: this.checkedConditionObj.isDescribe };
+      if (type == 'isRemark') {
+        let str = this.describeOpts.filter(ele => ele.dictValue == this.checkedConditionObj.isRemark)[0].dictLabel;
+        if (this.checkedConditionObj.isRemark !== null) {
+          let obj = { dictLabel: str, dictValue: this.checkedConditionObj.isRemark };
           this.setSearchCondition(type, obj);
         } else {
-          this.handleCloseCon('isDescribe');
+          this.handleCloseCon('isRemark');
         }
       }
     },

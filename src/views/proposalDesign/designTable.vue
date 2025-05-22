@@ -1367,6 +1367,7 @@
         this.vagueB = "";
         this.iptType = '1';
         this.checkedSmallType = [];
+        this.dcLabelNameOpts = [];
         this.$refs.niceAllTypeDialog && this.$refs.niceAllTypeDialog.length > 0 && this.$refs.niceAllTypeDialog[0]
           .resetChecked();
         this.dateType = '1';
@@ -1438,6 +1439,7 @@
           })
       },
       closeCheckCondition(type, curItem, isQueryCount) {
+        console.log("🚀 ~ closeCheckCondition ~ type, curItem:", type, curItem)
         this.$set(curItem, 'active', false);
         this.selectedHistoryCondition = '';
         this.selectedHistoryConditionName = "";
@@ -1468,6 +1470,9 @@
         // 说明
         if (type == 'description') {
           this.checkedConditionObj.description = null;
+        }
+        if (type == 'proposalNo') {
+          this.checkedConditionObj.proposalNo = null;
         }
         if (type == 'labelNames') {
           this.selLnArr = this.selLnArr.filter(item => item != curItem.dictValue);
@@ -1521,6 +1526,7 @@
         if (type == '45types') {
           let intCls = []
           let index = 0
+          this.dcLabelNameOpts = [];
           this.checkedSmallType = this.checkedSmallType.filter(item => item != curItem.dictValue)
           if (curItem.dictLabel.indexOf('类') == -1) {
             index = this.chosenGroupIds.indexOf(curItem.dictLabel.substring(0, 2))

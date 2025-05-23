@@ -315,7 +315,7 @@
             </div>
             <div class="info-item">
               <span class="label">
-                图样源件：
+                效果图源件：
               </span>
               <span class="value">
                 <span class="upload">

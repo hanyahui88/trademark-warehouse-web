@@ -286,7 +286,7 @@
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
     <batchUpdateSubmitStatus :show-visible="showBatchUpdateStatusDiaVisible" :idStrList="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitStatus>
     <batchUpdateSubmitPerson :show-visible="showBatchUpdatePersonDiaVisible" :idStrList="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitPerson>
-    <storeSyncDia :show-visible="storeSyncDiaVisible" :storeSyncResult="storeSyncResult" @closeDialog="closeUploadDialog"></storeSyncDia>
+    <storeSyncDia :show-visible="storeSyncDiaVisible" :storeSyncResult="storeSyncResult" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></storeSyncDia>
   </div>
 </template>
 <script>

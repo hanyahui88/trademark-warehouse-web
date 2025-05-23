@@ -6,7 +6,7 @@
     width="420px"
     top="25vh"
     title="同步结果提示"
-    :show-close="true"
+    :show-close="false"
     :append-to-body="false"
     :close-on-click-modal="false"
     class="dialogWrapper"
@@ -27,7 +27,7 @@
       </div>
 
       <div class="footer">
-        <el-button class="btn" size="small" type="primary" @click="handleCloseDialog(1)">我知道了</el-button>
+        <el-button class="btn" size="small" type="primary" @click="refresh(1)">我知道了</el-button>
       </div>
 
       
@@ -71,7 +71,10 @@ export default {
       // }
       this.$emit('closeDialog');
     },
-
+    refresh(){
+      this.handleCloseDialog();
+      this.$emit('updateSuccess');
+    },
   }
 }
 </script>

@@ -1076,7 +1076,6 @@ export default {
       this.checkedConditionObj.remark = null;
       this.checkedConditionObj.transferProgress = null;
 
-
       this.checkedConditionObj.isRemark = null
       this.describeOpts.forEach(item => {
         this.$set(item, 'active', false);

@@ -426,6 +426,7 @@ export default {
 
       idStrList: [],
       intClsList: [],
+      syncDeliveryTotal: 0,
 
       imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
       toBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
@@ -734,28 +735,33 @@ export default {
     },
 
     async getStoreSyncResult(data = null){
-      // TODO
       // data = {batchNo:'xx',succList: ['xxx','婴托帮','真彪','酒加九','闲啡','花晓颜','闲啡','花晓颜','闲啡'],failList: ['xxx','イビテクノ','イビテクノ','吴多',]};
       this.storeSyncResult = data;
-      let storageStoreId = localStorage.getItem('storageStoreId') || '';
-      if(data && data.batchNo && (!storageStoreId || storageStoreId != this.storeSyncResult.batchNo)){
-        this.storeSyncDiaVisible = true;
-      }
+      // let storageStoreId = localStorage.getItem('storageStoreId') || '';
+      // if(data && data.batchNo && (!storageStoreId || storageStoreId != this.storeSyncResult.batchNo)){
+      //   this.storeSyncDiaVisible = true;
+      // }
+      this.storeSyncDiaVisible = true;
     },
 
     handleSelectionChange1(val) {
       this.multipleSelection1 = val;
       this.idStrList = [];
       this.intClsList = [];
+      this.syncDeliveryTotal = 0;
       this.multipleSelection1.forEach(item => {
         this.idStrList.push(item.idStr);
         this.intClsList.push(item.intCls);
+        if(item.syncStatus==1 && item.deliveryStatus == 2){
+          this.syncDeliveryTotal += 1;
+        }
       })
     },
     clearSelection() {
       this.multipleSelection1 = [];
       this.idStrList = [];
       this.intClsList = [];
+      this.syncDeliveryTotal = 0;
       this.$refs.tableDataRef1.clearSelection();
     },
     // 排序
@@ -1508,13 +1514,18 @@ export default {
         this.$message.warning('请选择要操作的数据');
         return;
       }
+      console.log(this.syncDeliveryTotal);
+      if(this.syncDeliveryTotal != this.idStrList.length){
+        this.$message.warning('亲~请确认当前数据是否已递交且未同步');
+        return;
+      }
       this.homeLoading = true;
       let res = await batchSyncWarehouse({ ids: this.idStrList })
       this.homeLoading = false;
       if(res.code == '00000'){
         let data = res.data;
         if(data.code == 1){
-          this.getStoreSyncResult();
+          this.getStoreSyncResult(data);
         } else {
           this.$message.error(data.message)
         }

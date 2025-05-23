@@ -1162,6 +1162,9 @@ export default {
       this.diyBelongPortIpt = null;
       this.checkedConditionObj.belongPort = null;
 
+      this.checkedConditionObj.deliveryStatus = null;
+      this.checkedConditionObj.syncStatus = null;
+
 
       this.checkedConditionObj.isDescribe = null
       this.describeOpts.forEach(item => {

@@ -1074,6 +1074,7 @@ export default {
       this.checkedConditionObj.deliveryPlatform = null;
       this.diyDescribeIpt = null;
       this.checkedConditionObj.remark = null;
+      this.checkedConditionObj.transferProgress = null;
 
 
       this.checkedConditionObj.isRemark = null

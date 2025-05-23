@@ -1107,7 +1107,7 @@ export default {
       this.checkedConditionObj.contactName = null;
       this.diyChannelIpt = null;
       this.checkedConditionObj.channel = null;
-      
+      this.checkedConditionObj.notarizationStatus = null;
 
 
 

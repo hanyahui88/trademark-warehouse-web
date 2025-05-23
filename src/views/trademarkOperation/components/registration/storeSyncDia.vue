@@ -6,7 +6,7 @@
     width="420px"
     top="25vh"
     title="同步结果提示"
-    :show-close="true"
+    :show-close="false"
     :append-to-body="false"
     :close-on-click-modal="false"
     class="dialogWrapper"

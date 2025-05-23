@@ -15,11 +15,11 @@
     <div class="dialogContent">
       <div class="lineItem fs">
         <div class="label">同步成功商标：</div>
-        <div class="con mulEllipse" :title="storeSyncResult?.succList.join('、')">{{storeSyncResult?.succList.length}} <span style="color: #666;">（{{ storeSyncResult?.succList.slice(0, 5).join('、') }}）</span></div>
+        <div class="con mulEllipse" :title="storeSyncResult?.succList?.join('、')">{{storeSyncResult?.succList?.length || 0}} <span style="color: #666;">（{{ storeSyncResult?.succList?.slice(0, 5).join('、') || '--' }}）</span></div>
       </div>
       <div class="lineItem fs">
         <div class="label">同步失败商标：</div>
-        <div class="con mulEllipse" :title="storeSyncResult?.failList.join('、')">{{storeSyncResult?.failList.length}} <span style="color: #666;">（{{ storeSyncResult?.failList.slice(0, 5).join('、') }}）</span></div>
+        <div class="con mulEllipse" :title="storeSyncResult?.failList?.join('、')">{{storeSyncResult?.failList?.length || 0}} <span style="color: #666;">（{{ storeSyncResult?.failList?.slice(0, 5).join('、') || '--' }}）</span></div>
       </div>
       
       <div class="tip">
@@ -66,9 +66,9 @@ export default {
   methods: {
     // 关闭弹窗
     handleCloseDialog(type=0) {
-      if(type == 1){
-        localStorage.setItem('storageStoreId',this.storeSyncResult.batchNo);
-      }
+      // if(type == 1){
+      //   localStorage.setItem('storageStoreId',this.storeSyncResult.batchNo);
+      // }
       this.$emit('closeDialog');
     },
 

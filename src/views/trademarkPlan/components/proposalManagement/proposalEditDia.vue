@@ -185,7 +185,7 @@
           </div>
         </div>
         <div class="section bottom">
-          <el-button @click="handleCloseDialog">取消</el-button>
+          <el-button type="plain" @click="handleCloseDialog">取消</el-button>
           <el-button type="primary" @click="handleSubmit" :disabled="isDisabled">保存</el-button>
         </div>
       </div>
@@ -569,6 +569,7 @@ export default {
         justify-content: center;
         align-items: center;
         margin-top: 250px;
+        color: #BBBBBB;
       }
       &::-webkit-scrollbar {
         width: 8px;
@@ -621,7 +622,7 @@ export default {
         .labelWra{
           display: grid;
           grid-template-columns: repeat(2, 1fr);
-          grid-gap: 10px;
+          grid-gap: 10px 14px;
           .labelItem{
             display: flex;
             align-items: center;
@@ -635,6 +636,20 @@ export default {
               font-size: 12px;
               color: #FF7200;
               margin-right: 4px;
+            }
+            ::v-deep .el-input__inner {
+              flex: 1;
+              height: 26px;
+              line-height: 26px;
+              background: #F6F6F6;
+              border-radius: 2px;
+              font-size: 12px;
+              color: #333333;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              box-sizing: border-box;
+              border: none !important;
             }
           }
         }
@@ -672,11 +687,10 @@ export default {
     right: 0;
     text-align: right;
 
-    ::v-deep .el-button--default {
+    ::v-deep .el-button--plain {
       width: 100px;
       height: 32px;
       border-radius: 2px;
-      border: 1px solid #cccccc;
       padding: 8px 20px;
     }
 

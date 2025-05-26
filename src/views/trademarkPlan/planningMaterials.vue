@@ -5,7 +5,7 @@
         <div class="cgItem" v-for="(item, index) in cgList" :key="index" :class="{activeIntCls: item.dictValue == activeIntCls}" @click="changeCg(item)">{{ item.dictLabel }}</div>
       </div>
     </div>
-    <div class="btmSession" :style="{height: clientHeight - 268 + 'px'}">
+    <div class="btmSession" :style="{height: clientHeight - 226 + 'px'}">
       <div class="materialsWra">
         <div class="leftWra">
           <div class="itemWra">

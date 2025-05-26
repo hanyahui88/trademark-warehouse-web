@@ -381,7 +381,7 @@ export default {
     background: #fff;
     padding: 20px 40px 14px;
     box-sizing: border-box;
-    box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);
+    // box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);
     .cgWra{
       max-width: 1254px;
       min-width: 1154px;
@@ -455,12 +455,14 @@ export default {
           justify-content: flex-end;
           .searchIpt{
             width: 130px;
-            margin-right: 10px;
+            margin-right: 6px;
             height: 28px;
             border-radius: 4px;
-            border: 1px solid #F4F4F4;
+            // border: 1px solid #F4F4F4;
             ::v-deep .el-input__inner{
-              background: #FAFAFA;
+              background: #FBFBFB;
+              border-radius: 4px;
+              color: #BBBBBB;
             }
           }
           .editIcon{
@@ -474,6 +476,7 @@ export default {
         display: flex;
         align-items: center;
         justify-content: center;
+        color: #BBBBBB;
         width: 100%;
         height: 100%;
       }

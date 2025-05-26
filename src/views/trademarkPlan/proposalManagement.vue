@@ -160,7 +160,7 @@
             class="plainBtn" @click="showBatchSubmitDia()">批量完成</el-button>
 
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_add')" size="small"
-            class="plainBtn" @click="showEdit()">新增提案</el-button>
+            class="mainBtn" @click="showEdit()">新增提案</el-button>
         </div>
       </div>
       <div class="table-content" ref="tableContent">
@@ -2207,7 +2207,7 @@ export default {
     display: flex;
   }
   .el-menu-demo {
-    padding: 0 40px;
+    padding: 0 10px;
     box-sizing: border-box;
   }
 
@@ -2216,22 +2216,33 @@ export default {
     height: 42px;
     line-height: 42px;
   }
-  .el-menu.el-menu--horizontal {
-    border: none;
+
+  .design-content {
+    height: calc(100vh - 160px);
   }
 
-  .el-menu--horizontal>.el-menu-item {
-    font-size: 14px;
-    font-family: MicrosoftYaHei;
-    color: #666666;
-  }
+  ::v-deep .el-menu-demo {
+    height: unset;
+    line-height: unset;
+    padding: 10px 40px 0;
 
-  .el-menu--horizontal>.el-menu-item.is-active {
-    border-color: transparent;
-    font-size: 14px;
-    font-family: MicrosoftYaHei, MicrosoftYaHei;
-    font-weight: bold;
-    color: #FF7200;
+
+    .el-menu-item {
+      width: 76px;
+      height: 28px;
+      line-height: 28px;
+      background: #F5F5F5;
+      border-radius: 1px;
+      font-size: 12px;
+      color: #666666;
+      transition: none;
+    }
+
+    .is-active {
+      background: rgba(255, 114, 0, 0.1);
+      border: 1px solid #FF7200;
+      color: #FF7200;
+    }
   }
 
   .searchCondition {

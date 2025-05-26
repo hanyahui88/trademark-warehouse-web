@@ -123,7 +123,7 @@ export default {
       font-size: 12px;
       font-weight: 400;
       color: #666666;
-      width: 90px;
+      width: 70px;
       &.required::after{
         content: '*';
         color: #f56c6c;
@@ -162,7 +162,7 @@ export default {
   }
   .footer{
     text-align: right;
-    margin-top: 15px;
+    margin-top: 65px;
     .btn{
       width: 80px;
       font-size: 14px;

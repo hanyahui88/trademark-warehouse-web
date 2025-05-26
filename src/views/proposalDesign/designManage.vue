@@ -119,6 +119,7 @@
         background: rgba(255, 114, 0, 0.1);
         border: 1px solid #FF7200;
         color: #FF7200;
+        line-height: 26px;
       }
     }
   }

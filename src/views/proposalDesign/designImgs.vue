@@ -177,8 +177,8 @@
               <el-popover placement="top" width="160" v-model="visible">
                 <el-button slot="reference" size="small" type="text" class="brandType noNice">商标类别</el-button>
                 <div>
-                  <div class="form-info">
-                    <ul class="nice-classify">
+                  <div class="form-info-img">
+                    <ul class="nice-classify-img">
                       <li v-for="(item, index) in intClsListCy" :key="item.id" :class="{ 'active': item.active }"
                         @click.stop="clickActive(item, index)">
                         <span>{{ item.fullName }}</span>
@@ -312,7 +312,7 @@
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title=""
-      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      :show-close="false " :append-to-body="false" :close-on-click-modal="true" top="35vh">
       <batchReviewDialog @cancelDialog="cancelDialog" :batchReviewDialogArr="batchReviewDialogArr" @submited="submited">
       </batchReviewDialog>
     </el-dialog>
@@ -2288,9 +2288,9 @@
     height: calc(100vh - 346px);
 
     .designImgBox {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      grid-gap: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
 
       .designItem {
         position: relative;
@@ -2649,11 +2649,11 @@
     transform: rotate(180deg);
   }
 
-  .form-info {
+  .form-info-img {
     width: 950px;
   }
 
-  .nice-classify {
+  .nice-classify-img {
     overflow: hidden;
     padding: 1px;
     font-size: 12px;
@@ -2735,5 +2735,8 @@
         display: none;
       }
     }
+  }
+  .el-dialog__header {
+    box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
   }
 </style>

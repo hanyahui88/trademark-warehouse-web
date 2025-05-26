@@ -117,11 +117,11 @@
             </div>
           </div>
           <div class="storyWraCon">
-            <div v-if="brandStoryList.length == 0" class="noData">暂无素材</div>
+            <div v-if="highlightStoryList.length == 0" class="noData">暂无素材</div>
             <div v-else>
-              <div class="storyItem" v-for="(item, index) in brandStoryList" :key="item.idStr">
+              <div class="storyItem" v-for="(item, index) in highlightStoryList" :key="item.idStr">
                 <div class="storyOpt">故事{{ index+1 }} <span class="editIcon" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_material_update')" @click="showStoryEditDia(item)"></span></div>
-                <div class="storyCon">{{ item.materialContent }}</div>
+                <div class="storyCon" v-html="item.materialContent"></div>
               </div>
             </div>
           </div>
@@ -171,6 +171,8 @@ export default {
       highlightedMaterial5: '',
       highlightedMaterial6: '',
       brandStoryList: [],
+      highlightStoryList: [],
+
 
       editType: null,
       editDiaVisible: false,
@@ -235,7 +237,8 @@ export default {
         this.highlightedMaterial4 = this.material4;
         this.highlightedMaterial5 = this.material5;
         this.highlightedMaterial6 = this.material6;
-        this.brandStoryList = this.materialsList && this.materialsList.length > 0 && this.materialsList.filter(item => item.materialCode == 7) || '';
+        this.brandStoryList = this.materialsList && this.materialsList.length > 0 && this.materialsList.filter(item => item.materialCode == 7) || [];
+        this.highlightStoryList = this.brandStoryList;
       } else {
         this.$message.error(res.msg);
         this.materialsList = [];
@@ -251,7 +254,8 @@ export default {
         this.highlightedMaterial4 = this.material4;
         this.highlightedMaterial5 = this.material5;
         this.highlightedMaterial6 = this.material6;
-        this.brandStoryList = '';
+        this.brandStoryList = [];
+        this.highlightStoryList = [];
       }
     },
     showEditDia(type){
@@ -278,13 +282,33 @@ export default {
       this.editStoryInfo = null;
       this.editStoryDiaVisible = false;
     },
-    async searchStory(){
+    searchStory(){
       console.log(this.ipt7);
-      if(!this.ipt7){
-        this.brandStoryList = this.materialsList.filter(item => item.materialCode == 7);
-      } else {
-        let res = await getPlanMaterialList({intCls: this.activeIntCls, materialCode: 7, keyword: this.ipt7})
-        this.brandStoryList = res.data || [];
+      // if(!this.ipt7){
+      //   this.brandStoryList = this.materialsList.filter(item => item.materialCode == 7);
+      // } else {
+      //   let res = await getPlanMaterialList({intCls: this.activeIntCls, materialCode: 7, keyword: this.ipt7})
+      //   this.brandStoryList = res.data || [];
+      // }
+      if (!this.ipt7.trim()) {
+        this.highlightStoryList = this.brandStoryList;
+        return;
+      }
+      try {
+        const regex = new RegExp(this.escapeRegExp(this.ipt7), 'gi');
+        // this.highlightStoryList = this.brandStoryList.replace(regex, match => {
+        //   return `<span class="materialHighlight">${match}</span>`;
+        // });
+        let deepArr = JSON.parse(JSON.stringify(this.brandStoryList));
+
+        deepArr.forEach(item => {
+          item.materialContent = item.materialContent.replace(regex, match => {
+            return `<span class="materialHighlight">${match}</span>`;
+          });
+        });
+        this.highlightStoryList = deepArr
+      } catch (e) {
+        this.highlightStoryList = this.brandStoryList;
       }
     },
 
@@ -479,6 +503,7 @@ export default {
               background: #FBFBFB;
               border-radius: 4px;
               color: #BBBBBB;
+              border-color: #f4f4f4 !important;
             }
           }
           .editIcon{

@@ -637,6 +637,9 @@ export default {
               color: #FF7200;
               margin-right: 4px;
             }
+            ::v-deep .el-input{
+              height: 26px;
+            }
             ::v-deep .el-input__inner {
               flex: 1;
               height: 26px;

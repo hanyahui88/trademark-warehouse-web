@@ -169,7 +169,7 @@ export default {
     font-size: $font-size-medium-x;
   }
   ::v-deep .el-dialog__body {
-    padding-top: 10px;
+    padding-top: 16px;
   }
   ::v-deep .el-dialog__header {
     box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);

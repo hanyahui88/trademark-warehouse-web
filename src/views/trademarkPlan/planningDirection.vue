@@ -99,7 +99,7 @@
             class="plainBtn" @click="showUpload()">批量新增</el-button>
 
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_scheme_add')" size="small"
-            class="plainBtn" @click="showEdit()">新增方向</el-button>
+            class="mainBtn" @click="showEdit()">新增方向</el-button>
         </div>
       </div>
       <div class="table-content" ref="tableContent">

@@ -3,7 +3,7 @@
     v-loading="loading"
     :title="dialogTitle"
     :visible.sync="dialogVisible"
-    width="500px"
+    width="680px"
     top="10vh"
     :show-close="true"
     :append-to-body="false"
@@ -323,7 +323,7 @@ export default {
     padding: 12px 20px 12px;
   }
   ::v-deep .el-dialog__body {
-    padding: 15px 20px;
+    padding: 24px;
   }
   ::v-deep .el-select{
     width: 100%;

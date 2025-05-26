@@ -2,11 +2,12 @@
   <div id="niceAllType">
     <el-popover
       ref="diyPopoverIntClsName"
-      placement="bottom-start"
+      placement="bottom"
       width="200"
       :visible.sync="showNiceAllTypeVisible"
       @show="showDiyFilterPop"
-      @hide="hideDiyFilterPop">
+      @hide="hideDiyFilterPop"
+      popper-class="designNice">
       <div class="form-info">
         <ul class="nice-classify">
           <li v-for="(item, index) in intClsListCy" :key="item.id"
@@ -187,7 +188,7 @@ import {
 
 <style lang='scss' scoped>
   .form-info{
-    width: 892px;
+    width: 947px;
   }
   .nice-classify {
     font-family: MicrosoftYaHei !important;

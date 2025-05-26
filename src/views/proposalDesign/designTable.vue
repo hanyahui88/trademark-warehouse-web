@@ -448,18 +448,18 @@
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="allocationDialogShow" class="allocationDialog" width="500px" title="分配设计"
-      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      :show-close="true" :append-to-body="false" :close-on-click-modal="true" top="30vh">
       <allocationDialog ref="allocationDialog" @cancelDialog="cancelDialog" @submited="submited"
         :allocationDialogArr="allocationDialogArr"
         :designerStrlabelNameOptsAllocation="designerStrlabelNameOptsAllocation"></allocationDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchUploadDialogShow" class="batchUploadDialog" width="520px" title="批量上传图片"
-      :show-close="true" :append-to-body="false" :close-on-click-modal="false">
+      :show-close="true" :append-to-body="false" :close-on-click-modal="false" top="22vh">
       <batchUploadDialog ref="batchUploadDialog" @cancelDialog="cancelDialog" @submited="submited"
         :batchUploadDialogShow="batchUploadDialogShow"></batchUploadDialog>
     </el-dialog>
     <el-dialog :visible.sync="updPropBoutDialogShow" class="updPropBoutDialog" width="520px" title="设置精品提案"
-      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      :show-close="true" :append-to-body="false" :close-on-click-modal="true" top="28vh">
       <div class="updateDesignBoutique">
         <div class="UPBLeft">
           <div class="setBoutique" @click="updPropBoutFlag=1" :class="updPropBoutFlag==1 ? 'active' : ''">
@@ -477,8 +477,8 @@
         </div>
       </div>
       <div class="btn-wrapper">
-        <div class="btn cancel" @click="updPropBoutDialogShow = false">取 消</div>
-        <div class="btn" @click="updateDesignBoutique()">确认设置</div>
+        <div style="line-height: 30px;box-sizing: border-box;" class="btn cancel" @click="updPropBoutDialogShow = false">取 消</div>
+        <div style="line-height: 32px;box-sizing: border-box;" class="btn" @click="updateDesignBoutique()">确认设置</div>
       </div>
     </el-dialog>
   </div>
@@ -3051,6 +3051,7 @@
 
     .headerSelWra {
       &::v-deep .el-input__inner {
+        width: 82px;
         border: none !important;
         font-weight: bold;
         color: #222222;
@@ -3388,9 +3389,10 @@
         border-color: #FF7200;
         background-color: #FFFFFF;
         width: auto !important;
-        padding: 10px !important;
+        padding: 0 10px !important;
         min-width: 80px;
         height: 32px;
+        line-height: 30px;
 
         &:hover {
           color: #FF7200;
@@ -4005,7 +4007,6 @@
   }
 
   .el-dialog__body {
-    box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
     padding-top: 20px;
   }
 
@@ -4106,5 +4107,8 @@
         line-height: 14px;
       }
     }
+  }
+  .el-dialog__header {
+    box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
   }
 </style>

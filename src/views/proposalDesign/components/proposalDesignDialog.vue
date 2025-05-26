@@ -41,7 +41,7 @@
                     {{ checkedSmallType.length ? checkedSmallType.join(',') : '商标类别' }}</el-button>
                   <div style="padding-top: 12px;">
                     <div class="form-info">
-                      <ul class="nice-classify">
+                      <ul class="nice-classify-dlg">
                         <li v-for="(item, index) in intClsListCy" :key="item.id" :class="{ 'active': item.active }"
                           @click.stop="clickActive(item, index)">
                           <span>{{ item.fullName }}</span>
@@ -261,6 +261,7 @@
             </div>
             <div class="info-item">
               <span class="label">
+                <span class="requiredIcon"></span>
                 图样源件：
               </span>
               <span class="value">
@@ -279,6 +280,7 @@
             </div>
             <div class="info-item">
               <span class="label">
+                <span class="requiredIcon"></span>
                 应用效果图：
               </span>
               <span class="value" style="height: 94px;">
@@ -315,6 +317,7 @@
             </div>
             <div class="info-item">
               <span class="label">
+                <span class="requiredIcon"></span>
                 效果图源件：
               </span>
               <span class="value">
@@ -333,14 +336,15 @@
             </div>
             <div class="info-item">
               <span class="label">
+                <span class="requiredIcon"></span>
                 VI效果图：
               </span>
               <span class="value" style="height: 94px;">
                 <span class="uploadBoxB">
                   <span>
                     <el-upload v-show="!viImage" ref="viImage" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'viImage', 'viImage')" :auto-upload="false"
-                      :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'viImage', 'viImage')"
+                      :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                       :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
                         <div class="upload-item-no">
@@ -369,6 +373,7 @@
             </div>
             <div class="info-item">
               <span class="label">
+                <span class="requiredIcon"></span>
                 VI源件：
               </span>
               <span class="value">
@@ -390,17 +395,22 @@
       <div class="bottom-section">
         <div class="section-title">操作记录</div>
         <div class="operation-list">
-          <el-timeline>
-            <el-timeline-item v-for="(activity, index) in activities" :key="index">
-              <div class="timeline-content">
-                <span class="time">
-                  {{ activity.timestamp }}
-                  <span class="name">{{ activity.name }}</span>
-                </span>
-                <span class="content">{{ activity.content }}</span>
-              </div>
-            </el-timeline-item>
-          </el-timeline>
+          <div v-if="activities.length == 0" class="no-data">
+            暂无数据
+          </div>
+          <div v-else>
+            <el-timeline>
+              <el-timeline-item v-for="(activity, index) in activities" :key="index">
+                <div class="timeline-content">
+                  <span class="time">
+                    {{ activity.timestamp }}
+                    <span class="name">{{ activity.name }}</span>
+                  </span>
+                  <span class="content">{{ activity.content }}</span>
+                </div>
+              </el-timeline-item>
+            </el-timeline>
+          </div>
         </div>
       </div>
     </div>
@@ -1046,6 +1056,7 @@
     padding: 10px;
     padding-bottom: 0;
     position: relative;
+    background-color: #F7F7F8;
 
     .proposal-content {
       height: 100%;
@@ -1062,17 +1073,17 @@
       margin-bottom: 20px;
 
       .info-section {
+        background-color: #fff;
         height: 533px;
         width: 50%;
         flex: 1;
-        border: 1px solid #EBEEF5;
         border-radius: 4px;
         box-shadow: 0px 2px 6px 0px rgba(12, 27, 50, 0.06);
       }
     }
 
     .bottom-section {
-      border: 1px solid #EBEEF5;
+      background-color: #fff;
       border-radius: 4px;
       margin-bottom: 68px;
       box-shadow: 0px 2px 6px 0px rgba(12, 27, 50, 0.06);
@@ -1135,6 +1146,10 @@
             text-decoration: underline;
             cursor: pointer;
 
+            span {
+              text-decoration: underline;
+            }
+
             &:hover {
               color: #1C86FF;
             }
@@ -1188,11 +1203,12 @@
         .tagsBox {
           flex: 1;
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-          grid-gap: 10px;
+          grid-template-columns: repeat(2, 1fr);
+          grid-gap: 8px;
 
           .tags {
             display: flex;
+            margin-bottom: 2px;
 
             .noDrop {
               cursor: no-drop;
@@ -1207,7 +1223,7 @@
               border-radius: 2px;
               font-size: 12px;
               color: #FF7200;
-              margin-right: 10px;
+              margin-right: 4px;
             }
 
             .tag {
@@ -1241,7 +1257,7 @@
 
     .designInfo {
       .label {
-        width: 80px !important;
+        width: 90px !important;
       }
 
       .info-content {
@@ -1341,6 +1357,7 @@
           display: inline-block;
           width: 16px;
           height: 16px;
+          margin-top: 10px;
         }
 
         span {
@@ -1508,6 +1525,12 @@
           }
         }
       }
+      .no-data{
+        text-align: center;
+        line-height: 55px;
+        font-size: 12px;
+        color: #bbb;
+      }
     }
 
     .butBox {
@@ -1524,11 +1547,15 @@
       align-items: center;
 
       .tip {
+        font-size: 12px;
+        color: #666;
         img {
           display: inline-block;
           width: 12px;
           height: 12px;
           margin-right: 5px;
+          position: relative;
+          top: 1px;
         }
       }
 
@@ -1573,7 +1600,7 @@
   }
 </style>
 <style lang="scss">
-  .nice-classify {
+  .nice-classify-dlg {
     overflow: hidden;
     padding: 1px;
     font-size: 12px;

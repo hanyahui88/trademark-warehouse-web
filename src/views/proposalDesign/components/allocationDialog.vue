@@ -1,7 +1,7 @@
 <template>
   <div id="allocationDialog" class="confirmDialog">
     <div style="margin-bottom: 70px;">
-      <el-form label-position="left" ref="form" :model="editBrandAttrForm" label-width="100px">
+      <el-form label-position="left" ref="form" :model="editBrandAttrForm" label-width="75px">
         <el-form-item label="分配总量：" prop="name">
           {{ allocationDialogArr.length }}
         </el-form-item>
@@ -15,6 +15,7 @@
       </el-form>
     </div>
     <span slot="footer" class="dialog-footer">
+      <el-button @click="canscel()">取 消</el-button>
       <el-button type="primary" @click="saveBaseAttr()">确 认</el-button>
     </span>
   </div>
@@ -65,6 +66,9 @@
           }
         })
       },
+      canscel() {
+        this.$emit('cancelDialog')
+      },
       initData() {
         this.editBrandAttrForm = {
           designer: this.designerStrlabelNameOptsAllocation.length > 0?this.designerStrlabelNameOptsAllocation[0].dictValue:'',
@@ -100,6 +104,9 @@
           font-size: 12px;
         }
       }
+    }
+    .el-select{
+      width: 100%;
     }
   }
 </style>

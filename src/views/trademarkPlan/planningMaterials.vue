@@ -5,7 +5,7 @@
         <div class="cgItem" v-for="(item, index) in cgList" :key="index" :class="{activeIntCls: item.dictValue == activeIntCls}" @click="changeCg(item)">{{ item.dictLabel }}</div>
       </div>
     </div>
-    <div class="btmSession">
+    <div class="btmSession" :style="{height: clientHeight - 268 + 'px'}">
       <div class="materialsWra">
         <div class="leftWra">
           <div class="itemWra">
@@ -148,6 +148,8 @@ export default {
       activeIntCls: '',
       activeIntClsName: '',
 
+      clientHeight: 0,
+
       ipt1: '',
       ipt2: '',
       ipt3: '',
@@ -190,9 +192,19 @@ export default {
     }),
   },
   mounted() {
+    this.clientHeight = document.body.clientHeight;
+    window.addEventListener("resize", this.updateHeight);
+    this.updateHeight();
     this.getCgList();
   },
+  beforeDestroy() {
+    window.removeEventListener("resize", this.updateHeight);
+  },
   methods: {
+    updateHeight(){
+      // 计算新高度（例如：窗口高度 - 其他元素高度）
+      this.clientHeight = document.body.clientHeight;
+    },
     async getCgList(){
       let res = await sysDict({ dictType: "BRAND_CLASS" })
       this.cgList = res.data;
@@ -416,16 +428,20 @@ export default {
     .materialsWra{
       display: flex;
       width: 100%;
+      height: 100%;
       .leftWra{
         width: calc(100% - 400px);
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         grid-gap: 10px;
+        height: 100%;
+        grid-auto-rows: 1fr;
       }
       .rightWra{
         width: 390px;
         margin-left: 10px;
-        height: 662px;
+        // height: 662px;
+        height: 100%;
       }
     }
     
@@ -433,7 +449,7 @@ export default {
       background: #FFFFFF;
       box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);
       border-radius: 4px;
-      height: 326px;
+      // height: 326px;
       padding: 14px 8px;
       box-sizing: border-box;
       overflow: hidden;
@@ -491,6 +507,7 @@ export default {
         font-size: 12px;
         color: #333333;
         line-height: 22px;
+        height: calc(100% - 36px);
         .mainCont{
           overflow-wrap: break-word;
           word-break: break-word;

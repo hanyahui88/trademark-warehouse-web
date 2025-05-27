@@ -208,7 +208,7 @@
                       <div class="upload-item">
                         <div class="upload-item-no">
                           <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
-                          <span>JPG / 5M以内</span>
+                          <span>JPG / 2M以内</span>
                         </div>
                       </div>
                     </el-upload>
@@ -238,7 +238,7 @@
                       <div class="upload-item">
                         <div class="upload-item-no">
                           <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
-                          <span>JPG / 5M以内</span>
+                          <span>JPG / 2M以内</span>
                         </div>
                       </div>
                     </el-upload>
@@ -294,7 +294,7 @@
                       <div class="upload-item">
                         <div class="upload-item-no">
                           <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
-                          <span>JPG / 5M以内</span>
+                          <span>JPG / 2M以内</span>
                         </div>
                       </div>
                     </el-upload>
@@ -344,7 +344,7 @@
                 <span class="uploadBoxB">
                   <span>
                     <el-upload v-show="!viImage" ref="viImage" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'viImage', 'viImage')"
+                      :on-change="(file, fileList)=>onUploadChangeVI(file, fileList, 'viImage', 'viImage')"
                       :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                       :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
@@ -724,6 +724,27 @@
         if (file.raw.type == "image/jpeg" || file.raw.type == "'image/jpg'") {
           isPDF = file.raw.type;
         }
+        const isLt2M = file.raw.size / 1024 / 1024 < 2;
+        if (!isPDF) {
+          this.$message.error("上传文件只能是 JPG 格式!");
+          this.$refs[item].clearFiles();
+        } else if (!isLt2M) {
+          this.$message.error("上传文件大小不能超过 2MB!");
+          this.$refs[item].clearFiles();
+        } else {
+          let fileUrl = this.handleFileUrl(file, name);
+          let res = await this.uploadFile(file, fileUrl);
+          this.handleAvatarSuccessPDF(res, file, name, {
+            type: '',
+            ocr: false
+          });
+        }
+      },
+      async onUploadChangeVI(file, fileList, name, item) {
+        let isPDF = "";
+        if (file.raw.type == "image/jpeg" || file.raw.type == "'image/jpg'") {
+          isPDF = file.raw.type;
+        }
         const isLt2M = file.raw.size / 1024 / 1024 < 5;
         if (!isPDF) {
           this.$message.error("上传文件只能是 JPG 格式!");
@@ -935,13 +956,13 @@
         if (file.type == "image/jpeg" || file.type == "'image/jpg'") {
           isPDF = file.type;
         }
-        const isLt2M = file.size / 1024 / 1024 < 5;
+        const isLt2M = file.size / 1024 / 1024 < 2;
         return new Promise((resolve, reject) => {
           if (!isPDF) {
             this.$message.error("上传文件只能是 JPG 格式!");
             reject();
           } else if (!isLt2M) {
-            this.$message.error("上传文件大小不能超过 5MB!");
+            this.$message.error("上传文件大小不能超过 2MB!");
             reject();
           } else {
             resolve();

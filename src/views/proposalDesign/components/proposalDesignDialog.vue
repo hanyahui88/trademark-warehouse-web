@@ -110,7 +110,8 @@
                       </div>
                     </div>
                     <div class="popRight popWra">
-                      <div v-if="viewDirInfo.idStr">
+                      <div class="noData" v-if="!viewDirInfo.idStr || viewDirInfo.idStr=='XZ'">暂无数据</div>
+                      <div v-else>
                         <div class="viewDirItem">
                           <div class="label">产品服务：</div>
                           <div class="cont">{{ viewDirInfo.name }}</div>
@@ -568,7 +569,7 @@
           this.viewDirInfo = {}
           return
         }
-        this.viewDirInfo.intClsList = this.viewDirInfo.intClsList.map(int => String(int).padStart(2, '0'));
+        this.viewDirInfo.intClsList = this.viewDirInfo.intClsList?.map(int => String(int).padStart(2, '0'));
       },
       handleMouseout() {
         this.viewDirInfo = {};
@@ -1525,7 +1526,8 @@
           }
         }
       }
-      .no-data{
+
+      .no-data {
         text-align: center;
         line-height: 55px;
         font-size: 12px;
@@ -1549,6 +1551,7 @@
       .tip {
         font-size: 12px;
         color: #666;
+
         img {
           display: inline-block;
           width: 12px;
@@ -1703,18 +1706,21 @@
         }
 
         .dirLabel {
-          max-width: 140px;
+          max-width: 120px;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
         }
 
         .dirIcon {
-          width: 32px;
+          width: 50px;
           height: 32px;
           display: flex;
           align-items: center;
-          justify-content: center;
+          justify-content: flex-end;
+          padding-right: 10px;
+          box-sizing: border-box;
+
 
           &:hover .rightIcon {
             background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
@@ -1761,6 +1767,16 @@
           overflow: hidden;
         }
       }
+
+      .noData {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 120px;
+        color: #BBBBBB;
+        font-size: 12px;
+      }
+
     }
   }
 </style>

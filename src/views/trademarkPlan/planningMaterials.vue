@@ -265,7 +265,11 @@ export default {
       this.editDiaVisible = true;
     },
     showStoryEditDia(item=null){
-      this.editStoryInfo = item;
+      if(item && item.idStr){
+        this.editStoryInfo = this.brandStoryList.filter(bsl => bsl.idStr == item.idStr)[0] || {};
+      } else {
+        this.editStoryInfo = item;
+      }
       this.editStoryDiaVisible = true;
     },
 

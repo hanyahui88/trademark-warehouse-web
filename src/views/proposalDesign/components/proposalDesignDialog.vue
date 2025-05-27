@@ -36,7 +36,7 @@
               <span class="value"
                 v-if="pageType != '1'">{{detailObj.intClsList?detailObj.intClsList.join('/'):''}}类</span>
               <span class="value prependSelect" v-else>
-                <el-popover placement="top" width="160" v-model="visible">
+                <el-popover placement="top" width="160" v-model="visible" popper-class="designDLGNice">
                   <el-button slot="reference" size="small" type="text" class="brandType noNice">
                     {{ checkedSmallType.length ? checkedSmallType.join(',') : '商标类别' }}</el-button>
                   <div style="padding-top: 12px;">
@@ -1798,6 +1798,11 @@
         font-size: 12px;
       }
 
+    }
+  }
+  .designDLGNice{
+    .form-info{
+      width: 950px;
     }
   }
 </style>

@@ -458,7 +458,7 @@
       <batchUploadDialog ref="batchUploadDialog" @cancelDialog="cancelDialog" @submited="submited"
         :batchUploadDialogShow="batchUploadDialogShow"></batchUploadDialog>
     </el-dialog>
-    <el-dialog :visible.sync="updPropBoutDialogShow" class="updPropBoutDialog" width="520px" title="设置精品提案"
+    <el-dialog :visible.sync="updPropBoutDialogShow" class="updPropBoutDialog" width="520px" title="设置精品设计"
       :show-close="true" :append-to-body="false" :close-on-click-modal="true" top="28vh">
       <div class="updateDesignBoutique">
         <div class="UPBLeft">
@@ -672,6 +672,7 @@
           show: true,
           showDiyFilter: false
         }, {
+          // label: '精品提案', 字段：boutiqueStatus
           label: '精品设计',
           curSelect: null,
           prop: 'designBoutique',

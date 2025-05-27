@@ -282,34 +282,29 @@ export default {
       this.editStoryInfo = null;
       this.editStoryDiaVisible = false;
     },
-    searchStory(){
-      console.log(this.ipt7);
-      // if(!this.ipt7){
-      //   this.brandStoryList = this.materialsList.filter(item => item.materialCode == 7);
-      // } else {
-      //   let res = await getPlanMaterialList({intCls: this.activeIntCls, materialCode: 7, keyword: this.ipt7})
-      //   this.brandStoryList = res.data || [];
-      // }
+    async searchStory(){
       if (!this.ipt7.trim()) {
+        this.brandStoryList = this.materialsList.filter(item => item.materialCode == 7);
         this.highlightStoryList = this.brandStoryList;
         return;
-      }
-      try {
-        const regex = new RegExp(this.escapeRegExp(this.ipt7), 'gi');
-        // this.highlightStoryList = this.brandStoryList.replace(regex, match => {
-        //   return `<span class="materialHighlight">${match}</span>`;
-        // });
-        let deepArr = JSON.parse(JSON.stringify(this.brandStoryList));
+      } else {
+        let res = await getPlanMaterialList({intCls: this.activeIntCls, materialCode: 7, keyword: this.ipt7})
+        this.brandStoryList = res.data || [];
+        try {
+          const regex = new RegExp(this.escapeRegExp(this.ipt7), 'gi');
+          let deepArr = JSON.parse(JSON.stringify(this.brandStoryList));
 
-        deepArr.forEach(item => {
-          item.materialContent = item.materialContent.replace(regex, match => {
-            return `<span class="materialHighlight">${match}</span>`;
+          deepArr.forEach(item => {
+            item.materialContent = item.materialContent.replace(regex, match => {
+              return `<span class="materialHighlight">${match}</span>`;
+            });
           });
-        });
-        this.highlightStoryList = deepArr
-      } catch (e) {
-        this.highlightStoryList = this.brandStoryList;
+          this.highlightStoryList = deepArr
+        } catch (e) {
+          this.highlightStoryList = this.brandStoryList;
+        }
       }
+      
     },
 
     highlightMatches(type,event) {
@@ -502,7 +497,7 @@ export default {
             ::v-deep .el-input__inner{
               background: #FBFBFB;
               border-radius: 4px;
-              color: #BBBBBB;
+              color: #333333;
               border-color: #f4f4f4 !important;
             }
           }
@@ -545,6 +540,19 @@ export default {
         font-size: 12px;
         color: #333333;
         line-height: 22px;
+        &::-webkit-scrollbar {
+          width: 8px;
+          height: 8px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+          background-color: #E5E5E5;
+          border-radius: 5px;
+        }
+
+        &::-webkit-scrollbar-track {
+          background-color: #fefefe;
+        }
         
         .storyItem{
           background: #FAFAFA;
@@ -553,6 +561,7 @@ export default {
           box-sizing: border-box;
           margin-bottom: 10px;
           display: flex;
+          min-height: 64px;
           .storyOpt{
             font-size: 12px;
             color: #333333;

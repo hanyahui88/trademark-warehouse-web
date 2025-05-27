@@ -386,7 +386,8 @@
                   <div class="ellipsis" v-if="column.prop == 'designBoutique'" :title="scope.row[column.prop]?'是':'否'">
                     {{ scope.row[column.prop]?'是':'否' }}</div>
                   <div class="ellipsis" v-else-if="column.prop == 'intClsList'"
-                    :title="scope.row[column.prop].join('/')">{{ scope.row[column.prop].join('/') }}</div>
+                    :title="scope.row[column.prop]?scope.row[column.prop].join('/'):''">
+                    {{ scope.row[column.prop]?scope.row[column.prop].join('/'):'' }}</div>
                   <div class="ellipsis" v-else-if="column.prop == 'struct'"
                     :title="brandStructOptsMap[scope.row[column.prop]]">{{ brandStructOptsMap[scope.row[column.prop]] }}
                   </div>
@@ -447,18 +448,18 @@
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="allocationDialogShow" class="allocationDialog" width="500px" title="分配设计"
-      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+      :show-close="true" :append-to-body="false" :close-on-click-modal="true" top="30vh">
       <allocationDialog ref="allocationDialog" @cancelDialog="cancelDialog" @submited="submited"
         :allocationDialogArr="allocationDialogArr"
         :designerStrlabelNameOptsAllocation="designerStrlabelNameOptsAllocation"></allocationDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchUploadDialogShow" class="batchUploadDialog" width="520px" title="批量上传图片"
-      :show-close="true" :append-to-body="false" :close-on-click-modal="false">
+      :show-close="true" :append-to-body="false" :close-on-click-modal="false" top="22vh">
       <batchUploadDialog ref="batchUploadDialog" @cancelDialog="cancelDialog" @submited="submited"
         :batchUploadDialogShow="batchUploadDialogShow"></batchUploadDialog>
     </el-dialog>
-    <el-dialog :visible.sync="updPropBoutDialogShow" class="updPropBoutDialog" width="520px" title="设置精品提案"
-      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
+    <el-dialog :visible.sync="updPropBoutDialogShow" class="updPropBoutDialog" width="520px" title="设置精品设计"
+      :show-close="true" :append-to-body="false" :close-on-click-modal="true" top="28vh">
       <div class="updateDesignBoutique">
         <div class="UPBLeft">
           <div class="setBoutique" @click="updPropBoutFlag=1" :class="updPropBoutFlag==1 ? 'active' : ''">
@@ -476,8 +477,8 @@
         </div>
       </div>
       <div class="btn-wrapper">
-        <div class="btn cancel" @click="updPropBoutDialogShow = false">取 消</div>
-        <div class="btn" @click="updateDesignBoutique()">确认设置</div>
+        <div style="line-height: 30px;box-sizing: border-box;" class="btn cancel" @click="updPropBoutDialogShow = false">取 消</div>
+        <div style="line-height: 32px;box-sizing: border-box;" class="btn" @click="updateDesignBoutique()">确认设置</div>
       </div>
     </el-dialog>
   </div>
@@ -549,6 +550,7 @@
           labelList: null,
           intCls: [],
           belongDepartmentIds: [],
+          describeFlag: null,
         },
         iptType: '1',
         iptTypeOptions: [{
@@ -670,6 +672,7 @@
           show: true,
           showDiyFilter: false
         }, {
+          // label: '精品提案', 字段：boutiqueStatus
           label: '精品设计',
           curSelect: null,
           prop: 'designBoutique',
@@ -826,6 +829,9 @@
         idStrList: [],
         intClsList: [],
         description: [{
+            dictValue: null,
+            dictLabel: '全部'
+          }, {
             dictValue: 1,
             dictLabel: '有说明'
           },
@@ -861,6 +867,7 @@
           dictLabel: '全部人员'
         }],
         designerStrlabelNameOptsAllocation: [],
+        designerStrlabelNameOptsOld: [],
       };
     },
     computed: {
@@ -868,6 +875,7 @@
         rolePermissionList: state => state.rolePermissionList, // 角色权限列表
         roleDepartmentId: state => state.roleDepartmentId, // 角色部门ID
         warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice, // 仓库登录信息
+        roleInfo: state => state.roleInfo,
       }),
       selectedTotal() {
         return this.multipleSelection1.length;
@@ -972,7 +980,7 @@
             }, ]
             this.colData1.splice(6, 1, {
               label: '分配时间',
-              prop: 'designTime',
+              prop: 'assignTime',
               width: "125",
               isFixed: false,
               sortable: 'custom',
@@ -1065,12 +1073,14 @@
       this.getBaseLabelListFn();
       this.getBelongPortList()
       this.getdepartmentListPro()
+      this.getdepartmentListProAll()
     },
     methods: {
       getdepartmentListPro() {
         getDataPermissionUserList({
           userIdStr: this.warehouseLoginInfoOffice.userId,
-          menuCode: 'data_statistics'
+          menuCode: 'brand_design',
+          departmentId: this.roleInfo.departmentId
         }).then(res => {
           let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
           let arr2 = JSON.parse(JSON.stringify(arr))
@@ -1080,15 +1090,28 @@
             item.dictLabel = item.name;
           })
           this.designerStrlabelNameOptsAllocation = [...arr2];
+        })
+      },
+      getdepartmentListProAll() {
+        getDataPermissionUserList({
+          userIdStr: this.warehouseLoginInfoOffice.userId,
+          menuCode: 'brand_design',
+        }).then(res => {
+          let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          let arr2 = JSON.parse(JSON.stringify(arr))
+          arr2 = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          arr2.forEach(item => {
+            item.dictValue = item.userIdStr;
+            item.dictLabel = item.name;
+          })
           arr2.unshift({
             dictValue: 'all',
             dictLabel: '全部人员'
           })
           this.designerStrlabelNameOpts = arr2;
-          this.salesmanVal = []
-          arr2.forEach(element => {
-            this.salesmanVal.push(element.dictValue)
-          });
+          this.designerStrlabelNameOptsOld = {
+            ...this.designerStrlabelNameOpts
+          };
         })
       },
       async getBelongPortList() {
@@ -1171,7 +1194,7 @@
       },
       async getDeptByDataPermission() {
         await getDeptByDataPermission({
-          menuCode: 'brand_plan',
+          menuCode: 'brand_design',
         }).then(res => {
           if (res.code == '00000') {
             this.departmentNameOpts = []
@@ -1345,6 +1368,7 @@
         this.vagueB = "";
         this.iptType = '1';
         this.checkedSmallType = [];
+        this.dcLabelNameOpts = [];
         this.$refs.niceAllTypeDialog && this.$refs.niceAllTypeDialog.length > 0 && this.$refs.niceAllTypeDialog[0]
           .resetChecked();
         this.dateType = '1';
@@ -1372,6 +1396,7 @@
           labelList: null,
           intCls: [],
           belongDepartmentIds: [],
+          describeFlag: null,
         }
         this.brandStructOpts.forEach(item => {
           this.$set(item, 'active', false);
@@ -1415,6 +1440,7 @@
           })
       },
       closeCheckCondition(type, curItem, isQueryCount) {
+        console.log("🚀 ~ closeCheckCondition ~ type, curItem:", type, curItem)
         this.$set(curItem, 'active', false);
         this.selectedHistoryCondition = '';
         this.selectedHistoryConditionName = "";
@@ -1434,12 +1460,20 @@
           this.checkedConditionObj.noHasBrandName = null;
         }
         //精品设计
-        if (type == 'premiumProposal') {
-          this.checkedConditionObj.premiumProposal = null;
+        if (type == 'designBoutique') {
+          this.checkedConditionObj.designBoutique = null;
+          this.colData1.forEach(col => {
+            if (col.prop == type) {
+              this.$set(col, 'curSelect', null);
+            }
+          })
         }
         // 说明
         if (type == 'description') {
           this.checkedConditionObj.description = null;
+        }
+        if (type == 'proposalNo') {
+          this.checkedConditionObj.proposalNo = null;
         }
         if (type == 'labelNames') {
           this.selLnArr = this.selLnArr.filter(item => item != curItem.dictValue);
@@ -1488,11 +1522,12 @@
         }
         if (type == 'designerName') {
           this.designerStrselLnArr = [];
-          this.checkedConditionObj.designer = '';
+          this.checkedConditionObj.designer = null;
         }
         if (type == '45types') {
           let intCls = []
           let index = 0
+          this.dcLabelNameOpts = [];
           this.checkedSmallType = this.checkedSmallType.filter(item => item != curItem.dictValue)
           if (curItem.dictLabel.indexOf('类') == -1) {
             index = this.chosenGroupIds.indexOf(curItem.dictLabel.substring(0, 2))
@@ -1604,6 +1639,8 @@
         // 输入框搜索
         if (this.vague || this.vagueA || this.vagueB) {
           this.vague = this.vague.replace(/，/g, ',');
+          this.vagueA = this.vagueA.replace(/，/g, ',');
+          this.vagueB = this.vagueB.replace(/，/g, ',');
           if (this.iptType == 1) {
             this.checkedConditionObj.hasBrandName = this.vague;
             this.checkedConditionObj.noHasBrandName = null;
@@ -1708,10 +1745,7 @@
         CHECKED_CON_MAP = new Map();
 
 
-        let arr1 = [],
-          arr2 = [],
-          arr3 = [],
-          arr4 = [];
+        let arr4 = [];
         data.forEach(item => {
           CHECKED_CON_MAP.set(item.type, item);
           if (item.type == 'containVague') {
@@ -1739,7 +1773,8 @@
           } else if (item.type == 'describeFlag') {
             this.checkedConditionObj.describeFlag = item.dictValue;
           } else if (item.type == 'proposalNo') {
-            this.checkedConditionObj.proposalNo = item.dictValue;
+            let proposalNo = item.dictValue.replace(/，/g, ',');
+            this.checkedConditionObj.proposalNo = proposalNo;
           } else if (item.type == 'labelIds') {
             this.checkedConditionObj.labelIds = item.dictValue;
           } else if (item.type == 'belongPort') {
@@ -1772,31 +1807,24 @@
               }
             }
           } else if (item.type == 'departmentName') {
-            this.checkedConditionObj.departmentName = item.dictValue.split('、');
+            this.checkedConditionObj.departmentId = item.dictValue;
             for (let i = 0; i < this.departmentNameOpts.length; i++) {
               if (item.dictValue.indexOf(this.departmentNameOpts[i].dictValue) > -1) {
                 this.$set(this.departmentNameOpts[i], 'active', true);
               }
             }
-          } else if (item.type == 'designerName') {
-            let ss = this.designerStrlabelNameOpts.find(it => it.dictValue === item.dictValue) ? item.dictValue :
-              null;
-            ss && arr3.push(ss);
+            for (let index = 0; index < this.colData1.length; index++) {
+              if (this.colData1[index].prop == 'departmentName') {
+                this.$set(this.colData1[index], 'curSelect', item.dictValue);
+              }
+            }
           } else if (item.type == '45types') {
             arr4.push(item.dictValue + '');
-            // if(item.dictValue.length > 2){
-            //   item.dictLabel = item.dictValue.substring(0,2) + ' ' + item.dictLabel;
-            // }
           }
         })
         Object.assign(that.checkedConditionArr, data);
 
         that.$nextTick(() => {
-          that.selLnArr = arr3;
-          // that.checkedConditionObj.labelList = that.selLnArr;
-          that.designerStrselLnArr = arr3;
-          that.checkedConditionObj.designer = that.designerStrselLnArr.join(',');
-
           let intCls = []
           that.checkedSmallType = arr4;
           that.checkedSmallType.forEach(item => {
@@ -1871,6 +1899,8 @@
           '4': '15'
         }
         this.tableData1 = [] // 清空表格数据
+        let proposalNo = that.checkedConditionObj.proposalNo ? that.checkedConditionObj.proposalNo.replace(/，/g,
+          ',') : '';
         let params = {
           ...that.checkedConditionObj, // 合并筛选条件
           fieldSort: that.fieldSort, // 排序字段
@@ -1879,15 +1909,19 @@
           pageSize: this.homePagination.pageSize, // 每页条数
           userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
           designStatus: designStatusMap[this.pageType],
+          proposalNo: proposalNo,
+          designer: that.checkedConditionObj.designer == 'all' ? null : that.checkedConditionObj.designer,
         }
         await getDesignPage(params).then(res => {
           that.homeLoading = false;
           if (res.code == '00000') {
             that.tableData1 = res.data.records || [];
             that.tableData1.forEach(elem => {
-              elem.intClsList = elem.intClsList.map(item => {
-                return item < 10 ? '0' + item : item;
-              })
+              if (elem.intClsList && elem.intClsList.length > 0) {
+                elem.intClsList = elem.intClsList.map(item => {
+                  return item < 10 ? '0' + item : item;
+                })
+              }
             });
             that.homePagination.total = res.data.total;
           }
@@ -1905,8 +1939,8 @@
       handleSortChange(column) {
         let propMap = {
           'designCreateTime': 'designCreateTime',
-          'designTime': 'assignTime',
-          'designAuditTime': 'designTime',
+          'assignTime': 'assignTime',
+          'designAuditTime': 'designAuditTime',
         }
         this.fieldSort = propMap[column.prop]; //  当前排序的字段
         if (column.order === 'descending') {
@@ -1995,7 +2029,7 @@
             }
           })
         } else {
-          this.designerStrlabelNameOpts = this.designerStrlabelNameOpts;
+          this.designerStrlabelNameOpts = this.designerStrlabelNameOptsOld;
         }
       },
       lnFilterMethod(query) {
@@ -2109,6 +2143,15 @@
           this.beNumMax = '';
         }
       },
+      resetDiyFilterPop(column) {
+        if (column.prop == 'proposalNo') {
+          this.proposalNoVal = '';
+        }
+        if (column.prop == 'description') {
+          this.handleCloseCon('proposalNo');
+          this.descriptionVal = '';
+        }
+      },
       confirmDiyFilterPop(column) {
         if (column.prop == 'proposalNo') {
           let len = this.proposalNoVal.split('\n').length;
@@ -2116,8 +2159,20 @@
             this.$message.warning('最多可输入50个申请号');
             return;
           }
+          this.setHeaderIpt(column);
         }
-        this.setHeaderIpt(column);
+        if (column.prop == 'description') {
+          if (this.descriptionVal) {
+            this.checkedConditionObj.description = this.descriptionVal;
+            let obj = {
+              dictLabel: '说明：'+this.descriptionVal,
+              dictValue: this.descriptionVal
+            };
+            this.setSearchCondition('description', obj);
+          } else {
+            this.handleCloseCon('description');
+          }
+        }
         this.hideDiyFilterPop(column);
       },
       setHeaderIpt(column) {
@@ -2202,7 +2257,7 @@
       designerConfirmDiyLnPop(column) {
         if (this.designerStrselLnArr.length == 0) {
           this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'designerName');
-          this.checkedConditionObj.designer = ''
+          this.checkedConditionObj.designer = null
           this.handleCloseCon('designerName')
         } else {
           let designerName = [];
@@ -2244,7 +2299,8 @@
         this.selLnArr.splice(this.selLnArr.indexOf(item.dictValue), 1);
       },
       labelResetDiyLn() {
-        this.designerStrselLnArr = [];
+        this.selTmpList = []
+        this.selLnArr = []
       },
       designerResetDiyLn() {
         this.designerStrselLnArr = [];
@@ -2276,8 +2332,13 @@
           this.$message.warning('请输入提案编号');
           return
         }
+        let proposalNoArr = this.updPropBoutVal.split(/[\n,，]+/).filter(item => item.trim() !== "") || [];
+        if (proposalNoArr.length > 50) {
+          this.$message.warning('最多可输入50个申请号');
+          return
+        }
         let params = {
-          proposalNo: this.updPropBoutVal,
+          proposalNo: proposalNoArr.join(','),
           boutiqueStatus: String(this.updPropBoutFlag),
         }
         await updateDesignBoutique(params).then(res => {
@@ -2299,13 +2360,16 @@
           this.$message.warning('请选择要操作的数据');
           return
         }
+        if (this.idStrList.length > 100) {
+          this.$message.warning('最多可导出100条数据');
+          return
+        }
         let params = {
           idStrList: this.idStrList,
         }
         await exportDesign(params).then(res => {
           if (res.code == '00000') {
-            let fileUrl = res.data.fileUrl
-            // 根据fileUrl下载文件
+            let fileUrl = 'https://tm-files.oss-cn-beijing.aliyuncs.com/' + res.data.fileUrl
             window.open(fileUrl, '_blank');
             this.$message.success('导出成功');
           }
@@ -2315,7 +2379,7 @@
         this.proposalDesignDialogShow = false
         this.allocationDialogShow = false
         this.batchUploadDialogShow = false
-        this.getList()
+        // this.getList()
       },
       submited() {
         this.proposalDesignDialogShow = false //  新增、详情
@@ -2988,6 +3052,7 @@
 
     .headerSelWra {
       &::v-deep .el-input__inner {
+        width: 82px;
         border: none !important;
         font-weight: bold;
         color: #222222;
@@ -3325,9 +3390,10 @@
         border-color: #FF7200;
         background-color: #FFFFFF;
         width: auto !important;
-        padding: 10px !important;
+        padding: 0 10px !important;
         min-width: 80px;
         height: 32px;
+        line-height: 30px;
 
         &:hover {
           color: #FF7200;
@@ -3942,7 +4008,6 @@
   }
 
   .el-dialog__body {
-    box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
     padding-top: 20px;
   }
 
@@ -4043,5 +4108,8 @@
         line-height: 14px;
       }
     }
+  }
+  .el-dialog__header {
+    box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
   }
 </style>

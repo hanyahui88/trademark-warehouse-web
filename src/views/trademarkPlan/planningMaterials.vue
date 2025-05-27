@@ -5,7 +5,7 @@
         <div class="cgItem" v-for="(item, index) in cgList" :key="index" :class="{activeIntCls: item.dictValue == activeIntCls}" @click="changeCg(item)">{{ item.dictLabel }}</div>
       </div>
     </div>
-    <div class="btmSession">
+    <div class="btmSession" :style="{height: clientHeight - 230 + 'px'}">
       <div class="materialsWra">
         <div class="leftWra">
           <div class="itemWra">
@@ -117,11 +117,11 @@
             </div>
           </div>
           <div class="storyWraCon">
-            <div v-if="brandStoryList.length == 0" class="noData">暂无素材</div>
+            <div v-if="highlightStoryList.length == 0" class="noData">暂无素材</div>
             <div v-else>
-              <div class="storyItem" v-for="(item, index) in brandStoryList" :key="item.idStr">
+              <div class="storyItem" v-for="(item, index) in highlightStoryList" :key="item.idStr">
                 <div class="storyOpt">故事{{ index+1 }} <span class="editIcon" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_material_update')" @click="showStoryEditDia(item)"></span></div>
-                <div class="storyCon">{{ item.materialContent }}</div>
+                <div class="storyCon" v-html="item.materialContent"></div>
               </div>
             </div>
           </div>
@@ -148,6 +148,8 @@ export default {
       activeIntCls: '',
       activeIntClsName: '',
 
+      clientHeight: 0,
+
       ipt1: '',
       ipt2: '',
       ipt3: '',
@@ -169,6 +171,8 @@ export default {
       highlightedMaterial5: '',
       highlightedMaterial6: '',
       brandStoryList: [],
+      highlightStoryList: [],
+
 
       editType: null,
       editDiaVisible: false,
@@ -190,9 +194,19 @@ export default {
     }),
   },
   mounted() {
+    this.clientHeight = document.body.clientHeight;
+    window.addEventListener("resize", this.updateHeight);
+    this.updateHeight();
     this.getCgList();
   },
+  beforeDestroy() {
+    window.removeEventListener("resize", this.updateHeight);
+  },
   methods: {
+    updateHeight(){
+      // 计算新高度（例如：窗口高度 - 其他元素高度）
+      this.clientHeight = document.body.clientHeight;
+    },
     async getCgList(){
       let res = await sysDict({ dictType: "BRAND_CLASS" })
       this.cgList = res.data;
@@ -223,7 +237,8 @@ export default {
         this.highlightedMaterial4 = this.material4;
         this.highlightedMaterial5 = this.material5;
         this.highlightedMaterial6 = this.material6;
-        this.brandStoryList = this.materialsList && this.materialsList.length > 0 && this.materialsList.filter(item => item.materialCode == 7) || '';
+        this.brandStoryList = this.materialsList && this.materialsList.length > 0 && this.materialsList.filter(item => item.materialCode == 7) || [];
+        this.highlightStoryList = this.brandStoryList;
       } else {
         this.$message.error(res.msg);
         this.materialsList = [];
@@ -239,7 +254,8 @@ export default {
         this.highlightedMaterial4 = this.material4;
         this.highlightedMaterial5 = this.material5;
         this.highlightedMaterial6 = this.material6;
-        this.brandStoryList = '';
+        this.brandStoryList = [];
+        this.highlightStoryList = [];
       }
     },
     showEditDia(type){
@@ -249,7 +265,11 @@ export default {
       this.editDiaVisible = true;
     },
     showStoryEditDia(item=null){
-      this.editStoryInfo = item;
+      if(item && item.idStr){
+        this.editStoryInfo = this.brandStoryList.filter(bsl => bsl.idStr == item.idStr)[0] || {};
+      } else {
+        this.editStoryInfo = item;
+      }
       this.editStoryDiaVisible = true;
     },
 
@@ -267,13 +287,28 @@ export default {
       this.editStoryDiaVisible = false;
     },
     async searchStory(){
-      console.log(this.ipt7);
-      if(!this.ipt7){
+      if (!this.ipt7.trim()) {
         this.brandStoryList = this.materialsList.filter(item => item.materialCode == 7);
+        this.highlightStoryList = this.brandStoryList;
+        return;
       } else {
         let res = await getPlanMaterialList({intCls: this.activeIntCls, materialCode: 7, keyword: this.ipt7})
         this.brandStoryList = res.data || [];
+        try {
+          const regex = new RegExp(this.escapeRegExp(this.ipt7), 'gi');
+          let deepArr = JSON.parse(JSON.stringify(this.brandStoryList));
+
+          deepArr.forEach(item => {
+            item.materialContent = item.materialContent.replace(regex, match => {
+              return `<span class="materialHighlight">${match}</span>`;
+            });
+          });
+          this.highlightStoryList = deepArr
+        } catch (e) {
+          this.highlightStoryList = this.brandStoryList;
+        }
       }
+      
     },
 
     highlightMatches(type,event) {
@@ -381,7 +416,7 @@ export default {
     background: #fff;
     padding: 20px 40px 14px;
     box-sizing: border-box;
-    box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);
+    // box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);
     .cgWra{
       max-width: 1254px;
       min-width: 1154px;
@@ -416,16 +451,20 @@ export default {
     .materialsWra{
       display: flex;
       width: 100%;
+      height: 100%;
       .leftWra{
         width: calc(100% - 400px);
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         grid-gap: 10px;
+        height: 100%;
+        grid-auto-rows: 1fr;
       }
       .rightWra{
         width: 390px;
         margin-left: 10px;
-        height: 662px;
+        // height: 662px;
+        height: 100%;
       }
     }
     
@@ -433,7 +472,7 @@ export default {
       background: #FFFFFF;
       box-shadow: 0px 0px 8px 0px rgba(12,27,50,0.1);
       border-radius: 4px;
-      height: 326px;
+      // height: 326px;
       padding: 14px 8px;
       box-sizing: border-box;
       overflow: hidden;
@@ -455,12 +494,15 @@ export default {
           justify-content: flex-end;
           .searchIpt{
             width: 130px;
-            margin-right: 10px;
+            margin-right: 6px;
             height: 28px;
             border-radius: 4px;
-            border: 1px solid #F4F4F4;
+            // border: 1px solid #F4F4F4;
             ::v-deep .el-input__inner{
-              background: #FAFAFA;
+              background: #FBFBFB;
+              border-radius: 4px;
+              color: #333333;
+              border-color: #f4f4f4 !important;
             }
           }
           .editIcon{
@@ -474,6 +516,7 @@ export default {
         display: flex;
         align-items: center;
         justify-content: center;
+        color: #BBBBBB;
         width: 100%;
         height: 100%;
       }
@@ -488,6 +531,7 @@ export default {
         font-size: 12px;
         color: #333333;
         line-height: 22px;
+        height: calc(100% - 36px);
         .mainCont{
           overflow-wrap: break-word;
           word-break: break-word;
@@ -500,6 +544,19 @@ export default {
         font-size: 12px;
         color: #333333;
         line-height: 22px;
+        &::-webkit-scrollbar {
+          width: 8px;
+          height: 8px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+          background-color: #E5E5E5;
+          border-radius: 5px;
+        }
+
+        &::-webkit-scrollbar-track {
+          background-color: #fefefe;
+        }
         
         .storyItem{
           background: #FAFAFA;
@@ -508,6 +565,7 @@ export default {
           box-sizing: border-box;
           margin-bottom: 10px;
           display: flex;
+          min-height: 64px;
           .storyOpt{
             font-size: 12px;
             color: #333333;

@@ -46,7 +46,7 @@
         </span>
       </el-form-item>
       <el-form-item label="新增标签：" prop="type">
-        <el-popover width="200" v-model="tooltipVisible" v-loading="homeLoading" @hide="tooltipVisibleHide">
+        <el-popover class="diyMulPopover" width="200" v-model="tooltipVisible" v-loading="homeLoading" @hide="tooltipVisibleHide">
           <span class="followUpPersonInp">
             <el-input placeholder="输入关键字检索..." class="followUpPersonC" @input="getList" v-model="brandSearchInfo"
               style="font-size: 12px;" suffix-icon="el-icon-search"></el-input>
@@ -65,8 +65,8 @@
               <span class="confirmBtn" @click="confirmDiyMulPop()">确认</span>
             </div>
           </div>
-          <el-input slot="reference" clearable @clear="hideDiyFilterPop" v-model="followUpPerson"
-            @input="followUpPersonChage" class="name followUpPerson" size="small" placeholder="标签"></el-input>
+          <el-input slot="reference" :clearable="false" @clear="hideDiyFilterPop" v-model="followUpPerson"
+            @input="followUpPersonChage" class="tagName followUpPerson" size="small" placeholder="标签"></el-input>
         </el-popover>
         <div class="submit" @click="submit()">添加</div>
       </el-form-item>
@@ -217,7 +217,8 @@
         this.salesmanList = []
         this.toggleActiveCheckText = ''
         this.tooltipVisible = false
-        this.$emit('refreshConsultList')
+        // this.$emit('refreshConsultList')
+        this.dataInit()
       },
       async saveBrandLabel(params) {
         await saveBrandLabel(params).then(res => {
@@ -398,7 +399,7 @@
 
     ::v-deep .el-form {
       .el-form-item {
-        margin-bottom: 12px;
+        margin-bottom: 1px;
 
         .el-form-item__label {
           font-size: 12px;
@@ -487,7 +488,7 @@
   }
 
   .diyMulPopoverWrapper {
-    width: 24 0px;
+    width: 225px;
 
     .diyMulCon {
       padding: 0 0 10px 0;
@@ -517,7 +518,7 @@
       .mulDictLabel {
         height: 36px;
         line-height: 36px;
-        padding: 0 30px 0 20px;
+        padding: 0 50px 0 20px;
         box-sizing: border-box;
         background: #ffffff;
         font-size: 12px;
@@ -533,7 +534,7 @@
         color: #FF7200;
         background-image: url('@/assets/images/trademarkWarehouse/icon-duihao.png');
         /* 替换为自定义图标的路径 */
-        background-size: 20px;
+        background-size: 12px;
         background-repeat: no-repeat;
         background-position: 170px;
       }
@@ -593,7 +594,7 @@
     }
   }
 
-  .name {
+  .tagName {
     height: 29px;
     width: 225px;
 

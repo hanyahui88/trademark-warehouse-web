@@ -99,7 +99,7 @@
             class="plainBtn" @click="showUpload()">批量新增</el-button>
 
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_scheme_add')" size="small"
-            class="plainBtn" @click="showEdit()">新增方向</el-button>
+            class="mainBtn" @click="showEdit()">新增方向</el-button>
         </div>
       </div>
       <div class="table-content" ref="tableContent">
@@ -169,11 +169,11 @@
                 </div>
                 <div v-else class="ellipsis" :title="scope.row[column.prop]">{{ scope.row[column.prop] || '--' }}</div> -->
                 <div v-if="column.prop == 'matchProposal'">
-                  <span v-if="!scope.row['matchProposal']">--</span>
-                  <el-tooltip v-if="scope.row['matchProposal']" class="item" effect="dark" content="Right Center 提示文字" placement="right">
+                  <span v-if="!scope.row['matchProposal'] || scope.row['matchProposal'].length == 0">0</span>
+                  <el-tooltip v-else class="item" effect="dark" content="Right Center 提示文字" placement="right">
                     <span>{{ scope.row['matchProposal'].length }}</span>
                     <div slot="content">
-                      <p v-for="mp in scope.row['matchProposal']" :key="mp" class="matchProposalItem">{{ mp }}</p>
+                      <p v-for="(mp,idx) in scope.row['matchProposal']" :key="mp" class="matchProposalItem">{{idx+1}}） {{ mp }}</p>
                     </div>
                   </el-tooltip>
                 </div>

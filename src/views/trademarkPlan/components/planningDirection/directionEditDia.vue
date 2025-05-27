@@ -3,7 +3,7 @@
     v-loading="loading"
     :title="dialogTitle"
     :visible.sync="dialogVisible"
-    width="500px"
+    width="680px"
     top="10vh"
     :show-close="true"
     :append-to-body="false"
@@ -180,6 +180,12 @@ export default {
         demand: [
           { required: true, message: "请输入方向要求", trigger: "blur" },
         ],
+        keywords: [
+          { required: true, message: "请输入关键字词", trigger: "blur" },
+        ],
+        belongPort: [
+          { required: true, message: "请输入所属端口", trigger: "blur" },
+        ],
       },
     }
   },
@@ -317,7 +323,7 @@ export default {
     padding: 12px 20px 12px;
   }
   ::v-deep .el-dialog__body {
-    padding: 15px 20px;
+    padding: 24px;
   }
   ::v-deep .el-select{
     width: 100%;

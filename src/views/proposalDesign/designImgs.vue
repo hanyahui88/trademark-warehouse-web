@@ -177,8 +177,8 @@
               <el-popover placement="top" width="160" v-model="visible">
                 <el-button slot="reference" size="small" type="text" class="brandType noNice">商标类别</el-button>
                 <div>
-                  <div class="form-info">
-                    <ul class="nice-classify">
+                  <div class="form-info-img">
+                    <ul class="nice-classify-img">
                       <li v-for="(item, index) in intClsListCy" :key="item.id" :class="{ 'active': item.active }"
                         @click.stop="clickActive(item, index)">
                         <span>{{ item.fullName }}</span>
@@ -262,8 +262,12 @@
                     </el-popover>
                   </div>
                   <div class="info-row bottom">
-                    <span class="btn upLoad" v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_upload')" @click="updateDesign(item)">上传</span>
-                    <span class="btn pass" v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_examine')" @click="passDesign(item.name)">通过</span>
+                    <span class="btn upLoad"
+                      v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_upload')"
+                      @click="updateDesign(item)">上传</span>
+                    <span class="btn pass"
+                      v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_examine')"
+                      @click="passDesign(item)">通过</span>
                   </div>
                 </div>
               </div>
@@ -304,13 +308,12 @@
     <el-dialog :visible.sync="proposalDesignDialogShow" top="36px" class="proposalDesignDialog" width="1000px"
       title="提案设计" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog ref="proposalDesignDialog" :proposalDesignDialogObj="proposalDesignDialogObj"
-        :brandStructOptsMap="brandStructOptsMap" :pageType="'3'"
-        @cancelDialog="cancelDialog">
+        :brandStructOptsMap="brandStructOptsMap" :pageType="'3'" @cancelDialog="cancelDialog" @submited="submited">
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title=""
-      :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <batchReviewDialog @cancelDialog="cancelDialog" :batchReviewDialogArr="batchReviewDialogArr">
+      :show-close="false " :append-to-body="false" :close-on-click-modal="true" top="35vh">
+      <batchReviewDialog @cancelDialog="cancelDialog" :batchReviewDialogArr="batchReviewDialogArr" @submited="submited">
       </batchReviewDialog>
     </el-dialog>
   </div>
@@ -369,12 +372,15 @@
           noHasBrandName: null,
           applicantNames: null,
           designBoutique: null,
-          appStartDate: null,
-          appEndDate: null,
-          announcementStartDate: null,
-          announcementEndDate: null,
-          regStartDate: null,
-          regEndDate: null,
+          createTimeStart: null,
+          createTimeEnd: null,
+          assignTimeStart: null,
+          assignTimeEnd: null,
+          designTimeStart: null,
+          designTimeEnd: null,
+          departmentId: null,
+          belongPort: null,
+          designer: null,
           belongDepartmentIds: [],
         },
         iptType: '1',
@@ -430,6 +436,9 @@
           }
         ],
         jingpingtianOpts: [{
+            dictLabel: '全部',
+            dictValue: null
+          }, {
             dictLabel: '精品',
             dictValue: 1
           },
@@ -478,6 +487,7 @@
         rolePermissionList: state => state.rolePermissionList, // 角色权限列表
         roleDepartmentId: state => state.roleDepartmentId, // 角色部门ID
         warehouseLoginInfoOffice: state => state.warehouseLoginInfoOffice, // 仓库登录信息
+        roleInfo: state => state.roleInfo,
       }),
       selectedTotal() {
         return this.multipleSelection1.length;
@@ -585,12 +595,14 @@
       this.getDesignPage()
       this.getBelongPortList()
       this.getdepartmentListPro()
+      this.getdepartmentListProAll()
       this.getDeptByDataPermission()
+      this.querySearchCondition()
     },
     methods: {
       async getDeptByDataPermission() {
         await getDeptByDataPermission({
-          menuCode: 'brand_plan',
+          menuCode: 'brand_design',
         }).then(res => {
           if (res.code == '00000') {
             this.departmentNameOpts = []
@@ -600,13 +612,18 @@
                 dictLabel: element.name
               })
             });
+            this.departmentNameOpts.unshift({
+              dictValue: null,
+              dictLabel: '全部'
+            })
           }
         })
       },
       getdepartmentListPro() {
         getDataPermissionUserList({
           userIdStr: this.warehouseLoginInfoOffice.userId,
-          menuCode: 'data_statistics'
+          menuCode: 'brand_design',
+          departmentId: this.roleInfo.departmentId
         }).then(res => {
           let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
           let arr2 = JSON.parse(JSON.stringify(arr))
@@ -616,25 +633,44 @@
             item.dictLabel = item.name;
           })
           this.designerStrlabelNameOptsAllocation = [...arr2];
+        })
+      },
+      getdepartmentListProAll() {
+        getDataPermissionUserList({
+          userIdStr: this.warehouseLoginInfoOffice.userId,
+          menuCode: 'brand_design',
+        }).then(res => {
+          let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          let arr2 = JSON.parse(JSON.stringify(arr))
+          arr2 = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          arr2.forEach(item => {
+            item.dictValue = item.userIdStr;
+            item.dictLabel = item.name;
+          })
           arr2.unshift({
-            dictValue: 'all',
+            dictValue: null,
             dictLabel: '全部人员'
           })
           this.designerStrlabelNameOpts = arr2;
-          this.salesmanVal = []
-          arr2.forEach(element => {
-            this.salesmanVal.push(element.dictValue)
-          });
+          this.designerStrlabelNameOptsOld = {
+            ...this.designerStrlabelNameOpts
+          };
         })
       },
       async getBelongPortList() {
-        await getBelongPortList({designStatus:'10'}).then(res => {
+        await getBelongPortList({
+          designStatus: '10'
+        }).then(res => {
           if (res.code == '00000') {
             res.data.forEach(element => {
               element['dictValue'] = element.belongPort
               element['dictLabel'] = element.belongPort
             });
             this.belongPortOpts = res.data
+            this.belongPortOpts.unshift({
+              dictValue: null,
+              dictLabel: '全部'
+            })
           }
         })
       },
@@ -735,18 +771,20 @@
                 }
               });
             });
+          } else if (item.type == 'departmentName') {
+            this.checkedConditionObj.departmentId = item.dictValue;
           } else if (item.type == 'dateRange') {
             this.dateType = item.dictValue.split(';')[0] + '';
             this.dateRange = item.dictValue.split(';')[1].split(',');
             if (this.dateType == '1') {
-              this.checkedConditionObj.appStartDate = this.dateRange[0];
-              this.checkedConditionObj.appEndDate = this.dateRange[1];
+              this.checkedConditionObj.createTimeStart = this.dateRange[0];
+              this.checkedConditionObj.createTimeEnd = this.dateRange[1];
             } else if (this.dateType == '2') {
-              this.checkedConditionObj.announcementStartDate = this.dateRange[0];
-              this.checkedConditionObj.announcementEndDate = this.dateRange[1];
+              this.checkedConditionObj.assignTimeStart = this.dateRange[0];
+              this.checkedConditionObj.assignTimeEnd = this.dateRange[1];
             } else if (this.dateType == '3') {
-              this.checkedConditionObj.regStartDate = this.dateRange[0];
-              this.checkedConditionObj.regEndDate = this.dateRange[1];
+              this.checkedConditionObj.designTimeStart = this.dateRange[0];
+              this.checkedConditionObj.designTimeEnd = this.dateRange[1];
             }
           }
         })
@@ -787,32 +825,32 @@
         }
       },
       confirmDate() {
-        this.checkedConditionObj.appStartDate = null;
-        this.checkedConditionObj.appEndDate = null;
-        this.checkedConditionObj.announcementStartDate = null;
-        this.checkedConditionObj.announcementEndDate = null;
-        this.checkedConditionObj.regStartDate = null;
-        this.checkedConditionObj.regEndDate = null;
+        this.checkedConditionObj.createTimeStart = null;
+        this.checkedConditionObj.createTimeEnd = null;
+        this.checkedConditionObj.assignTimeStart = null;
+        this.checkedConditionObj.assignTimeEnd = null;
+        this.checkedConditionObj.designTimeStart = null;
+        this.checkedConditionObj.designTimeEnd = null;
         if (this.dateRange) {
           if (this.dateType == '1') {
-            this.checkedConditionObj.appStartDate = this.dateRange[0];
-            this.checkedConditionObj.appEndDate = this.dateRange[1];
+            this.checkedConditionObj.createTimeStart = this.dateRange[0];
+            this.checkedConditionObj.createTimeEnd = this.dateRange[1];
             let obj = {
               dictLabel: `创建时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
             }
             this.setSearchCondition('dateRange', obj);
           } else if (this.dateType == '2') {
-            this.checkedConditionObj.announcementStartDate = this.dateRange[0];
-            this.checkedConditionObj.announcementEndDate = this.dateRange[1];
+            this.checkedConditionObj.assignTimeStart = this.dateRange[0];
+            this.checkedConditionObj.assignTimeEnd = this.dateRange[1];
             let obj = {
               dictLabel: `分配时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
             }
             this.setSearchCondition('dateRange', obj);
           } else if (this.dateType == '3') {
-            this.checkedConditionObj.regStartDate = this.dateRange[0];
-            this.checkedConditionObj.regEndDate = this.dateRange[1];
+            this.checkedConditionObj.designTimeStart = this.dateRange[0];
+            this.checkedConditionObj.designTimeEnd = this.dateRange[1];
             let obj = {
               dictLabel: `设计时间: ${this.dateRange[0]} 至 ${this.dateRange[1]}`,
               dictValue: `${this.dateType};${this.dateRange}`
@@ -939,12 +977,12 @@
         this.checkedConditionObj.designBoutique = null;
         this.dateType = '1';
         this.dateRange = null;
-        this.checkedConditionObj.appStartDate = null;
-        this.checkedConditionObj.appEndDate = null;
-        this.checkedConditionObj.announcementStartDate = null;
-        this.checkedConditionObj.announcementEndDate = null;
-        this.checkedConditionObj.regStartDate = null;
-        this.checkedConditionObj.regEndDate = null;
+        this.checkedConditionObj.createTimeStart = null;
+        this.checkedConditionObj.createTimeEnd = null;
+        this.checkedConditionObj.assignTimeStart = null;
+        this.checkedConditionObj.assignTimeEnd = null;
+        this.checkedConditionObj.designTimeStart = null;
+        this.checkedConditionObj.designTimeEnd = null;
         this.diyRegNoIpt = null;
         this.bdIptType = '1';
         this.diyBrandDefinitionIpt = null;
@@ -953,8 +991,8 @@
         this.diyRemarkIpt = null;
         this.checkedSmallType = []
         this.checkedConditionObj.belongPort = null;
-        this.checkedConditionObj.departmentId = '';
-        this.checkedConditionObj.designer = '';
+        this.checkedConditionObj.departmentId = null;
+        this.checkedConditionObj.designer = null;
         this.checkedConditionObj.intClsList = [];
         this.brandStructOpts.forEach(item => {
           this.$set(item, 'active', false);
@@ -1024,12 +1062,12 @@
         if (type == 'dateRange') {
           this.dateType = '1';
           this.dateRange = null;
-          this.checkedConditionObj.appStartDate = null;
-          this.checkedConditionObj.appEndDate = null;
-          this.checkedConditionObj.announcementStartDate = null;
-          this.checkedConditionObj.announcementEndDate = null;
-          this.checkedConditionObj.regStartDate = null;
-          this.checkedConditionObj.regEndDate = null;
+          this.checkedConditionObj.createTimeStart = null;
+          this.checkedConditionObj.createTimeEnd = null;
+          this.checkedConditionObj.assignTimeStart = null;
+          this.checkedConditionObj.assignTimeEnd = null;
+          this.checkedConditionObj.designTimeStart = null;
+          this.checkedConditionObj.designTimeEnd = null;
         }
         if (type == 'niceType') {
           this.checkedConditionObj.intClsList = []
@@ -1046,13 +1084,13 @@
           })
         }
         if (type == 'departmentName') {
-          this.checkedConditionObj.departmentId = '';
+          this.checkedConditionObj.departmentId = null;
           this.departmentNameOpts.forEach(item => {
             this.$set(item, 'active', false);
           })
         }
         if (type == 'designer') {
-          this.checkedConditionObj.designer = '';
+          this.checkedConditionObj.designer = null;
           this.designerStrlabelNameOpts.forEach(item => {
             this.$set(item, 'active', false);
           })
@@ -1066,6 +1104,7 @@
         })
       },
       handleCloseCon(lType, isCou) {
+        console.log("🚀 ~ handleCloseCon ~ lType, isCou:", lType, isCou)
         if (this.checkedConditionArr && this.checkedConditionArr.length > 0) {
           let curItem = null;
           for (var i = 0; i < this.checkedConditionArr.length; i++) {
@@ -1126,7 +1165,7 @@
             };
             this.setSearchCondition(type, obj);
           } else {
-            this.handleCloseCon('departmentId');
+            this.handleCloseCon('departmentName');
           }
         }
       },
@@ -1135,6 +1174,8 @@
         if (this.vague || this.vagueA || this.vagueB) {
           // 将vague中的中文逗号替换为英文逗号
           this.vague = this.vague.replace(/，/g, ',');
+          this.vagueA = this.vagueA.replace(/，/g, ',');
+          this.vagueB = this.vagueB.replace(/，/g, ',');
           // 根据iptType的值，设置checkedConditionObj的属性
           if (this.iptType == 1) {
             this.checkedConditionObj.hasBrandName = this.vague;
@@ -1205,6 +1246,7 @@
           pageSize: 10, // 每页条数
           userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
           designStatus: '10',
+          designer: that.checkedConditionObj.designer == null ? null : that.checkedConditionObj.designer,
         }
 
         await getDesignPage(params).then(res => {
@@ -1389,13 +1431,13 @@
       },
       passDesign(row) {
         this.batchReviewDialogShow = true
-        this.batchReviewDialogArr = [row]
+        this.batchReviewDialogArr = [row.idStr]
       },
       batchAllocation() {
         this.idStrList = []
         this.brandList.forEach(element => {
           if (element.checked) {
-            this.idStrList.push(element.name)
+            this.idStrList.push(element.idStr)
           }
         })
         if (this.idStrList.length == 0) {
@@ -1453,8 +1495,15 @@
       cancelDialog() {
         this.proposalDesignDialogShow = false
         this.batchReviewDialogShow = false
-        this.getDesignPage()
+        // this.getDesignPage()
       },
+      submited() {
+        this.proposalDesignDialogShow = false //  新增、详情
+        this.batchReviewDialogShow = false //  审核
+        this.clearMultipleSelection() // 清除多选
+        this.deletedAllSearchCondition() // 删除搜索条件
+        this.getDesignPage()
+      }
     }
   };
 </script>
@@ -2201,7 +2250,8 @@
 
     .left-btn {
       margin-bottom: 13px;
-        ::v-deep .el-checkbox__label {
+
+      ::v-deep .el-checkbox__label {
         font-size: 13px;
         color: #666666;
         line-height: 20px;
@@ -2238,9 +2288,9 @@
     height: calc(100vh - 346px);
 
     .designImgBox {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      grid-gap: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
 
       .designItem {
         position: relative;
@@ -2599,11 +2649,11 @@
     transform: rotate(180deg);
   }
 
-  .form-info {
+  .form-info-img {
     width: 950px;
   }
 
-  .nice-classify {
+  .nice-classify-img {
     overflow: hidden;
     padding: 1px;
     font-size: 12px;
@@ -2685,5 +2735,8 @@
         display: none;
       }
     }
+  }
+  .el-dialog__header {
+    box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
   }
 </style>

@@ -46,4 +46,8 @@ export const exportDesign = (params) => {
 export const batchImportImage = (params) => {
   return request.postMul(prefix + '/design/batchImportImage', params);
 };
+// 查询导入模板
+export const getImportTemplate = (params) => {
+  return request.post(prefix + '/importTemplate/getImportTemplate', params);
+};
 

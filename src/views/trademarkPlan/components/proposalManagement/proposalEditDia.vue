@@ -5,7 +5,7 @@
     :visible.sync="showRemark"
     :title="diaTitle"
     width="1000px"
-    top="5vh"
+    top="8vh"
     :show-close="true"
     :append-to-body="false"
     :close-on-click-modal="false"
@@ -52,7 +52,7 @@
                 </div>
               </div>
               <div class="section-item" style="align-items: flex-start;">
-                <div class="label " style="padding-top: 5px;">标签：</div>
+                <div class="label required" style="padding-top: 5px;">标签：</div>
                 <div class="cont">
                   <span v-if="intClsList.length == 0" class="tip">请先选择标签...</span>
                   <div v-else class="labelWra">
@@ -98,19 +98,20 @@
                             <div class="dirIcon" @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
                               <span class="rightIcon" ></span>
                             </div>
-                            
+
                           </div>
                         </div>
                       </div>
                       <div class="popRight popWra">
-                        <div v-if="viewDirInfo.idStr">
+                        <div class="noData" v-if="!viewDirInfo.idStr || viewDirInfo.idStr=='XZ'">暂无数据</div>
+                        <div v-else>
                           <div class="viewDirItem">
                             <div class="label">产品服务：</div>
                             <div class="cont">{{ viewDirInfo.name }}</div>
                           </div>
                           <div class="viewDirItem">
                             <div class="label">商标类别：</div>
-                            <div class="cont">{{ viewDirInfo.intClsList.join(',') }}类</div>
+                            <div class="cont">{{ viewDirInfo.intClsList?.join(',') }}类</div>
                           </div>
                           <div class="viewDirItem">
                             <div class="label">方向要求：</div>
@@ -185,7 +186,7 @@
           </div>
         </div>
         <div class="section bottom">
-          <el-button @click="handleCloseDialog">取消</el-button>
+          <el-button type="plain" @click="handleCloseDialog">取消</el-button>
           <el-button type="primary" @click="handleSubmit" :disabled="isDisabled">保存</el-button>
         </div>
       </div>
@@ -287,7 +288,7 @@ export default {
         console.log('筛选条件查询失败');
       });
     },
-   
+
     handleInitClsChange() {
       if (this.intClsList.length > 0) {
         this.handleLabel();
@@ -317,9 +318,14 @@ export default {
       })
       this.baseLabelArr = Object.values(newBaseLabelObj);
       console.log('标签:', this.baseLabelArr);
+      this.baseLabelArr?.forEach(async item => {
+        if(!item.value){
+          await this.handleRemoteSearch('', item.type, item, 1);
+        }
+      })
 
     },
-    async handleRemoteSearch(query, intCls,curLabelInfo){
+    async handleRemoteSearch(query, intCls,curLabelInfo, isDefault = 0){
       console.log(curLabelInfo);
       console.log(query, intCls, curLabelInfo, '查询');
       var that = this;
@@ -333,6 +339,9 @@ export default {
       if(res.code == '00000'){
         let arr = res.data.records || [];
         that.$set(curLabelInfo, 'children', arr);
+        if(isDefault == 1 && arr.length > 0){
+          curLabelInfo.value = arr[0].idStr;
+        }
       } else {
         that.$set(curLabelInfo, 'children', []);
       }
@@ -359,7 +368,7 @@ export default {
     },
     handleMouseover(item){
       this.viewDirInfo = item;
-      this.viewDirInfo.intClsList = this.viewDirInfo.intClsList.map(int=>String(int).padStart(2, '0'));
+      this.viewDirInfo.intClsList = this.viewDirInfo.intClsList?.map(int=>String(int).padStart(2, '0'));
     },
     handleMouseout(){
       this.viewDirInfo = {};
@@ -408,9 +417,9 @@ export default {
       this.baseLabelArr.forEach(item => {
         item.value && this.labelList.push(item.value)
       })
-      // if(this.intClsList.length != this.labelList.length){
-      //   return this.$message.error('请完善所有类别标签');
-      // }
+      if(this.intClsList.length != this.labelList.length){
+        return this.$message.error('请完善所有类别标签');
+      }
       this.loading = true;
       let res = null;
       if(this.editProposalId){
@@ -449,7 +458,7 @@ export default {
         } else {
           this.errorMsg = `亲~ 提案【${res.data.duplicate.intCls}类 - ${res.data.duplicate.brandName}】已存在，请修改后重试...`
         }
-        
+
       }
     },
     // 关闭弹窗
@@ -561,6 +570,7 @@ export default {
         justify-content: center;
         align-items: center;
         margin-top: 250px;
+        color: #BBBBBB;
       }
       &::-webkit-scrollbar {
         width: 8px;
@@ -613,7 +623,7 @@ export default {
         .labelWra{
           display: grid;
           grid-template-columns: repeat(2, 1fr);
-          grid-gap: 10px;
+          grid-gap: 10px 14px;
           .labelItem{
             display: flex;
             align-items: center;
@@ -627,6 +637,23 @@ export default {
               font-size: 12px;
               color: #FF7200;
               margin-right: 4px;
+            }
+            ::v-deep .el-input{
+              height: 26px;
+            }
+            ::v-deep .el-input__inner {
+              flex: 1;
+              height: 26px;
+              line-height: 26px;
+              background: #F6F6F6;
+              border-radius: 2px;
+              font-size: 12px;
+              color: #333333;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              box-sizing: border-box;
+              border: none !important;
             }
           }
         }
@@ -664,11 +691,10 @@ export default {
     right: 0;
     text-align: right;
 
-    ::v-deep .el-button--default {
+    ::v-deep .el-button--plain {
       width: 100px;
       height: 32px;
       border-radius: 2px;
-      border: 1px solid #cccccc;
       padding: 8px 20px;
     }
 
@@ -742,17 +768,19 @@ export default {
         background: #F6F6F6;
       }
       .dirLabel{
-        max-width: 140px;
+        max-width: 120px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       .dirIcon{
-        width: 32px;
+        width: 50px;
         height: 32px;
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-end;
+        padding-right: 10px;
+        box-sizing: border-box;
         &:hover .rightIcon{
           background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
         }
@@ -789,6 +817,14 @@ export default {
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
+    }
+    .noData{
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 120px;
+      color: #BBBBBB;
+      font-size: 12px;
     }
   }
 }

@@ -79,7 +79,7 @@
 
             <div class="prependSelect">
               <span class="label">说明</span>
-              <el-select v-model="checkedConditionObj.isDescribe" @change="changeCondition('isDescribe')"
+              <el-select v-model="checkedConditionObj.isRemark" @change="changeCondition('isRemark')"
                 placeholder="请选择" size="small" class="selectWra">
                 <el-option v-for="item in describeOpts" :key="item.dictValue" :label="item.dictLabel"
                   :value="item.dictValue"></el-option>
@@ -320,10 +320,8 @@ export default {
         
         intCls: [],
 
-        isDescribe: null,
+        isRemark: null,
 
-        proposalStartTime: null,
-        proposalEndTime: null,
         deliveryStartTime: null,
         deliveryEndTime: null,
 
@@ -352,7 +350,7 @@ export default {
       datePopoverVisible: false,
       pickerOptions: this.pickerOptions,
       dateType: '1',
-      dateTypeOpts: [{ dictValue: '1', dictLabel: '提案日期' }, { dictValue: '2', dictLabel: '更递交日期' }],
+      dateTypeOpts: [ { dictValue: '1', dictLabel: '递交日期' }],
       dateRange: null,
 
       cgList: [],
@@ -816,6 +814,8 @@ export default {
     handleSelIpt(){
         if(this.vague||this.vagueA||this.vagueB){
           this.vague = this.vague.replace(/，/g, ',');
+          this.vagueA = this.vagueA.replace(/，/g, ',');
+          this.vagueB = this.vagueB.replace(/，/g, ',');
           if(this.iptType==1){
             this.checkedConditionObj.hasBrandName = this.vague;
             this.checkedConditionObj.noHasBrandName = null;
@@ -883,8 +883,6 @@ export default {
       if (type == 'dateRange') {
         this.dateType = '1';
         this.dateRange = null;
-        this.checkedConditionObj.proposalStartTime = null;
-        this.checkedConditionObj.proposalEndTime = null;
         this.checkedConditionObj.deliveryStartTime = null;
         this.checkedConditionObj.deliveryEndTime = null;
       }
@@ -955,8 +953,8 @@ export default {
         })
       }
 
-      if (type == 'isDescribe') {
-        this.checkedConditionObj.isDescribe = null
+      if (type == 'isRemark') {
+        this.checkedConditionObj.isRemark = null
         this.describeOpts.forEach(item => {
           this.$set(item, 'active', false);
         })
@@ -1058,8 +1056,6 @@ export default {
 
       this.dateType = '1';
       this.dateRange = null;
-      this.checkedConditionObj.proposalStartTime = null;
-      this.checkedConditionObj.proposalEndTime = null;
       this.checkedConditionObj.deliveryStartTime = null;
       this.checkedConditionObj.deliveryEndTime = null;
 
@@ -1078,9 +1074,9 @@ export default {
       this.checkedConditionObj.deliveryPlatform = null;
       this.diyDescribeIpt = null;
       this.checkedConditionObj.remark = null;
+      this.checkedConditionObj.transferProgress = null;
 
-
-      this.checkedConditionObj.isDescribe = null
+      this.checkedConditionObj.isRemark = null
       this.describeOpts.forEach(item => {
         this.$set(item, 'active', false);
       })
@@ -1132,13 +1128,13 @@ export default {
       })
     },
     changeCondition(type) {
-      if (type == 'isDescribe') {
-        let str = this.describeOpts.filter(ele => ele.dictValue == this.checkedConditionObj.isDescribe)[0].dictLabel;
-        if (this.checkedConditionObj.isDescribe !== null) {
-          let obj = { dictLabel: str, dictValue: this.checkedConditionObj.isDescribe };
+      if (type == 'isRemark') {
+        let str = this.describeOpts.filter(ele => ele.dictValue == this.checkedConditionObj.isRemark)[0].dictLabel;
+        if (this.checkedConditionObj.isRemark !== null) {
+          let obj = { dictLabel: str, dictValue: this.checkedConditionObj.isRemark };
           this.setSearchCondition(type, obj);
         } else {
-          this.handleCloseCon('isDescribe');
+          this.handleCloseCon('isRemark');
         }
       }
     },
@@ -1155,22 +1151,15 @@ export default {
       this.dateRange = null;
     },
     confirmDate() {
-      this.checkedConditionObj.proposalStartTime = null;
-      this.checkedConditionObj.proposalEndTime = null;
       this.checkedConditionObj.deliveryStartTime = null;
       this.checkedConditionObj.deliveryEndTime = null;
       if (this.dateRange) {
         if (this.dateType == '1') {
-          this.checkedConditionObj.proposalStartTime = this.dateRange[0];
-          this.checkedConditionObj.proposalEndTime = this.dateRange[1];
-          let obj = { dictLabel: `提案日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`, dictValue: `${this.dateType};${this.dateRange}` }
-          this.setSearchCondition('dateRange', obj);
-        } else if (this.dateType == '2') {
           this.checkedConditionObj.deliveryStartTime = this.dateRange[0];
           this.checkedConditionObj.deliveryEndTime = this.dateRange[1];
           let obj = { dictLabel: `递交日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`, dictValue: `${this.dateType};${this.dateRange}` }
           this.setSearchCondition('dateRange', obj);
-        }
+        } 
       } else {
         this.handleCloseCon('dateRange');
       }

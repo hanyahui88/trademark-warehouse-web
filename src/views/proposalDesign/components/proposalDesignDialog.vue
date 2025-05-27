@@ -41,7 +41,7 @@
                     {{ checkedSmallType.length ? checkedSmallType.join(',') : '商标类别' }}</el-button>
                   <div style="padding-top: 12px;">
                     <div class="form-info">
-                      <ul class="nice-classify">
+                      <ul class="nice-classify-dlg">
                         <li v-for="(item, index) in intClsListCy" :key="item.id" :class="{ 'active': item.active }"
                           @click.stop="clickActive(item, index)">
                           <span>{{ item.fullName }}</span>
@@ -58,7 +58,7 @@
             </div>
             <div class="info-item">
               <span class="label">
-                <span class="requiredIcon"></span>
+                <span class="requiredIcon"><span>*</span></span>
                 标签：
               </span>
               <span class="tagsBox">
@@ -68,8 +68,14 @@
                   <div v-if="pageType != '1'" class="tag noDrop">
                     {{ item.name }}
                   </div>
-                  <el-select v-else class="tag" v-model="item.tag" placeholder="请选择" :key="index">
+                  <!-- <el-select v-else class="tag" v-model="item.tag" placeholder="请选择" :key="index">
                     <el-option v-for="item in item.tags" :key="item.value" :label="item.label" :value="item.value">
+                    </el-option>
+                  </el-select> -->
+                  <el-select v-else v-model="item.value" size="mini" placeholder="请选择" filterable remote
+                    :remote-method="(query) => handleRemoteSearch(query, item.brandCategoryNum, item)"
+                    @focus="(query) => handleRemoteSearch('', item.brandCategoryNum, item)">
+                    <el-option v-for="la in item.children" :key="la.idStr" :value="la.idStr" :label="la.name">
                     </el-option>
                   </el-select>
                 </span>
@@ -81,9 +87,67 @@
                 策划方向：
               </span>
               <span class="value">
-                <span class="cantEdit">
-                  自主提案
-                </span>
+                <el-popover placement="bottom-start" width="200" trigger="click">
+                  <div class="dirBtn" slot="reference">
+                    <span class="w400" :title="planningDirectionName">{{ planningDirectionName }}</span>
+                    <i class="el-icon-caret-bottom caret"></i>
+                  </div>
+                  <div class="dirPopoverWrapper">
+                    <div class="popLeft popWra">
+                      <el-input size="small" placeholder="输入关键字检索" v-model="planningDirectionNameIpt"
+                        suffix-icon="el-input__icon el-icon-search" @input="handleSearchPlanningDirection"></el-input>
+
+                      <div class="dirListWra">
+                        <div v-for="(item, index) in planningDirectionList" :key="index" class="dirItem"
+                          :class="{'activeDir': item.idStr == planningDirection}"
+                          @click="handleSelectPlanningDirection(item)">
+                          <span class="dirLabel" :title="item.keywords">{{ item.keywords }}</span>
+                          <div class="dirIcon" @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
+                            <span class="rightIcon"></span>
+                          </div>
+
+                        </div>
+                      </div>
+                    </div>
+                    <div class="popRight popWra">
+                      <div class="noData" v-if="!viewDirInfo.idStr || viewDirInfo.idStr=='XZ'">暂无数据</div>
+                      <div v-else>
+                        <div class="viewDirItem">
+                          <div class="label">产品服务：</div>
+                          <div class="cont">{{ viewDirInfo.name }}</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">商标类别：</div>
+                          <div class="cont">{{ viewDirInfo.intClsList?viewDirInfo.intClsList.join(','):'' }}类</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">方向要求：</div>
+                          <div class="cont">{{ viewDirInfo.demand }}</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">风格要求：</div>
+                          <div class="cont">{{ viewDirInfo.style }}</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">关键字词：</div>
+                          <div class="cont">{{ viewDirInfo.keywords }}</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">参考案例：</div>
+                          <div class="cont">{{ viewDirInfo.referenceCases }}</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">所属端口：</div>
+                          <div class="cont">{{ viewDirInfo.belongPort }}</div>
+                        </div>
+                        <div class="viewDirItem">
+                          <div class="label">方向来源：</div>
+                          <div class="cont">{{ viewDirInfo.source }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </el-popover>
               </span>
             </div>
             <div class="info-item">
@@ -91,7 +155,7 @@
                 <span class="requiredIcon"></span>
                 所属端口：
               </span>
-              <span class="value" v-if="pageType != '1'">{{detailObj.belongPort}}</span>
+              <span class="value" v-if="pageType != '1'">{{detailObj.belongPort||'--'}}</span>
               <span style="flex: 1;" v-else>
                 <!-- 输入框 -->
                 <el-input class="itemIpt" v-model="detailObj.belongPort" placeholder="请输入..."></el-input>
@@ -109,14 +173,14 @@
                 <span class="requiredIcon"></span>
                 设计师：
               </span>
-              <span class="value">{{designerStrMap[detailObj.designerStr]}}</span>
+              <span class="value">{{detailObj.designerName||'--'}}</span>
             </div>
             <div class="info-item">
               <span class="label">
                 <span class="requiredIcon"></span>
                 说明：
               </span>
-              <span class="value" v-if="pageType != '1'">{{ detailObj.description }}</span>
+              <span class="value" v-if="pageType != '1'">{{ detailObj.description||'--' }}</span>
               <span style="flex: 1;" v-else>
                 <!-- 输入框 -->
                 <el-input class="itemIpt" v-model="detailObj.description" :rows="4" type="textarea"
@@ -138,7 +202,7 @@
                 <span class="uploadBoxA">
                   <span style="height: 94px;">
                     <el-upload v-show="!brandDrawImage" ref="brandDrawImage" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'brandDrawImage')"
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'brandDrawImage', 'brandDrawImage')"
                       :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                       :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
@@ -159,7 +223,7 @@
                       <div class="upload-hove-loading">
                         <p @click="onPreview('brandDrawImage')">查看</p>
                         <p @click="downLoadFile('brandDrawImage')">下载</p>
-                        <p @click="againUpload('brandDrawImage')">重传</p>
+                        <p v-if="pageType != '4'" @click="againUpload('brandDrawImage')">重传</p>
                       </div>
                     </div>
                   </span>
@@ -168,7 +232,7 @@
                   </span>
                   <span style="height: 94px;">
                     <el-upload v-show="!brandEffectImage" ref="brandEffectImage" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'brandEffectImage')"
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'brandEffectImage', 'brandEffectImage')"
                       :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                       :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
@@ -198,12 +262,13 @@
             </div>
             <div class="info-item">
               <span class="label">
+                <span class="requiredIcon"></span>
                 图样源件：
               </span>
               <span class="value">
                 <span class="upload">
                   <el-upload ref="drawImageOriginal" action=""
-                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'drawImageOriginal')"
+                    :on-change="(file, fileList)=>onUploadChangeSource(file, fileList, 'drawImageOriginal', 'drawImageOriginal')"
                     :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                     style="position: relative;display: inline-block;">
                     <span>上传</span>
@@ -216,13 +281,14 @@
             </div>
             <div class="info-item">
               <span class="label">
+                <span class="requiredIcon"></span>
                 应用效果图：
               </span>
               <span class="value" style="height: 94px;">
                 <span class="uploadBoxB">
                   <span>
                     <el-upload v-show="!applicationImage" ref="applicationImage" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'applicationImage')"
+                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'applicationImage', 'applicationImage')"
                       :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                       :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
@@ -252,12 +318,13 @@
             </div>
             <div class="info-item">
               <span class="label">
-                图样源件：
+                <span class="requiredIcon"></span>
+                效果图源件：
               </span>
               <span class="value">
                 <span class="upload">
                   <el-upload ref="applicationImageOriginal" action=""
-                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'applicationImageOriginal')"
+                    :on-change="(file, fileList)=>onUploadChangeSource(file, fileList, 'applicationImageOriginal', 'applicationImageOriginal')"
                     :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                     style="position: relative;display: inline-block;">
                     <span>上传</span>
@@ -270,19 +337,20 @@
             </div>
             <div class="info-item">
               <span class="label">
+                <span class="requiredIcon"></span>
                 VI效果图：
               </span>
               <span class="value" style="height: 94px;">
                 <span class="uploadBoxB">
                   <span>
                     <el-upload v-show="!viImage" ref="viImage" action=""
-                      :on-change="(file, fileList)=>onUploadChange(file, fileList, 'viImage')" :auto-upload="false"
-                      :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
+                      :on-change="(file, fileList)=>onUploadChangeVI(file, fileList, 'viImage', 'viImage')"
+                      :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                       :accept="accept.join(',')" style="position: relative;">
                       <div class="upload-item">
                         <div class="upload-item-no">
                           <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
-                          <span>JPG / 2M以内</span>
+                          <span>JPG / 5M以内</span>
                         </div>
                       </div>
                     </el-upload>
@@ -306,12 +374,13 @@
             </div>
             <div class="info-item">
               <span class="label">
+                <span class="requiredIcon"></span>
                 VI源件：
               </span>
               <span class="value">
                 <span class="upload">
                   <el-upload ref="viImageOriginal" action=""
-                    :on-change="(file, fileList)=>onUploadChange(file, fileList, 'viImageOriginal')"
+                    :on-change="(file, fileList)=>onUploadChangeSource(file, fileList, 'viImageOriginal', 'viImageOriginal')"
                     :auto-upload="false" :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1"
                     style="position: relative;display: inline-block;">
                     <span>上传</span>
@@ -327,22 +396,27 @@
       <div class="bottom-section">
         <div class="section-title">操作记录</div>
         <div class="operation-list">
-          <el-timeline>
-            <el-timeline-item v-for="(activity, index) in activities" :key="index">
-              <div class="timeline-content">
-                <span class="time">
-                  {{ activity.timestamp }}
-                  <span class="name">{{ activity.name }}</span>
-                </span>
-                <span class="content">{{ activity.content }}</span>
-              </div>
-            </el-timeline-item>
-          </el-timeline>
+          <div v-if="activities.length == 0" class="no-data">
+            暂无数据
+          </div>
+          <div v-else>
+            <el-timeline>
+              <el-timeline-item v-for="(activity, index) in activities" :key="index">
+                <div class="timeline-content">
+                  <span class="time">
+                    {{ activity.timestamp }}
+                    <span class="name">{{ activity.name }}</span>
+                  </span>
+                  <span class="content">{{ activity.content }}</span>
+                </div>
+              </el-timeline-item>
+            </el-timeline>
+          </div>
         </div>
       </div>
     </div>
     <div class="butBox">
-      <div class="tip" v-if="pageType == '3'">
+      <div class="tip" v-if="pageType == '2'||pageType == '3'">
         <img src="@/assets/images/common/error02.png" alt="" />
         <span>确认保存将自动进入</span>
         <span style="color: #FF7200;">待审核</span>
@@ -380,6 +454,9 @@
   import {
     forEach
   } from 'jszip';
+  import {
+    getPlanningDirectionPage,
+  } from "@/apis/trademarkPlan/trademarkPlan";
   export default {
     name: 'ProposalDesignDialog',
     props: {
@@ -425,10 +502,16 @@
         // , 'image/png'
         accept: ['image/jpg', 'image/jpeg'],
         designerStrMap: {},
+        planningDirectionName: '请选择',
+        planningDirectionNameIpt: '',
+        planningDirectionList: [],
+        viewDirInfo: {},
+        planningDirection: '',
       }
     },
     watch: {
       proposalDesignDialogObj() {
+        this.handleSearchPlanningDirection();
         this.getDesignById()
       },
       pageType() {
@@ -449,6 +532,7 @@
       }
     },
     mounted() {
+      this.handleSearchPlanningDirection();
       this.getdepartmentListPro()
       this.getDesignById()
     },
@@ -458,12 +542,49 @@
       }),
     },
     methods: {
+      async handleSearchPlanningDirection() {
+        this.planningDirectionName = '自主提案';
+        this.planningDirection = 'XZ';
+        let res = await getPlanningDirectionPage({
+          pageNo: 1,
+          pageSize: 20,
+          keywords: this.planningDirectionNameIpt,
+        });
+        if (res.code == '00000') {
+          this.planningDirectionList = res.data.records.filter(item => item.keywords != null && item.keywords !== "");
+          if (this.planningDirectionList.length > 0) {
+            this.planningDirectionList.unshift({
+              keywords: '自主提案',
+              idStr: 'XZ',
+              belongPort: ''
+            });
+          }
+        } else {
+          this.planningDirectionList = [];
+        }
+      },
+      handleMouseover(item) {
+        this.viewDirInfo = item;
+        if (!this.viewDirInfo.intClsList) {
+          this.viewDirInfo = {}
+          return
+        }
+        this.viewDirInfo.intClsList = this.viewDirInfo.intClsList?.map(int => String(int).padStart(2, '0'));
+      },
+      handleMouseout() {
+        this.viewDirInfo = {};
+      },
+      handleSelectPlanningDirection(item) {
+        this.planningDirectionName = item.keywords;
+        this.planningDirection = item.idStr;
+        this.detailObj.belongPort = item.belongPort;
+      },
       getdepartmentListPro() {
         getDataPermissionUserList({
           userIdStr: this.warehouseLoginInfoOffice.userId,
           menuCode: 'data_statistics'
         }).then(res => {
-          if (res.code == '00000') {
+          if (res.code == '00000' && res.data.length > 0) {
             res.data[0].userDtoList.forEach(element => {
               this.designerStrMap[element.userIdStr] = element.name
             });
@@ -504,7 +625,7 @@
               let activities = []
               res.data.logList.forEach(element => {
                 activities.push({
-                  name: `${element.roleName}-${element.operatorName+element.operatorId}`,
+                  name: `${element.roleName}-${element.operatorName}`,
                   content: `${element.content}`,
                   timestamp: element.createTime
                 })
@@ -561,17 +682,14 @@
           this.loading = true
           for (const element of this.checkedSmallType) {
             await this.getBaseLabelList(element).then(res => {
-              let tags = []
+              let children = []
               res.forEach(item => {
-                tags.push({
-                  value: item.idStr,
-                  label: item.name
-                })
+                children.push(item)
               })
               baseLabelDtoList.push({
                 brandCategoryNum: element,
-                tag: res.length ? res[0].idStr : '',
-                tags,
+                value: res.length ? res[0].idStr : '',
+                children,
                 id: `${element}-${Date.now()}`
               })
             })
@@ -601,13 +719,61 @@
         url = url + name + '/' + new Date().getTime() + '_' + file.name;
         return url;
       },
-      async onUploadChange(file, fileList, name) {
-        let fileUrl = this.handleFileUrl(file, name);
-        let res = await this.uploadFile(file, fileUrl);
-        this.handleAvatarSuccessPDF(res, file, name, {
-          type: '',
-          ocr: false
-        });
+      async onUploadChange(file, fileList, name, item) {
+        let isPDF = "";
+        if (file.raw.type == "image/jpeg" || file.raw.type == "'image/jpg'") {
+          isPDF = file.raw.type;
+        }
+        const isLt2M = file.raw.size / 1024 / 1024 < 2;
+        if (!isPDF) {
+          this.$message.error("上传文件只能是 JPG 格式!");
+          this.$refs[item].clearFiles();
+        } else if (!isLt2M) {
+          this.$message.error("上传文件大小不能超过 2MB!");
+          this.$refs[item].clearFiles();
+        } else {
+          let fileUrl = this.handleFileUrl(file, name);
+          let res = await this.uploadFile(file, fileUrl);
+          this.handleAvatarSuccessPDF(res, file, name, {
+            type: '',
+            ocr: false
+          });
+        }
+      },
+      async onUploadChangeVI(file, fileList, name, item) {
+        let isPDF = "";
+        if (file.raw.type == "image/jpeg" || file.raw.type == "'image/jpg'") {
+          isPDF = file.raw.type;
+        }
+        const isLt2M = file.raw.size / 1024 / 1024 < 5;
+        if (!isPDF) {
+          this.$message.error("上传文件只能是 JPG 格式!");
+          this.$refs[item].clearFiles();
+        } else if (!isLt2M) {
+          this.$message.error("上传文件大小不能超过 5MB!");
+          this.$refs[item].clearFiles();
+        } else {
+          let fileUrl = this.handleFileUrl(file, name);
+          let res = await this.uploadFile(file, fileUrl);
+          this.handleAvatarSuccessPDF(res, file, name, {
+            type: '',
+            ocr: false
+          });
+        }
+      },
+      async onUploadChangeSource(file, fileList, name, item) {
+        const isLt2M = file.raw.size / 1024 / 1024 < 5;
+        if (!isLt2M) {
+          this.$message.error("上传文件大小不能超过 5MB!");
+          this.$refs[item].clearFiles();
+        } else {
+          let fileUrl = this.handleFileUrl(file, name);
+          let res = await this.uploadFile(file, fileUrl);
+          this.handleAvatarSuccessPDF(res, file, name, {
+            type: '',
+            ocr: false
+          });
+        }
       },
       // 上传成功回调PDF
       handleAvatarSuccessPDF(res, file, name, obj) {
@@ -693,10 +859,6 @@
         self.$refs[name].clearFiles();
       },
       async saveBaseAttr() {
-        if (!this.detailObj.brandDrawImage) {
-          this.$message.warning('请上传黑白图')
-          return
-        }
         let intClsList = []
         let labelList = []
         if (this.checkedSmallType.length > 0) {
@@ -705,9 +867,21 @@
           })
         }
         if (this.detailObj.baseLabelDtoList.length > 0) {
-          this.detailObj.baseLabelDtoList.forEach(element => {
-            labelList.push(element.tag)
-          })
+          for (let index = 0; index < this.detailObj.baseLabelDtoList.length; index++) {
+            if (this.detailObj.baseLabelDtoList[index].value == '') {
+              this.$message.warning('请选择标签')
+              return
+            }
+            labelList.push(this.detailObj.baseLabelDtoList[index].value)
+          }
+        }
+        if (labelList.length == 0) {
+          this.$message.warning('请选择商标类别')
+          return
+        }
+        if (!this.detailObj.brandDrawImage) {
+          this.$message.warning('请上传黑白图')
+          return
         }
         let params = {
           ...this.detailObj,
@@ -782,10 +956,10 @@
         if (file.type == "image/jpeg" || file.type == "'image/jpg'") {
           isPDF = file.type;
         }
-        const isLt2M = file.size / 1024 / 1024 < 5;
+        const isLt2M = file.size / 1024 / 1024 < 2;
         return new Promise((resolve, reject) => {
           if (!isPDF) {
-            this.$message.error("上传文件只能是 PDF或JPG 格式!");
+            this.$message.error("上传文件只能是 JPG 格式!");
             reject();
           } else if (!isLt2M) {
             this.$message.error("上传文件大小不能超过 2MB!");
@@ -820,6 +994,25 @@
           _tools.openTip(self, "预览链接有误，请稍后刷新重试！", "warning");
         }
       },
+      async handleRemoteSearch(query, intCls, curLabelInfo, isDefault = 0) {
+        var that = this;
+        let params = {
+          pageNo: 1,
+          pageSize: 20,
+          name: query,
+          brandCategoryNum: (intCls + '').padStart(2, '0')
+        };
+        let res = await getBaseLabelList(params);
+        if (res.code == '00000') {
+          let arr = res.data.records || [];
+          that.$set(curLabelInfo, 'children', arr);
+          if (isDefault == 1 && arr.length > 0) {
+            curLabelInfo.value = arr[0].idStr;
+          }
+        } else {
+          that.$set(curLabelInfo, 'children', []);
+        }
+      },
       // 下载
       downLoadFile(type) {
         let filename = ''
@@ -848,6 +1041,9 @@
         fetch(httpsUrl)
           .then(response => response.blob()) // 获取Blob对象
           .then(blob => {
+            // 动态获取文件扩展名（如 .jpg、.png）
+            const extension = url.split('.').pop().split(/\#|\?/)[0];
+            filename = `${filename}.${extension}`; // 例如 "黑白图.jpg"
             const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
             const link = document.createElement('a'); // 创建a标签
             link.href = objectUrl;
@@ -864,6 +1060,9 @@
         self.$refs[name].$children[0].$refs.input.click();
       },
       cancel() {
+        this.intClsListCy.forEach(element => {
+          element.active = false
+        });
         this.$emit('cancelDialog')
       },
     }
@@ -879,6 +1078,7 @@
     padding: 10px;
     padding-bottom: 0;
     position: relative;
+    background-color: #F7F7F8;
 
     .proposal-content {
       height: 100%;
@@ -895,17 +1095,17 @@
       margin-bottom: 20px;
 
       .info-section {
+        background-color: #fff;
         height: 533px;
         width: 50%;
         flex: 1;
-        border: 1px solid #EBEEF5;
         border-radius: 4px;
         box-shadow: 0px 2px 6px 0px rgba(12, 27, 50, 0.06);
       }
     }
 
     .bottom-section {
-      border: 1px solid #EBEEF5;
+      background-color: #fff;
       border-radius: 4px;
       margin-bottom: 68px;
       box-shadow: 0px 2px 6px 0px rgba(12, 27, 50, 0.06);
@@ -968,6 +1168,10 @@
             text-decoration: underline;
             cursor: pointer;
 
+            span {
+              text-decoration: underline;
+            }
+
             &:hover {
               color: #1C86FF;
             }
@@ -1021,11 +1225,12 @@
         .tagsBox {
           flex: 1;
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-          grid-gap: 10px;
+          grid-template-columns: repeat(2, 1fr);
+          grid-gap: 8px;
 
           .tags {
             display: flex;
+            margin-bottom: 2px;
 
             .noDrop {
               cursor: no-drop;
@@ -1040,7 +1245,7 @@
               border-radius: 2px;
               font-size: 12px;
               color: #FF7200;
-              margin-right: 10px;
+              margin-right: 4px;
             }
 
             .tag {
@@ -1074,7 +1279,7 @@
 
     .designInfo {
       .label {
-        width: 80px !important;
+        width: 90px !important;
       }
 
       .info-content {
@@ -1174,6 +1379,7 @@
           display: inline-block;
           width: 16px;
           height: 16px;
+          margin-top: 10px;
         }
 
         span {
@@ -1341,6 +1547,13 @@
           }
         }
       }
+
+      .no-data {
+        text-align: center;
+        line-height: 55px;
+        font-size: 12px;
+        color: #bbb;
+      }
     }
 
     .butBox {
@@ -1357,11 +1570,16 @@
       align-items: center;
 
       .tip {
+        font-size: 12px;
+        color: #666;
+
         img {
           display: inline-block;
           width: 12px;
           height: 12px;
           margin-right: 5px;
+          position: relative;
+          top: 1px;
         }
       }
 
@@ -1376,9 +1594,37 @@
       }
     }
   }
+
+  .dirBtn {
+    width: 370px;
+    height: 30px;
+    border: 1px solid #dddddd;
+    border-radius: 2px;
+    padding: 0 15px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #333;
+    cursor: pointer;
+
+    .w400 {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      max-width: 400px;
+    }
+
+    .caret {
+      font-size: 16px;
+      color: #666666;
+    }
+  }
 </style>
 <style lang="scss">
-  .nice-classify {
+  .nice-classify-dlg {
     overflow: hidden;
     padding: 1px;
     font-size: 12px;
@@ -1437,5 +1683,121 @@
   ::v-deep .hasNice {
     color: #FF7200;
     background: rgba(255, 114, 0, 0.1);
+  }
+
+  .dirPopoverWrapper {
+    width: 470px;
+    box-shadow: 0px 2px 6px 2px rgba(12, 27, 50, 0.1);
+    border-radius: 2px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+
+    .popWra {
+      flex: 1;
+      padding: 10px 15px;
+      box-sizing: border-box;
+    }
+
+    .popLeft {
+      border-right: 1px solid #eeeeee;
+
+      .dirListWra {
+        width: 100%;
+        height: 256px;
+        overflow: auto;
+      }
+
+      .activeDir {
+        color: #FF7200 !important;
+      }
+
+      .dirItem {
+        height: 32px;
+        line-height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-left: 10px;
+        font-size: 12px;
+        color: #222222;
+        cursor: pointer;
+
+        &:hover {
+          background: #F6F6F6;
+        }
+
+        .dirLabel {
+          max-width: 120px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .dirIcon {
+          width: 50px;
+          height: 32px;
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          padding-right: 10px;
+          box-sizing: border-box;
+
+
+          &:hover .rightIcon {
+            background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
+          }
+        }
+
+        .rightIcon {
+          width: 10px;
+          height: 10px;
+          display: inline-block;
+          background-image: url('@/assets/images/trademarkPlan/icon-right.png');
+          background-size: cover;
+          /* 让背景图片覆盖整个元素 */
+          transition: background-image 0.3s ease;
+          /* 添加过渡效果 */
+          // &:hover{
+          //   background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
+          // }
+        }
+      }
+    }
+
+    .popRight {
+      padding-top: 16px;
+
+      .viewDirItem {
+        display: flex;
+        line-height: 20px;
+        font-size: 12px;
+        color: #333333;
+        margin-bottom: 5px;
+
+        .label {
+          width: 60px;
+          color: #999999;
+        }
+
+        .cont {
+          flex: 1;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          /* 限制行数 */
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
+      }
+
+      .noData {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 120px;
+        color: #BBBBBB;
+        font-size: 12px;
+      }
+
+    }
   }
 </style>

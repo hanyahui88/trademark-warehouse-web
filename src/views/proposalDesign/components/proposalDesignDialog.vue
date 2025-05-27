@@ -208,7 +208,7 @@
                       <div class="upload-item">
                         <div class="upload-item-no">
                           <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
-                          <span>JPG / 2M以内</span>
+                          <span>JPG / 5M以内</span>
                         </div>
                       </div>
                     </el-upload>
@@ -238,7 +238,7 @@
                       <div class="upload-item">
                         <div class="upload-item-no">
                           <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
-                          <span>JPG / 2M以内</span>
+                          <span>JPG / 5M以内</span>
                         </div>
                       </div>
                     </el-upload>
@@ -294,7 +294,7 @@
                       <div class="upload-item">
                         <div class="upload-item-no">
                           <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
-                          <span>JPG / 2M以内</span>
+                          <span>JPG / 5M以内</span>
                         </div>
                       </div>
                     </el-upload>
@@ -350,7 +350,7 @@
                       <div class="upload-item">
                         <div class="upload-item-no">
                           <img class="icon-addC" src="@/assets/images/common/addC.png" alt="" />
-                          <span>JPG / 2M以内</span>
+                          <span>JPG / 5M以内</span>
                         </div>
                       </div>
                     </el-upload>
@@ -724,12 +724,12 @@
         if (file.raw.type == "image/jpeg" || file.raw.type == "'image/jpg'") {
           isPDF = file.raw.type;
         }
-        const isLt2M = file.raw.size / 1024 / 1024 < 2;
+        const isLt2M = file.raw.size / 1024 / 1024 < 5;
         if (!isPDF) {
           this.$message.error("上传文件只能是 JPG 格式!");
           this.$refs[item].clearFiles();
         } else if (!isLt2M) {
-          this.$message.error("上传文件大小不能超过 2MB!");
+          this.$message.error("上传文件大小不能超过 5MB!");
           this.$refs[item].clearFiles();
         } else {
           let fileUrl = this.handleFileUrl(file, name);
@@ -935,13 +935,13 @@
         if (file.type == "image/jpeg" || file.type == "'image/jpg'") {
           isPDF = file.type;
         }
-        const isLt2M = file.size / 1024 / 1024 < 2;
+        const isLt2M = file.size / 1024 / 1024 < 5;
         return new Promise((resolve, reject) => {
           if (!isPDF) {
             this.$message.error("上传文件只能是 JPG 格式!");
             reject();
           } else if (!isLt2M) {
-            this.$message.error("上传文件大小不能超过 2MB!");
+            this.$message.error("上传文件大小不能超过 5MB!");
             reject();
           } else {
             resolve();

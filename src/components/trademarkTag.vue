@@ -65,7 +65,7 @@
               <span class="confirmBtn" @click="confirmDiyMulPop()">确认</span>
             </div>
           </div>
-          <el-input slot="reference" clearable @clear="hideDiyFilterPop" v-model="followUpPerson"
+          <el-input slot="reference" :clearable="false" @clear="hideDiyFilterPop" v-model="followUpPerson"
             @input="followUpPersonChage" class="tagName followUpPerson" size="small" placeholder="标签"></el-input>
         </el-popover>
         <div class="submit" @click="submit()">添加</div>

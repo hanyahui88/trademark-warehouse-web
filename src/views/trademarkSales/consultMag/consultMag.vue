@@ -243,6 +243,7 @@
             <el-table-column prop="brandInfo" label="咨询商标" min-width="11%" :show-overflow-tooltip="true">
               <template slot-scope="scope">
                 <p class="ellipsis">{{ scope.row.intCls }}类 - {{ scope.row.tmName }} - {{ scope.row.regNo }}</p>
+                <p class="setTag" @click="setTag(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-tag.png" alt="" />标签</p>
               </template>
             </el-table-column>
             <el-table-column prop="consultInfo" label="咨询公司" min-width="10%">
@@ -398,7 +399,7 @@
                 <div v-for="(brandInfo, index) in leftTableList" :key="index" class="brandItem" :class="{ actBrandItem: actBrandItem == brandInfo.regNo+'_'+brandInfo.intCls }" @click="handleBrand(brandInfo)">
                   <div class="topLine">
                     <div class="topLineL">
-                     
+
                       <el-tooltip class="item" effect="dark" :content="`${brandInfo.intCls} - ${brandInfo.tmName} - ${brandInfo.regNo}`" placement="top-start">
                         <div class="tmName">{{ brandInfo.intCls }} - {{ brandInfo.tmName }} - {{ brandInfo.regNo }}</div>
                       </el-tooltip>
@@ -411,9 +412,9 @@
                         <span v-else-if="brandInfo.sellStatus=='在售'" class="zsStatus">在售</span>
                         <span v-else class="oStatus">{{ brandInfo.sellStatus }}</span>
                       </template>
-
                     </div>
                   </div>
+                  <p class="setTag" style="margin-bottom: 10px;" @click="setTag(brandInfo)"><img src="@/assets/images/tradeMarkSales/icon-tag.png" alt="" />标签</p>
                   <div class="btmLine">
                     <div class="c666">{{ brandInfo.sellPrice ? '￥ '+ brandInfo.sellPrice / 100 : '--'}}</div>
                     <div class="c999 csTime" :title="brandInfo.consultTime">{{ brandInfo.consultTime }}</div>
@@ -608,6 +609,7 @@
               <el-table-column prop="brandInfo" label="咨询商标" min-width="10%" :show-overflow-tooltip="true">
                 <template slot-scope="scope">
                   <p class="ellipsis">{{ scope.row.tmName }} - {{ scope.row.regNo }}</p>
+                  <p class="setTag" @click="setTag(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-tag.png" alt="" />标签</p>
                 </template>
               </el-table-column>
               <el-table-column prop="brandInfo" label="商标类别" min-width="8%">
@@ -800,13 +802,17 @@
         </div>
       </div>
     </el-dialog>
-    
+    <el-dialog :visible.sync="trademarkTagShow" class="trademarkTag" width="500px" title="商标标签" :show-close="true"
+      :append-to-body="false" :close-on-click-modal="true" @close="resetTTPage">
+      <trademarkTag ref="trademarkTag" :trademarkTagObj="trademarkTagObj" :pageType="'consultMag'" @refreshConsultList="refreshTTConsultList"></trademarkTag>
+    </el-dialog>
   </div>
 </template>
 <script>
 import base from '@/utils/js/base';
 import * as type from "@/store/mutation-types";
 import GPagination from '@/components/g-pagination';
+import trademarkTag from '@/components/trademarkTag';
 import BatchExportDia from './components/batchExportDia';
 import ConsultEditDia from './components/consultEditDia';
 import consRecEntry from './consRecEntry';
@@ -820,7 +826,8 @@ export default {
     GPagination,
     BatchExportDia,
     ConsultEditDia,
-    consRecEntry
+    consRecEntry,
+    trademarkTag,
   },
   computed: {
     ...mapState('userInfo', {
@@ -957,6 +964,8 @@ export default {
       hasNext: false,
       consultCompany: '',
       genCrtList: [],
+      trademarkTagShow:false,
+      trademarkTagObj:{},
     };
   },
   created() {},
@@ -1521,7 +1530,7 @@ export default {
 
     checkPropertyEquality(arr, prop) {
       if (arr.length === 0) {
-        return true; 
+        return true;
       }
       const baseValue = arr[0][prop]; // 获取第一个对象的属性值作为基准值
       for (let i = 1; i < arr.length; i++) {
@@ -1588,6 +1597,19 @@ export default {
         }
       })
     },
+    setTag(row){
+      this.trademarkTagObj = row
+      this.trademarkTagShow = true;
+      this.$nextTick(() => {
+        this.$refs.trademarkTag.dataInit();
+      })
+    },
+    refreshTTConsultList(){
+      this.trademarkTagShow = false;
+    },
+    resetTTPage() {
+      this.$refs.trademarkTag.resetPage();
+    }
   },
 };
 </script>
@@ -1692,6 +1714,24 @@ export default {
     overflow: hidden;
     text-overflow: ellipsis;
     line-height: normal;
+  }
+  .setTag{
+    width: 50px;
+    height: 20px;
+    background: #F2F2F2;
+    border-radius: 2px;
+    text-align: center;
+    cursor: pointer;
+    img{
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      position: relative;
+      top: 1px;
+    }
+    font-size: 12px;
+    color: #666666;
+    line-height: 20px;
   }
   .mulEllipsis{
     word-break: break-all;
@@ -1920,7 +1960,7 @@ export default {
             font-size: 16px;
             visibility: hidden;
           }
-          
+
         }
       }
       &::v-deep .el-range-editor--small .el-range-separator{
@@ -3036,5 +3076,10 @@ export default {
 }
 .el-select-dropdown__item{
   font-size: 12px !important;
+}
+.trademarkTag{
+  .el-dialog__body {
+    padding-top: 20px;
+  }
 }
 </style>

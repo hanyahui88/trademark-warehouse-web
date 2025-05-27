@@ -32,7 +32,7 @@
       </el-button>
     </div>
     <el-table class="tableInfo" :data="tableData" height="100%">
-      <el-table-column prop="idNum" label="编码" width="180"></el-table-column>
+      <el-table-column prop="idNum" label="编码" width="80"></el-table-column>
       <el-table-column prop="name" label="标签名称"></el-table-column>
       <el-table-column prop="brandCategoryName" label="商标类别">
         <template slot-scope="scope">
@@ -40,6 +40,7 @@
           <span>{{ scope.row.brandCategoryName }}</span>
         </template>
       </el-table-column>
+      <el-table-column prop="labelScope" label="适用范围" width="400"></el-table-column>
       <el-table-column prop="createTime" label="创建时间"></el-table-column>
       <el-table-column prop="address" label="操作" width="120">
         <template slot-scope="scope">
@@ -73,6 +74,11 @@
               <el-option v-for="(item,index) in intClsListCy" :key="index" :label="item.fullName" :value="item.id">
               </el-option>
             </el-select>
+          </el-form-item>
+          <el-form-item label="适用范围：" prop="type">
+            <el-input style="margin-top: 8px;" type="textarea" :rows="6" placeholder="请按群组+商品方式填写适用范围，如4301咖啡馆..."
+              v-model="addTagForm.labelScope">
+            </el-input>
           </el-form-item>
           <el-tooltip class="dialogTooltip" effect="light" content="可通过输入快速查找商标类别" placement="bottom">
             <i class="el-icon-warning-outline"></i>
@@ -122,7 +128,8 @@
         removeTagFlag: false,
         addTagForm: {
           name: '',
-          type: ''
+          type: '',
+          labelScope: '',
         },
         editFlag: false,
         delId: '',
@@ -143,7 +150,8 @@
         searchName: '',
         currentPage4: 4,
         tableData: [],
-        intClsListCyKey: 0
+        intClsListCyKey: 0,
+        duankou: '',
       };
     },
     computed: {},
@@ -178,6 +186,13 @@
           this.searchName = ''
         })
       },
+      resetPagination() {
+        this.labelPagination = {
+          pageSize: 100,
+          pageNo: 1,
+          total: 0
+        };
+      },
       async saveBaseLabel(formName) {
         this.$refs[formName].validate(async (valid) => {
           if (valid) {
@@ -191,11 +206,14 @@
             let params = {
               name: this.addTagForm.name,
               brandCategoryName: name,
-              brandCategoryNum: this.addTagForm.type,
+              brandCategoryNum: (Number(this.addTagForm.type) < 10 ? "0" + this.addTagForm.type : this
+                .addTagForm.type) || '',
+              labelScope: this.addTagForm.labelScope,
             }
             if (this.addTagForm.idStr) {
               params['idStr'] = this.addTagForm.idStr
             }
+            this.resetPagination()
             await saveBaseLabel(params).then(res => {
               this.getBaseLabelList()
               this.addTagFlag = false;
@@ -215,6 +233,7 @@
           idStr: this.delId
         }).then(res => {
           if (res) {
+            this.resetPagination()
             this.getBaseLabelList()
             this.removeTagFlag = false
             if (res.code === '00000') {
@@ -226,8 +245,8 @@
       },
       search() {
         this.searchName = this.input
+        this.resetPagination()
         this.getBaseLabelList()
-
       },
       addTag(item) {
         this.editFlag = false
@@ -241,7 +260,8 @@
           this.addTagForm = {
             name: item.name,
             type: Number(item.brandCategoryNum),
-            idStr: item.idStr
+            idStr: item.idStr,
+            labelScope: item.labelScope
           }
         }
       },
@@ -257,11 +277,13 @@
         this.intClsListCy.forEach(element => {
           element.active = false
         });
+        this.resetPagination()
         this.getBaseLabelList()
         this.intClsListCyKey++
         this.visible = false
       },
       niceCheck() {
+        this.resetPagination()
         this.getBaseLabelList()
         this.intClsListCyKey++
         this.visible = false
@@ -274,14 +296,14 @@
       clickActive(item, index) {
         if (item.active) {
           item.active = false
-          let selectId = this.checkedSmallType.indexOf(String(item.id<10?"0"+item.id:item.id));
+          let selectId = this.checkedSmallType.indexOf(String(item.id < 10 ? "0" + item.id : item.id));
           if (selectId !== -1) {
             this.checkedSmallType.splice(selectId, 1);
           }
         } else {
           item.active = true
           this.checkedSmallType = [...this.checkedSmallType]
-          this.checkedSmallType.push(String(item.id<10?"0"+item.id:item.id))
+          this.checkedSmallType.push(String(item.id < 10 ? "0" + item.id : item.id))
         }
         const setData = new Set(this.checkedSmallType);
         this.checkedSmallType = [...setData];
@@ -412,7 +434,7 @@
 
   .dialogTooltip {
     position: absolute;
-    bottom: 120px;
+    top: 152px;
     right: 20px;
   }
 

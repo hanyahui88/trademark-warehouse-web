@@ -69,14 +69,6 @@ export default {
 
   },
   methods: {
-    // 工作台点击
-    handleOperatorPlatform() {
-      if (this.$route.path == '/trademarkWarehouse' || this.$route.path == '/') {
-        this.$router.go(0);
-      } else {
-        this.$router.push('/trademarkWarehouse');
-      }
-    },
     handleSelect(key, keyPath, domEvent) {
       let path = domEvent.$attrs['data-href'];
       let curRoute = domEvent.$attrs['data-code'];
@@ -91,7 +83,7 @@ export default {
   .header {
     width: 100%;
     height: 48px;
-    padding: 2px 40px;
+    padding: 2px 2px 2px 40px;
     box-sizing: border-box;
     background-color: #fff;
     box-shadow: 0px 0px 6px 0px rgba(11, 17, 60, 0.1);
@@ -104,7 +96,7 @@ export default {
         align-items: center;
         height: 40px;
         .platformText{
-          width: 164px;
+          width: 140px;
           text-align: left;
           font-weight: bold;
           font-size: $font-size-large-x;

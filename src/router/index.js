@@ -26,7 +26,7 @@ VueRouter.prototype.push = function push(location) {
 const routes = [
   {
     path: "/",
-    redirect: "/trademarkWarehouse",
+    redirect: "/dashboard",
   },
   ...trademarkWarehouse,
   ...nineGridShare,
@@ -148,10 +148,10 @@ async function getLoginInfoByToken(token) {
     let req = await getTopMenuTree()
     if (req.code == "00000") {
       if (req.data && req.data.length > 0) {
-        store.commit(`userInfo/${type.setCurPagePath}`, "brand_wh_wh")
+        store.commit(`userInfo/${type.setCurPagePath}`, "brand_dashboard")
         store.commit(`userInfo/${type.setRoleMenuList}`, req.data)
       } else {
-        store.commit(`userInfo/${type.setCurPagePath}`, "")
+        store.commit(`userInfo/${type.setCurPagePath}`, "brand_dashboard")
         store.commit(`userInfo/${type.setRoleMenuList}`, [])
       }
     } else {
@@ -208,7 +208,7 @@ router.beforeEach(async (to, from, next) => {
   }
 
   if (
-    (to.path == "/trademarkWarehouse" ||
+    (to.path == "/dashboard" || to.path == "/trademarkWarehouse" ||
       to.path == "/trademarkDetails" ||
       to.path == "/nineGridShare" ||
       to.path == "/otherData") &&
@@ -227,7 +227,7 @@ router.beforeEach(async (to, from, next) => {
   let storageWhSaToken = ""
   let whTokenValue = ""
   if (
-    to.path == "/trademarkWarehouse" ||
+    to.path == "/dashboard" || to.path == "/trademarkWarehouse" ||
     to.path == "/trademarkDetails" ||
     to.path == "/nineGridShare" ||
     to.path == "/otherData"
@@ -262,7 +262,6 @@ router.beforeEach(async (to, from, next) => {
     deCodeLoginInfo != "undefined" && deCodeLoginInfo != ""
       ? JSON.parse(deCodeLoginInfo)
       : {}
-
   console.log(tokenStr)
   if (!tokenStr) {
     let info = {
@@ -280,6 +279,7 @@ router.beforeEach(async (to, from, next) => {
   } else if (parseLoginInfo && parseLoginInfo.userId) {
     let req = await getTopMenuTree()
     if (req.code == "00000") {
+      to.path == '/dashboard' && store.commit(`userInfo/${type.setCurPagePath}`, "brand_dashboard")
       if (req.data && req.data.length > 0) {
         store.commit(`userInfo/${type.setRoleMenuList}`, req.data)
       } else {
@@ -314,7 +314,7 @@ router.beforeEach(async (to, from, next) => {
       return
     }
 
-    if (to.path == "/trademarkWarehouse"){
+    if (to.path == "/dashboard"){
       // 判断是否灰度账号
       let optRes = await queryConstantOptimizeInfo({
         appKey: "quandashi4106565062",

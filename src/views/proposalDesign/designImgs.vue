@@ -1242,8 +1242,8 @@
           ...that.checkedConditionObj, // 合并筛选条件
           fieldSort: that.fieldSort, // 排序字段
           sort: that.sort, // 排序方式
-          pageNo: 1, // 当前页码
-          pageSize: 10, // 每页条数
+          pageNo: this.homePagination.pageNo, // 当前页码
+          pageSize: this.homePagination.pageSize, // 每页条数
           userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
           designStatus: '10',
           designer: that.checkedConditionObj.designer == null ? null : that.checkedConditionObj.designer,
@@ -2286,6 +2286,7 @@
   .pendingApproval {
     box-sizing: border-box;
     height: calc(100vh - 346px);
+    overflow: auto;
 
     .designImgBox {
       display: flex;

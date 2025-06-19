@@ -3,7 +3,7 @@ import * as type from '../mutation-types';
 const userInfo = {
     namespaced: true,
     state: {
-        curPagePath: 'brand_wh_wh', // 当前页面路由
+        curPagePath: 'brand_dashboard', // 当前页面路由
         roleMenuList: [], // 菜单列表
         rolePermissionList: [], // 功能列表
         roleDepartmentId: '', // 部门id

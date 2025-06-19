@@ -2286,6 +2286,7 @@
   .pendingApproval {
     box-sizing: border-box;
     height: calc(100vh - 346px);
+    overflow: auto;
 
     .designImgBox {
       display: flex;

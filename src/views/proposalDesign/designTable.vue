@@ -181,7 +181,7 @@
           </el-button>
         </div>
         <div class="right-btn" v-if="pageType == '2'">
-          <el-button type="primary" class="plainBtn" @click="exportDesign()"
+          <el-button type="primary" class="plainBtn" @click="exportDesign(5)"
             v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_export')">批量导出
           </el-button>
           <el-button type="primary" class="plainBtn" @click="batchAllocation()"
@@ -195,7 +195,7 @@
           <el-button type="primary" class="plainBtn" @click="showUpdPropBoutDialog"
             v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_premium')">设置精品设计
           </el-button>
-          <el-button type="primary" class="plainBtn" @click="exportDesign"
+          <el-button type="primary" class="plainBtn" @click="exportDesign(15)"
             v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_export')">批量导出
           </el-button>
           <el-button type="primary" @click="batchUpload()"
@@ -397,9 +397,9 @@
                           <el-select v-model="departmentStrselLnArr" size="small" class="lnIptWr" multiple collapse-tags
                             filterable popper-class="myOption" :popper-append-to-body="true" placeholder="部门关键字"
                             :filter-method="departmentNameStrlnFilterMethod">
-                            <el-option v-for="item in departmentNameOpts" :key="item.dictValue"
-                              :label="item.dictLabel" :value="item.dictValue" :title="item.dictLabel"
-                              class="historyConditionOpt" style="width: 278px;">
+                            <el-option v-for="item in departmentNameOpts" :key="item.dictValue" :label="item.dictLabel"
+                              :value="item.dictValue" :title="item.dictLabel" class="historyConditionOpt"
+                              style="width: 278px;">
                             </el-option>
                           </el-select>
                         </div>
@@ -410,8 +410,8 @@
                           <div class="selectLnCon">
                             <span v-for="(sel,index) in departmentStrselTmpList" :key="sel.dictValue" class="selLnItem">
                               <span class="itm" :title="sel.dictLabel">{{sel.dictLabel}}</span>
-                              <img src="@/assets/images/trademarkWarehouse/icon-del.png" @click="departmentdelLnItem(sel,index)"
-                                alt="" />
+                              <img src="@/assets/images/trademarkWarehouse/icon-del.png"
+                                @click="departmentdelLnItem(sel,index)" alt="" />
                             </span>
                           </div>
                         </div>
@@ -437,9 +437,11 @@
                 <template slot-scope="scope">
                   <div class="ellipsis" v-if="column.prop == 'designBoutique'" :title="scope.row[column.prop]?'是':'否'">
                     {{ scope.row[column.prop]?'是':'否' }}</div>
-                  <div class="ellipsis" v-else-if="column.prop == 'designBoutiquetian'" :title="scope.row[column.prop]?'是':'否'">
+                  <div class="ellipsis" v-else-if="column.prop == 'designBoutiquetian'"
+                    :title="scope.row[column.prop]?'是':'否'">
                     {{ scope.row[column.prop]?'是':'否' }}</div>
-                  <div class="ellipsis" v-else-if="column.prop == 'patternCompleted'" :title="scope.row[column.prop]?'是':'否'">
+                  <div class="ellipsis" v-else-if="column.prop == 'patternCompleted'"
+                    :title="scope.row[column.prop]?'是':'否'">
                     {{ scope.row[column.prop]?'是':'否' }}</div>
                   <div class="ellipsis" v-else-if="column.prop == 'intClsList'"
                     :title="scope.row[column.prop]?scope.row[column.prop].join('/'):''">
@@ -448,7 +450,7 @@
                     :title="brandStructOptsMap[scope.row[column.prop]]">{{ brandStructOptsMap[scope.row[column.prop]] }}
                   </div>
                   <div class="ellipsis" v-else-if="column.prop == 'brandName' && pageType==1"
-                    :title="scope.row.brandName+scope.row.brandName">{{ scope.row.brandName }}{{ scope.row.brandName }}
+                    :title="scope.row.brandName+scope.row.brandName">{{ scope.row.brandName }}{{ scope.row.brandNameEn }}
                   </div>
                   <div class="ellipsis" v-else-if="column.prop == 'brandName' && pageType!=1"
                     :title="scope.row.brandName">{{ scope.row.brandName }}
@@ -539,7 +541,8 @@
         </div>
       </div>
       <div class="btn-wrapper">
-        <div style="line-height: 30px;box-sizing: border-box;" class="btn cancel" @click="updPropBoutDialogShow = false">取 消</div>
+        <div style="line-height: 30px;box-sizing: border-box;" class="btn cancel"
+          @click="updPropBoutDialogShow = false">取 消</div>
         <div style="line-height: 32px;box-sizing: border-box;" class="btn" @click="updateDesignBoutique()">确认设置</div>
       </div>
     </el-dialog>
@@ -1050,8 +1053,8 @@
               dictValue: '1',
               dictLabel: '创建时间'
             }, ]
-            this.colData1[7].label='提案部门'
-            this.colData1[8].label='策划师'
+            this.colData1[7].label = '提案部门'
+            this.colData1[8].label = '策划师'
             this.colData1.splice(6, 1, {
               label: '创建时间',
               prop: 'designCreateTime',
@@ -1978,18 +1981,18 @@
                 this.$set(this.brandStructOpts[i], 'active', true);
               }
             }
-          // } else if (item.type == 'departmentName') {
-          //   this.checkedConditionObj.departmentId = item.dictValue;
-          //   for (let i = 0; i < this.departmentNameOpts.length; i++) {
-          //     if (item.dictValue.indexOf(this.departmentNameOpts[i].dictValue) > -1) {
-          //       this.$set(this.departmentNameOpts[i], 'active', true);
-          //     }
-          //   }
-          //   for (let index = 0; index < this.colData1.length; index++) {
-          //     if (this.colData1[index].prop == 'departmentName') {
-          //       this.$set(this.colData1[index], 'curSelect', item.dictValue);
-          //     }
-          //   }
+            // } else if (item.type == 'departmentName') {
+            //   this.checkedConditionObj.departmentId = item.dictValue;
+            //   for (let i = 0; i < this.departmentNameOpts.length; i++) {
+            //     if (item.dictValue.indexOf(this.departmentNameOpts[i].dictValue) > -1) {
+            //       this.$set(this.departmentNameOpts[i], 'active', true);
+            //     }
+            //   }
+            //   for (let index = 0; index < this.colData1.length; index++) {
+            //     if (this.colData1[index].prop == 'departmentName') {
+            //       this.$set(this.colData1[index], 'curSelect', item.dictValue);
+            //     }
+            //   }
           } else if (item.type == '45types') {
             arr4.push(item.dictValue + '');
           }
@@ -2083,6 +2086,12 @@
           designStatus: designStatusMap[this.pageType],
           proposalNo: proposalNo,
           designer: that.checkedConditionObj.designer == 'all' ? null : that.checkedConditionObj.designer,
+        }
+        if (that.pageType == '1') {
+          params.proposalDepartmentId = params.departmentId;
+          params.createUser = params.designer;
+          delete params.departmentId;
+          delete params.designer;
         }
         await getDesignPage(params).then(res => {
           that.homeLoading = false;
@@ -2348,7 +2357,7 @@
           if (this.descriptionVal) {
             this.checkedConditionObj.description = this.descriptionVal;
             let obj = {
-              dictLabel: '说明：'+this.descriptionVal,
+              dictLabel: '说明：' + this.descriptionVal,
               dictValue: this.descriptionVal
             };
             this.setSearchCondition('description', obj);
@@ -2588,7 +2597,7 @@
         this.idStrList = [];
         this.intClsList = [];
       },
-      async exportDesign() {
+      async exportDesign(designStatus) {
         if (this.idStrList.length == 0) {
           this.$message.warning('请选择要操作的数据');
           return
@@ -2599,6 +2608,7 @@
         }
         let params = {
           idStrList: this.idStrList,
+          designStatus: designStatus
         }
         await exportDesign(params).then(res => {
           if (res.code == '00000') {
@@ -4349,6 +4359,7 @@
       }
     }
   }
+
   .el-dialog__header {
     box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
   }

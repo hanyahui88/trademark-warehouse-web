@@ -80,7 +80,7 @@ import { getImportTemplate } from '@/apis/common/common';
 import { brandTransferImport } from "@/apis/trademarkOperation/trademarkOperation";
 import importHistory from '@/components/importHistory';
 import {
-  queryImportHistoryList
+  findPage
 } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 export default {
   props: {
@@ -196,11 +196,11 @@ export default {
       let params = {
         pageNo: 1,
         pageSize: 5,
-        type: this.fileType == 'brand' ? '1' : '2',
+        type: 13,
         createTimeStart: this.returnDay(new Date(), 6)
       };
       this.loading = true;
-      queryImportHistoryList(params).then(res => {
+      findPage(params).then(res => {
         this.loading = false;
         if (res.code == '00000') {
           this.historyListData = res.data.records || [];

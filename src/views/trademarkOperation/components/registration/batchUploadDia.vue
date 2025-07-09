@@ -20,23 +20,23 @@
         <div class="con">导入数据处理中，请稍后刷新页面查看数据处理结果。</div>
       </div>
     </div> -->
+    <importHistory :diaVisible="importHistoryDiaVisible" :historyListData="historyListData" @closeImpHisDialog="closeImpHisDialog"></importHistory>
     <el-dialog
       width="570px"
-      title=""
+      title="批量导入"
       top="25vh"
       :visible.sync="innerVisible"
       class="innerDialogWrapper"
       @close="delImg"
-      :show-close="false"
       :close-on-click-modal="false"
       append-to-body>
       <div class="successWra">
         <div class="innerTit">
-          文件处理中
-          <img class="delImg" @click="delImg()" src="@/assets/images/trademarkWarehouse/icon-del.png" alt="" />
+          <img src="@/assets/images/common/Success-xl.png" alt="" />
+          文件上传成功
         </div>
         <div class="innerContent">
-          <div class="con">导入数据处理中，请稍后刷新页面查看数据处理结果。</div>
+          <div class="con">导入数据处理中，请在<span @click="getHistorys()">历史导入记录</span>中查看导入结果...</div>
         </div>
       </div>
     </el-dialog>
@@ -52,7 +52,7 @@
         </div>
       </div>
       <div class="footer">
-        <span></span>
+        <span class="historys" @click="getHistorys()">历史导入记录</span>
         <span style="display: flex;">
           <a :href="downloadTemplateUrl" >
             <el-button class="normalBtn btn" size="small" > 下载模板 </el-button>
@@ -78,12 +78,19 @@
 import { mapState } from 'vuex';
 import { getImportTemplate } from '@/apis/common/common';
 import { brandRegisterImport } from "@/apis/trademarkOperation/trademarkOperation";
+import importHistory from '@/components/importHistory';
+import {
+  queryImportHistoryList
+} from '@/apis/trademarkWarehouse/trademarkWarehouse';
 export default {
   props: {
     showVisible: {
       type: Boolean,
       default: false
     },
+  },
+  components: {
+    importHistory,
   },
   data() {
     return {
@@ -97,6 +104,8 @@ export default {
       templateFileList: [],
       fileName: '',
       tempFiles: null,
+      importHistoryDiaVisible: false,
+      historyListData: [],
     }
   },
   computed: {
@@ -131,7 +140,7 @@ export default {
       let brandExt = ['xls', 'xlsx'];
 
       const isLt3M = file.size / 1024 < 500; // 500kb
-      
+
       if (!brandExt.includes(ext)) {
         that.$message.warning(`上传模板只能是 ${brandExt.join(",")}格式!`)
         this.requested = false
@@ -176,6 +185,42 @@ export default {
       var that = this;
       that.innerVisible = false;
       this.$emit('closeUploadDialog','refresh');
+    },
+    getHistorys() {
+      this.getHistoryList()
+      this.importHistoryDiaVisible = true
+    },
+    closeImpHisDialog(){
+      this.importHistoryDiaVisible = false
+    },
+    getHistoryList() {
+      let params = {
+        pageNo: 1,
+        pageSize: 5,
+        type: this.fileType == 'brand' ? '1' : '2',
+        createTimeStart: this.returnDay(new Date(), 6)
+      };
+      this.loading = true;
+      queryImportHistoryList(params).then(res => {
+        this.loading = false;
+        if (res.code == '00000') {
+          this.historyListData = res.data.records || [];
+        }
+      })
+    },
+    returnDay(date, i) {
+      //data是日期，i是往前推多少天
+      let newDate = new Date(date.getTime() - i * 1000 * 60 * 60 * 24);
+      let year = newDate.getFullYear();
+      let month =
+        parseInt(newDate.getMonth()) + 1 > 9 ?
+        parseInt(newDate.getMonth()) + 1 :
+        "0" + (parseInt(newDate.getMonth()) + 1);
+      let day =
+        newDate.getDate() > 9 ? newDate.getDate() : "0" + newDate.getDate();
+      let fullDate = `${year}-${month}-${day}`;
+      // console.log(fullDate);
+      return fullDate;
     },
   }
 }
@@ -264,49 +309,52 @@ export default {
       margin-left: 15px;
     }
   }
-  
+
 }
 .innerDialogWrapper{
-  ::v-deep .el-dialog__header {
-    padding: 0;
-  }
-  ::v-deep .el-dialog__body {
-    padding: 0;
-  }
-  .successWra{
-    width: 570px;
-    height: 300px;
-    background: #fff;
-    .innerTit{
-      text-align: center;
-      position: relative;
-      font-weight: bold;
-      font-size: 16px;
-      color: #222222;
-      line-height: 26px;
-      height: 26px;
-      padding: 20px;
-      box-sizing: border-box;
-      .delImg{
-        width: 16px;
-        height: 16px;
-        position: absolute;
-        right: 20px;
-        top: 25px;
+  .successWra {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .innerTit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 40px;
+      color: #22C55E;
+
+      img {
+        display: inline-block;
+        width: 120px;
+        height: 120px;
+        margin-bottom: 20px;
+      }
+    }
+
+    .innerContent {
+      margin-bottom: 40px;
+      span {
+        color: #ff7200;
+        text-decoration: underline;
         cursor: pointer;
+        padding: 0 5px;
+
+        &:hover {
+          opacity: 0.8;
+        }
       }
     }
-    .innerContent{
-      padding: 20px;
-      box-sizing: border-box;
-      .con{
-        font-size: 12px;
-        font-family: MicrosoftYaHei;
-        color: #666666;
-        margin-top: 40px;
-        padding-left: 40px;
-      }
-    }
+  }
+}
+.historys {
+  color: #FF7200;
+  text-decoration: underline;
+  cursor: pointer;
+  line-height: 32px;
+
+  &:hover {
+    opacity: 0.8;
   }
 }
 </style>

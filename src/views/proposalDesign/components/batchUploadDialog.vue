@@ -14,36 +14,42 @@
     </div>
     <div class="batchUploadTable">
       <el-descriptions title="" direction="horizontal" :column="2" border>
-        <el-descriptions-item label="图样效果图">pattern</el-descriptions-item>
-        <el-descriptions-item label="VI效果图">vishow</el-descriptions-item>
+        <el-descriptions-item label="黑白图样效果图">pattern-hb</el-descriptions-item>
+        <el-descriptions-item label="彩色图样效果图">pattern</el-descriptions-item>
         <el-descriptions-item label="图样效果图源件">pattern-src</el-descriptions-item>
-        <el-descriptions-item label="VI效果图源件">vishow-src</el-descriptions-item>
+        <el-descriptions-item label="VI效果图">vishow</el-descriptions-item>
         <el-descriptions-item label="应用效果图">application</el-descriptions-item>
+        <el-descriptions-item label="VI效果图源件">vishow-src</el-descriptions-item>
         <el-descriptions-item label="应用效果图源件">application-src</el-descriptions-item>
+        <el-descriptions-item label=""></el-descriptions-item>
       </el-descriptions>
     </div>
     <div class="btn-wrapper">
-      <el-button class="normalBtn btn" style="margin-right: 10px;" size="small" @click="handleCloseDialog()">
-        <a :href="downloadTemplateUrl"> 下载模板</a>
-      </el-button>
-      <el-upload ref="upload" class="upload-demo" action="doUpload" :limit="1" :disabled="requested"
-        :file-list="templateFileList" :before-upload="uploadRecord">
-        <el-button slot="trigger" v-preventReClick="2000" :loading="requested" class="mainBtn btn" size="small">上传
+      <span class="historys" @click="getHistorys()">历史导入记录</span>
+      <span style="display: flex;">
+        <el-button class="normalBtn btn" style="margin-right: 10px;" size="small" @click="handleCloseDialog()">
+          <a :href="downloadTemplateUrl"> 下载模板</a>
         </el-button>
-      </el-upload>
+        <el-upload ref="upload" class="upload-demo" action="doUpload" :limit="1" :disabled="requested"
+          :file-list="templateFileList" :before-upload="uploadRecord">
+          <el-button slot="trigger" v-preventReClick="2000" :loading="requested" class="mainBtn btn" size="small">上传
+          </el-button>
+        </el-upload>
+      </span>
     </div>
-    <!-- <el-dialog width="570px" title="" top="25vh" :visible.sync="innerVisible" class="innerDialogWrapper" @close="delImg"
-      :show-close="false" :close-on-click-modal="false" append-to-body>
+    <importHistory :diaVisible="importHistoryDiaVisible" :historyListData="historyListData" @closeImpHisDialog="closeImpHisDialog"></importHistory>
+    <el-dialog width="570px" title="批量导入" top="25vh" :visible.sync="innerVisible" class="innerDialogWrapper"
+      @close="delImg" :close-on-click-modal="false" append-to-body>
       <div class="successWra">
         <div class="innerTit">
-          文件处理中
-          <img class="delImg" @click="delImg()" src="@/assets/images/trademarkWarehouse/icon-del.png" alt="" />
+          <img src="@/assets/images/common/Success-xl.png" alt="" />
+          文件上传成功
         </div>
         <div class="innerContent">
-          <div class="con">导入数据处理中，请稍后刷新页面查看数据处理结果。</div>
+          <div class="con">导入数据处理中，请在<span @click="getHistorys()">历史导入记录</span>中查看导入结果...</div>
         </div>
       </div>
-    </el-dialog> -->
+    </el-dialog>
   </div>
 </template>
 
@@ -51,6 +57,7 @@
   import {
     mapState
   } from 'vuex';
+  import importHistory from '@/components/importHistory';
   import {
     sysDict
   } from '@/apis/common/common';
@@ -58,9 +65,14 @@
     batchImportImage,
     getImportTemplate,
   } from '@/apis/proposal/proposal';
+  import {
+    queryImportHistoryList
+  } from '@/apis/trademarkWarehouse/trademarkWarehouse';
   export default {
     name: '',
-    components: {},
+    components: {
+      importHistory,
+    },
     props: {
       batchUploadDialogShow: {
         type: Boolean,
@@ -76,6 +88,8 @@
         templateFileList: [],
         fileName: '',
         tempFiles: null,
+        importHistoryDiaVisible: false,
+        historyListData: [],
       };
     },
     computed: {
@@ -142,12 +156,6 @@
           that.loading = false;
           that.requested = false;
           if (res.code == '00000') {
-            this.$alert('导入中，请稍后刷新页面查看数据处理结果', '提示', {
-              confirmButtonText: '确定',
-              callback: action => {
-                this.$emit('submited')
-              }
-            });
             that.innerVisible = true;
           }
         }).catch((e) => {
@@ -163,6 +171,42 @@
       // 关闭弹窗
       handleCloseDialog() {
         this.$emit('cancelDialog');
+      },
+      getHistorys() {
+        this.getHistoryList()
+        this.importHistoryDiaVisible = true
+      },
+      closeImpHisDialog(){
+        this.importHistoryDiaVisible = false
+      },
+      returnDay(date, i) {
+        //data是日期，i是往前推多少天
+        let newDate = new Date(date.getTime() - i * 1000 * 60 * 60 * 24);
+        let year = newDate.getFullYear();
+        let month =
+          parseInt(newDate.getMonth()) + 1 > 9 ?
+          parseInt(newDate.getMonth()) + 1 :
+          "0" + (parseInt(newDate.getMonth()) + 1);
+        let day =
+          newDate.getDate() > 9 ? newDate.getDate() : "0" + newDate.getDate();
+        let fullDate = `${year}-${month}-${day}`;
+        // console.log(fullDate);
+        return fullDate;
+      },
+      getHistoryList() {
+        let params = {
+          pageNo: 1,
+          pageSize: 5,
+          type: this.fileType == 'brand' ? '1' : '2',
+          createTimeStart: this.returnDay(new Date(), 6)
+        };
+        this.loading = true;
+        queryImportHistoryList(params).then(res => {
+          this.loading = false;
+          if (res.code == '00000') {
+            this.historyListData = res.data.records || [];
+          }
+        })
       },
     },
   }
@@ -205,6 +249,20 @@
     }
 
     .btn-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .historys {
+        color: #FF7200;
+        text-decoration: underline;
+        cursor: pointer;
+
+        &:hover {
+          opacity: 0.8;
+        }
+      }
+
       .btn {
         width: 120px;
         border-radius: 2px;
@@ -249,6 +307,42 @@
           color: #FFFFFF;
           border-color: #FF7200;
           background-color: #FF7200;
+          opacity: 0.8;
+        }
+      }
+    }
+  }
+</style>
+<style lang='scss' scoped>
+  .successWra {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .innerTit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 40px;
+      color: #22C55E;
+
+      img {
+        display: inline-block;
+        width: 120px;
+        height: 120px;
+        margin-bottom: 20px;
+      }
+    }
+
+    .innerContent {
+      margin-bottom: 40px;
+      span {
+        color: #ff7200;
+        text-decoration: underline;
+        cursor: pointer;
+        padding: 0 5px;
+
+        &:hover {
           opacity: 0.8;
         }
       }

@@ -245,7 +245,8 @@
                 </el-tooltip>
               </div>
               <div class="item-content">
-                <el-image :preview-src-list="[item.brandDrawImage]" class="img" :src="item.brandDrawImage" fit="fill">
+                <el-image :preview-src-list="elImgList" class="img" :src="item.brandDrawImage" fit="fill"
+                  @click="handleImgClick(item,index)">
                 </el-image>
                 <div class="content-info">
                   <div class="info-row"></div>
@@ -289,6 +290,12 @@
           <g-pagination :query-params="homePagination" :user-page-sizes="[20, 50, 60, 90, 100, 300, 500, 1000]"
             @handlePaginationChange="handlePaginationChange"></g-pagination>
         </div>
+      </div>
+    </div>
+    <div class="flotInfo" v-if="flotInfo.brandName">
+      <div class="caption-content">
+        <span style="padding-right: 10px;">{{flotInfo.intClsList.join('/')||'--'}}</span>
+        <span>{{flotInfo.brandName||'--'}}</span>
       </div>
     </div>
     <!-- 删除保存筛选 -->
@@ -480,6 +487,9 @@
         removeTagFlag: false,
         brandStructOptsMap: {},
         departmentNameOpts: [],
+        elImgList: [],
+        imgIndex: 0,
+        flotInfo: {},
       };
     },
     computed: {
@@ -1226,6 +1236,7 @@
       },
       getWarehouseFieldCountFn() {
         var that = this;
+        this.elImgList = []
         let params = {
           ...this.checkedConditionObj, // 合并筛选条件
           pageNo: 1, // 固定第一页
@@ -1254,6 +1265,7 @@
           if (res.code == '00000') {
             res.data.records.forEach(item => {
               item['checked'] = false;
+              this.elImgList.push(item.brandDrawImage)
             });
             that.brandList = res.data.records || [];
             that.brandList.forEach(elem => {
@@ -1262,6 +1274,54 @@
               })
             });
             that.homePagination.total = res.data.total;
+          }
+        })
+      },
+      handleImgClick(item, index) {
+        this.imgIndex = index
+        this.flotInfo = item
+        this.changeImg(index)
+      },
+      changeImg(index) {
+        // 切换上下张
+        let imgDiffNum = 0
+        this.$nextTick(() => {
+          let prev = document.getElementsByClassName('el-image-viewer__prev')[0]
+          let next = document.getElementsByClassName('el-image-viewer__next')[0]
+          let close = document.getElementsByClassName('el-image-viewer__close')[0]
+          if (prev) {
+            prev.addEventListener('click', () => {
+              imgDiffNum -= 1
+              if (index + imgDiffNum < 0) {
+                this.flotInfo = this.brandList[this.brandList.length - 1]
+                imgDiffNum = this.brandList.length - 1 - index
+              } else {
+                this.flotInfo = this.brandList[index + imgDiffNum]
+              }
+              this.$forceUpdate();
+            });
+          }
+          if (next) {
+            next.addEventListener('click', () => {
+              imgDiffNum += 1
+              if (index + imgDiffNum >= this.brandList.length) {
+                this.flotInfo = this.brandList[0]
+                imgDiffNum = -index
+              } else {
+                this.flotInfo = this.brandList[index + imgDiffNum]
+              }
+              this.$forceUpdate();
+            });
+          }
+          if (close) {
+            close.addEventListener('click', () => {
+              this.flotInfo = {}
+            });
+          }
+          document.onkeydown = (e) => {
+            if (e.key === 'Escape') {
+              this.flotInfo = {}
+            }
           }
         })
       },
@@ -1504,6 +1564,15 @@
         this.deletedAllSearchCondition() // 删除搜索条件
         this.getDesignPage()
       }
+    },
+    beforeDestroy() {
+      document.onkeydown = null;
+      const prevBtn = document.querySelector('.el-image-viewer__prev');
+      const nextBtn = document.querySelector('.el-image-viewer__next');
+      const closeBtn = document.querySelector('.el-image-viewer__close');
+      if (prevBtn) prevBtn.onclick = null;
+      if (nextBtn) nextBtn.onclick = null;
+      if (closeBtn) closeBtn.onclick = null;
     }
   };
 </script>
@@ -2481,6 +2550,36 @@
       margin-right: 0 !important;
     }
   }
+
+  .flotInfo {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    font-size: 24px;
+    transform: translateX(-50%);
+    font-weight: bold;
+    color: white;
+    text-shadow:
+      -1px -1px 0 #000,
+      1px -1px 0 #000,
+      -1px 1px 0 #000,
+      1px 1px 0 #000;
+    padding: 8px 16px;
+    z-index: 9999;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.3);
+      filter: blur(2px);
+      z-index: -1;
+      border-radius: 4px;
+    }
+  }
 </style>
 <style lang="scss">
   .popoverWrapper {
@@ -2737,6 +2836,7 @@
       }
     }
   }
+
   .el-dialog__header {
     box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
   }

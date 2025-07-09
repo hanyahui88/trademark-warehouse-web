@@ -227,7 +227,7 @@
                     </span>
                   </el-popover>
                 </div>
-                
+
                 <div v-else-if="column.prop == 'notarizationStatus'">
                   <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,column)">
                     <el-option
@@ -319,7 +319,7 @@ export default {
       checkedConditionObj: {
         hasBrandName: '',
         noHasBrandName: '',
-        
+
         intCls: [],
 
         isRemark: null,
@@ -390,7 +390,7 @@ export default {
         { label: '渠道', prop: 'channel', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
 
         // { label: '所属标签', prop: 'labelNames', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
-        
+
         { label: '下证状态', prop: 'notarizationStatus', curSelect: null, width: "105", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '递交人员', prop: 'deliveryUserName', width: "120", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '说明', prop: 'remark', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
@@ -614,7 +614,7 @@ export default {
   },
 
   methods: {
-    
+
     toggleOpen() {
       this.isOpen = !this.isOpen;
       let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
@@ -1084,7 +1084,7 @@ export default {
       this.checkedConditionObj.submitStartTime = null;
       this.checkedConditionObj.submitEndTime = null;
 
-      
+
       this.diySellerUserNameIpt = null;
       this.checkedConditionObj.sellerUserName = null;
       this.diyRegNoIpt = null;
@@ -1194,7 +1194,7 @@ export default {
           this.checkedConditionObj.submitEndTime = this.dateRange[1];
           let obj = { dictLabel: `提交日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`, dictValue: `${this.dateType};${this.dateRange}` }
           this.setSearchCondition('dateRange', obj);
-        } 
+        }
       } else {
         this.handleCloseCon('dateRange');
       }
@@ -1253,7 +1253,7 @@ export default {
       } else if (column.prop == 'channel') {
         this.diyChannelIpt = '';
       }
-      
+
 
     },
     confirmDiyFilterPop(column) {
@@ -1271,7 +1271,7 @@ export default {
           let obj = { dictLabel: `下证状态: ${str}`, dictValue: column.curSelect }
           this.setSearchCondition('notarizationStatus', obj);
         }
-      } 
+      }
     },
 
     lnFilterMethod(query) {
@@ -1408,7 +1408,7 @@ export default {
       this.homePagination.pageNo = 1;
       this.getList();
     },
-    
+
     showBatchExportDia() {
       var that = this;
       if (this.idStrList.length == 0 || this.multipleSelection1.length == 0) {

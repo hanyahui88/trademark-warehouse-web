@@ -1114,7 +1114,6 @@
         })
       },
       handleCloseCon(lType, isCou) {
-        console.log("🚀 ~ handleCloseCon ~ lType, isCou:", lType, isCou)
         if (this.checkedConditionArr && this.checkedConditionArr.length > 0) {
           let curItem = null;
           for (var i = 0; i < this.checkedConditionArr.length; i++) {

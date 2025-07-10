@@ -207,7 +207,7 @@
           <el-table :data="tableData1" ref="tableDataRef1" width="100%" height="inherit" highlight-current-row
             row-key="idStr" @selection-change="handleSelectionChange1" @sort-change="handleSortChange">
             <!-- 选择列 -->
-            <el-table-column type="selection" width="50" align="center" :reserve-selection="true"></el-table-column>
+            <el-table-column type="selection" width="50" align="center" fixed :reserve-selection="true"></el-table-column>
             <!-- 动态列渲染 -->
             <template v-for="(column) in colData1">
               <el-table-column v-if="column && column.show" :fixed="column.isFixed" :label="column.label"
@@ -319,7 +319,7 @@
                     </el-popover>
                   </div>
                   <div
-                    v-else-if="column.prop == 'belongPort' || column.prop == 'designBoutique' || column.prop == 'designBoutiquetian' || column.prop == 'patternCompleted'">
+                    v-else-if="column.prop == 'belongPort' || column.prop == 'designBoutique' || column.prop == 'boutiqueStatus' || column.prop == 'imageStatus'">
                     <el-select v-if="column.prop == 'belongPort'" v-model="column.curSelect" size="small"
                       class="headerSelWra" @change="changeHeaderSel($event,column)">
                       <el-option v-for="item in belongPortOpts" :key="item.dictValue" :label="item.dictLabel"
@@ -332,15 +332,15 @@
                         :value="item.dictValue">
                       </el-option>
                     </el-select>
-                    <el-select v-if="column.prop == 'designBoutiquetian'" v-model="column.curSelect" size="small"
+                    <el-select v-if="column.prop == 'boutiqueStatus'" v-model="column.curSelect" size="small"
                       class="headerSelWra" @change="changeHeaderSel($event,column)">
                       <el-option v-for="item in boutiqueStatusOptstian" :key="item.dictValue" :label="item.dictLabel"
                         :value="item.dictValue">
                       </el-option>
                     </el-select>
-                    <el-select v-if="column.prop == 'patternCompleted'" v-model="column.curSelect" size="small"
+                    <el-select v-if="column.prop == 'imageStatus'" v-model="column.curSelect" size="small"
                       class="headerSelWra" @change="changeHeaderSel($event,column)">
-                      <el-option v-for="item in patternCompletedOptstian" :key="item.dictValue" :label="item.dictLabel"
+                      <el-option v-for="item in imageStatusOptstian" :key="item.dictValue" :label="item.dictLabel"
                         :value="item.dictValue">
                       </el-option>
                     </el-select>
@@ -437,10 +437,10 @@
                 <template slot-scope="scope">
                   <div class="ellipsis" v-if="column.prop == 'designBoutique'" :title="scope.row[column.prop]?'是':'否'">
                     {{ scope.row[column.prop]?'是':'否' }}</div>
-                  <div class="ellipsis" v-else-if="column.prop == 'designBoutiquetian'"
+                  <div class="ellipsis" v-else-if="column.prop == 'boutiqueStatus'"
                     :title="scope.row[column.prop]?'是':'否'">
                     {{ scope.row[column.prop]?'是':'否' }}</div>
-                  <div class="ellipsis" v-else-if="column.prop == 'patternCompleted'"
+                  <div class="ellipsis" v-else-if="column.prop == 'imageStatus'"
                     :title="scope.row[column.prop]?'是':'否'">
                     {{ scope.row[column.prop]?'是':'否' }}</div>
                   <div class="ellipsis" v-else-if="column.prop == 'intClsList'"
@@ -908,7 +908,7 @@
             dictLabel: '无说明'
           }
         ],
-        patternCompletedOptstian: [{
+        imageStatusOptstian: [{
             dictValue: null,
             dictLabel: '图样完成'
           }, {
@@ -1068,7 +1068,7 @@
             this.colData1.splice(9, 0, {
               label: '精品提案',
               curSelect: null,
-              prop: 'designBoutiquetian',
+              prop: 'boutiqueStatus',
               width: "105",
               isFixed: false,
               sortable: false,
@@ -1097,7 +1097,7 @@
             this.colData1.splice(9, 0, {
               label: '精品提案',
               curSelect: null,
-              prop: 'designBoutiquetian',
+              prop: 'boutiqueStatus',
               width: "105",
               isFixed: false,
               sortable: false,
@@ -1143,7 +1143,7 @@
             this.colData1.splice(9, 0, {
               label: '图样完成',
               curSelect: null,
-              prop: 'patternCompleted',
+              prop: 'imageStatus',
               width: "105",
               isFixed: false,
               sortable: false,
@@ -1587,7 +1587,6 @@
           })
       },
       closeCheckCondition(type, curItem, isQueryCount) {
-        console.log("🚀 ~ closeCheckCondition ~ type, curItem:", type, curItem)
         this.$set(curItem, 'active', false);
         this.selectedHistoryCondition = '';
         this.selectedHistoryConditionName = "";
@@ -1616,8 +1615,8 @@
           })
         }
         //图样完成
-        if (type == 'patternCompleted') {
-          this.checkedConditionObj.patternCompleted = null;
+        if (type == 'imageStatus') {
+          this.checkedConditionObj.imageStatus = null;
           this.colData1.forEach(col => {
             if (col.prop == type) {
               this.$set(col, 'curSelect', null);
@@ -1625,8 +1624,8 @@
           })
         }
         //精品提案
-        if (type == 'designBoutiquetian') {
-          this.checkedConditionObj.designBoutiquetian = null;
+        if (type == 'boutiqueStatus') {
+          this.checkedConditionObj.boutiqueStatus = null;
           this.colData1.forEach(col => {
             if (col.prop == type) {
               this.$set(col, 'curSelect', null);
@@ -1954,10 +1953,10 @@
             this.checkedConditionObj.departmentId = item.dictValue.join(',');
           } else if (item.type == 'designBoutique') {
             this.checkedConditionObj.designBoutique = item.dictValue;
-          } else if (item.type == 'patternCompleted') {
-            this.checkedConditionObj.patternCompleted = item.dictValue;
-          } else if (item.type == 'designBoutiquetian') {
-            this.checkedConditionObj.designBoutiquetian = item.dictValue;
+          } else if (item.type == 'imageStatus') {
+            this.checkedConditionObj.imageStatus = item.dictValue;
+          } else if (item.type == 'boutiqueStatus') {
+            this.checkedConditionObj.boutiqueStatus = item.dictValue;
           } else if (item.type == 'dateRange') {
             this.dateType = item.dictValue.split(';')[0] + '';
             this.dateRange = item.dictValue.split(';')[1].split(',');
@@ -2432,29 +2431,29 @@
             }
             this.setSearchCondition('designBoutique', obj);
           }
-        } else if (column.prop == 'patternCompleted') {
-          this.checkedConditionObj.patternCompleted = evt;
+        } else if (column.prop == 'imageStatus') {
+          this.checkedConditionObj.imageStatus = evt;
           if (evt == null) {
-            this.handleCloseCon('patternCompleted');
+            this.handleCloseCon('imageStatus');
           } else {
             let str = this.boutiqueStatusOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
             let obj = {
               dictLabel: `精品提案: ${str}`,
               dictValue: column.curSelect
             }
-            this.setSearchCondition('patternCompleted', obj);
+            this.setSearchCondition('imageStatus', obj);
           }
-        } else if (column.prop == 'designBoutiquetian') {
-          this.checkedConditionObj.designBoutiquetian = evt;
+        } else if (column.prop == 'boutiqueStatus') {
+          this.checkedConditionObj.boutiqueStatus = evt;
           if (evt == null) {
-            this.handleCloseCon('designBoutiquetian');
+            this.handleCloseCon('boutiqueStatus');
           } else {
             let str = this.boutiqueStatusOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
             let obj = {
               dictLabel: `精品提案: ${str}`,
               dictValue: column.curSelect
             }
-            this.setSearchCondition('designBoutiquetian', obj);
+            this.setSearchCondition('boutiqueStatus', obj);
           }
         } else if (column.prop == 'departmentName') {
           this.checkedConditionObj.departmentId = column.curSelect;

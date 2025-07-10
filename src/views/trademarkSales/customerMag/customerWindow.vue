@@ -248,7 +248,6 @@
     created() {},
     mounted() {
       if (this.checkRow) {
-        console.log("🚀 ~ mounted ~ this.checkRow:", this.checkRow)
         this.radioDisabled = true
         // this.enterpriseForm = this.checkRow
         this.getSaleCustomerInfo()

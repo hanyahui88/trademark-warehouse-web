@@ -76,3 +76,7 @@ export const brandTransferSubmitProgress = (params) => {
 export const getUserByDepartment = (params) => {
   return request.post(prefix + '/user/getUserByDepartment', params);
 };
+// 取消提案
+export const cancelProposal = (params) => {
+  return request.post(prefix + '/brandRegister/cancelProposal', params);
+};

@@ -7,7 +7,9 @@
       <div style="margin-bottom: 70px;">
         <el-form label-position="left" ref="form" :model="editBrandAttrForm" label-width="75px">
           <el-form-item label="取消提案：" prop="name">
-            {{ tmNameList.join(",") }}
+            <span class="tmNameList">
+              {{ tmNameList.join(",") }}
+            </span>
           </el-form-item>
           <el-form-item class="addMargin" label="取消原因：">
             <el-input v-model="editBrandAttrForm.reasonCancellation" type="textarea" placeholder="请输入原因，100字内..."></el-input>
@@ -23,7 +25,7 @@
 </template>
 <script>
   import {
-    brandRegisterUpdateSubmitStatus
+    cancelProposal
   } from "@/apis/trademarkOperation/trademarkOperation";
   export default {
     props: {
@@ -52,7 +54,7 @@
         this.showRemark = val;
         this.allocationDialogArr.forEach(element => {
           this.tmNameList.push(element.tmName);
-          this.editBrandAttrForm.reasonCancellationIds.push(element.idStr);
+          this.editBrandAttrForm.reasonCancellationIds.push(element.childProposalNo);
         });
         if (val) {
 
@@ -65,14 +67,16 @@
           this.$message.error('请填写取消原因')
           return
         }
-        let params = {...this.editBrandAttrForm}
-        console.log("🚀 ~ saveBaseAttr ~ params:", params)
-        // cancelProposal(params).then(res => {
-        //   if (res.code == '00000') {
-        //     this.$message.success('取消成功');
-        //     this.$emit('closeDialog')
-        //   }
-        // })
+        let params = {
+          reason:this.editBrandAttrForm.reasonCancellation,
+          childProposalNos:this.editBrandAttrForm.reasonCancellationIds
+        }
+        cancelProposal(params).then(res => {
+          if (res.code == '00000') {
+            this.$message.success('取消成功');
+            this.$emit('closeDialog','refresh')
+          }
+        })
       },
       canscel() {
         this.$emit('closeDialog');
@@ -120,6 +124,11 @@
         .el-textarea__inner {
           font-size: 12px;
         }
+      }
+      .tmNameList{
+        max-height: 150px;
+        overflow-y: auto;
+        display: inline-block;
       }
     }
 

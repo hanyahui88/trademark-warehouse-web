@@ -148,7 +148,6 @@
       },
       // 上传限制PDF JPG 2
       beforeAvatarPJUpload(file) {
-        console.log("🚀 ~ beforeAvatarPJUpload ~ file:", file)
         let isPDF = "";
         if (file.type == "image/jpeg" || file.type == "application/pdf") {
           isPDF = file.type;

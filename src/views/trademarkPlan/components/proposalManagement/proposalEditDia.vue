@@ -194,7 +194,7 @@
         </div>
         <div class="section bottom">
           <el-button type="plain" @click="handleCloseDialog">取消</el-button>
-          <el-button type="primary" @click="handleSubmit" :disabled="isDisabled">保存</el-button>
+          <el-button type="primary" @click="handleSubmit()" :disabled="isDisabled">保存</el-button>
         </div>
       </div>
     </div>
@@ -213,8 +213,11 @@
       @close="handleCloseRiskDialog"
     >
       <div class="dialogContent">
-        <div class="line1"><img src="@/assets/images/trademarkPlan/icon-tishi-full.png" alt="" /> 亲~ 提案名称 <span>{{ riskInfo?.brandName }}{{ riskInfo?.brandNameEn }}</span> 涉及敏感信息：</div>
-        <div class="line3">{{ riskInfo?.riskInformation }}</div>
+        <div class="line1"><img src="@/assets/images/trademarkPlan/icon-tishi-full.png" alt="" /> 亲~ 提案名称 <span style="font-weight: bold;">【{{ riskInfo?.brandName }}{{ riskInfo?.brandNameEn }}】</span> 涉及敏感信息：</div>
+        <el-tooltip class="item" effect="dark" :content="riskInfo?.riskLawInfo"
+          placement="top-start">
+          <div class="line3">{{ riskInfo?.riskInformation }}</div>
+        </el-tooltip>
         <div class="line2">请留意并确认是否要继续提交...</div>
         <div class="footer">
           <el-button class="btn" size="small" type="plain" @click="handleCloseRiskDialog()">取消</el-button>
@@ -319,6 +322,7 @@ export default {
       Promise.all(promiseArr).then((res) => {
         if (res.length == 2) {
           this.cgList = res[0].data;
+          this.cgList.map(item=>{ item.dictValue = Number(item.dictValue) });
           this.brandStructOpts = res[1].data;
         }
       }, (err) => {
@@ -508,9 +512,9 @@ export default {
           this.handleCloseDialog();
           this.$emit('updateSuccess');
         } else if(res.data.code == 2) {
-          this.errorMsg = `亲~ 【${res.data.duplicate.intCls}类 - ${res.data.duplicate.brandName}】同名提案已存在，请修改后重试...`
+          this.errorMsg = `亲~ 【${res.data.duplicate.intCls}类 - ${res.data.duplicate.brandName}${res.data.duplicate.brandNameEn}】同名提案已存在，请修改后重试...`
         } else if(res.data.code == 3) {
-          this.errorMsg = `亲~ 【${res.data.duplicate.intCls}类 - ${res.data.duplicate.brandName}】同名商标已存在，请修改后重试...`
+          this.errorMsg = `亲~ 【${res.data.duplicate.intCls}类 - ${res.data.duplicate.brandName}${res.data.duplicate.brandNameEn}】同名商标已存在，请修改后重试...`
         } else if(res.data.code == 4) {
           this.errorMsg = '';
           this.riskInfo = res.data.duplicate;
@@ -538,6 +542,7 @@ export default {
       this.viewDirInfo = {};
 
       this.brandName = '';
+      this.brandNameEn = '';
       this.struct = '';
       this.intClsList = [];
       this.labelList = [];

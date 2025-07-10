@@ -210,8 +210,10 @@
       </div>
     </div>
 
-    <batch-upload-dia :show-visible="showBatchUploadDiaVisible"
+    <batch-upload-dia :show-visible="showBatchUploadDiaVisible" @openImportHistoryListDia="openImportHistoryListDia"
       @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
+
+    <import-history-list-dia :dia-visible="importHistoryListVisible" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
 
     <direction-edit-dia :show-visible="showDirectionEditDiaVisible" :editId="editId" @updateSuccess="refreshWarehouseList" @closeDialog="closeDialog"></direction-edit-dia>
     <proposal-edit-dia :show-visible="showProposalDiaVisible" :otherInfo="otherInfo" @updateSuccess="refreshWarehouseList" @closeDialog="closeDialog"></proposal-edit-dia>
@@ -223,6 +225,7 @@ import GPagination from '@/components/g-pagination';
 import NiceTypeDialog from "./components/niceTypeDialog.vue";
 
 import BatchUploadDia from './components/planningDirection/batchUploadDia';
+import importHistoryListDia from './components/planningDirection/importHistoryListDia';
 import DirectionEditDia from './components/planningDirection/directionEditDia';
 
 import ProposalEditDia from "./components/proposalManagement/proposalEditDia.vue";
@@ -239,6 +242,7 @@ export default {
     BatchUploadDia,
     DirectionEditDia,
     ProposalEditDia,
+    importHistoryListDia,
   },
   data() {
     return {
@@ -1158,6 +1162,13 @@ export default {
         this.homePagination.pageNo = 1;
         this.getList();
       }
+    },
+    openImportHistoryListDia(){
+      this.showBatchUploadDiaVisible = false
+      this.importHistoryListVisible = true
+    },
+    closeImpHisDialog(){
+      this.importHistoryListVisible = false
     },
     showEdit(id=null){
       this.editId = id;

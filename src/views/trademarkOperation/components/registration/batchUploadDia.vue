@@ -165,7 +165,6 @@ export default {
         return false
       }
       that.loading = true;
-      // TODO
       brandRegisterImport({
         userId: that.warehouseLoginInfoOffice.userId,
         file: that.tempFiles

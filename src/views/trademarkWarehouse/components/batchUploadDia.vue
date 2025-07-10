@@ -11,15 +11,6 @@
     class="dialogWrapper"
     @close="handleCloseDialog"
   >
-    <!-- <div class="successWra" v-if="innerVisible">
-      <div class="innerTit">
-        文件处理中
-        <img class="delImg" @click="delImg()" src="@/assets/images/trademarkWarehouse/icon-del.png" alt="" />
-      </div>
-      <div class="innerContent">
-        <div class="con">导入数据处理中，请稍后刷新页面查看数据处理结果。</div>
-      </div>
-    </div> -->
     <el-dialog
       width="570px"
       title=""
@@ -32,11 +23,13 @@
       append-to-body>
       <div class="successWra">
         <div class="innerTit">
-          文件处理中
+          批量导入
           <img class="delImg" @click="delImg()" src="@/assets/images/trademarkWarehouse/icon-del.png" alt="" />
         </div>
         <div class="innerContent">
-          <div class="con">导入数据处理中，请稍后刷新页面查看数据处理结果。</div>
+          <img class="successIcon" src="@/assets/images/tradeMarkSales/success-large.png" alt="" />
+          <div class="successTit">文件上传成功</div>
+          <div class="con">导入数据处理中，请在 <span @click="batchUpl">历史导入记录</span> 中查看导入结果...</div>
         </div>
       </div>
     </el-dialog>
@@ -193,7 +186,6 @@ export default {
           that.requested = false;
           if(res.code=='00000'){
             that.showRemark = false;
-            that.$message.success('上传成功');
             that.innerVisible = true;
           }
         }).catch((e) => {
@@ -207,8 +199,7 @@ export default {
           that.loading = false;
           that.requested = false;
           if(res.code=='00000'){
-            that.$message.success('上传成功');
-            that.showRemark = true;
+            that.showRemark = false;
             that.innerVisible = true;
           }
         }).catch((e) => {
@@ -344,7 +335,7 @@ export default {
       color: #222222;
       line-height: 26px;
       height: 26px;
-      padding: 20px;
+      padding: 35px;
       box-sizing: border-box;
       .delImg{
         width: 16px;
@@ -358,12 +349,26 @@ export default {
     .innerContent{
       padding: 20px;
       box-sizing: border-box;
+      text-align: center;
+      font-size: 13px;
+      font-family: MicrosoftYaHei;
+      color: #666666;
+      .successIcon{
+        width: 80px;
+        height: 80px;
+      }
+      .successTit{
+        line-height: 28px;
+        color: #22cc88;
+      }
       .con{
         font-size: 12px;
-        font-family: MicrosoftYaHei;
-        color: #666666;
         margin-top: 40px;
-        padding-left: 40px;
+        margin-bottom: 20px;
+        span{
+          color: #FF7200;
+          cursor: pointer;
+        }
       }
     }
   }

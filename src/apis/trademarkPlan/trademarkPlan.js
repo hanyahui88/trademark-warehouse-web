@@ -95,3 +95,34 @@ export const getDeptByDataPermission = (params) => {
   return request.post(prefix + '/department/getDeptByDataPermission', params);
 };
 
+// 批量取消
+export const batchCancel = (params) => {
+  return request.post(prefix + '/proposal/batchCancel', params);
+};
+
+// 复制提案
+export const copyProposal = (params) => {
+  return request.post(prefix + '/proposal/copyProposal', params);
+};
+// 删除提案
+export const deleteProposal = (params) => {
+  return request.post(prefix + '/proposal/deleteProposal', params);
+};
+// 批量导入提案
+export const batchImportProposal = (params) => {
+  return request.post(prefix + '/proposal/batchImportProposal', params);
+};
+// 导入历史记录根据条件分页获取.
+export const importHistoryByPage = (params) => {
+  return request.post(prefix + '/importHistory/findPage', params);
+};
+// 查询提案数据权限.
+export const getProposalPermissionsList = (params) => {
+  return request.post(prefix + '/proposal/getProposalPermissionsList', params);
+};
+// 添加/修改提案权限.
+export const saveProposalPermissions = (params) => {
+  return request.post(prefix + '/proposal/saveProposalPermissions', params);
+};
+
+

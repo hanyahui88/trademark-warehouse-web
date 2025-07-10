@@ -649,7 +649,6 @@ export default {
     this.getList();
     this.querySearchCondition();
     this.getBaseLabelListFn();
-    // this.getStoreSyncResult(); // TODO
     this.$nextTick(() => {
       this.setTableHeight('default');
     })

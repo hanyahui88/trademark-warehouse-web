@@ -214,7 +214,7 @@
     >
       <div class="dialogContent">
         <div class="line1"><img src="@/assets/images/trademarkPlan/icon-tishi-full.png" alt="" /> 亲~ 提案名称 <span style="font-weight: bold;">【{{ riskInfo?.brandName }}{{ riskInfo?.brandNameEn }}】</span> 涉及敏感信息：</div>
-        <el-tooltip class="item" effect="dark" :content="riskInfo?.riskLawInfo"
+        <el-tooltip class="item" effect="dark" popper-class="riskInformation" :content="riskInfo?.riskLawInfo"
           placement="top-start">
           <div class="line3">{{ riskInfo?.riskInformation }}</div>
         </el-tooltip>
@@ -956,5 +956,8 @@ export default {
       font-size: 12px;
     }
   }
+}
+.riskInformation{
+  width: 260px !important;
 }
 </style>

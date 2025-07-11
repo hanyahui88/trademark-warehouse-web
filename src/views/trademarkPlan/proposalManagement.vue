@@ -2309,9 +2309,7 @@ export default {
           this.$message.success("删除成功");
           this.closeDialog();
           this.refreshWarehouseList();
-        } else {
-          this.$message.error(res.msg);
-        }
+        } 
       })
     },
     async copyProposalById(){
@@ -2324,8 +2322,6 @@ export default {
           this.$message.success("删除成功");
           this.closeDialog();
           this.refreshWarehouseList();
-        } else {
-          this.$message.error(res.msg);
         }
       })
     },

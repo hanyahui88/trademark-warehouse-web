@@ -200,6 +200,7 @@ export default {
       if(res.code == '00000'){
         this.$message.success('设置成功');
         this.handleCloseDialog();
+        this.$emit('updateSuccess');
       }
     },
     // 关闭弹窗
@@ -390,6 +391,7 @@ export default {
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
+            cursor: pointer;
           }
           .groupBtn{
             cursor: pointer;

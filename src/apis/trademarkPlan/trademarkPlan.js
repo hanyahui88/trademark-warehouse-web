@@ -110,7 +110,7 @@ export const deleteProposal = (params) => {
 };
 // 批量导入提案
 export const batchImportProposal = (params) => {
-  return request.post(prefix + '/proposal/batchImportProposal', params);
+  return request.postMul(prefix + '/proposal/batchImportProposal', params);
 };
 // 导入历史记录根据条件分页获取.
 export const importHistoryByPage = (params) => {

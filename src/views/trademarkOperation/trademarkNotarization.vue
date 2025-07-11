@@ -135,7 +135,7 @@
                     @changeTypes="changeTypes"></nice-type-dialog>
                 </div>
                 <div
-                  v-else-if="column.prop == 'sellerUserName' || column.prop == 'regNo' || column.prop == 'applicant' || column.prop == 'ownerUserName' || column.prop == 'assigneeUserName' || column.prop == 'deliveryUserName' || column.prop == 'notarizationPlatform' || column.prop == 'remark' || column.prop == 'notarizationOffice' || column.prop == 'contactName' || column.prop == 'channel'">
+                  v-else-if="column.prop == 'sellerUserName' || column.prop == 'regNo' || column.prop == 'applicant' || column.prop == 'ownerUserName' || column.prop == 'assigneeUserName' || column.prop == 'deliveryUserName' || column.prop == 'remark' || column.prop == 'notarizationOffice' || column.prop == 'contactName' || column.prop == 'channel'">
                   <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
                     :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
                     @hide="() => hideDiyFilterPop(column)">
@@ -153,8 +153,8 @@
                           placeholder="请输入筛选内容" size="small"></el-input>
                         <el-input v-if="column.prop == 'deliveryUserName'" v-model="diyDeliveryUserNameIpt"
                           class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
-                        <el-input v-if="column.prop == 'notarizationPlatform'" v-model="diyNotarizationPlatformIpt" class="diyFilterIpt"
-                          placeholder="请输入筛选内容" size="small"></el-input>
+                        <!-- <el-input v-if="column.prop == 'notarizationPlatform'" v-model="diyNotarizationPlatformIpt" class="diyFilterIpt"
+                          placeholder="请输入筛选内容" size="small"></el-input> -->
                         <el-input v-if="column.prop == 'remark'" v-model="diyDescribeIpt" class="diyFilterIpt"
                           placeholder="请输入筛选内容" size="small"></el-input>
                         <el-input v-if="column.prop == 'notarizationOffice'" v-model="diyNotarizationOfficeIpt" class="diyFilterIpt"
@@ -168,6 +168,50 @@
                         <span class="resetBtn" @click="resetDiyFilterPop(column)">重置</span>
                         <span class="confirmBtn" @click="confirmDiyFilterPop(column)">确认</span>
                       </div>
+                    </div>
+                    <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
+                      {{ column.label }}
+                      <img class="searIcon"
+                        :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')"
+                        alt="" />
+                    </span>
+                  </el-popover>
+                </div>
+
+                <div v-else-if="column.prop == 'notarizationPlatform'">
+                  <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
+                    :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
+                    @hide="() => hideDiyFilterPop(column)">
+                    <div class="diyLnPopoverWrapper" style="position: relative;">
+                      <div class="lnWra">
+                        <el-select v-model="diyNotarizationPlatformIpt" size="small" class="lnIptWr" multiple collapse-tags
+                          filterable popper-class="myOption" :popper-append-to-body="true" placeholder="平台关键字"
+                          :filter-method="NPFStrlnFilterMethod">
+                          <el-option v-for="item in NPFOpts" :key="item.dictValue"
+                            :label="item.dictLabel" :value="item.dictValue" :title="item.dictLabel"
+                            class="historyConditionOpt" style="width: 278px;">
+                          </el-option>
+                        </el-select>
+                      </div>
+                      <div class="footer" style="padding-bottom: 0;">
+                        <span class="txt">已选</span>
+                      </div>
+                      <div class="selectLnWra">
+                        <div class="selectLnCon">
+                          <span v-for="(sel,index) in NPFStrselTmpList" :key="sel.dictValue" class="selLnItem">
+                            <span class="itm" :title="sel.dictLabel">{{sel.dictLabel}}</span>
+                            <img src="@/assets/images/trademarkWarehouse/icon-del.png" @click="NPFdelLnItem(sel,index)"
+                              alt="" />
+                          </span>
+                        </div>
+                      </div>
+                      <div class="footer labelNamesFooter">
+                        <span>
+                          <span class="resetBtn" @click="NPFResetDiyLn(column)">重置</span>
+                          <span class="confirmBtn" @click="NPFConfirmDiyLnPop(column)">确认</span>
+                        </span>
+                      </div>
+
                     </div>
                     <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
                       {{ column.label }}
@@ -285,7 +329,7 @@ import { mapState } from 'vuex';
 
 import { sysDict } from '@/apis/common/common';
 import { getBaseLabelList } from '@/apis/trademarkWarehouse/trademarkWarehouse';
-import { getBrandNotarizationPageList, brandNotarizationExport } from "@/apis/trademarkOperation/trademarkOperation";
+import { getBrandNotarizationPageList, brandNotarizationExport, getNotarizationPlatformList } from "@/apis/trademarkOperation/trademarkOperation";
 let CHECKED_CON_MAP = new Map();
 export default {
   name: '',
@@ -427,6 +471,9 @@ export default {
       screenWidth: '',
       screenHeight: '',
 
+      NPFOpts:[],
+      oldNPFOpts:[],
+      NPFStrselTmpList:[],
     };
   },
   computed: {
@@ -589,6 +636,24 @@ export default {
         }
       }
     },
+    diyNotarizationPlatformIpt: {
+      handler(newVal, oldVal) {
+        let departmentStr = [];
+        this.NPFStrselTmpList = [];
+        if (newVal && newVal.length > 0) {
+          newVal.forEach(item => {
+            this.NPFOpts.forEach(element => {
+              if (item === element.dictValue) {
+                departmentStr.push(element)
+              }
+            });
+          })
+          this.NPFStrselTmpList = departmentStr;
+          this.$forceUpdate();
+        }
+      },
+      deep: true
+    },
   },
   created() {
     this.handleTableHead1();
@@ -605,6 +670,7 @@ export default {
     };
     this.pickerOptions = base.pickerOptions;
 
+    this.NPFStrlnFilterMethod()
     this.getList();
     this.querySearchCondition();
     this.getBaseLabelListFn();
@@ -919,10 +985,6 @@ export default {
         this.diyDeliveryUserNameIpt = null;
         this.checkedConditionObj.deliveryUserName = null;
       }
-      if (type == 'notarizationPlatform') {
-        this.diyNotarizationPlatformIpt = null;
-        this.checkedConditionObj.notarizationPlatform = null;
-      }
       if (type == 'remark') {
         this.diyDescribeIpt = null;
         this.checkedConditionObj.remark = null;
@@ -976,6 +1038,14 @@ export default {
             this.$set(col, 'curSelect', null);
           }
         })
+      }
+
+      if (type == 'notarizationPlatform') {
+        // this.diyNotarizationPlatformIpt = null;
+        // this.checkedConditionObj.notarizationPlatform = null;
+
+        this.diyNotarizationPlatformIpt = [];
+        this.checkedConditionObj.notarizationPlatform = null;
       }
 
       if (type == 'isRemark') {
@@ -1462,6 +1532,62 @@ export default {
       } else if(type == 2){
         this.showBatchUpdatePersonDiaVisible = true;
       }
+    },
+    NPFStrlnFilterMethod(query) {
+      this.homeLoading = true;
+      getNotarizationPlatformList({
+        pageNo:1,
+        pageSize:999,
+        notarizationPlatform: query
+      }).then(res => {
+        this.homeLoading = false;
+        if (res.code == '00000') {
+          this.NPFOpts = []
+          this.oldNPFOpts = []
+          if (res.data.records.length > 0) {
+            res.data.records.forEach(element => {
+              if(element.notarizationPlatform!=''){
+                this.NPFOpts.push({
+                  dictValue: element.notarizationPlatform,
+                  dictLabel: element.notarizationPlatform
+                })
+              }
+            });
+            this.oldNPFOpts = [...this.NPFOpts]
+            this.$forceUpdate()
+          }
+        }
+      })
+    },
+    NPFdelLnItem(item, index) {
+      this.NPFStrselTmpList.splice(index, 1);
+      this.diyNotarizationPlatformIpt.splice(this.diyNotarizationPlatformIpt.indexOf(item.dictValue), 1);
+    },
+    NPFResetDiyLn() {
+      this.diyNotarizationPlatformIpt = [];
+    },
+    NPFConfirmDiyLnPop(column) {
+      if (this.diyNotarizationPlatformIpt.length == 0) {
+        this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'notarizationPlatform');
+        this.checkedConditionObj.notarizationPlatform = null
+        this.$nextTick(() => {
+          this.hideDiyFilterPop(column);
+          this.homePagination.pageNo = 1;
+          this.getList();
+        })
+      } else {
+        let NPFArr = [];
+        this.NPFStrselTmpList.forEach(item => {
+          NPFArr.push(item.dictLabel)
+        })
+        let obj = {
+          dictLabel: `公证平台: ${NPFArr.join(',')}`,
+          dictValue: this.diyNotarizationPlatformIpt
+        }
+        this.setSearchCondition('notarizationPlatform', obj);
+        this.checkedConditionObj.notarizationPlatform = this.diyNotarizationPlatformIpt.join(',')
+      }
+      this.hideDiyFilterPop(column);
     },
   },
 }

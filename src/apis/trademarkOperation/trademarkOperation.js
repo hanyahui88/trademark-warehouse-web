@@ -80,3 +80,7 @@ export const getUserByDepartment = (params) => {
 export const cancelProposal = (params) => {
   return request.post(prefix + '/brandRegister/cancelProposal', params);
 };
+// 查询商标公证平台信息
+export const getNotarizationPlatformList = (params) => {
+  return request.post(prefix + '/brandNotarization/getNotarizationPlatformList', params);
+};

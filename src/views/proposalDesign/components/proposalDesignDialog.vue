@@ -157,8 +157,16 @@
               </span>
               <span class="value" v-if="pageType != '1'">{{detailObj.belongPort||'--'}}</span>
               <span style="flex: 1;" v-else>
-                <!-- 输入框 -->
-                <el-input class="itemIpt" v-model="detailObj.belongPort" placeholder="请输入..."></el-input>
+                <div class="cont">
+                  <el-select size="small" v-model="detailObj.belongPort" style="width: 100%;" filterable placeholder="请选择">
+                    <el-option
+                      v-for="item in belongPortList"
+                      :key="item.name"
+                      :label="item.name"
+                      :value="item.name">
+                    </el-option>
+                  </el-select>
+                </div>
               </span>
             </div>
             <div class="info-item" v-if="pageType != '1'">
@@ -444,6 +452,7 @@
   } from '@/apis/proposal/proposal';
   import {
     getBaseLabelList,
+    getBaseWarehouseList,
   } from '@/apis/basicSetting/basicSetting';
   import {
     mapState
@@ -507,6 +516,7 @@
         planningDirectionList: [],
         viewDirInfo: {},
         planningDirection: '',
+        belongPortList: [],
       }
     },
     watch: {
@@ -532,6 +542,7 @@
       }
     },
     mounted() {
+      this.getAllBaseWarehouseList();
       this.handleSearchPlanningDirection();
       this.getdepartmentListPro()
       this.getDesignById()
@@ -542,6 +553,15 @@
       }),
     },
     methods: {
+      async getAllBaseWarehouseList(){
+        await getBaseWarehouseList({
+          pageNo: 1,
+          pageSize: 500,
+        }).then(res => {
+          this.belongPortList = res.data.records;
+          this.belongPortList.unshift({idStr: '无', name: '无'});
+        })
+      },
       async handleSearchPlanningDirection() {
         this.planningDirectionName = '自主提案';
         this.planningDirection = 'XZ';
@@ -1800,8 +1820,9 @@
 
     }
   }
-  .designDLGNice{
-    .form-info{
+
+  .designDLGNice {
+    .form-info {
       width: 950px;
     }
   }

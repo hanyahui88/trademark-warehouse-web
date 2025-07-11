@@ -694,8 +694,6 @@
                 sr_phone: '',
               }
             }
-          } else {
-            that.$message.error(res.msg);
           }
         })
       },

@@ -243,7 +243,6 @@ export default {
         this.brandStoryList = this.materialsList && this.materialsList.length > 0 && this.materialsList.filter(item => item.materialCode == 7) || [];
         this.highlightStoryList = this.brandStoryList;
       } else {
-        this.$message.error(res.msg);
         this.materialsList = [];
         this.material1 = '';
         this.material2 = '';

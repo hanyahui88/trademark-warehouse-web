@@ -200,8 +200,6 @@ export default {
       if(res.code == '00000'){
         this.$message.success('设置成功');
         this.handleCloseDialog();
-      } else {
-        this.$message.error(res.msg);
       }
     },
     // 关闭弹窗

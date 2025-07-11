@@ -158,8 +158,6 @@ export default {
         if(res.code=='00000'){
           this.showRemark = false;
           that.innerVisible = true;
-        } else{
-          that.$message.error(res.msg);
         }
       }).catch((e) => {
         that.requested = false

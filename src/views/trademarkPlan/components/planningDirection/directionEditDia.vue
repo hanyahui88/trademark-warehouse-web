@@ -85,12 +85,20 @@
         ></el-input>
       </el-form-item>
       <el-form-item label="所属端口" prop="belongPort">
-        <el-input
+        <!-- <el-input
           v-model="form.belongPort"
           placeholder="请输入,50字以内..."
           size="small"
           maxlength="50"
-        ></el-input>
+        ></el-input> -->
+        <el-select size="small" v-model="form.belongPort" style="width: 100%;" filterable placeholder="请选择">
+          <el-option
+            v-for="item in belongPortList"
+            :key="item.name"
+            :label="item.name"
+            :value="item.name">
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item label="需求数量" prop="demandQuantity">
         <el-input
@@ -135,6 +143,7 @@
 <script>
 import { createPlanningDirection, updatePlanningDirection, getPlanningDirectionById } from "@/apis/trademarkPlan/trademarkPlan";
 import { sysDict } from '@/apis/common/common';
+import { getBaseWarehouseList } from '@/apis/basicSetting/basicSetting';
 export default {
   name: "TrademarkDialog",
   props: {
@@ -164,6 +173,7 @@ export default {
         remark: "",
       },
       categoryOptions: [],
+      belongPortList: [],
       rules: {
         name: [
           { required: true, message: "请输入产品服务", trigger: "blur" },
@@ -202,9 +212,11 @@ export default {
       this.dialogVisible = newVal
       if (newVal && this.editId) {
         this.getNiceTypeOpts()
+        this.getAllBaseWarehouseList()
         this.getDirectionDetail()
       } else if (newVal) {
         this.getNiceTypeOpts()
+        this.getAllBaseWarehouseList()
         this.resetForm()
       }
     },
@@ -215,6 +227,15 @@ export default {
       if(res.code == '00000'){
         this.categoryOptions = res.data
       }
+    },
+    async getAllBaseWarehouseList(){
+      await getBaseWarehouseList({
+        pageNo: 1,
+        pageSize: 500,
+      }).then(res => {
+        this.belongPortList = res.data.records;
+        this.belongPortList.unshift({idStr: '无', name: '无'});
+      })
     },
     // 关闭弹窗
     handleCloseDialog() {
@@ -236,7 +257,7 @@ export default {
         style: "",
         keywords: "",
         referenceCases: "",
-        belongPort: "",
+        belongPort: "无",
         demandQuantity: "",
         source: "",
         remark: "",

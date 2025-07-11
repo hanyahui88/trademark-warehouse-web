@@ -12,7 +12,7 @@
     @close="handleCloseDialog"
   >
     <el-dialog
-      width="570px"
+      width="480px"
       title=""
       top="25vh"
       :visible.sync="innerVisible"

@@ -1046,9 +1046,7 @@ export default {
           })
         })
         this.belongPortList.unshift({ dictValue: null, dictLabel: '无' })
-        this.belongPortListOld = {
-          ...this.belongPortList
-        };
+        this.belongPortListOld = JSON.parse(JSON.stringify(this.belongPortList));
       }
     },
     async getPlannerList() {
@@ -2315,7 +2313,7 @@ export default {
     async copyProposalById(){
       this.homeLoading = true;
       await copyProposal({
-        idStr: this.deleteProposalId
+        idStr: this.batchCopyIdList.join(',')
       }).then(res => {
         this.homeLoading = false;
         if (res.code === '00000') {

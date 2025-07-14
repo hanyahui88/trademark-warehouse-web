@@ -84,3 +84,7 @@ export const cancelProposal = (params) => {
 export const getNotarizationPlatformList = (params) => {
   return request.post(prefix + '/brandNotarization/getNotarizationPlatformList', params);
 };
+// 查询商标递交平台列表
+export const getBrandDeliveryPlatformList = (params) => {
+  return request.post(prefix + '/brandTransfer/getBrandDeliveryPlatformList', params);
+};

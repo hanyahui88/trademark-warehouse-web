@@ -326,7 +326,7 @@ import { mapState } from 'vuex';
 
 import { sysDict } from '@/apis/common/common';
 import { getBaseLabelList } from '@/apis/trademarkWarehouse/trademarkWarehouse';
-import { getBrandTransferPageList, brandTransferExport, getNotarizationPlatformList } from "@/apis/trademarkOperation/trademarkOperation";
+import { getBrandTransferPageList, brandTransferExport, getBrandDeliveryPlatformList } from "@/apis/trademarkOperation/trademarkOperation";
 let CHECKED_CON_MAP = new Map();
 export default {
   name: '',
@@ -661,6 +661,7 @@ export default {
     };
     this.pickerOptions = base.pickerOptions;
 
+    this.NPFStrlnFilterMethod()
     this.getList();
     this.querySearchCondition();
     this.getBaseLabelListFn();
@@ -1459,10 +1460,10 @@ export default {
 
     NPFStrlnFilterMethod(query) {
       this.homeLoading = true;
-      getNotarizationPlatformList({
+      getBrandDeliveryPlatformList({
         pageNo:1,
         pageSize:999,
-        notarizationPlatform: query
+        deliveryPlatform: query
       }).then(res => {
         this.homeLoading = false;
         if (res.code == '00000') {
@@ -1470,10 +1471,10 @@ export default {
           this.oldNPFOpts = []
           if (res.data.records.length > 0) {
             res.data.records.forEach(element => {
-              if(element.notarizationPlatform!=''){
+              if(element.deliveryPlatform!=''){
                 this.NPFOpts.push({
-                  dictValue: element.notarizationPlatform,
-                  dictLabel: element.notarizationPlatform
+                  dictValue: element.deliveryPlatform,
+                  dictLabel: element.deliveryPlatform
                 })
               }
             });

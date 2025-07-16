@@ -34,8 +34,8 @@
               <div class="section-item">
                 <div class="label required">商标名称：</div>
                 <div class="cont">
-                  <el-input size="small" style="width: 222px;" v-model="brandName" :placeholder="struct == '3'?'请输入，10字以内':'请输入，20字以内'" :maxlength="struct == '3'?10:20"></el-input>
-                  <el-input size="small" v-if="struct == '3'" style="width: 200px;margin-left: 15px;" v-model="brandNameEn" placeholder="请输入，20字以内" maxlength="20"></el-input>
+                  <el-input size="small" style="width: 222px;" v-model="brandName" :placeholder="struct == '3'?'中文部分，10字以内':'请输入，20字以内'" :maxlength="struct == '3'?10:20"></el-input>
+                  <el-input size="small" v-if="struct == '3'" style="width: 200px;margin-left: 15px;" v-model="brandNameEn" placeholder="拼音部分，20字以内" maxlength="20"></el-input>
                 </div>
               </div>
               <div class="section-item">

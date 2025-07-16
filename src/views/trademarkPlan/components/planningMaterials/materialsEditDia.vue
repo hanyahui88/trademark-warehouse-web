@@ -25,8 +25,7 @@
           </el-option>
         </el-select>
       </div>
-      <div class="line2">
-        {{ originContent }}
+      <div class="line2" v-html="originContent">
       </div>
       <div class="line3">
         <div class="opts">

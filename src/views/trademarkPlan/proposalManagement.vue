@@ -1045,7 +1045,7 @@ export default {
             dictValue: item.belongPort
           })
         })
-        this.belongPortList.unshift({ dictValue: null, dictLabel: '无' })
+        this.belongPortList.unshift({ dictValue: '', dictLabel: '无' })
         this.belongPortListOld = JSON.parse(JSON.stringify(this.belongPortList));
       }
     },
@@ -2058,7 +2058,7 @@ export default {
         if (evt == null) {
           this.handleCloseCon('planningStatusName');
         } else {
-          let str = this.planningStatusName.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
+          let str = this.planningStatusNameOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
           let obj = { dictLabel: `当前状态: ${str}`, dictValue: column.curSelect }
           this.setSearchCondition('planningStatusName', obj);
         }

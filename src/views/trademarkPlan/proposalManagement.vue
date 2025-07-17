@@ -2319,7 +2319,7 @@ export default {
       }).then(res => {
         this.homeLoading = false;
         if (res.code === '00000') {
-          this.$message.success("删除成功");
+          this.$message.success("复制成功");
           this.closeDialog();
           this.refreshWarehouseList();
         }

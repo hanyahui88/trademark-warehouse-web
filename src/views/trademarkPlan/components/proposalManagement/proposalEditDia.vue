@@ -442,7 +442,7 @@ export default {
         this.brandName = detailInfo.brandName;
         this.brandNameEn = detailInfo.brandNameEn||'';
         this.struct = detailInfo.struct;
-        this.intClsList = detailInfo.intClsList.map(item=>String(item));
+        this.intClsList = detailInfo.intClsList.map(item=>Number(item));
         this.labelList = detailInfo.labelIds;
         this.planningDirection = detailInfo.planningDirection;
         this.belongPort = detailInfo.belongPort || '无';

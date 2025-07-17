@@ -1055,6 +1055,7 @@
             }, ]
             this.colData1[7].label = '提案部门'
             this.colData1[8].label = '策划师'
+            this.colData1[8].prop = 'createUserName'
             this.colData1.splice(6, 1, {
               label: '创建时间',
               prop: 'designCreateTime',

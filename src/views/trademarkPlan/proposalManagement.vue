@@ -437,7 +437,7 @@
 
           <el-table-column label="操作" width="130" align="center" fixed="right">
             <template slot-scope="scope">
-              <span class="normalPlainBtn" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_update') && (activeTab != 90 || activeTab == 999 && scope.row.planningStatus != 90)" @click="showEdit(scope.row.idStr)">编辑</span>
+              <span class="normalPlainBtn" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_update') && (activeTab != 90 && scope.row.planningStatus != 90 || activeTab == 999 && scope.row.planningStatus != 90)" @click="showEdit(scope.row.idStr)">编辑</span>
               <span class="defaultPlainBtn" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_submit') && (activeTab == 1 || scope.row.planningStatus == 1)" @click="showBatchSubmitDia(scope.row)">提交</span>
               <span class="defaultPlainBtn" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_primary') && (activeTab == 5 || scope.row.planningStatus == 5)" @click="showBatchAuditDia(scope.row)">初选</span>
               <span class="defaultPlainBtn" v-if="rolePermissionList.some(obj => obj.code == 'brand_plan_proposal_final') && (activeTab == 10 || scope.row.planningStatus == 10)" @click="showBatchAuditDia(scope.row)">终选</span>

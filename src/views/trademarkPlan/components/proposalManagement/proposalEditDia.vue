@@ -21,7 +21,7 @@
               <div class="section-item">
                 <div class="label required">商标形式：</div>
                 <div class="cont">
-                  <el-select size="small" v-model="struct" placeholder="请选择">
+                  <el-select size="small" v-model="struct" placeholder="请选择" @change="handleStructChange">
                     <el-option
                       v-for="item in brandStructOpts"
                       :key="item.dictValue"
@@ -213,15 +213,18 @@
       @close="handleCloseRiskDialog"
     >
       <div class="dialogContent">
-        <div class="line1"><img src="@/assets/images/trademarkPlan/icon-tishi-full.png" alt="" /> 亲~ 提案名称 <span style="font-weight: bold;">【{{ riskInfo?.brandName }}{{ riskInfo?.brandNameEn }}】</span> 涉及敏感信息：</div>
+        <div class="line1">
+          <img src="@/assets/images/trademarkPlan/icon-tishi-full.png" alt="" />
+           <div class="info">亲~ 提案名称 <span style="font-weight: bold;">【{{ riskInfo?.brandName }}{{ riskInfo?.brandNameEn }}】</span> 涉及敏感信息：</div>
+          </div>
         <el-tooltip class="item" effect="dark" popper-class="riskInformation" :content="riskInfo?.riskLawInfo"
           placement="top-start">
           <div class="line3">{{ riskInfo?.riskInformation }}</div>
         </el-tooltip>
         <div class="line2">请留意并确认是否要继续提交...</div>
         <div class="footer">
-          <el-button class="btn" size="small" type="plain" @click="handleCloseRiskDialog()">取消</el-button>
-          <el-button class="btn" size="small" type="primary" @click="handleSubmitRisk()">提交</el-button>
+          <el-button class="btn" size="small" type="plain" @click="handleSubmitRisk()">提交</el-button>
+          <el-button class="btn" size="small" type="primary" @click="handleCloseRiskDialog()">取消</el-button>
         </div>
       </div>
     </el-dialog>
@@ -422,6 +425,11 @@ export default {
     },
     handleMouseout(){
       this.viewDirInfo = {};
+    },
+    handleStructChange(){
+      if(this.struct != '3'){
+        this.brandNameEn = '';
+      }
     },
     async getProposalDetail(){
       this.baseLabelArr = [];
@@ -809,7 +817,7 @@ export default {
     font-size: $font-size-medium-x;
   }
   ::v-deep .el-dialog__body {
-    padding: 20px 50px;
+    padding: 20px 36px;
   }
   ::v-deep .el-dialog__header {
     box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
@@ -822,7 +830,7 @@ export default {
   }
   .line1{
     display: flex;
-    align-items: center;
+    // align-items: center;
     font-family: MicrosoftYaHei;
     font-size: 14px;
     color: #222222;
@@ -831,6 +839,11 @@ export default {
       width: 16px;
       height: 16px;
       margin-right: 12px;
+      margin-top: 3px;
+    }
+    .info{
+      display: flex;
+      flex-wrap: wrap;
     }
   }
   .line2{

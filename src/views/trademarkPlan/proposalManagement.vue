@@ -497,9 +497,9 @@
     </el-dialog>
 
     <batchSetJPDia :show-visible="showSetJPDiaVisible" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchSetJPDia>
-    <batchSubmitDia :show-visible="showBatchSubmitDiaVisible" :active-tab="activeTab" :id-str-list="batchSubmitIdList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchSubmitDia>
-    <batchAuditDia :show-visible="showBatchAuditDiaVisible" :active-tab="activeTab" :id-str-list="batchAuditIdList" :checkedInfoList="batchInfoList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchAuditDia>
-    <batchCancelDia :show-visible="showBatchCancelDiaVisible" :active-tab="activeTab" :id-str-list="batchCancelIdList" :checkedInfoList="batchCancelInfoList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchCancelDia>
+    <batchSubmitDia :show-visible="showBatchSubmitDiaVisible" :active-tab="curStatus" :id-str-list="batchSubmitIdList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchSubmitDia>
+    <batchAuditDia :show-visible="showBatchAuditDiaVisible" :active-tab="curStatus" :id-str-list="batchAuditIdList" :checkedInfoList="batchInfoList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchAuditDia>
+    <batchCancelDia :show-visible="showBatchCancelDiaVisible" :active-tab="curStatus" :id-str-list="batchCancelIdList" :checkedInfoList="batchCancelInfoList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchCancelDia>
     <proposalEditDia :show-visible="showProposalEditVisible" :editProposalId="editProposalId" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></proposalEditDia>
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList" @openImportHistoryListDia="openImportHistoryListDia"></batch-upload-dia>
     <import-history-list-dia :dia-visible="importHistoryListVisible" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
@@ -781,6 +781,7 @@ export default {
       showSetDataDiaVisible: false,
       showSetJPDiaVisible: false,
 
+      curStatus: null,
       showBatchSubmitDiaVisible: false,
       batchSubmitIdList: [],
 
@@ -2273,6 +2274,7 @@ export default {
       this.getList();
     },
     closeDialog(payload) {
+      this.curStatus = null;
       this.showSetDataDiaVisible = false;
       this.showSetJPDiaVisible = false;
       this.showBatchSubmitDiaVisible = false;
@@ -2379,8 +2381,10 @@ export default {
         this.$message.warning('单次最多选择100条数据');
         return;
       }
+      this.curStatus = this.activeTab+'';
       this.batchSubmitIdList = [];
       if (row) {
+        this.curStatus = row.planningStatus+'';
         this.batchSubmitIdList.push(row.idStr);
       } else if (this.idStrList.length > 0 || this.multipleSelection1.length > 0) {
         this.batchSubmitIdList = this.idStrList;
@@ -2398,7 +2402,9 @@ export default {
       }
       this.batchAuditIdList = [];
       this.batchInfoList = [];
+      this.curStatus = this.activeTab+'';
       if (row) {
+        this.curStatus = row.planningStatus+'';
         this.batchAuditIdList.push(row.idStr);
         this.batchInfoList.push(row.brandName);
       } else if (this.idStrList.length > 0 || this.multipleSelection1.length > 0) {
@@ -2414,7 +2420,9 @@ export default {
       }
       this.batchCancelInfoList = [];
       this.batchCancelIdList = [];
+      this.curStatus = this.activeTab+'';
       if (row) {
+        this.curStatus = row.planningStatus+'';
         this.batchCancelIdList.push(row.idStr);
         this.batchCancelInfoList.push(row.brandName);
       } else if (this.idStrList.length > 0 || this.multipleSelection1.length > 0) {

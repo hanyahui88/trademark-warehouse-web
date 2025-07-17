@@ -719,7 +719,7 @@ export default {
         { label: '商标类别', prop: 'intClsName', width: "100", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '所属标签', prop: 'labelNames', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '提案部门', prop: 'departmentName', curSelect: null, width: "105", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
-        { label: '策划师', prop: 'designerName', width: "120", isFixed: false, sortable: false, align: 'left', show: false },
+        { label: '策划师', prop: 'createUserName', width: "120", isFixed: false, sortable: false, align: 'left', show: false },
         { label: '提案方向', prop: 'planningDirectionName', width: "120", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '所属端口', prop: 'belongPort', curSelect: null, width: "105", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
 

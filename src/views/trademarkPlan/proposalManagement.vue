@@ -1046,7 +1046,7 @@ export default {
             dictValue: item.belongPort
           })
         })
-        this.belongPortList.unshift({ dictValue: '', dictLabel: '无' })
+        this.belongPortList.unshift({ dictValue: '', dictLabel: '--' })
         this.belongPortListOld = JSON.parse(JSON.stringify(this.belongPortList));
       }
     },

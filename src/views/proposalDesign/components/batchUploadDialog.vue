@@ -157,6 +157,9 @@
           that.requested = false;
           if (res.code == '00000') {
             that.innerVisible = true;
+            setTimeout(()=>{
+              that.$emit('submited')
+            },200)
           }
         }).catch((e) => {
           that.requested = false
@@ -175,6 +178,7 @@
       getHistorys() {
         this.getHistoryList()
         this.importHistoryDiaVisible = true
+        this.innerVisible = false
       },
       closeImpHisDialog(){
         this.importHistoryDiaVisible = false

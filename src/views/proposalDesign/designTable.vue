@@ -2466,7 +2466,7 @@
           } else {
             let str = this.boutiqueStatusOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
             let obj = {
-              dictLabel: `精品提案: ${str}`,
+              dictLabel: `图样完成: ${str}`,
               dictValue: column.curSelect
             }
             this.setSearchCondition('imageStatus', obj);

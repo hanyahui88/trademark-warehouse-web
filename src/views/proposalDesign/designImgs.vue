@@ -254,11 +254,11 @@
                     <el-popover :key="index" placement="top" width="400" trigger="hover">
                       <span class="popover-brandInfo">
                         <span>{{item.intClsList.join('/')||'--'}}</span>
-                        <span>{{item.brandName||'--'}}</span>
+                        <span>{{item.brandName+item.brandNameEn||'--'}}</span>
                       </span>
                       <span class="brandInfo" slot="reference">
                         <span style="margin-right: 10px;">{{ formatIntClsList(item.intClsList) }}</span>
-                        <span>{{item.brandName||'--'}}</span>
+                        <span>{{item.brandName+item.brandNameEn||'--'}}</span>
                       </span>
                     </el-popover>
                   </div>
@@ -295,7 +295,7 @@
     <div class="flotInfo" v-if="flotInfo.brandName">
       <div class="caption-content">
         <span style="padding-right: 10px;">{{flotInfo.intClsList.join('/')||'--'}}</span>
-        <span>{{flotInfo.brandName||'--'}}</span>
+        <span>{{flotInfo.brandName+flotInfo.brandNameEn||'--'}}</span>
       </div>
     </div>
     <!-- 删除保存筛选 -->

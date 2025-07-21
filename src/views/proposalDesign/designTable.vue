@@ -2106,7 +2106,8 @@
           userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
           designStatus: designStatusMap[this.pageType],
           proposalNo: proposalNo,
-          // designer: that.checkedConditionObj.designer == 'all' ? null : that.checkedConditionObj.designer,
+          designer: that.checkedConditionObj.designer == 'all' ? null : that.checkedConditionObj.designer,
+          createUser: that.checkedConditionObj.createUser == 'all' ? null : that.checkedConditionObj.createUser,
         }
         if (that.pageType == '1') {
           params.proposalDepartmentId = params.proposalDepartmentId;

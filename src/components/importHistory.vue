@@ -18,7 +18,10 @@
         <el-table-column min-width="30%" prop="fileName" label="文件名" :show-overflow-tooltip="true"></el-table-column>
         <el-table-column min-width="18%" prop="type" label="类型">
           <template slot-scope="scope">
-            <span>{{ scope.row.type == 1 ? '批量上传商标' : '批量上传图片'}}</span>
+            <span v-if="scope.row.type==23">提案设计</span>
+            <span v-if="scope.row.type==11">商标注册</span>
+            <span v-if="scope.row.type==12">商标公证</span>
+            <span v-if="scope.row.type==13">商标转让</span>
           </template>
         </el-table-column>
         <el-table-column min-width="18%" prop="status" label="导入结果">

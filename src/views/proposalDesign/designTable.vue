@@ -345,7 +345,7 @@
                       </el-option>
                     </el-select>
                   </div>
-                  <div v-else-if="column.prop == 'designerName'">
+                  <div v-else-if="column.prop == 'designerName' || column.prop == 'createUserName'">
                     <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
                       :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
                       @hide="() => hideDiyFilterPop(column)">
@@ -388,7 +388,7 @@
                       </span>
                     </el-popover>
                   </div>
-                  <div v-else-if="column.prop == 'departmentName'">
+                  <div v-else-if="column.prop == 'departmentName' || column.prop == 'proposalDepartmentName'">
                     <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
                       :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
                       @hide="() => hideDiyFilterPop(column)">
@@ -449,12 +449,12 @@
                   <div class="ellipsis" v-else-if="column.prop == 'struct'"
                     :title="brandStructOptsMap[scope.row[column.prop]]">{{ brandStructOptsMap[scope.row[column.prop]] }}
                   </div>
-                  <div class="ellipsis" v-else-if="column.prop == 'brandName' && pageType==1"
-                    :title="scope.row.brandName+scope.row.brandName">{{ scope.row.brandName }}{{ scope.row.brandNameEn }}
+                  <div class="ellipsis" v-else-if="column.prop == 'brandName'"
+                    :title="scope.row.brandName+scope.row.brandNameEn">{{ scope.row.brandName }}{{ scope.row.brandNameEn }}
                   </div>
-                  <div class="ellipsis" v-else-if="column.prop == 'brandName' && pageType!=1"
+                  <!-- <div class="ellipsis" v-else-if="column.prop == 'brandName' && pageType!=1"
                     :title="scope.row.brandName">{{ scope.row.brandName }}
-                  </div>
+                  </div> -->
                   <div class="ellipsis" v-else :title="scope.row[column.prop]">{{ scope.row[column.prop] || '--' }}
                   </div>
                 </template>
@@ -1054,6 +1054,7 @@
               dictLabel: '创建时间'
             }, ]
             this.colData1[7].label = '提案部门'
+            this.colData1[7].prop = 'proposalDepartmentName'
             this.colData1[8].label = '策划师'
             this.colData1[8].prop = 'createUserName'
             this.colData1.splice(6, 1, {
@@ -1674,6 +1675,14 @@
             }
           })
         }
+        if(type == 'proposalDepartmentName') {
+          this.checkedConditionObj.proposalDepartmentId = null;
+          this.colData1.forEach(col => {
+            if (col.prop == type) {
+              this.$set(col, 'curSelect', null);
+            }
+          })
+        }
         if (type == 'belongPort') {
           this.checkedConditionObj.belongPort = null;
           this.belongPortOpts.forEach(item => {
@@ -1689,9 +1698,17 @@
           this.designerStrselLnArr = [];
           this.checkedConditionObj.designer = null;
         }
+        if (type == 'createUserName') {
+          this.designerStrselLnArr = [];
+          this.checkedConditionObj.createUser = null;
+        }
         if (type == 'departmentName') {
           this.departmentStrselLnArr = [];
           this.checkedConditionObj.departmentId = null;
+        }
+        if(type == 'proposalDepartmentName'){
+          this.departmentStrselLnArr = [];
+          this.checkedConditionObj.proposalDepartmentId = null;
         }
         if (type == '45types') {
           let intCls = []
@@ -1950,8 +1967,12 @@
             this.checkedConditionObj.belongPort = item.dictValue;
           } else if (item.type == 'designerName') {
             this.checkedConditionObj.designer = item.dictValue.join(',');
+          } else if (item.type == 'createUserName') {
+            this.checkedConditionObj.createUser = item.dictValue.join(',');
           } else if (item.type == 'departmentName') {
             this.checkedConditionObj.departmentId = item.dictValue.join(',');
+          } else if (item.type == 'proposalDepartmentName') {
+            this.checkedConditionObj.proposalDepartmentId = item.dictValue.join(',');
           } else if (item.type == 'designBoutique') {
             this.checkedConditionObj.designBoutique = item.dictValue;
           } else if (item.type == 'imageStatus') {
@@ -2085,13 +2106,18 @@
           userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
           designStatus: designStatusMap[this.pageType],
           proposalNo: proposalNo,
-          designer: that.checkedConditionObj.designer == 'all' ? null : that.checkedConditionObj.designer,
+          // designer: that.checkedConditionObj.designer == 'all' ? null : that.checkedConditionObj.designer,
         }
         if (that.pageType == '1') {
-          params.proposalDepartmentId = params.departmentId;
-          params.createUser = params.designer;
+          params.proposalDepartmentId = params.proposalDepartmentId;
+          params.createUser = params.createUser;
           delete params.departmentId;
           delete params.designer;
+        } else {
+          params.departmentId = params.departmentId;
+          params.designer = params.designer;
+          delete params.proposalDepartmentId;
+          delete params.createUser;
         }
         await getDesignPage(params).then(res => {
           that.homeLoading = false;
@@ -2456,25 +2482,28 @@
             }
             this.setSearchCondition('boutiqueStatus', obj);
           }
-        } else if (column.prop == 'departmentName') {
-          this.checkedConditionObj.departmentId = column.curSelect;
-          if (evt == null) {
-            this.handleCloseCon('departmentName');
-          } else {
-            let str = this.departmentNameOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
-            let obj = {
-              dictLabel: `提案部门: ${str}`,
-              dictValue: column.curSelect
-            }
-            this.setSearchCondition('departmentName', obj);
-          }
         }
+        //  else if (column.prop == 'departmentName') {
+        //   this.checkedConditionObj.departmentId = column.curSelect;
+        //   if (evt == null) {
+        //     this.handleCloseCon('departmentName');
+        //   } else {
+        //     let str = this.departmentNameOpts.filter(ele => ele.dictValue == column.curSelect)[0].dictLabel;
+        //     let obj = {
+        //       dictLabel: `提案部门: ${str}`,
+        //       dictValue: column.curSelect
+        //     }
+        //     this.setSearchCondition('departmentName', obj);
+        //   }
+        // }
       },
       designerConfirmDiyLnPop(column) {
+        let dn = this.pageType == 1 ? 'createUserName' : 'designerName'
+        let dnId = this.pageType == 1 ? 'createUser' : 'designer'
         if (this.designerStrselLnArr.length == 0) {
-          this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'designerName');
-          this.checkedConditionObj.designer = null
-          this.handleCloseCon('designerName')
+          this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != dn);
+          this.checkedConditionObj[dnId] = null
+          this.handleCloseCon(dn)
         } else {
           let designerName = [];
           this.designerStrselTmpList.forEach(item => {
@@ -2484,16 +2513,18 @@
             dictLabel: `策划师: ${designerName.join(',')}`,
             dictValue: this.designerStrselLnArr
           }
-          this.setSearchCondition('designerName', obj);
-          this.checkedConditionObj.designer = this.designerStrselLnArr.join(',')
+          this.setSearchCondition(dn, obj);
+          this.checkedConditionObj[dnId] = this.designerStrselLnArr.join(',')
         }
         this.hideDiyFilterPop(column);
       },
       departmentConfirmDiyLnPop(column) {
+        let dn = this.pageType == 1 ? 'proposalDepartmentName' : 'departmentName'
+        let dnId = this.pageType == 1 ? 'proposalDepartmentId' : 'departmentId'
         if (this.departmentStrselLnArr.length == 0) {
-          this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'departmentName');
-          this.checkedConditionObj.departmentId = null
-          this.handleCloseCon('departmentName')
+          this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != dn);
+          this.checkedConditionObj[dnId] = null
+          this.handleCloseCon(dn)
         } else {
           let departmentName = [];
           this.departmentStrselTmpList.forEach(item => {
@@ -2503,8 +2534,8 @@
             dictLabel: `提案部门: ${departmentName.join(',')}`,
             dictValue: this.departmentStrselLnArr
           }
-          this.setSearchCondition('departmentName', obj);
-          this.checkedConditionObj.departmentId = this.departmentStrselLnArr.join(',')
+          this.setSearchCondition(dn, obj);
+          this.checkedConditionObj[dnId] = this.departmentStrselLnArr.join(',')
         }
         this.hideDiyFilterPop(column);
       },

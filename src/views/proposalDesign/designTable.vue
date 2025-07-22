@@ -1153,6 +1153,17 @@
               show: true,
               showDiyFilter: false
             })
+            this.colData1.splice(9, 0, {
+              label: '精品提案',
+              curSelect: null,
+              prop: 'boutiqueStatus',
+              width: "105",
+              isFixed: false,
+              sortable: false,
+              align: 'left',
+              show: true,
+              showDiyFilter: false
+            })
           }
           this.dateTypeOpts = [...dateTypeOpts]
           this.getList()

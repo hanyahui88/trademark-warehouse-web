@@ -245,8 +245,7 @@
                 </el-tooltip>
               </div>
               <div class="item-content">
-                <el-image :preview-src-list="elImgList" class="img" :src="item.brandDrawImage" fit="fill"
-                  @click="handleImgClick(item,index)">
+                <el-image :preview-src-list="elImgList" class="img" :src="item.brandDrawImage" fit="fill" ref="imageViewer" @click="handleImgClick(item,index)">
                 </el-image>
                 <div class="content-info">
                   <div class="info-row"></div>
@@ -1322,6 +1321,9 @@
               this.flotInfo = {}
             }
           }
+          document.querySelector('.el-image-viewer__mask').addEventListener('click', () => {
+            this.flotInfo = {}
+          })
         })
       },
       // 显示日期提示框

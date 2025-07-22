@@ -169,6 +169,7 @@
       delImg() {
         var that = this;
         that.innerVisible = false;
+        that.$emit('submited')
         this.$emit('cancelDialog', 'refresh');
       },
       // 关闭弹窗

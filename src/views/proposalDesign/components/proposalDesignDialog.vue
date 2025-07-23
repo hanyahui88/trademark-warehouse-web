@@ -100,9 +100,9 @@
                       <div class="dirListWra">
                         <div v-for="(item, index) in planningDirectionList" :key="index" class="dirItem"
                           :class="{'activeDir': item.idStr == planningDirection}"
-                          @click="handleSelectPlanningDirection(item)">
+                          @click="handleSelectPlanningDirection(item)" @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
                           <span class="dirLabel" :title="item.keywords">{{ item.keywords }}</span>
-                          <div class="dirIcon" @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
+                          <div class="dirIcon">
                             <span class="rightIcon"></span>
                           </div>
 
@@ -1746,6 +1746,10 @@
           background: #F6F6F6;
         }
 
+        &:hover .rightIcon {
+          background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
+        }
+
         .dirLabel {
           max-width: 120px;
           white-space: nowrap;
@@ -1761,11 +1765,6 @@
           justify-content: flex-end;
           padding-right: 10px;
           box-sizing: border-box;
-
-
-          &:hover .rightIcon {
-            background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
-          }
         }
 
         .rightIcon {

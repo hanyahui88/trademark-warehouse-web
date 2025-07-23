@@ -712,8 +712,8 @@ export default {
 
       commonColumns: [
         { label: '提案编号', prop: 'proposalNo', width: "120", isFixed: true, sortable: false, align: 'left', show: true, showDiyFilter: false },
-        { label: '商标形式', prop: 'structName', width: "105", isFixed: true, sortable: false, align: 'left', show: false, showDiyFilter: false },
-        { label: '商标名称中文', prop: 'brandName', width: "120", isFixed: false, sortable: false, align: 'left', show: false },
+        { label: '商标名称中文', prop: 'brandName', width: "120", isFixed: true, sortable: false, align: 'left', show: false },
+        { label: '商标形式', prop: 'structName', width: "105", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '商标名英文/拼音', prop: 'brandNameEn', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '品牌释义', prop: 'brandMeaning', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '商标类别', prop: 'intClsName', width: "100", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },

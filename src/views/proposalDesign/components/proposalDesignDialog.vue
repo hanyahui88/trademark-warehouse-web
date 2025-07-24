@@ -100,9 +100,9 @@
                       <div class="dirListWra">
                         <div v-for="(item, index) in planningDirectionList" :key="index" class="dirItem"
                           :class="{'activeDir': item.idStr == planningDirection}"
-                          @click="handleSelectPlanningDirection(item)">
+                          @click="handleSelectPlanningDirection(item)" @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
                           <span class="dirLabel" :title="item.keywords">{{ item.keywords }}</span>
-                          <div class="dirIcon" @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
+                          <div class="dirIcon">
                             <span class="rightIcon"></span>
                           </div>
 
@@ -157,8 +157,16 @@
               </span>
               <span class="value" v-if="pageType != '1'">{{detailObj.belongPort||'--'}}</span>
               <span style="flex: 1;" v-else>
-                <!-- 输入框 -->
-                <el-input class="itemIpt" v-model="detailObj.belongPort" placeholder="请输入..."></el-input>
+                <div class="cont">
+                  <el-select size="small" v-model="detailObj.belongPort" style="width: 100%;" filterable placeholder="请选择">
+                    <el-option
+                      v-for="item in belongPortList"
+                      :key="item.name"
+                      :label="item.name"
+                      :value="item.name">
+                    </el-option>
+                  </el-select>
+                </div>
               </span>
             </div>
             <div class="info-item" v-if="pageType != '1'">
@@ -223,7 +231,7 @@
                       <div class="upload-hove-loading">
                         <p @click="onPreview('brandDrawImage')">查看</p>
                         <p @click="downLoadFile('brandDrawImage')">下载</p>
-                        <p v-if="pageType != '4'" @click="againUpload('brandDrawImage')">重传</p>
+                        <p @click="againUpload('brandDrawImage')">重传</p>
                       </div>
                     </div>
                   </span>
@@ -444,6 +452,7 @@
   } from '@/apis/proposal/proposal';
   import {
     getBaseLabelList,
+    getBaseWarehouseList,
   } from '@/apis/basicSetting/basicSetting';
   import {
     mapState
@@ -507,6 +516,7 @@
         planningDirectionList: [],
         viewDirInfo: {},
         planningDirection: '',
+        belongPortList: [],
       }
     },
     watch: {
@@ -532,6 +542,7 @@
       }
     },
     mounted() {
+      this.getAllBaseWarehouseList();
       this.handleSearchPlanningDirection();
       this.getdepartmentListPro()
       this.getDesignById()
@@ -542,6 +553,15 @@
       }),
     },
     methods: {
+      async getAllBaseWarehouseList(){
+        await getBaseWarehouseList({
+          pageNo: 1,
+          pageSize: 500,
+        }).then(res => {
+          this.belongPortList = res.data.records;
+          this.belongPortList.unshift({idStr: '无', name: '无'});
+        })
+      },
       async handleSearchPlanningDirection() {
         this.planningDirectionName = '自主提案';
         this.planningDirection = 'XZ';
@@ -1726,6 +1746,10 @@
           background: #F6F6F6;
         }
 
+        &:hover .rightIcon {
+          background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
+        }
+
         .dirLabel {
           max-width: 120px;
           white-space: nowrap;
@@ -1741,11 +1765,6 @@
           justify-content: flex-end;
           padding-right: 10px;
           box-sizing: border-box;
-
-
-          &:hover .rightIcon {
-            background-image: url('@/assets/images/trademarkPlan/icon-right-act.png');
-          }
         }
 
         .rightIcon {
@@ -1800,8 +1819,9 @@
 
     }
   }
-  .designDLGNice{
-    .form-info{
+
+  .designDLGNice {
+    .form-info {
       width: 950px;
     }
   }

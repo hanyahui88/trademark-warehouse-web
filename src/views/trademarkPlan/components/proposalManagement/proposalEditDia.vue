@@ -7,7 +7,6 @@
     width="1000px"
     top="8vh"
     :show-close="true"
-    :append-to-body="false"
     :close-on-click-modal="false"
     class="dialogWrapper"
     @close="handleCloseDialog"
@@ -20,15 +19,9 @@
             <div class="section-title">提案信息</div>
             <div class="section-content">
               <div class="section-item">
-                <div class="label required">商标名称：</div>
-                <div class="cont">
-                  <el-input size="small" v-model="brandName" placeholder="请输入，20字以内" maxlength="20"></el-input>
-                </div>
-              </div>
-              <div class="section-item">
                 <div class="label required">商标形式：</div>
                 <div class="cont">
-                  <el-select size="small" v-model="struct" placeholder="请选择">
+                  <el-select size="small" v-model="struct" placeholder="请选择" @change="handleStructChange">
                     <el-option
                       v-for="item in brandStructOpts"
                       :key="item.dictValue"
@@ -39,9 +32,16 @@
                 </div>
               </div>
               <div class="section-item">
+                <div class="label required">商标名称：</div>
+                <div class="cont">
+                  <el-input size="small" style="width: 222px;" v-model="brandName" :placeholder="struct == '3'?'中文部分，10字以内':'请输入，20字以内'" :maxlength="struct == '3'?10:20"></el-input>
+                  <el-input size="small" v-if="struct == '3'" style="width: 200px;margin-left: 15px;" v-model="brandNameEn" placeholder="拼音部分，20字以内" maxlength="20"></el-input>
+                </div>
+              </div>
+              <div class="section-item">
                 <div class="label required">商标类别：</div>
                 <div class="cont">
-                  <el-select size="small" v-model="intClsList" placeholder="请选择" multiple collapse-tags @change="handleInitClsChange">
+                  <el-select size="small" v-model="intClsList" placeholder="请选择" filterable multiple collapse-tags @change="handleInitClsChange">
                     <el-option
                       v-for="item in cgList"
                       :key="item.dictValue"
@@ -93,9 +93,9 @@
                         <el-input size="small" placeholder="输入关键字检索" v-model="planningDirectionNameIpt" suffix-icon="el-input__icon el-icon-search" @input="handleSearchPlanningDirection"></el-input>
 
                         <div class="dirListWra">
-                          <div v-for="(item, index) in planningDirectionList" :key="index" class="dirItem" :class="{'activeDir': item.idStr == planningDirection}" @click="handleSelectPlanningDirection(item)">
+                          <div v-for="(item, index) in planningDirectionList" :key="index" class="dirItem" :class="{'activeDir': item.idStr == planningDirection}" @click="handleSelectPlanningDirection(item)"  @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
                             <span class="dirLabel" :title="item.keywords">{{ item.keywords }}</span>
-                            <div class="dirIcon" @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
+                            <div class="dirIcon">
                               <span class="rightIcon" ></span>
                             </div>
 
@@ -146,7 +146,14 @@
               <div class="section-item">
                 <div class="label ">所属端口：</div>
                 <div class="cont">
-                  <el-input size="small" v-model="belongPort" placeholder="请输入"></el-input>
+                  <el-select size="small" v-model="belongPort" style="width: 100%;" filterable placeholder="请选择">
+                    <el-option
+                      v-for="item in belongPortList"
+                      :key="item.name"
+                      :label="item.name"
+                      :value="item.name">
+                    </el-option>
+                  </el-select>
                 </div>
               </div>
               <div class="section-item" style="align-items: flex-start;">
@@ -187,16 +194,46 @@
         </div>
         <div class="section bottom">
           <el-button type="plain" @click="handleCloseDialog">取消</el-button>
-          <el-button type="primary" @click="handleSubmit" :disabled="isDisabled">保存</el-button>
+          <el-button type="primary" @click="handleSubmit()" :disabled="isDisabled">保存</el-button>
         </div>
       </div>
     </div>
+    
+    <el-dialog
+      v-loading="loading"
+      v-dialogDrag
+      :visible.sync="showRiskDiaVisible"
+      width="380px"
+      top="25vh"
+      title="提案风险提醒"
+      :show-close="true"
+      append-to-body
+      :close-on-click-modal="false"
+      class="dialogWrapper222"
+      @close="handleCloseRiskDialog"
+    >
+      <div class="dialogContent">
+        <div class="line1">
+          <img src="@/assets/images/trademarkPlan/icon-tishi-full.png" alt="" />
+           <div class="info">亲~ 提案名称 <span style="font-weight: bold;">【{{ riskInfo?.brandName }}{{ riskInfo?.brandNameEn }}】</span> 涉及敏感信息：</div>
+          </div>
+        <el-tooltip class="item" effect="dark" popper-class="riskInformation" :content="riskInfo?.riskLawInfo"
+          placement="top-start">
+          <div class="line3">{{ riskInfo?.riskInformation }}</div>
+        </el-tooltip>
+        <div class="line2">请留意并确认是否要继续提交...</div>
+        <div class="footer">
+          <el-button class="btn" size="small" type="plain" @click="handleSubmitRisk()">提交</el-button>
+          <el-button class="btn" size="small" type="primary" @click="handleCloseRiskDialog()">取消</el-button>
+        </div>
+      </div>
+    </el-dialog>
   </el-dialog>
 </template>
 <script>
 
 import { sysDict } from '@/apis/common/common';
-import { getBaseLabelList } from '@/apis/basicSetting/basicSetting';
+import { getBaseLabelList, getBaseWarehouseList } from '@/apis/basicSetting/basicSetting';
 import { createProposal, updateProposal, getProposalById, getPlanningDirectionPage,   } from "@/apis/trademarkPlan/trademarkPlan";
 export default {
   props: {
@@ -224,11 +261,14 @@ export default {
       isDisabled: false,
 
       errorMsg: '',
+      riskInfo: null,
+      showRiskDiaVisible: false,
 
       logList: [],
 
       cgList: [],
       brandStructOpts: [],
+      belongPortList: [],
 
       baseLabelArr: [],
       planningDirectionName: '请选择',
@@ -238,6 +278,7 @@ export default {
 
 
       brandName: '',
+      brandNameEn: '',
       struct: '',
       intClsList: [],
       labelList: [],
@@ -267,8 +308,10 @@ export default {
           this.planningDirection = this.otherInfo.planningDirection
           this.belongPort = this.otherInfo.belongPort
         }
+        this.belongPort = this.belongPort || '无'
         this.querySearchCondition();
         this.handleSearchPlanningDirection();
+        this.getAllBaseWarehouseList();
       }
     }
   },
@@ -282,11 +325,21 @@ export default {
       Promise.all(promiseArr).then((res) => {
         if (res.length == 2) {
           this.cgList = res[0].data;
+          this.cgList.map(item=>{ item.dictValue = Number(item.dictValue) });
           this.brandStructOpts = res[1].data;
         }
       }, (err) => {
         console.log('筛选条件查询失败');
       });
+    },
+    async getAllBaseWarehouseList(){
+      await getBaseWarehouseList({
+        pageNo: 1,
+        pageSize: 500,
+      }).then(res => {
+        this.belongPortList = res.data.records;
+        this.belongPortList.unshift({idStr: '无', name: '无'});
+      })
     },
 
     handleInitClsChange() {
@@ -373,6 +426,11 @@ export default {
     handleMouseout(){
       this.viewDirInfo = {};
     },
+    handleStructChange(){
+      if(this.struct != '3'){
+        this.brandNameEn = '';
+      }
+    },
     async getProposalDetail(){
       this.baseLabelArr = [];
       this.loading = true;
@@ -382,11 +440,12 @@ export default {
         let detailInfo = res.data;
         this.logList = detailInfo.logList;
         this.brandName = detailInfo.brandName;
+        this.brandNameEn = detailInfo.brandNameEn||'';
         this.struct = detailInfo.struct;
-        this.intClsList = detailInfo.intClsList.map(item=>String(item));
+        this.intClsList = detailInfo.intClsList.map(item=>Number(item));
         this.labelList = detailInfo.labelIds;
         this.planningDirection = detailInfo.planningDirection;
-        this.belongPort = detailInfo.belongPort;
+        this.belongPort = detailInfo.belongPort || '无';
         this.brandMeaning = detailInfo.brandMeaning;
         this.description = detailInfo.description;
         detailInfo.baseLabelDtoList && detailInfo.baseLabelDtoList.forEach(item=>{
@@ -401,7 +460,7 @@ export default {
         this.planningDirectionName = detailInfo.planningDirectionDto?.keywords || (this.planningDirection=='XZ'?'自主提案':'请选择') || '请选择';
       }
     },
-    async handleSubmit() {
+    async handleSubmit(submitStatus=1) {
       console.log(this.baseLabelArr);
       console.log(this.intClsList);
       if(!this.brandName){
@@ -426,6 +485,7 @@ export default {
         res = await updateProposal({
           idStr: this.editProposalId,
           brandName: this.brandName,
+          brandNameEn: this.brandNameEn,
           struct: this.struct,
           intClsList: this.intClsList,
           labelList: this.labelList,
@@ -435,10 +495,12 @@ export default {
           description: this.description,
           proposalNo: this.proposalNo,
           planningStatus: this.planningStatus,
+          submitStatus: submitStatus
         });
       } else {
         res = await createProposal({
           brandName: this.brandName,
+          brandNameEn: this.brandNameEn,
           struct: this.struct,
           intClsList: this.intClsList,
           labelList: this.labelList,
@@ -446,20 +508,34 @@ export default {
           belongPort: this.belongPort,
           brandMeaning: this.brandMeaning,
           description: this.description,
+          submitStatus: submitStatus
         });
       }
       this.loading = false;
       if (res.code == '00000') {
         this.errorMsg = '';
+        this.riskInfo = null;
         if(res.data.code == 1){
           this.$message.success('操作成功');
           this.handleCloseDialog();
           this.$emit('updateSuccess');
-        } else {
-          this.errorMsg = `亲~ 提案【${res.data.duplicate.intCls}类 - ${res.data.duplicate.brandName}】已存在，请修改后重试...`
+        } else if(res.data.code == 2) {
+          this.errorMsg = `亲~ 【${res.data.duplicate.intCls}类 - ${res.data.duplicate.brandName}${res.data.duplicate.brandNameEn}】同名提案已存在，请修改后重试...`
+        } else if(res.data.code == 3) {
+          this.errorMsg = `亲~ 【${res.data.duplicate.intCls}类 - ${res.data.duplicate.brandName}${res.data.duplicate.brandNameEn}】同名商标已存在，请修改后重试...`
+        } else if(res.data.code == 4) {
+          this.errorMsg = '';
+          this.riskInfo = res.data.duplicate;
+          this.showRiskDiaVisible = true;
         }
-
       }
+    },
+    handleCloseRiskDialog(){
+      this.showRiskDiaVisible = false;
+    },
+    handleSubmitRisk(){
+      this.handleCloseRiskDialog();
+      this.handleSubmit(2);
     },
     // 关闭弹窗
     handleCloseDialog() {
@@ -474,6 +550,7 @@ export default {
       this.viewDirInfo = {};
 
       this.brandName = '';
+      this.brandNameEn = '';
       this.struct = '';
       this.intClsList = [];
       this.labelList = [];
@@ -484,6 +561,7 @@ export default {
       this.proposalNo = '';
       this.planningStatus = '';
       this.errorMsg = '';
+      this.riskInfo = null;
     },
 
   }
@@ -731,6 +809,70 @@ export default {
     }
   }
 }
+.dialogWrapper222 {
+  color: #222;
+  font-family: MicrosoftYaHei !important;
+  ::v-deep .el-dialog__title {
+    font-weight: bold;
+    font-size: $font-size-medium-x;
+  }
+  ::v-deep .el-dialog__body {
+    padding: 20px 36px;
+  }
+  ::v-deep .el-dialog__header {
+    box-shadow: 0px 0px 4px 0px rgba(12, 27, 50, 0.1);
+    border-radius: 2px 2px 0px 0px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #222222;
+    line-height: 20px;
+    padding: 12px 20px 12px;
+  }
+  .line1{
+    display: flex;
+    // align-items: center;
+    font-family: MicrosoftYaHei;
+    font-size: 14px;
+    color: #222222;
+    line-height: 20px;
+    img{
+      width: 16px;
+      height: 16px;
+      margin-right: 12px;
+      margin-top: 3px;
+    }
+    .info{
+      display: flex;
+      flex-wrap: wrap;
+    }
+  }
+  .line2{
+    font-family: MicrosoftYaHei;
+    font-size: 12px;
+    color: #666666;
+    line-height: 20px;
+    margin-top: 8px;
+    padding-left: 28px;
+  }
+  .line3{
+    display: flex;
+    align-items: center;
+    font-family: MicrosoftYaHei;
+    font-size: 13px;
+    color: #ff7200;
+    line-height: 20px;
+    margin-top: 8px;
+    padding-left: 28px;
+  }
+  .footer{
+    text-align: right;
+    margin-top: 30px;
+    .btn{
+      width: 80px;
+      font-size: 14px;
+    }
+  }
+}
 </style>
 <style lang="scss">
 .dirPopoverWrapper{
@@ -827,5 +969,8 @@ export default {
       font-size: 12px;
     }
   }
+}
+.riskInformation{
+  width: 260px !important;
 }
 </style>

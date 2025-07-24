@@ -603,7 +603,7 @@
                       <span class="confirmBtn" @click="confirmDiySellPricePop(column)">确认</span>
                     </div>
                   </div>
-                  <span slot="reference" class="colHeadPriceText" @click="showDiyFilterPop(column)">
+                  <span slot="reference" class="colHeadPriceText" @click.stop.prevent="showDiyFilterPop(column)">
                     {{ column.label }}
                     <img class="searIcon" style="width: 10px;" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiaoxing.png')" alt="" />
                   </span>

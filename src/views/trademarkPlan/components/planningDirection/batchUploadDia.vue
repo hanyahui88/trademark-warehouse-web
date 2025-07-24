@@ -11,17 +11,8 @@
     class="dialogWrapper"
     @close="handleCloseDialog"
   >
-    <!-- <div class="successWra" v-if="innerVisible">
-      <div class="innerTit">
-        文件处理中
-        <img class="delImg" @click="delImg()" src="@/assets/images/trademarkWarehouse/icon-del.png" alt="" />
-      </div>
-      <div class="innerContent">
-        <div class="con">导入数据处理中，请稍后刷新页面查看数据处理结果。</div>
-      </div>
-    </div> -->
     <el-dialog
-      width="570px"
+      width="480px"
       title=""
       top="25vh"
       :visible.sync="innerVisible"
@@ -32,11 +23,13 @@
       append-to-body>
       <div class="successWra">
         <div class="innerTit">
-          文件处理中
+          批量导入
           <img class="delImg" @click="delImg()" src="@/assets/images/trademarkWarehouse/icon-del.png" alt="" />
         </div>
         <div class="innerContent">
-          <div class="con">导入数据处理中，请稍后刷新页面查看数据处理结果。</div>
+          <img class="successIcon" src="@/assets/images/tradeMarkSales/success-large.png" alt="" />
+          <div class="successTit">文件上传成功</div>
+          <div class="con">导入数据处理中，请在 <span @click="batchUpl">历史导入记录</span> 中查看导入结果...</div>
         </div>
       </div>
     </el-dialog>
@@ -52,7 +45,7 @@
         </div>
       </div>
       <div class="footer">
-        <span></span>
+        <span class="batchUplBtn" @click="batchUpl">历史导入记录</span>
         <span style="display: flex;">
           <a :href="downloadTemplateUrl" >
             <el-button class="normalBtn btn" size="small" > 下载模板 </el-button>
@@ -163,8 +156,7 @@ export default {
         that.loading = false;
         that.requested = false;
         if(res.code=='00000'){
-          that.$message.success('上传成功，请稍后刷新查看');
-          that.showRemark = true;
+          that.showRemark = false;
           that.innerVisible = true;
         }
       }).catch((e) => {
@@ -175,6 +167,11 @@ export default {
       var that = this;
       that.innerVisible = false;
       this.$emit('closeUploadDialog','refresh');
+    },
+    batchUpl(){
+      var that = this;
+      this.innerVisible = false;
+      this.$emit('openImportHistoryListDia');
     },
   }
 }
@@ -258,6 +255,16 @@ export default {
     display: flex;
     justify-content: space-between;
     margin-top: 15px;
+    .batchUplBtn{
+      margin-left: 10px;
+      color: #999;
+      text-decoration: underline;
+      line-height: 32px;
+      cursor: pointer;
+    }
+    .batchUplBtn:hover{
+      color: #ff7200;
+    }
     .btn{
       width: 120px;
       margin-left: 15px;
@@ -273,8 +280,7 @@ export default {
     padding: 0;
   }
   .successWra{
-    width: 570px;
-    height: 300px;
+    width: 480px;
     background: #fff;
     .innerTit{
       text-align: center;
@@ -298,12 +304,26 @@ export default {
     .innerContent{
       padding: 20px;
       box-sizing: border-box;
+      text-align: center;
+      font-size: 13px;
+      font-family: MicrosoftYaHei;
+      color: #666666;
+      .successIcon{
+        width: 80px;
+        height: 80px;
+      }
+      .successTit{
+        line-height: 28px;
+        color: #22cc88;
+      }
       .con{
         font-size: 12px;
-        font-family: MicrosoftYaHei;
-        color: #666666;
         margin-top: 40px;
-        padding-left: 40px;
+        margin-bottom: 20px;
+        span{
+          color: #FF7200;
+          cursor: pointer;
+        }
       }
     }
   }

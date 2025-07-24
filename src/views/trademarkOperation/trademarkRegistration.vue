@@ -110,6 +110,9 @@
           </el-popover>
 
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_register_export')" size="small"
+            class="plainBtn" @click="showCancelProposalDia()">取消提案</el-button>
+
+            <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_register_export')" size="small"
             class="plainBtn" @click="showBatchExportDia()">批量导出</el-button>
 
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_register_import')" size="small"
@@ -287,6 +290,7 @@
     <batchUpdateSubmitStatus :show-visible="showBatchUpdateStatusDiaVisible" :idStrList="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitStatus>
     <batchUpdateSubmitPerson :show-visible="showBatchUpdatePersonDiaVisible" :idStrList="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitPerson>
     <storeSyncDia :show-visible="storeSyncDiaVisible" :storeSyncResult="storeSyncResult" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></storeSyncDia>
+    <cancelProposal :show-visible="cancelProposalSyncDiaVisible" :allocationDialogArr="multipleSelection1" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></cancelProposal>
   </div>
 </template>
 <script>
@@ -297,6 +301,7 @@ import batchUploadDia from "./components/registration/batchUploadDia.vue";
 import batchUpdateSubmitStatus from './components/registration/batchUpdateSubmitStatus.vue';
 import batchUpdateSubmitPerson from './components/registration/batchUpdateSubmitPerson.vue';
 import storeSyncDia from "./components/registration/storeSyncDia.vue";
+import cancelProposal from "./components/registration/cancelProposal.vue";
 
 import { mapState } from 'vuex';
 
@@ -312,7 +317,8 @@ export default {
     batchUploadDia,
     batchUpdateSubmitStatus,
     batchUpdateSubmitPerson,
-    storeSyncDia
+    storeSyncDia,
+    cancelProposal,
   },
   data() {
     return {
@@ -324,7 +330,7 @@ export default {
 
       chosenGroupIds: [],
       importHistoryListVisible: false,
-      
+
       showHoverPayload: false,
       homeLoading: false,
       homePagination: {
@@ -339,7 +345,7 @@ export default {
       checkedConditionObj: {
         hasBrandName: '',
         noHasBrandName: '',
-        
+
         intCls: [],
 
         isDescribe: null,
@@ -406,10 +412,10 @@ export default {
         { label: '申请人', prop: 'applicant', width: "120", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '申请人地址', prop: 'applicantAddress', width: "120", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '所属标签', prop: 'relateLabelNames', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
-        
+
         { label: '递交状态', prop: 'deliveryStatusName', curSelect: null, width: "105", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '同步状态', prop: 'syncStatusName', curSelect: null, width: "105", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
-        
+
         { label: '提案人员', prop: 'proposalUserName', width: "120", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '设计人员', prop: 'designerUserName', width: "100", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '递交人员', prop: 'deliveryUserName', width: "120", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
@@ -460,6 +466,8 @@ export default {
       // 同步结果
       storeSyncResult: null,
       storeSyncDiaVisible: false,
+      cancelProposalSyncDiaVisible: false,
+      allocationDialogArr:[],
     };
   },
   computed: {
@@ -641,7 +649,6 @@ export default {
     this.getList();
     this.querySearchCondition();
     this.getBaseLabelListFn();
-    // this.getStoreSyncResult(); // TODO
     this.$nextTick(() => {
       this.setTableHeight('default');
     })
@@ -714,7 +721,7 @@ export default {
           if (this.screenWidth >= 1575) {
             tableDom.style.height = 'calc(100vh - 300px)'; // 原298,减少一行 36px
           } else {
-            tableDom.style.height = 'calc(100vh - 300px)'; 
+            tableDom.style.height = 'calc(100vh - 300px)';
           }
         } else if (type == 'init') {
           tableDom.style.height = 'calc(100vh - 210px)';
@@ -985,7 +992,7 @@ export default {
         this.diyBelongPortIpt = null;
         this.checkedConditionObj.belongPort = null;
       }
-      
+
 
       if (type == 'relateLabelNames') {
         this.selLnArr = this.selLnArr.filter(item => item != curItem.dictValue);
@@ -1340,7 +1347,7 @@ export default {
           let obj = { dictLabel: `同步状态: ${str}`, dictValue: column.curSelect }
           this.setSearchCondition('syncStatusName', obj);
         }
-      } 
+      }
     },
 
     lnFilterMethod(query) {
@@ -1469,7 +1476,14 @@ export default {
       this.homePagination.pageNo = 1;
       this.getList();
     },
-    
+
+    showCancelProposalDia() {
+      if (this.multipleSelection1.length == 0) {
+        this.$message.warning('请选择要操作的数据');
+        return
+      }
+      this.cancelProposalSyncDiaVisible = true;
+    },
     showBatchExportDia() {
       var that = this;
       if (this.idStrList.length == 0 || this.multipleSelection1.length == 0) {
@@ -1509,6 +1523,7 @@ export default {
       this.showBatchUpdateStatusDiaVisible = false;
       this.showBatchUpdatePersonDiaVisible = false;
       this.storeSyncDiaVisible = false;
+      this.cancelProposalSyncDiaVisible = false;
       if (payload == 'refresh') {
         this.homePagination.pageNo = 1;
         this.getList();

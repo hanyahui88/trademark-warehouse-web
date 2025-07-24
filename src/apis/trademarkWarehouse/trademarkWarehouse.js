@@ -109,3 +109,7 @@ export const getOperateLoglist = (params) => {
 export const batchRemove = (params) => {
   return request.post(prefix + '/condition/removeById', params);
 };
+// 根据条件分页获取.
+export const findPage = (params) => {
+  return request.post(prefix + '/importHistory/findPage', params);
+};

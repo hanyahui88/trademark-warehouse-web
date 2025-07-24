@@ -232,6 +232,9 @@ export default {
         this.material5 = this.materialsList && this.materialsList.length > 0 && this.materialsList.filter(item => item.materialCode == 5)[0]?.materialContent || '';
         this.material6 = this.materialsList && this.materialsList.length > 0 && this.materialsList.filter(item => item.materialCode == 6)[0]?.materialContent || '';
         this.highlightedMaterial1 = this.material1;
+        // console.log(this.material6);
+        // this.material6 = this.material6.replace(/,/g, '<br/>')
+        // console.log(this.material6);
         this.highlightedMaterial2 = this.material2;
         this.highlightedMaterial3 = this.material3;
         this.highlightedMaterial4 = this.material4;
@@ -240,7 +243,6 @@ export default {
         this.brandStoryList = this.materialsList && this.materialsList.length > 0 && this.materialsList.filter(item => item.materialCode == 7) || [];
         this.highlightStoryList = this.brandStoryList;
       } else {
-        this.$message.error(res.msg);
         this.materialsList = [];
         this.material1 = '';
         this.material2 = '';

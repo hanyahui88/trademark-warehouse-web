@@ -76,3 +76,15 @@ export const brandTransferSubmitProgress = (params) => {
 export const getUserByDepartment = (params) => {
   return request.post(prefix + '/user/getUserByDepartment', params);
 };
+// 取消提案
+export const cancelProposal = (params) => {
+  return request.post(prefix + '/brandRegister/cancelProposal', params);
+};
+// 查询商标公证平台信息
+export const getNotarizationPlatformList = (params) => {
+  return request.post(prefix + '/brandNotarization/getNotarizationPlatformList', params);
+};
+// 查询商标递交平台列表
+export const getBrandDeliveryPlatformList = (params) => {
+  return request.post(prefix + '/brandTransfer/getBrandDeliveryPlatformList', params);
+};

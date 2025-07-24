@@ -25,8 +25,7 @@
           </el-option>
         </el-select>
       </div>
-      <div class="line2">
-        {{ originContent }}
+      <div class="line2" v-html="originContent">
       </div>
       <div class="line3">
         <div class="opts">
@@ -35,7 +34,7 @@
           <div class="optBtn" :class="{actOpt: updateType == 2}" @click="updateType = 2">
             <img :src="updateType==2 ? require('@/assets/images/trademarkPlan/icon3.png') : require('@/assets/images/trademarkPlan/icon4.png')" alt="" /> 删除</div>
         </div>
-        <el-input class="ipt" v-model="materialContents" type="textarea" rows="5" placeholder="多个内容可用逗号分隔" resize="none"></el-input>
+        <el-input class="ipt" v-model="materialContents" type="textarea" rows="5" :placeholder="materialCode==5 || materialCode==6 ? '多个内容可用回车换行分隔' :'多个内容可用逗号分隔'" resize="none"></el-input>
       </div>
 
       <div class="footer">
@@ -129,12 +128,19 @@ export default {
         return this.$message.warning('请输入内容');
       }
       this.loading = true;
-      let content = this.materialContents.split(',')
-              .flatMap(item => item.split('，'))
-              .flatMap(item => item.split('\n'))
+      let content = null;
+      if(this.materialCode == 5 || this.materialCode == 6){
+        content = this.materialContents.split('\n')
               .map(item => item.trim())
               .filter(item => item);
-              console.log(content);
+      } else {
+        content = this.materialContents.split(',')
+              .flatMap(item => item.split('，'))
+              .map(item => item.trim())
+              .filter(item => item);
+      }
+      
+      console.log(content);
       this.loading = true;
       updatePlanMaterial({ idStr: this.editIdStr, intCls: Number(this.intCls), materialCode: this.materialCode, materialContents: content, updateType: this.updateType}).then(res=>{
         this.loading = false;

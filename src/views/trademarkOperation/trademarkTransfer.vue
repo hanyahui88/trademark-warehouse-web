@@ -138,7 +138,7 @@
                     @changeTypes="changeTypes"></nice-type-dialog>
                 </div>
                 <div
-                  v-else-if="column.prop == 'sellerUserName' || column.prop == 'regNo' || column.prop == 'applicant' || column.prop == 'assigneeUserName' || column.prop == 'deliveryUserName' || column.prop == 'deliveryPlatform' || column.prop == 'remark'">
+                  v-else-if="column.prop == 'sellerUserName' || column.prop == 'regNo' || column.prop == 'applicant' || column.prop == 'assigneeUserName' || column.prop == 'deliveryUserName' || column.prop == 'remark'">
                   <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
                     :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
                     @hide="() => hideDiyFilterPop(column)">
@@ -154,8 +154,8 @@
                           placeholder="请输入筛选内容" size="small"></el-input>
                         <el-input v-if="column.prop == 'deliveryUserName'" v-model="diyDeliveryUserNameIpt"
                           class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
-                        <el-input v-if="column.prop == 'deliveryPlatform'" v-model="diyDeliveryPlatformIpt" class="diyFilterIpt"
-                          placeholder="请输入筛选内容" size="small"></el-input>
+                        <!-- <el-input v-if="column.prop == 'deliveryPlatform'" v-model="diyDeliveryPlatformIpt" class="diyFilterIpt"
+                          placeholder="请输入筛选内容" size="small"></el-input> -->
                         <el-input v-if="column.prop == 'remark'" v-model="diyDescribeIpt" class="diyFilterIpt"
                           placeholder="请输入筛选内容" size="small"></el-input>
                       </div>
@@ -163,6 +163,50 @@
                         <span class="resetBtn" @click="resetDiyFilterPop(column)">重置</span>
                         <span class="confirmBtn" @click="confirmDiyFilterPop(column)">确认</span>
                       </div>
+                    </div>
+                    <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
+                      {{ column.label }}
+                      <img class="searIcon"
+                        :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')"
+                        alt="" />
+                    </span>
+                  </el-popover>
+                </div>
+
+                <div v-else-if="column.prop == 'deliveryPlatform'">
+                  <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
+                    :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
+                    @hide="() => hideDiyFilterPop(column)">
+                    <div class="diyLnPopoverWrapper" style="position: relative;">
+                      <div class="lnWra">
+                        <el-select v-model="diyDeliveryPlatformIpt" size="small" class="lnIptWr" multiple collapse-tags
+                          filterable popper-class="myOption" :popper-append-to-body="true" placeholder="平台关键字"
+                          :filter-method="NPFStrlnFilterMethod">
+                          <el-option v-for="item in NPFOpts" :key="item.dictValue"
+                            :label="item.dictLabel" :value="item.dictValue" :title="item.dictLabel"
+                            class="historyConditionOpt" style="width: 278px;">
+                          </el-option>
+                        </el-select>
+                      </div>
+                      <div class="footer" style="padding-bottom: 0;">
+                        <span class="txt">已选</span>
+                      </div>
+                      <div class="selectLnWra">
+                        <div class="selectLnCon">
+                          <span v-for="(sel,index) in NPFStrselTmpList" :key="sel.dictValue" class="selLnItem">
+                            <span class="itm" :title="sel.dictLabel">{{sel.dictLabel}}</span>
+                            <img src="@/assets/images/trademarkWarehouse/icon-del.png" @click="NPFdelLnItem(sel,index)"
+                              alt="" />
+                          </span>
+                        </div>
+                      </div>
+                      <div class="footer labelNamesFooter">
+                        <span>
+                          <span class="resetBtn" @click="NPFResetDiyLn(column)">重置</span>
+                          <span class="confirmBtn" @click="NPFConfirmDiyLnPop(column)">确认</span>
+                        </span>
+                      </div>
+
                     </div>
                     <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
                       {{ column.label }}
@@ -222,7 +266,7 @@
                     </span>
                   </el-popover>
                 </div>
-                
+
                 <div v-else-if="column.prop == 'transferProgressName'">
                   <el-select v-model="column.curSelect" size="small" class="headerSelWra" @change="changeHeaderSel($event,column)">
                     <el-option
@@ -282,7 +326,7 @@ import { mapState } from 'vuex';
 
 import { sysDict } from '@/apis/common/common';
 import { getBaseLabelList } from '@/apis/trademarkWarehouse/trademarkWarehouse';
-import { getBrandTransferPageList, brandTransferExport } from "@/apis/trademarkOperation/trademarkOperation";
+import { getBrandTransferPageList, brandTransferExport, getBrandDeliveryPlatformList } from "@/apis/trademarkOperation/trademarkOperation";
 let CHECKED_CON_MAP = new Map();
 export default {
   name: '',
@@ -317,7 +361,7 @@ export default {
       checkedConditionObj: {
         hasBrandName: '',
         noHasBrandName: '',
-        
+
         intCls: [],
 
         isRemark: null,
@@ -334,7 +378,7 @@ export default {
         deliveryUserName: null,
         deliveryPlatform: null,
         remark: null,
-        
+
       },
 
       fieldSort: null,
@@ -377,7 +421,7 @@ export default {
         { label: '递交时间', prop: 'deliveryTime', width: "100", isFixed: false, sortable: 'custom', align: 'left', show: false },
 
         // { label: '所属标签', prop: 'labelNames', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
-        
+
         { label: '转让进度', prop: 'transferProgressName', curSelect: null, width: "105", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
         { label: '说明', prop: 'remark', width: "180", isFixed: false, sortable: false, align: 'left', show: false, showDiyFilter: false },
       ],
@@ -418,6 +462,9 @@ export default {
       screenWidth: '',
       screenHeight: '',
 
+      NPFOpts:[],
+      oldNPFOpts:[],
+      NPFStrselTmpList:[],
     };
   },
   computed: {
@@ -580,6 +627,24 @@ export default {
         }
       }
     },
+    diyDeliveryPlatformIpt: {
+      handler(newVal, oldVal) {
+        let departmentStr = [];
+        this.NPFStrselTmpList = [];
+        if (newVal && newVal.length > 0) {
+          newVal.forEach(item => {
+            this.NPFOpts.forEach(element => {
+              if (item === element.dictValue) {
+                departmentStr.push(element)
+              }
+            });
+          })
+          this.NPFStrselTmpList = departmentStr;
+          this.$forceUpdate();
+        }
+      },
+      deep: true
+    },
   },
   created() {
     this.handleTableHead1();
@@ -596,6 +661,7 @@ export default {
     };
     this.pickerOptions = base.pickerOptions;
 
+    this.NPFStrlnFilterMethod()
     this.getList();
     this.querySearchCondition();
     this.getBaseLabelListFn();
@@ -605,7 +671,7 @@ export default {
   },
 
   methods: {
-    
+
     toggleOpen() {
       this.isOpen = !this.isOpen;
       let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
@@ -907,7 +973,10 @@ export default {
         this.checkedConditionObj.deliveryUserName = null;
       }
       if (type == 'deliveryPlatform') {
-        this.diyDeliveryPlatformIpt = null;
+        // this.diyDeliveryPlatformIpt = null;
+        // this.checkedConditionObj.deliveryPlatform = null;
+
+        this.diyDeliveryPlatformIpt = [];
         this.checkedConditionObj.deliveryPlatform = null;
       }
       if (type == 'remark') {
@@ -1059,7 +1128,7 @@ export default {
       this.checkedConditionObj.deliveryStartTime = null;
       this.checkedConditionObj.deliveryEndTime = null;
 
-      
+
       this.diySellerUserNameIpt = null;
       this.checkedConditionObj.sellerUserName = null;
       this.diyRegNoIpt = null;
@@ -1159,7 +1228,7 @@ export default {
           this.checkedConditionObj.deliveryEndTime = this.dateRange[1];
           let obj = { dictLabel: `递交日期: ${this.dateRange[0]} 至 ${this.dateRange[1]}`, dictValue: `${this.dateType};${this.dateRange}` }
           this.setSearchCondition('dateRange', obj);
-        } 
+        }
       } else {
         this.handleCloseCon('dateRange');
       }
@@ -1210,7 +1279,7 @@ export default {
       } else if (column.prop == 'remark') {
         this.diyDescribeIpt = '';
       }
-      
+
 
     },
     confirmDiyFilterPop(column) {
@@ -1228,7 +1297,7 @@ export default {
           let obj = { dictLabel: `转让进度: ${str}`, dictValue: column.curSelect }
           this.setSearchCondition('transferProgressName', obj);
         }
-      } 
+      }
     },
 
     lnFilterMethod(query) {
@@ -1333,7 +1402,7 @@ export default {
       this.homePagination.pageNo = 1;
       this.getList();
     },
-    
+
     showBatchExportDia() {
       var that = this;
       if (this.idStrList.length == 0 || this.multipleSelection1.length == 0) {
@@ -1387,6 +1456,63 @@ export default {
       } else if(type == 2){
         this.showBatchUpdatePersonDiaVisible = true;
       }
+    },
+
+    NPFStrlnFilterMethod(query) {
+      this.homeLoading = true;
+      getBrandDeliveryPlatformList({
+        pageNo:1,
+        pageSize:999,
+        deliveryPlatform: query
+      }).then(res => {
+        this.homeLoading = false;
+        if (res.code == '00000') {
+          this.NPFOpts = []
+          this.oldNPFOpts = []
+          if (res.data.records.length > 0) {
+            res.data.records.forEach(element => {
+              if(element.deliveryPlatform!=''){
+                this.NPFOpts.push({
+                  dictValue: element.deliveryPlatform,
+                  dictLabel: element.deliveryPlatform
+                })
+              }
+            });
+            this.oldNPFOpts = [...this.NPFOpts]
+            this.$forceUpdate()
+          }
+        }
+      })
+    },
+    NPFdelLnItem(item, index) {
+      this.NPFStrselTmpList.splice(index, 1);
+      this.diyDeliveryPlatformIpt.splice(this.diyDeliveryPlatformIpt.indexOf(item.dictValue), 1);
+    },
+    NPFResetDiyLn() {
+      this.diyDeliveryPlatformIpt = [];
+    },
+    NPFConfirmDiyLnPop(column) {
+      if (this.diyDeliveryPlatformIpt.length == 0) {
+        this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'deliveryPlatform');
+        this.checkedConditionObj.deliveryPlatform = null
+        this.$nextTick(() => {
+          this.hideDiyFilterPop(column);
+          this.homePagination.pageNo = 1;
+          this.getList();
+        })
+      } else {
+        let NPFArr = [];
+        this.NPFStrselTmpList.forEach(item => {
+          NPFArr.push(item.dictLabel)
+        })
+        let obj = {
+          dictLabel: `递交平台: ${NPFArr.join(',')}`,
+          dictValue: this.diyDeliveryPlatformIpt
+        }
+        this.setSearchCondition('deliveryPlatform', obj);
+        this.checkedConditionObj.deliveryPlatform = this.diyDeliveryPlatformIpt.join(',')
+      }
+      this.hideDiyFilterPop(column);
     },
   },
 }

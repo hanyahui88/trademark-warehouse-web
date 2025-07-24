@@ -55,7 +55,7 @@ export default {
         if(this.activeTab==1){
           this.tipInfo = '确认提交后，将进入待初选环节，确认提交？';
         } else if(this.activeTab == 15){
-          this.tipInfo = '确认提交后，选名结束，提案将无法编辑，确认提交？';
+          this.tipInfo = '确认提交后，选名结束，确认提交？';
         }
       }
     }

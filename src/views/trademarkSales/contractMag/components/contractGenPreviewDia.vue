@@ -242,8 +242,6 @@ export default {
           setTimeout(() => {
             this.handleCloseEmailDialog();
           }, 2000);
-        } else {
-          this.$message.error(res.msg);
         }
       })
     },

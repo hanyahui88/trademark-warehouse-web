@@ -2521,8 +2521,14 @@
           this.designerStrselTmpList.forEach(item => {
             designerName.push(item.dictLabel)
           })
+          let desNameLabel = ''
+          if(this.pageType == 1){
+            desNameLabel = '策划师: '
+          }else{
+            desNameLabel = '设计师: '
+          }
           let obj = {
-            dictLabel: `策划师: ${designerName.join(',')}`,
+            dictLabel: `${desNameLabel + designerName.join(',')}`,
             dictValue: this.designerStrselLnArr
           }
           this.setSearchCondition(dn, obj);

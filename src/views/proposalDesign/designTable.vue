@@ -352,7 +352,7 @@
                       <div class="diyLnPopoverWrapper" style="position: relative;">
                         <div class="lnWra">
                           <el-select v-model="designerStrselLnArr" size="small" class="lnIptWr" multiple collapse-tags
-                            filterable popper-class="myOption" :popper-append-to-body="true" placeholder="设计师关键字"
+                            filterable popper-class="myOption" :popper-append-to-body="true" :placeholder="DSLAPlaceholder"
                             :filter-method="designerStrlnFilterMethod">
                             <el-option v-for="item in designerStrlabelNameOpts" :key="item.dictValue"
                               :label="item.dictLabel" :value="item.dictValue" :title="item.dictLabel"
@@ -1048,7 +1048,9 @@
           this.getConditionListFn()
           this.getBelongPortList()
           let dateTypeOpts = []
+          this.DSLAPlaceholder = '设计师关键字'
           if (newVal == '1') {
+            this.DSLAPlaceholder = '策划师关键字'
             dateTypeOpts = [{
               dictValue: '1',
               dictLabel: '创建时间'
@@ -2521,8 +2523,14 @@
           this.designerStrselTmpList.forEach(item => {
             designerName.push(item.dictLabel)
           })
+          let desNameLabel = ''
+          if(this.pageType == 1){
+            desNameLabel = '策划师: '
+          }else{
+            desNameLabel = '设计师: '
+          }
           let obj = {
-            dictLabel: `策划师: ${designerName.join(',')}`,
+            dictLabel: `${desNameLabel + designerName.join(',')}`,
             dictValue: this.designerStrselLnArr
           }
           this.setSearchCondition(dn, obj);

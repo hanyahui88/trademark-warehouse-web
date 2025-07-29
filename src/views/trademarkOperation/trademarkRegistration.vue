@@ -112,8 +112,16 @@
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_register_export')" size="small"
             class="plainBtn" @click="showCancelProposalDia()">取消提案</el-button>
 
-            <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_register_export')" size="small"
-            class="plainBtn" @click="showBatchExportDia()">批量导出</el-button>
+          <el-dropdown @command="handleCommand" class="dropdownBtn"
+            v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_register_export')">
+            <el-button class="plainBtn dorpBtn">
+              批量导出数据<i class="el-icon-arrow-down el-icon--right"></i>
+            </el-button>
+            <el-dropdown-menu slot="dropdown" style="width: 110px;">
+              <el-dropdown-item command="1">无图样数据</el-dropdown-item>
+              <el-dropdown-item command="2">有图样数据</el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
 
           <el-button v-if="rolePermissionList.some(obj => obj.code == 'brand_operation_register_import')" size="small"
             class="plainBtn" @click="showUpload()">批量导入</el-button>
@@ -1481,18 +1489,25 @@ export default {
       }
       this.cancelProposalSyncDiaVisible = true;
     },
-    showBatchExportDia() {
+    handleCommand(command) {
+      this.showBatchExportDia(command);
+    },
+    showBatchExportDia(type) {
       var that = this;
       if (this.idStrList.length == 0 || this.multipleSelection1.length == 0) {
         this.$message.warning('请选择要操作的数据');
         return
       }
-      if (this.multipleSelection1.length > 100) {
-        this.$message.warning('单次最多选择100条数据');
+      if (type==2 && this.multipleSelection1.length > 100) {
+        this.$message.warning('有图样单次最多选择100条数据');
+        return;
+      }
+      if (type==1 && this.multipleSelection1.length > 1000) {
+        this.$message.warning('无图样单次最多选择1000条数据');
         return;
       }
       this.homeLoading = true;
-      brandRegisterExport({ ids: this.idStrList }).then(res => {
+      brandRegisterExport({ ids: this.idStrList, type: type }).then(res => {
         this.homeLoading = false;
         if (res.code == '00000') {
           if (res.data) {

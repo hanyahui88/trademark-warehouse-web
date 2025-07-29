@@ -29,6 +29,10 @@ export const exportPlanningDirection = (params) => {
 export const batchImportDirection = (params) => {
   return request.postMul(prefix + '/planningDirection/batchImportDirection', params);
 };
+// 查询用户数据权限的端口列表，用于查询下拉
+export const getDirectionBelongPortList = (params) => {
+  return request.post(prefix + '/planningDirection/getBelongPortList', params);
+};
 
 
 

@@ -384,7 +384,7 @@ export default {
       var that = this;
       let params = {
         pageNo: 1,
-        pageSize: 20,
+        pageSize: 999,
         name: query,
         brandCategoryNum: (intCls+'').padStart(2, '0')
       };
@@ -518,7 +518,7 @@ export default {
         if(res.data.code == 1){
           this.$message.success('操作成功');
           this.handleCloseDialog();
-          this.$emit('updateSuccess');
+          this.$emit('updateSuccess', '2');
         } else if(res.data.code == 2) {
           this.errorMsg = `亲~ 【${res.data.duplicate.intCls}类 - ${res.data.duplicate.brandName}${res.data.duplicate.brandNameEn}】同名提案已存在，请修改后重试...`
         } else if(res.data.code == 3) {

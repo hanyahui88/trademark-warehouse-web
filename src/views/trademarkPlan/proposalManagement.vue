@@ -2267,8 +2267,9 @@ export default {
       }
     },
 
-    refreshWarehouseList() {
-      this.clearSelection();
+    refreshWarehouseList(isRefresh=1) {
+      console.log('isRefresh',isRefresh)
+      isRefresh==1 && this.clearSelection();
       this.homePagination.pageNo = 1;
       this.getBelongPortList();
       this.getList();

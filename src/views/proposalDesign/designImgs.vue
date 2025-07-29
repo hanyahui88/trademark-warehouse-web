@@ -166,7 +166,7 @@
             <!-- 所属端口 -->
             <div class="prependSelect" v-if="pageType == '3'">
               <span class="label">所属端口</span>
-              <el-select v-model="checkedConditionObj.belongPort" @change="changeCondition('belongPort')"
+              <el-select v-model="checkedConditionObj.belongPort" filterable  @change="changeCondition('belongPort')"
                 placeholder="请选择" size="small" class="selectWra">
                 <el-option v-for="item in belongPortOpts" :key="item.dictValue" :label="item.dictLabel"
                   :value="item.dictValue"></el-option>
@@ -1256,6 +1256,7 @@
           userIdStr: that.warehouseLoginInfoOffice.userId, // 用户ID
           designStatus: '10',
           designer: that.checkedConditionObj.designer == null ? null : that.checkedConditionObj.designer,
+          belongPort: that.checkedConditionObj.belongPort == null ? null : [that.checkedConditionObj.belongPort],
         }
 
         await getDesignPage(params).then(res => {

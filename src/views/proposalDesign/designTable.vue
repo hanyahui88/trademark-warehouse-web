@@ -320,12 +320,53 @@
                   </div>
                   <div
                     v-else-if="column.prop == 'belongPort' || column.prop == 'designBoutique' || column.prop == 'boutiqueStatus' || column.prop == 'imageStatus'">
-                    <el-select v-if="column.prop == 'belongPort'" v-model="column.curSelect" size="small"
+                    <!-- <el-select v-if="column.prop == 'belongPort'" v-model="column.curSelect" size="small"
                       class="headerSelWra" @change="changeHeaderSel($event,column)">
                       <el-option v-for="item in belongPortOpts" :key="item.dictValue" :label="item.dictLabel"
                         :value="item.dictValue">
                       </el-option>
-                    </el-select>
+                    </el-select> -->
+                    <el-popover v-if="column.prop == 'belongPort'" :ref="'diyPopover' + column.prop" placement="bottom" width="200"
+                      :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
+                      @hide="() => hideDiyFilterPop(column)">
+                      <div class="diyLnPopoverWrapper" style="position: relative;">
+                        <div class="lnWra">
+                          <el-select v-model="selBelongPortArr" size="small" class="lnIptWr" multiple collapse-tags filterable
+                          popper-class="myOption" :popper-append-to-body="true" placeholder="请输入所属端口关键字..."
+                            :filter-method="belongPorFilterMethod">
+                            <el-option v-for="item in belongPortOpts" :key="item.dictValue"
+                              :label="item.dictLabel" :value="item.dictValue" :title="item.dictLabel"
+                              class="historyConditionOpt" style="width: 278px;">
+                            </el-option>
+                          </el-select>
+                        </div>
+                        <div class="footer" style="padding-bottom: 0;">
+                          <span class="txt">已选</span>
+                        </div>
+                        <div class="selectLnWra">
+                          <div class="selectLnCon">
+                            <span v-for="(sel,index) in selBelongPortTmpList" :key="sel.dictValue" class="selLnItem">
+                              <span class="itm" :title="sel.dictLabel">{{sel.dictLabel}}</span>
+                              <img src="@/assets/images/trademarkWarehouse/icon-del.png" @click="delPortItem(sel,index)"
+                                alt="" />
+                            </span>
+                          </div>
+                        </div>
+                        <div class="footer labelNamesFooter">
+                          <span>
+                            <span class="resetBtn" @click="resetDiyBelongPort(column)">重置</span>
+                            <span class="confirmBtn" @click="confirmDiyBelongPortPop(column)">确认</span>
+                          </span>
+                        </div>
+
+                      </div>
+                      <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
+                        {{ column.label }}
+                        <img class="searIcon"
+                          :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')"
+                          alt="" />
+                      </span>
+                    </el-popover>
                     <el-select v-if="column.prop == 'designBoutique'" v-model="column.curSelect" size="small"
                       class="headerSelWra" @change="changeHeaderSel($event,column)">
                       <el-option v-for="item in boutiqueStatusOpts" :key="item.dictValue" :label="item.dictLabel"
@@ -960,6 +1001,9 @@
         }],
         designerStrlabelNameOptsAllocation: [],
         designerStrlabelNameOptsOld: [],
+        selBelongPortTmpList: [],
+        belongPortListOld:[],
+        selBelongPortArr: [],
       };
     },
     computed: {
@@ -1225,6 +1269,22 @@
         },
         deep: true
       },
+      selBelongPortArr: {
+        handler(newVal, oldVal) {
+          this.selBelongPortTmpList = [];
+          if (newVal.length > 0) {
+            newVal.forEach(item => {
+              this.belongPortOpts.forEach(element => {
+                if (item === element.dictValue) {
+                  this.selBelongPortTmpList.push(element)
+                }
+              });
+            })
+            this.$forceUpdate();
+          }
+        },
+        deep: true
+      },
     },
     created() {},
     mounted() {
@@ -1292,6 +1352,7 @@
               dictValue: null,
               dictLabel: '所属端口'
             })
+            this.belongPortListOld = this.belongPortOpts
           }
         })
       },
@@ -2688,7 +2749,40 @@
         this.batchUploadDialogShow = false // 批量上传
         this.clearMultipleSelection() // 清除多选
         this.getList();
-      }
+      },
+      belongPorFilterMethod(query) {
+        if (query) { //query存在
+          this.belongPortOpts = this.belongPortListOld.filter((item) => {
+            if (!!~item.dictLabel.indexOf(query) || !!~item.dictLabel.toUpperCase().indexOf(query.toUpperCase())) {
+              return true
+            }
+          })
+        } else {
+          this.belongPortOpts = this.belongPortListOld;
+        }
+      },
+      resetDiyBelongPort() {
+        this.selBelongPortArr = [];
+      },
+      confirmDiyBelongPortPop(column) {
+        if (!this.selBelongPortArr) {
+          this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'belongPort');
+          this.checkedConditionObj.belongPort = null
+          this.handleCloseCon('belongPort')
+        } else {
+          let belongPort = [];
+          this.selBelongPortTmpList.forEach(item => {
+            belongPort.push(item.dictLabel)
+          })
+          let obj = {
+            dictLabel: `所属端口: ${belongPort.join(',')}`,
+            dictValue: this.selBelongPortArr
+          }
+          this.setSearchCondition('belongPort', obj);
+          this.checkedConditionObj.belongPort = this.selBelongPortArr
+        }
+        this.hideDiyFilterPop(column);
+      },
     }
   };
 </script>

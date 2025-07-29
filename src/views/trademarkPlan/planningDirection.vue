@@ -118,7 +118,7 @@
                     @changeTypes="changeTypes"></nice-type-dialog>
                 </div>
                 <div
-                  v-else-if="column.prop == 'name' || column.prop == 'demand' || column.prop == 'style' || column.prop == 'keywords' || column.prop == 'referenceCases' || column.prop == 'belongPort' || column.prop == 'matchProposal' || column.prop == 'source' || column.prop == 'remark'">
+                  v-else-if="column.prop == 'name' || column.prop == 'demand' || column.prop == 'style' || column.prop == 'keywords' || column.prop == 'referenceCases' || column.prop == 'matchProposal' || column.prop == 'source' || column.prop == 'remark'">
                   <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
                     :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
                     @hide="() => hideDiyFilterPop(column)">
@@ -134,8 +134,6 @@
                           placeholder="请输入筛选内容" size="small"></el-input>
                         <el-input v-if="column.prop == 'referenceCases'" v-model="diyReferenceCasesIpt"
                           class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
-                        <el-input v-if="column.prop == 'belongPort'" v-model="diyBelongPortIpt" class="diyFilterIpt"
-                          placeholder="请输入筛选内容" size="small"></el-input>
                         <el-input v-if="column.prop == 'matchProposal'" v-model="diyMatchProposalIpt"
                           class="diyFilterIpt" placeholder="请输入筛选内容" size="small"></el-input>
                         <el-input v-if="column.prop == 'source'" v-model="diySourceIpt" class="diyFilterIpt"
@@ -147,6 +145,49 @@
                         <span class="resetBtn" @click="resetDiyFilterPop(column)">重置</span>
                         <span class="confirmBtn" @click="confirmDiyFilterPop(column)">确认</span>
                       </div>
+                    </div>
+                    <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
+                      {{ column.label }}
+                      <img class="searIcon"
+                        :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')"
+                        alt="" />
+                    </span>
+                  </el-popover>
+                </div>
+                <div v-else-if="column.prop == 'belongPort'">
+                  <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
+                    :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
+                    @hide="() => hideDiyFilterPop(column)">
+                    <div class="diyLnPopoverWrapper" style="position: relative;">
+                      <div class="lnWra">
+                        <el-select v-model="selBelongPortArr" size="small" class="lnIptWr" multiple collapse-tags filterable
+                         popper-class="myOption" :popper-append-to-body="true" placeholder="请输入所属端口关键字..."
+                          :filter-method="belongPorFilterMethod">
+                          <el-option v-for="item in belongPortList" :key="item.dictValue"
+                            :label="item.dictLabel" :value="item.dictValue" :title="item.dictLabel"
+                            class="historyConditionOpt" style="width: 278px;">
+                          </el-option>
+                        </el-select>
+                      </div>
+                      <div class="footer" style="padding-bottom: 0;">
+                        <span class="txt">已选</span>
+                      </div>
+                      <div class="selectLnWra">
+                        <div class="selectLnCon">
+                          <span v-for="(sel,index) in selBelongPortTmpList" :key="sel.dictValue" class="selLnItem">
+                            <span class="itm" :title="sel.dictLabel">{{sel.dictLabel}}</span>
+                            <img src="@/assets/images/trademarkWarehouse/icon-del.png" @click="delPortItem(sel,index)"
+                              alt="" />
+                          </span>
+                        </div>
+                      </div>
+                      <div class="footer labelNamesFooter">
+                        <span>
+                          <span class="resetBtn" @click="resetDiyBelongPort(column)">重置</span>
+                          <span class="confirmBtn" @click="confirmDiyBelongPortPop(column)">确认</span>
+                        </span>
+                      </div>
+
                     </div>
                     <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
                       {{ column.label }}
@@ -232,7 +273,8 @@ import ProposalEditDia from "./components/proposalManagement/proposalEditDia.vue
 import { mapState } from 'vuex';
 
 import { sysDict } from '@/apis/common/common';
-import { getPlanningDirectionPage, exportPlanningDirection } from "@/apis/trademarkPlan/trademarkPlan";
+import { getPlanningDirectionPage, exportPlanningDirection, getDirectionBelongPortList } from "@/apis/trademarkPlan/trademarkPlan";
+
 let CHECKED_CON_MAP = new Map();
 export default {
   name: '',
@@ -289,6 +331,11 @@ export default {
 
       fieldSort: null,
       sort: null,
+
+      belongPortList: [],
+      belongPortListOld:[],
+      selBelongPortArr: [],
+      selBelongPortTmpList: [],
 
       remarkOpts: [
         { dictLabel: '全部', dictValue: null },
@@ -447,6 +494,22 @@ export default {
       deep: true,
       immediate: true,
     },
+    selBelongPortArr: {
+      handler(newVal, oldVal) {
+        this.selBelongPortTmpList = [];
+        if (newVal.length > 0) {
+          newVal.forEach(item => {
+            this.belongPortList.forEach(element => {
+              if (item === element.dictValue) {
+                this.selBelongPortTmpList.push(element)
+              }
+            });
+          })
+          this.$forceUpdate();
+        }
+      },
+      deep: true
+    },
     screenWidth: {
       handler(newVal, oldVal) {
         if (this.checkedConditionArr.length > 0) {
@@ -517,6 +580,7 @@ export default {
 
     setTimeout(() => {
       this.getList();
+      this.getBelongPortList();
     }, 200);
     this.querySearchCondition();
     this.$nextTick(() => {
@@ -684,6 +748,21 @@ export default {
         console.log('筛选条件查询失败');
       });
     },
+    async getBelongPortList() {
+      this.belongPortList = []
+      let res = await getDirectionBelongPortList({planningStatus: this.activeTab})
+      if(res.code == '00000'){
+        let data = res.data || [];
+        data.forEach(item => {
+          this.belongPortList.push({
+            dictLabel: item.belongPort,
+            dictValue: item.belongPort
+          })
+        })
+        this.belongPortList.unshift({ dictValue: '', dictLabel: '--' })
+        this.belongPortListOld = JSON.parse(JSON.stringify(this.belongPortList));
+      }
+    },
 
     handleCloseCon(lType, isCou) {
       if (this.checkedConditionArr && this.checkedConditionArr.length > 0) {
@@ -736,8 +815,11 @@ export default {
         this.checkedConditionObj.referenceCases = null;
       }
       if (type == 'belongPort') {
-        this.diyBelongPortIpt = null;
-        this.checkedConditionObj.belongPort = null;
+        this.selBelongPortArr = null;
+        this.checkedConditionObj.belongPort = this.selBelongPortArr;
+        this.belongPortList.forEach(item => {
+          this.$set(item, 'active', false);
+        })
       }
       if (type == 'matchProposal') {
         this.diyMatchProposalIpt = null;
@@ -892,6 +974,8 @@ export default {
       this.checkedConditionObj.source = null;
       this.diyRemarkIpt = null;
       this.checkedConditionObj.remark = null;
+
+      this.selBelongPortArr =[];
 
 
       this.checkedConditionObj.remarkFlag = null
@@ -1067,14 +1151,6 @@ export default {
         } else {
           this.handleCloseCon('referenceCases');
         }
-      } else if (column.prop == 'belongPort') {
-        this.checkedConditionObj.belongPort = this.diyBelongPortIpt || null;
-        if (this.diyBelongPortIpt) {
-          let obj = { dictLabel: `所属端口: ${this.diyBelongPortIpt}`, dictValue: this.diyBelongPortIpt }
-          this.setSearchCondition('belongPort', obj);
-        } else {
-          this.handleCloseCon('belongPort');
-        }
       } else if (column.prop == 'matchProposal') {
         this.checkedConditionObj.matchProposal = this.diyMatchProposalIpt || null;
         if (this.diyMatchProposalIpt) {
@@ -1101,10 +1177,48 @@ export default {
         }
       }
     },
+    delPortItem(item, index) {
+      this.selBelongPortTmpList.splice(index, 1);
+      this.selBelongPortArr.splice(this.selBelongPortArr.indexOf(item.dictValue), 1);
+    },
+    belongPorFilterMethod(query) {
+      if (query) { //query存在
+        this.belongPortList = this.belongPortListOld.filter((item) => {
+          if (!!~item.dictLabel.indexOf(query) || !!~item.dictLabel.toUpperCase().indexOf(query.toUpperCase())) {
+            return true
+          }
+        })
+      } else {
+        this.belongPortList = this.belongPortListOld;
+      }
+    },
+    resetDiyBelongPort() {
+      this.selBelongPortArr = [];
+    },
+    confirmDiyBelongPortPop(column) {
+      if (!this.selBelongPortArr) {
+        this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'belongPort');
+        this.checkedConditionObj.belongPort = null
+        this.handleCloseCon('belongPort')
+      } else {
+        let belongPort = [];
+        this.selBelongPortTmpList.forEach(item => {
+          belongPort.push(item.dictLabel)
+        })
+        let obj = {
+          dictLabel: `所属端口: ${belongPort.join(',')}`,
+          dictValue: this.selBelongPortArr
+        }
+        this.setSearchCondition('belongPort', obj);
+        this.checkedConditionObj.belongPort = this.selBelongPortArr
+      }
+      this.hideDiyFilterPop(column);
+    },
 
     refreshWarehouseList() {
       this.homePagination.pageNo = 1;
       this.getList();
+      this.getBelongPortList();
     },
     closeDialog(){
       this.showDirectionEditDiaVisible = false;

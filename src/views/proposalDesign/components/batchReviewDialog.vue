@@ -9,7 +9,7 @@
     </div>
     <div class="btn-wrapper">
       <div class="btn cancel" @click="cancelDialog()">取 消</div>
-      <div class="btn" @click="reviewSubmit()">确 认</div>
+      <el-button v-preventReClick="2000" :loading="requested" class="mainBtn btn" size="small" @click="reviewSubmit()">确 认</el-button>
     </div>
   </div>
 </template>
@@ -70,6 +70,17 @@
       font-size: 12px;
       color: #666666;
       line-height: 20px;
+    }
+  }
+  .mainBtn{
+    color: #FFFFFF;
+    border-color: #FF7200;
+    background-color: #FF7200;
+    &:hover{
+      color: #FFFFFF;
+      border-color: #FF7200;
+      background-color: #FF7200;
+      opacity: 0.8;
     }
   }
 </style>

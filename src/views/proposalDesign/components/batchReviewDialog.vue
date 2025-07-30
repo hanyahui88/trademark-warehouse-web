@@ -9,7 +9,7 @@
     </div>
     <div class="btn-wrapper">
       <div class="btn cancel" @click="cancelDialog()">取 消</div>
-      <el-button v-preventReClick="2000" :loading="requested" class="mainBtn btn" size="small" @click="reviewSubmit()">确 认</el-button>
+      <el-button v-preventReClick="2000" class="mainBtn btn" size="small" @click="reviewSubmit()">确 认</el-button>
     </div>
   </div>
 </template>

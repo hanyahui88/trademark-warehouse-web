@@ -393,7 +393,7 @@ export default {
       datePopoverVisible: false,
       pickerOptions: this.pickerOptions,
       dateType: '1',
-      dateTypeOpts: [{ dictValue: '1', dictLabel: '提案日期' }, { dictValue: '2', dictLabel: '更递交日期' }],
+      dateTypeOpts: [{ dictValue: '1', dictLabel: '提案日期' }, { dictValue: '2', dictLabel: '递交日期' }],
       dateRange: null,
 
       cgList: [],

@@ -39,7 +39,7 @@
 
       <div class="footer">
         <el-button class="btn" size="small" type="plain" @click="handleCloseDialog()">取消</el-button>
-        <el-button class="btn" size="small" type="primary" @click="handleSubmit()">确认</el-button>
+        <el-button class="btn" size="small" v-preventReClick="2000" type="primary" @click="handleSubmit()">确认</el-button>
       </div>
 
       

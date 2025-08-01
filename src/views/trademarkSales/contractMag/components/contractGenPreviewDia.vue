@@ -56,7 +56,7 @@
           <el-button class="btn txtBtn" size="small" type="plain" @click="downloadZip()">下载word版</el-button>
           <el-button class="btn txtBtn" size="small" type="plain" @click="handleEmailDialog()">发买方邮箱</el-button>
           <el-button class="btn plainBtn" size="small" type="plain" @click="handleCloseDialog()">修改合同</el-button>
-          <el-button class="btn" size="small" type="primary" @click="handleSave()">确认合同</el-button>
+          <el-button class="btn" size="small" type="primary" v-preventReClick="2000" @click="handleSave()">确认合同</el-button>
         </div>
       </div>
       
@@ -102,7 +102,7 @@
         <div class="dia-footer">
           <div>
             <el-button class="btn" size="small" type="plain" @click="handleCloseEmailDialog()">取消</el-button>
-            <el-button class="btn" size="small" type="primary" @click="handleSendEmail()">确认发送</el-button>
+            <el-button class="btn" size="small" type="primary" v-preventReClick="2000" @click="handleSendEmail()">确认发送</el-button>
           </div>
         </div>
       </div>

@@ -18,7 +18,7 @@
       </div>
       <span slot="footer" class="dialog-footer">
         <el-button @click="canscel()">取 消</el-button>
-        <el-button type="primary" @click="saveBaseAttr()">确 认</el-button>
+        <el-button type="primary" v-preventReClick="2000" @click="saveBaseAttr()">确 认</el-button>
       </span>
     </div>
   </el-dialog>

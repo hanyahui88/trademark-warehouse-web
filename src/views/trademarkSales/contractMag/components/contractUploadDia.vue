@@ -30,7 +30,7 @@
       <div class="footer">
         <div>
           <el-button class="btn" size="small" type="plain" @click="handleCloseDialog()">取消</el-button>
-          <el-button class="btn" size="small" type="primary" @click="handleSave()">保存</el-button>
+          <el-button class="btn" size="small" type="primary" v-preventReClick="2000" @click="handleSave()">保存</el-button>
         </div>
       </div>
     </div>

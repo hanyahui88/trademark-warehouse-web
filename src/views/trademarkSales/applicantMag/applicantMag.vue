@@ -429,10 +429,6 @@
           background-color: #fff !important;
         }
       }
-
-      .custom-div {
-        /* Custom styling for custom div */
-      }
     }
 
     .pagination {

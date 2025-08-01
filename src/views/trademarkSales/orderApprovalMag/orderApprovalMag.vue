@@ -321,7 +321,7 @@
       </div>
       <span slot="footer" class="dialog-footer">
         <el-button @click="handleClose">取 消</el-button>
-        <el-button type="primary" @click="confirmReceipt()">确 定</el-button>
+        <el-button type="primary" v-preventReClick="2000" @click="confirmReceipt()">确 定</el-button>
       </span>
     </el-dialog>
     <el-dialog :visible.sync="imgShow" width="550px" top="25vh" :show-close="false" :append-to-body="false"
@@ -1016,10 +1016,6 @@
           display: inline-block;
           padding-right: 10px;
         }
-      }
-
-      .custom-div {
-        /* Custom styling for custom div */
       }
 
       .towRow {

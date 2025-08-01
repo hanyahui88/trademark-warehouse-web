@@ -64,6 +64,9 @@
           <div class="checkboxWra">
             <el-checkbox v-model="checkedConditionObj.isFollow" class="followCheck" @change="changeCondition('isFollow')">今日待跟进</el-checkbox>
           </div>
+          <div class="mainSearchBtn" @click="handleSearch()">
+            <img src="@/assets/images/trademarkWarehouse/icon-search-white.png" class="searchBtn" alt="" /> 搜索
+          </div>
 
           <div class="slide">
             <el-tooltip class="item" effect="light" :content="isOpen?'收起':'展开'" placement="bottom">
@@ -1046,6 +1049,10 @@ export default {
         });
       }
     },
+    handleSearch(){
+      this.handleSelIpt();
+      this.refreshConsultList();
+    },
     refreshConsultList(){
       this.multipleSelection1 = [];
       this.tableData1 = [];
@@ -1200,13 +1207,12 @@ export default {
           this.checkedConditionObj.consultStartTime = null;
           this.checkedConditionObj.consultEndTime = null;
         }
-        console.log(this.consultDate);
       } else if(type=='intCls'){
         this.confirmIntClsCheck();
       } else if(type=='department'){
         this.confirmDepart();
       }
-      this.refreshConsultList();
+      // this.refreshConsultList();
     },
     handleSelIpt(){
       if(this.vague){
@@ -1965,6 +1971,30 @@ export default {
       }
       &::v-deep .el-range-editor--small .el-range-separator{
         font-size: 12px !important;
+      }
+      .mainSearchBtn{
+        width: 72px;
+        height: 30px;
+        line-height: 30px;
+        background: #ff7200;
+        border-radius: 2px;
+        font-weight: 400;
+        font-size: 13px;
+        color: #FFFFFF;
+        box-sizing: border-box;
+        cursor: pointer;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: -6px 10px 0;
+        .searchBtn{
+          display: inline-block;
+          width: 16px;
+          height: 16px;
+          vertical-align: sub;
+          margin-right: 6px;
+        }
       }
       .checkboxWra{
         display: flex;

@@ -33,7 +33,7 @@
       </div>
       <div class="footer">
         <el-button class="btn normalBtn" size="small" v-if="initialImg" @click="handleReChoose()">重新选择</el-button>
-        <el-button class="btn mainBtn" size="small" @click="sureSava()">开始检索</el-button>
+        <el-button class="btn mainBtn" size="small" v-preventReClick="2000" @click="sureSava()">开始检索</el-button>
       </div>
     </div>
   </el-dialog>

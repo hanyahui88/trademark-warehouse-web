@@ -431,7 +431,7 @@
       </div>
       <div class="buts btn-wrapper">
         <el-button class="btn cancel" type="primary" @click="cancel()">取 消</el-button>
-        <el-button class="btn" type="primary" @click="saveBaseAttr()">保 存</el-button>
+        <el-button class="btn" type="primary" v-preventReClick="2000" @click="saveBaseAttr()">保 存</el-button>
       </div>
     </div>
   </div>

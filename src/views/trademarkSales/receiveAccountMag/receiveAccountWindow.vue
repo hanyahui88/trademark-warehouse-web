@@ -213,7 +213,7 @@
       </div>
       <div class="section bottom">
         <el-button @click="windowClose">取消</el-button>
-        <el-button type="primary" @click="save" :disabled="isDisabled">保存</el-button>
+        <el-button type="primary" v-preventReClick="2000" @click="save" :disabled="isDisabled">保存</el-button>
       </div>
     </div>
   </div>

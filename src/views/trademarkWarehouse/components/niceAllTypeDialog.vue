@@ -25,7 +25,7 @@
           <span class="confirmBtn" @click="confirmDiySellPricePop()">确认</span>
         </div>
       </div>
-      <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop()">
+      <span slot="reference" class="colHeadPpText" :class="place == 'top' ? 'topHeadPpText' : ''" @click="showDiyFilterPop()">
         商标类别
         <img :src="showNiceAllTypeVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px" alt="" />
       </span>
@@ -46,6 +46,10 @@ import {
         default: () => {
           return [];
         }
+      },
+      place: {
+        type: String,
+        default: ''
       }
     },
     name: '',
@@ -274,6 +278,19 @@ import {
   }
 </style>
 <style lang="scss">
+  .topHeadPpText{
+    margin-right: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    height: 28px;
+    line-height: 28px;
+    border: 1px solid #e6e6e6;
+    border-radius: 2px;
+    display: inline-block;
+    padding: 0 15px;
+    background: #fff;
+    cursor: pointer;
+  }
   .risk-popper-pop-my {
     width: 305px !important;
     padding: 10px;

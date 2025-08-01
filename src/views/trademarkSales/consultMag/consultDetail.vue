@@ -67,7 +67,7 @@
                 <span class="unit">天</span>
                 <div class="butBox">
                   <el-button @click="document.body.click()">取消</el-button>
-                  <el-button type="primary" @click="updateReserveTime(scope.row)">确认</el-button>
+                  <el-button type="primary" v-preventReClick="2000" @click="updateReserveTime(scope.row)">确认</el-button>
                 </div>
               </div>
               <img slot="reference" class="edit" src="@/assets/images/tradeMarkSales/edit.png" alt=""/>
@@ -93,9 +93,9 @@
 
     <div class="section bottom">
       <el-button @click="windowClose">返回</el-button>
-      <el-button class="cancelReseBut" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_delete')"
+      <el-button class="cancelReseBut" v-preventReClick="2000" v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_consult_delete')"
         @click="cancelReseInfoA()">删除</el-button>
-      <el-button class="cancelReseBut" v-if="cancelReseInfoFlag" @click="cancelReseInfo()">取消预留</el-button>
+      <el-button class="cancelReseBut" v-preventReClick="2000" v-if="cancelReseInfoFlag" @click="cancelReseInfo()">取消预留</el-button>
     </div>
 
     <!-- 取消预留 -->

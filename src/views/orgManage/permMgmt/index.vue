@@ -9,7 +9,7 @@
     <staff-mgmt ref="staff" @treeChangeFn="treeChangeFn" @changeLoading="changeLoading" v-if="activeIndex =='2'">
     </staff-mgmt>
     <div class="butSave" v-if="isChange">
-      <el-button type="primary" class="save" @click="save">保存</el-button>
+      <el-button type="primary" class="save" v-preventReClick="2000" @click="save">保存</el-button>
     </div>
 
     <!-- 离开页面 -->

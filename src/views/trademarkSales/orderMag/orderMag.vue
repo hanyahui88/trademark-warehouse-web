@@ -981,10 +981,6 @@
         }
       }
 
-      .custom-div {
-        /* Custom styling for custom div */
-      }
-
       .towRow {
         p {
           white-space: nowrap;

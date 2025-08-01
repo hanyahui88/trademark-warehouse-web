@@ -124,7 +124,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveUser('form')">确 认</el-button>
+        <el-button type="primary" v-preventReClick="2000" @click="saveUser('form')">确 认</el-button>
       </span>
     </el-dialog>
     <!-- 添加/编辑组织 -->
@@ -143,7 +143,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveUpdateDepartment('form')">确 认</el-button>
+        <el-button type="primary" v-preventReClick="2000" @click="saveUpdateDepartment('form')">确 认</el-button>
       </span>
     </el-dialog>
     <!-- 移动员工 -->
@@ -182,7 +182,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="batchMoveUser('form')">确认移动</el-button>
+        <el-button type="primary" v-preventReClick="2000" @click="batchMoveUser('form')">确认移动</el-button>
       </span>
     </el-dialog>
     <!-- 删除员工 -->

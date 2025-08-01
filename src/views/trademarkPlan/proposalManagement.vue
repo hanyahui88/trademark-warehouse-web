@@ -104,6 +104,7 @@
               :visible.sync="designerPopoverVisible"
               @show="showDesignerPopoverVisible"
               @hide="hideDesignerPopoverVisible"
+              v-if="activeTab!=5 && activeTab!=10"
               >
               <div class="popoverWrapper">
                 <el-input v-model="designerIpt" placeholder="请输入关键词检索" size="mini" class="designerIpt" @input="handleSearch"></el-input>
@@ -1107,6 +1108,7 @@ export default {
         ...this.commonColumns,
         ...this.specialColumns[this.activeTab]
       ];
+      console.log(this.colData1, this.activeTab);
       _this.colSelect1 = [];
       let defaultFieldList = this.colData1.map(item => item.label);
       let newArr = defaultFieldList;
@@ -1117,6 +1119,10 @@ export default {
             _this.colData1[i].show = true;
           }
         }
+      }
+      if(this.activeTab == 5 || this.activeTab == 10) {
+        this.colData1.map(item=>item.label == '策划师' && (item.show = false))
+        newArr = newArr.filter(item=>item != '策划师')
       }
       this.colOptions1 = newArr;
       this.$nextTick(() => {

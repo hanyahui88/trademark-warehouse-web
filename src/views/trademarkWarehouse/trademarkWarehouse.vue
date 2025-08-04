@@ -124,6 +124,18 @@
                 <el-option v-for="item in applicantTypeOpts" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue"></el-option>
               </el-select>
             </div>
+            <div class="prependSelect">
+              <span class="label">挂售状态</span>
+              <el-select v-model="checkedConditionObj.upOrDown" size="small" class="selectWra" @change="changeCondition('saleStatusName')" >
+                <el-option
+                  v-for="item in upOrDownOpts"
+                  :key="item.dictValue"
+                  :label="item.dictLabel"
+                  :value="item.dictValue"
+                >
+                </el-option>
+              </el-select>
+            </div>
 
             <el-popover
               ref="riskPopover"
@@ -417,19 +429,6 @@
               <span slot="reference" class="popoverText" @click="riskPopoverVisible = true ">销售价格 <img :src="riskPopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
             </el-popover>
 
-            <div class="prependSelect">
-              <span class="label">挂售状态</span>
-              <el-select v-model="checkedConditionObj.upOrDown" size="small" class="selectWra" @change="changeCondition('saleStatusName')" >
-                <el-option
-                  v-for="item in upOrDownOpts"
-                  :key="item.dictValue"
-                  :label="item.dictLabel"
-                  :value="item.dictValue"
-                >
-                </el-option>
-              </el-select>
-            </div>
-
             <el-popover
               ref="riskPopoverbrandDefinition"
               placement="bottom"
@@ -497,8 +496,7 @@
               </div>
               <span slot="reference" class="popoverText" @click="riskPopoverVisible = true ">备注 <img :src="riskPopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
             </el-popover>
-          </div>
-          <div class="mainCondition">
+
             <el-popover
               ref="riskPopoverlabelNames"
               placement="bottom"

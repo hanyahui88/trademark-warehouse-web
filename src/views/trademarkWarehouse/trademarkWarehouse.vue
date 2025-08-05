@@ -1623,7 +1623,6 @@ let CHECKED_CON_MAP = new Map();
           }
           this.$nextTick(()=>{
             let checkedGroupH = this.$refs.checkedGroup.offsetHeight;
-            console.log(checkedGroupH);
             if(checkedGroupH > 36){
               if(!this.isOpen){
                 this.$refs.ellMore.style.display = 'block';
@@ -1710,7 +1709,6 @@ let CHECKED_CON_MAP = new Map();
     mounted() {
       this.screenWidth = document.body.clientWidth;
       this.screenHeight = document.body.clientHeight;
-      console.log(this.screenWidth);
       window.onresize = () => {
         return (() => {
           this.screenWidth = document.body.clientWidth;
@@ -1752,7 +1750,6 @@ let CHECKED_CON_MAP = new Map();
             }
           }
         } else {
-          console.log(checkedGroupH);
           if(checkedGroupH > 36){
             if(!this.isOpen){
               this.$refs.ellMore.style.display = 'block';
@@ -2655,6 +2652,11 @@ let CHECKED_CON_MAP = new Map();
           }
         } else if(type == 'saleStatusName'){
           let str = this.upOrDownOpts.filter(ele => ele.dictValue == this.checkedConditionObj.upOrDown)[0].dictLabel;
+          this.colData1.forEach(col=>{
+            if(col.prop == type){
+              this.$set(col,'curSelect',this.checkedConditionObj.upOrDown);
+            }
+          })
           if(this.checkedConditionObj.upOrDown !== null){
             let obj = {dictLabel: `挂售状态: ${str}`, dictValue: this.checkedConditionObj.upOrDown};
             this.setSearchCondition(type , obj);
@@ -3083,7 +3085,6 @@ let CHECKED_CON_MAP = new Map();
         }
       },
       handleInputNum(val,type){
-        console.log(val,type);
         if(type=='bc'){
           this.brandChineseNumOpts.forEach(item=>{
             this.$set(item, 'active', false);
@@ -3379,7 +3380,6 @@ let CHECKED_CON_MAP = new Map();
         if(!data || data.length==0){
           return
         }
-        console.log(data);
         that.deletedAllSearchCondition('1');
         CHECKED_CON_MAP = new Map();
 
@@ -3740,7 +3740,6 @@ let CHECKED_CON_MAP = new Map();
         return res;
       },
       openImportHistoryListDia(payload){
-        console.log(payload);
         this.fileTypeHis = payload;
         this.showBatchUploadDiaVisible = false
         this.importHistoryListVisible = true

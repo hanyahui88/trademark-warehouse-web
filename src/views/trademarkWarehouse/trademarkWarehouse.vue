@@ -3881,6 +3881,7 @@ let CHECKED_CON_MAP = new Map();
       padding: 8px 10px;
       box-sizing: border-box;
       margin: 10px 0 14px;
+      min-width: 1260px;
       .mainSearchBtn{
         width: 72px;
         height: 30px;

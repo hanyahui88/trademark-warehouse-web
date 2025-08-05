@@ -2283,13 +2283,13 @@ let CHECKED_CON_MAP = new Map();
         }
 
 
-        this.$nextTick(()=>{
-          this.homePagination.pageNo = 1;
+        // this.$nextTick(()=>{
+        //   this.homePagination.pageNo = 1;
           // if(isQueryCount != 1){
           //   this.getWarehouseFieldCountFn();
           // }
-          this.getList()
-        })
+        //   this.getList()
+        // })
       },
       // 给已选条件添加条件
       setSearchCondition(type, item, isNice, isQueryCount, notQu) {

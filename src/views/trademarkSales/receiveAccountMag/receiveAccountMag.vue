@@ -166,7 +166,7 @@
       </el-form>
       <span class="dialog-footer">
         <el-button @click="modifyBalanceShow = false">取 消</el-button>
-        <el-button type="primary" @click="updateAccountBalance(balance.invoiceLimit)">确 定</el-button>
+        <el-button type="primary" v-preventReClick="2000" @click="updateAccountBalance(balance.invoiceLimit)">确 定</el-button>
       </span>
     </el-dialog>
     <!-- 禁用收款账号 -->
@@ -569,10 +569,6 @@
         .el-table th.el-table__cell {
           background-color: #fff !important;
         }
-      }
-
-      .custom-div {
-        /* Custom styling for custom div */
       }
     }
 

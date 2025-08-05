@@ -232,7 +232,7 @@
         <div class="footer">
           <div>
             <el-button class="btn" size="small" type="plain" @click="handleCloseAuditDia()">取消</el-button>
-            <el-button class="btn" size="small" type="primary" @click="handleAuditDia()">确认</el-button>
+            <el-button class="btn" size="small" type="primary" v-preventReClick="2000" @click="handleAuditDia()">确认</el-button>
           </div>
         </div>
       </div>

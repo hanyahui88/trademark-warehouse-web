@@ -60,7 +60,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveBaseAttr('form')">确 认</el-button>
+        <el-button type="primary" v-preventReClick="2000" @click="saveBaseAttr('form')">确 认</el-button>
       </span>
     </el-dialog>
     <!-- 展示/隐藏 -->

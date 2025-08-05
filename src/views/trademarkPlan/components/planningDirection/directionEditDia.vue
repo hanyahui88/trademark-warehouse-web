@@ -134,7 +134,7 @@
     </el-form>
     <span slot="footer" class="dialog-footer">
       <el-button @click="handleCloseDialog">取 消</el-button>
-      <el-button type="primary" @click="submitForm" :loading="loading">{{
+      <el-button type="primary" v-preventReClick="2000" @click="submitForm" :loading="loading">{{
         isEdit ? "更 新" : "提 交"
       }}</el-button>
     </span>

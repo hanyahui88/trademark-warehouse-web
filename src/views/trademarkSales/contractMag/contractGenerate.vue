@@ -400,7 +400,7 @@
     <div class="optFooter">
 
       <el-button class="goBack" @click="goBack()">返回</el-button>
-      <el-button class="optBtn" @click="handleGenerateContract()">保存合同配置</el-button>
+      <el-button class="optBtn" v-preventReClick="2000" @click="handleGenerateContract()">保存合同配置</el-button>
     </div>
 
     <el-dialog v-dialogDrag :visible.sync="showContractTmpDiaVisible" width="420px" top="20vh"
@@ -422,7 +422,7 @@
         <div class="footer">
           <div>
             <el-button class="btn" size="small" type="plain" @click="handleCloseContractTmpDia()">取消</el-button>
-            <el-button class="btn" size="small" type="primary" @click="handleSaveContractTmpDia()">确认</el-button>
+            <el-button class="btn" size="small" type="primary" v-preventReClick="2000" @click="handleSaveContractTmpDia()">确认</el-button>
           </div>
         </div>
       </div>
@@ -436,7 +436,7 @@
         <div class="footer">
           <div>
             <el-button class="btn" size="small" type="plain" style="width: 120px;" @click="showTipDiaVisible = false">取消</el-button>
-            <el-button class="btn" size="small" type="primary" style="width: 120px;" @click="continueSaveContract()">继续生成合同</el-button>
+            <el-button class="btn" size="small" type="primary" style="width: 120px;" v-preventReClick="2000" @click="continueSaveContract()">继续生成合同</el-button>
           </div>
         </div>
       </div>

@@ -115,7 +115,7 @@
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="addRole('form')">确 认</el-button>
+        <el-button type="primary" v-preventReClick="2000" @click="addRole('form')">确 认</el-button>
       </span>
     </el-dialog>
     <!-- 删除组织 -->

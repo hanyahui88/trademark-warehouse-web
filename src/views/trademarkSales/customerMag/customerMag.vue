@@ -241,7 +241,7 @@
       </div>
       <div class="section bottom">
         <el-button class="cancel" @click="CLDWindowClose">取消</el-button>
-        <el-button type="primary" @click="CLDSave" :disabled="CLDIsDisabled">保存设置</el-button>
+        <el-button type="primary" @click="CLDSave" v-preventReClick="2000" :disabled="CLDIsDisabled">保存设置</el-button>
       </div>
     </el-dialog>
   </div>
@@ -772,9 +772,6 @@
         }
       }
 
-      .custom-div {
-        /* Custom styling for custom div */
-      }
     }
 
     ::v-deep .el-table td.el-table__cell {

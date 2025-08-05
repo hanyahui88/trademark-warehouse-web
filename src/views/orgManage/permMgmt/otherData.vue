@@ -28,7 +28,7 @@
     </div>
     <div class="footer" style="height: 56px; position: fixed; bottom: 0; left: 0; right: 0;">
       <el-button @click="windowClose">取消</el-button>
-      <el-button type="primary" @click="closeWindow">保存设置</el-button>
+      <el-button type="primary" v-preventReClick="2000" @click="closeWindow">保存设置</el-button>
     </div>
   </div>
 </template>

@@ -102,7 +102,7 @@
       </div>
       <span slot="footer" class="dialog-footer">
         <el-button type="plain" @click="handleClose()">取  消</el-button>
-        <el-button type="primary" @click="saveUser('form')">确认保存</el-button>
+        <el-button type="primary" v-preventReClick="2000" @click="saveUser('form')">确认保存</el-button>
       </span>
     </el-dialog>
     

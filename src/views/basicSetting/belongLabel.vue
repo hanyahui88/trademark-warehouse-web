@@ -74,19 +74,19 @@
               <el-option v-for="(item,index) in intClsListCy" :key="index" :label="item.fullName" :value="item.id">
               </el-option>
             </el-select>
+            <el-tooltip class="dialogTooltip" effect="light" content="可通过输入快速查找商标类别" placement="bottom">
+              <i class="el-icon-warning-outline"></i>
+            </el-tooltip>
           </el-form-item>
           <el-form-item label="适用范围：" prop="type">
             <el-input style="margin-top: 8px;" type="textarea" :rows="6" placeholder="请按群组+商品方式填写适用范围，如4301咖啡馆..."
               v-model="addTagForm.labelScope">
             </el-input>
           </el-form-item>
-          <el-tooltip class="dialogTooltip" effect="light" content="可通过输入快速查找商标类别" placement="bottom">
-            <i class="el-icon-warning-outline"></i>
-          </el-tooltip>
         </el-form>
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveBaseLabel('form')">确 认</el-button>
+        <el-button type="primary" v-preventReClick="2000" @click="saveBaseLabel('form')">确 认</el-button>
       </span>
     </el-dialog>
     <!-- 删除员工 -->
@@ -434,8 +434,8 @@
 
   .dialogTooltip {
     position: absolute;
-    top: 152px;
-    right: 20px;
+    top: 13px;
+    right: 0;
   }
 
   ::v-deep .el-table {

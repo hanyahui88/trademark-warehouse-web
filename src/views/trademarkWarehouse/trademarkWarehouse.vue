@@ -4175,14 +4175,15 @@ let CHECKED_CON_MAP = new Map();
               line-height: 28px;
             }
             .selectWra{
-              width: 90px;
+              width: 80px;
               border: none !important;
               &::v-deep .el-input__inner{
                 border: none !important;
                 height: 28px;
                 line-height: 28px;
                 font-size: 12px !important;
-                padding-left: 10px;
+                padding-left: 4px;
+                padding-right: 20px;
               }
               &::v-deep .el-select__caret {
                 &::before{

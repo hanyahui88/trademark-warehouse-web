@@ -225,8 +225,6 @@
               </div>
               <span slot="reference" class="popoverText" @click="datePopoverVisible = true ">日期筛选 <img :src="datePopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
             </el-popover>
-          </div>
-          <div class="mainCondition">
             <el-popover
               ref="riskPopovertmName"
               placement="bottom"
@@ -615,6 +613,9 @@
               <span slot="reference" class="popoverText" @click="riskPopoverVisible = true ">所属仓库 <img :src="riskPopoverVisible ? require('@/assets/images/trademarkWarehouse/icon-zhengsanjiao.png') : require('@/assets/images/trademarkWarehouse/icon-sanjiao.png')" style="width: 10px;" alt="" /></span>
             </el-popover>
           </div>
+          <!-- <div class="mainCondition">
+            
+          </div> -->
           <div class="associatSearch">
             <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
               <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel" :label="item.dictLabel" :value="item.dictValue" style="width: 152px;"></el-option>
@@ -3880,7 +3881,7 @@ let CHECKED_CON_MAP = new Map();
       padding: 8px 10px;
       box-sizing: border-box;
       margin: 10px 0 14px;
-      min-width: 1260px;
+      // min-width: 1260px;
       .mainSearchBtn{
         width: 72px;
         height: 30px;
@@ -4175,14 +4176,15 @@ let CHECKED_CON_MAP = new Map();
               line-height: 28px;
             }
             .selectWra{
-              width: 90px;
+              width: 80px;
               border: none !important;
               &::v-deep .el-input__inner{
                 border: none !important;
                 height: 28px;
                 line-height: 28px;
                 font-size: 12px !important;
-                padding-left: 10px;
+                padding-left: 4px;
+                padding-right: 20px;
               }
               &::v-deep .el-select__caret {
                 &::before{

@@ -365,7 +365,7 @@
               <div class="diyMulPopoverWrapper">
                 <div v-if="statusNameOpts.length > 0" class="diyMulCon">
                   <div v-for="(mul) in statusNameOpts" :key="mul.dictValue" class="mulDictLabel"
-                  :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}</div>
+                  :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}({{ mul.count }})</div>
                 </div>
                 <div v-else class="diyMulCon">
                   <div class="nd">暂无数据</div>
@@ -389,7 +389,7 @@
               <div class="diyMulPopoverWrapper">
                 <div v-if="sellStatusOpts.length > 0" class="diyMulCon">
                   <div v-for="(mul) in sellStatusOpts" :key="mul.dictValue" class="mulDictLabel"
-                  :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}</div>
+                  :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}({{ mul.count }})</div>
                 </div>
                 <div v-else class="diyMulCon">
                   <div class="nd">暂无数据</div>
@@ -600,7 +600,7 @@
               <div class="diyMulPopoverWrapper">
                 <div v-if="storeNameOpts.length > 0" class="diyMulCon">
                   <div v-for="(mul) in storeNameOpts" :key="mul.dictValue" class="mulDictLabel"
-                  :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}</div>
+                  :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}({{ mul.count }})</div>
                 </div>
                 <div v-else class="diyMulCon">
                   <div class="nd">暂无数据</div>
@@ -1025,7 +1025,7 @@
                   <div class="diyMulPopoverWrapper">
                     <div v-if="statusNameOpts.length > 0" class="diyMulCon">
                       <div v-for="(mul) in statusNameOpts" :key="mul.dictValue" class="mulDictLabel"
-                      :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}</div>
+                      :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}({{ mul.count }})</div>
                     </div>
                     <div v-else class="diyMulCon">
                       <div class="nd">暂无数据</div>
@@ -1052,7 +1052,7 @@
                   <div class="diyMulPopoverWrapper">
                     <div v-if="sellStatusOpts.length > 0" class="diyMulCon">
                       <div v-for="(mul) in sellStatusOpts" :key="mul.dictValue" class="mulDictLabel"
-                      :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}</div>
+                      :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}({{ mul.count }})</div>
                     </div>
                     <div v-else class="diyMulCon">
                       <div class="nd">暂无数据</div>
@@ -1079,7 +1079,7 @@
                   <div class="diyMulPopoverWrapper">
                     <div v-if="storeNameOpts.length > 0" class="diyMulCon">
                       <div v-for="(mul) in storeNameOpts" :key="mul.dictValue" class="mulDictLabel"
-                      :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}</div>
+                      :class="{ 'mul_active': (mul.active && mul.active == true)}" @click="toggleActive(mul)">{{mul.dictLabel}}({{ mul.count }})</div>
                     </div>
                     <div v-else class="diyMulCon">
                       <div class="nd">暂无数据</div>
@@ -1722,7 +1722,6 @@ let CHECKED_CON_MAP = new Map();
       this.querySearchCondition();
       this.getBaseAttrListFn();
       this.getBaseLabelListFn();
-      this.getWarehouseFieldCountFn();
       this.$nextTick(()=>{
         this.setTableHeight('default');
       })
@@ -1868,7 +1867,7 @@ let CHECKED_CON_MAP = new Map();
       getWarehouseFieldCountFn(){
         var that = this;
         let params = {
-          // ...this.checkedConditionObj,
+          ...this.checkedConditionObj,
           departmentId: that.roleDepartmentId || that.$store.state.userInfo.roleDepartmentId,
           pageNo: 1,
           pageSize: 999,
@@ -1955,6 +1954,7 @@ let CHECKED_CON_MAP = new Map();
             })
             this.checkedConditionArr=[ { "dictLabel": "商标属性: 高端、优选、超值", "dictValue": this.brandAttrDictValue.join('、'), "type": "attrName" } ]
             this.checkedConditionObj['relateAttrId'] = this.brandAttrDictValue
+            this.getWarehouseFieldCountFn();
             this.getList();
             // that.attrNameOpts.unshift({ dictValue: null, dictLabel: '商标属性' })
           }
@@ -2060,18 +2060,18 @@ let CHECKED_CON_MAP = new Map();
           } else if(lType=='statusName' || lType=='sellStatus' || lType== 'storeName' || lType== 'downReason' || lType== 'structName' || lType == 'attrName'){
             this.$nextTick(()=>{
               this.homePagination.pageNo = 1;
-              // if(isCou != 1){
-              //   this.getWarehouseFieldCountFn();
-              // }
+              if(isCou != 1){
+                this.getWarehouseFieldCountFn();
+              }
               this.getList()
             })
           }
         } else if(lType=='statusName' || lType=='sellStatus' || lType== 'storeName' || lType== 'downReason' || lType== 'structName' || lType == 'attrName'){
           this.$nextTick(()=>{
             this.homePagination.pageNo = 1;
-            // if(isCou != 1){
-            //   this.getWarehouseFieldCountFn();
-            // }
+            if(isCou != 1){
+              this.getWarehouseFieldCountFn();
+            }
             this.getList()
           })
         }
@@ -2524,7 +2524,7 @@ let CHECKED_CON_MAP = new Map();
           this.homePagination.pageNo = 1;
           if(clearHis!=1){
             this.getList();
-            // this.getWarehouseFieldCountFn();
+            this.getWarehouseFieldCountFn();
           }
         })
       },
@@ -2599,6 +2599,7 @@ let CHECKED_CON_MAP = new Map();
         }
         this.$nextTick(()=>{
           this.homePagination.pageNo = 1;
+          this.getWarehouseFieldCountFn();
           this.getList()
         })
       },
@@ -3607,7 +3608,7 @@ let CHECKED_CON_MAP = new Map();
 
           that.homePagination.pageNo = 1;
           that.getList();
-          // that.getWarehouseFieldCountFn();
+          that.getWarehouseFieldCountFn();
         })
       },
       changeSelCondition(item){
@@ -3642,7 +3643,7 @@ let CHECKED_CON_MAP = new Map();
         if(payload=='refresh'){
           this.homePagination.pageNo = 1;
           this.getList();
-          // this.getWarehouseFieldCountFn();
+          this.getWarehouseFieldCountFn();
         }
       },
       toNineGrid(){
@@ -3755,7 +3756,7 @@ let CHECKED_CON_MAP = new Map();
         this.searchTmids = tmid
         this.showImageCropper = false
         this.imgStr = img
-        // this.getWarehouseFieldCountFn();
+        this.getWarehouseFieldCountFn();
         this.getList()
       },
       closePicture(){
@@ -3765,7 +3766,7 @@ let CHECKED_CON_MAP = new Map();
         this.searchTmids = '';
         this.homePagination.pageNo = 1;
         this.homePagination.pageSize = 100;
-        // this.getWarehouseFieldCountFn();
+        this.getWarehouseFieldCountFn();
         this.getList()
         this.$refs['pictureCropperDia'].clearSaveImg(false);
         this.$refs['pictureCropperDia'].clearInitialImg();

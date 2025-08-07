@@ -4,11 +4,11 @@
     <div v-if="isOpen" class="searchCondition openSc" ref="searchContent">
       <div class="condition-wrapper" ref="conWrapper">
         <div class="mainCondition">
-          <el-input size="small" placeholder="请输入关键内容，多个请用逗号分隔，回车即可搜索" v-model="vague" class="vagueIpt mixIpt" @keyup.enter.native="changeCondition('vague')">
+          <el-input size="small" placeholder="请输入关键内容，多个请用逗号分隔，回车即可搜索" v-model="vague" class="vagueIpt mixIpt" @keyup.enter.native="handleSearch()">
             <el-select v-model="iptType" slot="prepend" class="iptType" placeholder="请选择">
               <el-option v-for="item in iptTypeOptions" :key="item.dictValue" :title="item.dictLabel" :label="item.dictLabel" :value="item.dictValue" style="width: 120px;"></el-option>
             </el-select>
-            <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt="" @click="changeCondition('vague')" />
+            <!-- <img src="@/assets/images/trademarkWarehouse/icon-search-active.png" slot="append" class="searchBtn" alt="" @click="changeCondition('vague')" /> -->
           </el-input>
 
           <div class="consultDateWra">

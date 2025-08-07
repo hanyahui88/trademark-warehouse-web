@@ -1722,7 +1722,6 @@ let CHECKED_CON_MAP = new Map();
       this.querySearchCondition();
       this.getBaseAttrListFn();
       this.getBaseLabelListFn();
-      this.getWarehouseFieldCountFn();
       this.$nextTick(()=>{
         this.setTableHeight('default');
       })
@@ -1955,6 +1954,7 @@ let CHECKED_CON_MAP = new Map();
             })
             this.checkedConditionArr=[ { "dictLabel": "商标属性: 高端、优选、超值", "dictValue": this.brandAttrDictValue.join('、'), "type": "attrName" } ]
             this.checkedConditionObj['relateAttrId'] = this.brandAttrDictValue
+            this.getWarehouseFieldCountFn();
             this.getList();
             // that.attrNameOpts.unshift({ dictValue: null, dictLabel: '商标属性' })
           }

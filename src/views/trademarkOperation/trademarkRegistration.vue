@@ -151,7 +151,7 @@
                     @changeTypes="changeTypes"></nice-type-dialog>
                 </div>
                 <div
-                  v-else-if="column.prop == 'childProposalNo' || column.prop == 'scope' || column.prop == 'regNo' || column.prop == 'applicant' || column.prop == 'applicantAddress' || column.prop == 'proposalUserName' || column.prop == 'deliveryUserName' || column.prop == 'designerUserName' || column.prop == 'describe' || column.prop == 'belongPort'">
+                  v-else-if="column.prop == 'childProposalNo' || column.prop == 'scope' || column.prop == 'regNo' || column.prop == 'applicant' || column.prop == 'applicantAddress' || column.prop == 'proposalUserName' || column.prop == 'deliveryUserName' || column.prop == 'designerUserName' || column.prop == 'describe'">
                   <el-popover :ref="'diyPopover' + column.prop" placement="bottom" width="200"
                     :visible.sync="column.showDiyFilter" @show="() => showDiyFilterPop(column)"
                     @hide="() => hideDiyFilterPop(column)">
@@ -174,8 +174,6 @@
                         <el-input v-if="column.prop == 'designerUserName'" v-model="diyDesignerUserNameIpt" class="diyFilterIpt"
                           placeholder="请输入筛选内容" size="small"></el-input>
                         <el-input v-if="column.prop == 'describe'" v-model="diyDescribeIpt" class="diyFilterIpt"
-                          placeholder="请输入筛选内容" size="small"></el-input>
-                        <el-input v-if="column.prop == 'belongPort'" v-model="diyBelongPortIpt" class="diyFilterIpt"
                           placeholder="请输入筛选内容" size="small"></el-input>
                       </div>
                       <div class="footer">
@@ -231,6 +229,55 @@
                         <span>
                           <span class="resetBtn" @click="resetDiyLn(column)">重置</span>
                           <span class="confirmBtn" @click="confirmDiyLnPop(column)">确认</span>
+                        </span>
+                      </div>
+
+                    </div>
+                    <span slot="reference" class="colHeadPpText" @click="showDiyFilterPop(column)">
+                      {{ column.label }}
+                      <img class="searIcon" :src="column.showDiyFilter ? require('@/assets/images/trademarkWarehouse/icon-search-active.png') : require('@/assets/images/trademarkWarehouse/icon-search.png')" alt="" />
+                    </span>
+                  </el-popover>
+                </div>
+                <div v-else-if="column.prop == 'belongPort'">
+                  <el-popover
+                    :ref="'diyPopover' + column.prop"
+                    placement="bottom"
+                    width="200"
+                    :visible.sync="column.showDiyFilter"
+                    @show="() => showDiyFilterPop(column)"
+                    @hide="() => hideDiyFilterPop(column)">
+                    <div class="diyLnPopoverWrapper" style="position: relative;">
+                      <div class="lnWra">
+                        <el-select v-model="selStoreArr" size="small" class="lnIptWr" multiple collapse-tags filterable popper-class="myOption"
+                          :popper-append-to-body="true" placeholder="标签关键字" :filter-method="storeFilterMethod">
+                          <el-option
+                            v-for="item in storeNameOpts"
+                            :key="item.dictValue"
+                            :label="item.dictLabel"
+                            :value="item.dictValue"
+                            :title="item.dictLabel"
+                            class="historyConditionOpt"
+                            style="width: 278px;"
+                          >
+                          </el-option>
+                        </el-select>
+                      </div>
+                      <div class="footer" style="padding-bottom: 0;">
+                        <span class="txt">已选</span>
+                      </div>
+                      <div class="selectLnWra">
+                        <div class="selectLnCon">
+                          <span v-for="(sel,index) in selTmpStoreList" :key="sel.dictValue" class="selLnItem">
+                            <span class="itm" :title="sel.dictLabel">{{sel.dictLabel}}</span>
+                            <img src="@/assets/images/trademarkWarehouse/icon-del.png" @click="delStoreItem(sel,index)" alt="" />
+                          </span>
+                        </div>
+                      </div>
+                      <div class="footer labelNamesFooter">
+                        <span>
+                          <span class="resetBtn" @click="resetDiyStore(column)">重置</span>
+                          <span class="confirmBtn" @click="confirmDiyStorePop(column)">确认</span>
                         </span>
                       </div>
 
@@ -315,7 +362,7 @@ import { mapState } from 'vuex';
 
 import { sysDict } from '@/apis/common/common';
 import { getBaseLabelList } from '@/apis/trademarkWarehouse/trademarkWarehouse';
-import { getBrandRegisterPageList, brandRegisterExport, batchSyncWarehouse } from "@/apis/trademarkOperation/trademarkOperation";
+import { getBrandRegisterPageList, brandRegisterExport, batchSyncWarehouse, getBrandRegisterBelongPorts } from "@/apis/trademarkOperation/trademarkOperation";
 let CHECKED_CON_MAP = new Map();
 export default {
   name: '',
@@ -408,7 +455,6 @@ export default {
       diyDeliveryUserNameIpt: '',
       diyDesignerUserNameIpt: '',
       diyDescribeIpt: '',
-      diyBelongPortIpt: '',
 
       colFilterVisible: false,
       colData1: [
@@ -451,6 +497,11 @@ export default {
       selLnArr: [],
       selTmpList: [],
       getBaseLabelListFnThrot: false,
+
+      storeNameOpts: [],
+      dcStoreNameOpts: [],
+      selStoreArr: [],
+      selTmpStoreList: [],
 
       deliveryStatusOpts: [
         { dictLabel: '递交状态', dictValue: null },
@@ -586,6 +637,22 @@ export default {
       },
       deep: true
     },
+    selStoreArr: {
+      handler(newVal, oldVal) {
+        this.selTmpStoreList = [];
+        if (newVal.length > 0) {
+          newVal.forEach(val => {
+            this.storeNameOpts.forEach(ln => {
+              if (val == ln.dictValue) {
+                this.selTmpStoreList.push(ln);
+              }
+            })
+          })
+          this.$forceUpdate();
+        }
+      },
+      deep: true
+    },
     screenWidth: {
       handler(newVal, oldVal) {
         if (this.checkedConditionArr.length > 0) {
@@ -657,6 +724,7 @@ export default {
     this.getList();
     this.querySearchCondition();
     this.getBaseLabelListFn();
+    this.getBrandRegisterBelongPortsFn();
     this.$nextTick(() => {
       this.setTableHeight('default');
     })
@@ -871,6 +939,21 @@ export default {
         this.checkedConditionObj.relateLabelIds = null;
       }
     },
+    getBrandRegisterBelongPortsFn(){
+      var that = this;
+      that.storeNameOpts = [];
+      getBrandRegisterBelongPorts({}).then(res => {
+        console.log(res);
+        let arr = res.data;
+        arr.forEach(item => {
+          that.storeNameOpts.push({
+            dictLabel: item,
+            dictValue: item
+          })
+        })
+        this.dcStoreNameOpts = JSON.parse(JSON.stringify(this.storeNameOpts))
+      })
+    },
     querySearchCondition() {
       let promiseArr = [
         sysDict({ dictType: "BRAND_CLASS" }), // 45大类
@@ -996,15 +1079,15 @@ export default {
         this.diyDescribeIpt = null;
         this.checkedConditionObj.describe = null;
       }
-      if (type == 'belongPort') {
-        this.diyBelongPortIpt = null;
-        this.checkedConditionObj.belongPort = null;
-      }
 
 
       if (type == 'relateLabelNames') {
         this.selLnArr = this.selLnArr.filter(item => item != curItem.dictValue);
         this.checkedConditionObj.relateLabelIds = this.selLnArr.join(',');
+      }
+      if (type == 'belongPort') {
+        this.selStoreArr = this.selStoreArr.filter(item => item != curItem.dictValue);
+        this.checkedConditionObj.belongPort = this.selStoreArr.join(',');
       }
 
       if (type == '45types') {
@@ -1174,8 +1257,6 @@ export default {
       this.checkedConditionObj.designerUserName = null;
       this.diyDescribeIpt = null;
       this.checkedConditionObj.describe = null;
-      this.diyBelongPortIpt = null;
-      this.checkedConditionObj.belongPort = null;
       this.checkedConditionObj.deliveryStatus = null;
       this.checkedConditionObj.syncStatus = null;
 
@@ -1324,9 +1405,7 @@ export default {
         this.diyDesignerUserNameIpt = '';
       } else if (column.prop == 'describe') {
         this.diyDescribeIpt = '';
-      } else if (column.prop == 'belongPort') {
-        this.diyBelongPortIpt = '';
-      }
+      } 
     },
     confirmDiyFilterPop(column) {
       this.setHeaderIpt(column);
@@ -1366,12 +1445,30 @@ export default {
         this.labelNameOpts = this.dcLabelNameOpts;
       }
     },
+    storeFilterMethod(query) {
+      if (query) { //query存在
+        this.storeNameOpts = this.dcStoreNameOpts.filter((item) => {
+          if (!!~item.dictLabel.indexOf(query) || !!~item.dictLabel.toUpperCase().indexOf(query.toUpperCase())) {
+            return true
+          }
+        })
+      } else {
+        this.storeNameOpts = this.dcStoreNameOpts;
+      }
+    },
     delLnItem(item, index) {
       this.selTmpList.splice(index, 1);
       this.selLnArr.splice(this.selLnArr.indexOf(item.dictValue), 1);
     },
+    delStoreItem(item, index) {
+      this.selTmpStoreList.splice(index, 1);
+      this.selStoreArr.splice(this.selStoreArr.indexOf(item.dictValue), 1);
+    },
     resetDiyLn() {
       this.selLnArr = [];
+    },
+    resetDiyStore() {
+      this.selStoreArr = [];
     },
     confirmDiyLnPop(column) {
       if (this.checkedConditionArr.length > 0) {
@@ -1389,6 +1486,22 @@ export default {
         this.getList();
       })
       this.labelNameOptsSave = this.labelNameOpts.filter(element => element.active)
+    },
+    confirmDiyStorePop(column) {
+      if (this.checkedConditionArr.length > 0) {
+        this.checkedConditionArr = this.checkedConditionArr.filter(ele => ele.type != 'belongPort');
+      }
+      this.selTmpStoreList.forEach(item => {
+        this.$set(item, 'active', true);
+        this.setSearchCondition('belongPort', item, true, 0, 1);
+      })
+
+      this.checkedConditionObj.belongPort = this.selStoreArr.join(',');
+      this.$nextTick(() => {
+        this.hideDiyFilterPop(column);
+        this.homePagination.pageNo = 1;
+        this.getList();
+      })
     },
 
 
@@ -1464,14 +1577,6 @@ export default {
           this.setSearchCondition('describe', obj);
         } else {
           this.handleCloseCon('describe');
-        }
-      } else if (column.prop == 'belongPort') {
-        this.checkedConditionObj.belongPort = this.diyBelongPortIpt || null;
-        if (this.diyBelongPortIpt) {
-          let obj = { dictLabel: `所属仓库: ${this.diyBelongPortIpt}`, dictValue: this.diyBelongPortIpt }
-          this.setSearchCondition('belongPort', obj);
-        } else {
-          this.handleCloseCon('belongPort');
         }
       }
     },

@@ -29,6 +29,10 @@ export const brandRegisterSubmitPerson = (params) => {
 export const batchSyncWarehouse = (params) => {
   return request.post(prefix + '/brandRegister/batchSyncWarehouse', params);
 };
+// 商标注册所属仓库
+export const getBrandRegisterBelongPorts = (params) => {
+  return request.post(prefix + '/brandRegister/getBrandRegisterBelongPorts', params);
+};
 
 
 // 商标公证

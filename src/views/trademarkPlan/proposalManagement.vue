@@ -688,6 +688,7 @@ export default {
         { dictLabel: '缺乏创意/亮点', dictValue: '6' },
         { dictLabel: '含有高风险字词', dictValue: '7' },
         { dictLabel: '整体显著性不强', dictValue: '8' },
+        { dictLabel: '类型/字眼同质化',dictValue: '9' },
         { dictLabel: '其它', dictValue: '99' }
       ],
       planningStatusNameOpts: [

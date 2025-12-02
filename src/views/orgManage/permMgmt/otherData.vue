@@ -15,7 +15,8 @@
           <span class="right-part-title">选择可查看的员工</span>
           <span class="SNOP">已选 <span>{{ selectedRows?selectedRows.length:0 }}</span> 人</span>
         </div>
-        <el-table :data="tableData" height="calc(100vh - 140px)" style="width: 100%" ref="multipleTable">
+          <el-checkbox style="position: relative;z-index: 10;top: 32px;left: 10px;" v-model="tableAllSelect" @change="(checked) => tableAllSelectFn(checked)"></el-checkbox>
+          <el-table :data="tableData" height="calc(100vh - 140px)" style="width: 100%" ref="multipleTable">
           <el-table-column width="55">
             <template slot-scope="scope">
               <el-checkbox v-model="selectedStatus[scope.row.userIdStr]" :disabled="scope.row.userIdStr === checkId" @change="(checked) => tableSelect(checked,scope.row.userIdStr)"></el-checkbox>
@@ -78,6 +79,7 @@
           }
         },
         selectedStatus:{},
+        tableAllSelect:false,
       };
     },
     computed: {},
@@ -178,8 +180,26 @@
               });
             })
           }
+          const isAllSelected = this.checkTableAllRowsSelected();
+          this.tableAllSelect = isAllSelected;
           this.belongLabelLoading = false;
         })
+      },
+      tableAllSelectFn(type){
+        this.tableData.forEach(item => {
+          this.selectedStatus[item.userIdStr] = type;
+          this.$refs.multipleTable.toggleRowSelection(item, type);
+        })
+        console.log("🚀 ~ tableAllSelectFn ~ this.selectedStatus:", this.selectedStatus)
+      },
+      checkTableAllRowsSelected() {
+        if (!Array.isArray(this.tableData) || this.tableData.length === 0) {
+          return false;
+        }
+        return this.tableData.every(item => {
+          const rowId = item?.userIdStr;
+          return rowId ? !!this.selectedStatus[rowId] : false;
+        });
       },
       tableSelect(type,id){
         this.selectedStatus[id] = type;
@@ -188,6 +208,8 @@
             this.$refs.multipleTable.toggleRowSelection(item, type);
           }
         })
+        const isAllSelected = this.checkTableAllRowsSelected();
+        this.tableAllSelect = isAllSelected;
       },
       getSelectedRows() {
         return Object.keys(this.selectedStatus).filter(userId => this.selectedStatus[userId]);

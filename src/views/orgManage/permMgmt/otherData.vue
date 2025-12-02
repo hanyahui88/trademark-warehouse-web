@@ -148,7 +148,6 @@
         }
       },
       async getUserPageList() {
-        this.selectedRows = Array.isArray(this.$route.query.othersTree) ? this.$route.query.othersTree : [this.$route.query.othersTree]
         this.belongLabelLoading = true;
         await getUserPageListNoStore({
           pageSize: 500,
@@ -165,7 +164,8 @@
           if (this.selectedRows) {
             this.$refs.multipleTable.clearSelection()
             this.$nextTick(_ => {
-              this.selectedRows.forEach(row => {
+                let selectedRows = Array.isArray(this.$route.query.othersTree) ? this.$route.query.othersTree : [this.$route.query.othersTree]
+                selectedRows.forEach(row => {
                 this.tableData.forEach(item => {
                   if (row == item.userIdStr) {
                     this.$refs.multipleTable.toggleRowSelection(item, true);

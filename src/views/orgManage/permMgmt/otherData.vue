@@ -148,6 +148,7 @@
         }
       },
       async getUserPageList() {
+        this.selectedRows = Array.isArray(this.$route.query.othersTree) ? this.$route.query.othersTree : [this.$route.query.othersTree]
         this.belongLabelLoading = true;
         await getUserPageListNoStore({
           pageSize: 500,

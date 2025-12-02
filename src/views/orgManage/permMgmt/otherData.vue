@@ -15,9 +15,11 @@
           <span class="right-part-title">选择可查看的员工</span>
           <span class="SNOP">已选 <span>{{ selectedRows?selectedRows.length:0 }}</span> 人</span>
         </div>
-        <el-table :data="tableData" height="calc(100vh - 140px)" style="width: 100%" ref="multipleTable"
-          @selection-change="handleSelectionChange">
-          <el-table-column type="selection" width="55" :selectable="selectableFunc" :disabled="disabledFunc">
+        <el-table :data="tableData" height="calc(100vh - 140px)" style="width: 100%" ref="multipleTable">
+          <el-table-column width="55">
+            <template slot-scope="scope">
+              <el-checkbox v-model="selectedStatus[scope.row.userIdStr]" :disabled="scope.row.userIdStr === checkId" @change="(checked) => tableSelect(checked,scope.row.userIdStr)"></el-checkbox>
+            </template>
           </el-table-column>
           <el-table-column prop="name" label="员工姓名"></el-table-column>
           <el-table-column prop="departmentName" label="所属部门"></el-table-column>
@@ -75,6 +77,7 @@
             }
           }
         },
+        selectedStatus:{},
       };
     },
     computed: {},
@@ -96,6 +99,7 @@
         .othersTree
       ]
       this.otherDataId = this.$route.query.otherDataId
+      this.initSelectedStatus(this.selectedRows)
       this.getDepartmentDataTree()
     },
     methods: {
@@ -111,7 +115,7 @@
           menuCode: this.otherDataId,
           queryType: Number(this.queryType),
           userIde: this.userIde,
-          userIdstr: this.userIde,
+          userIdStr: this.userIde,
           userName: this.userName,
           userPhone: this.userPhone,
           agencyId: this.agencyId,
@@ -154,7 +158,7 @@
           pageNo: 1,
           departmentId: this.checkTree.idStr,
           userIde: this.userIde,
-          userIdstr: this.userIde,
+          userIdStr: this.userIde,
           userName: this.userName,
           userPhone: this.userPhone,
           agencyId: this.agencyId,
@@ -177,13 +181,22 @@
           this.belongLabelLoading = false;
         })
       },
-      handleSelectionChange(val) {
-        if (val) {
-          this.selectedRows = []
-          val.forEach(element => {
-            this.selectedRows.push(element.userIdStr)
-          });
-        }
+      tableSelect(type,id){
+        this.selectedStatus[id] = type;
+        this.tableData.forEach(item => {
+          if (id == item.userIdStr) {
+            this.$refs.multipleTable.toggleRowSelection(item, type);
+          }
+        })
+      },
+      getSelectedRows() {
+        return Object.keys(this.selectedStatus).filter(userId => this.selectedStatus[userId]);
+      },
+      initSelectedStatus(initSelectedIds) {
+        this.selectedStatus = {};
+        initSelectedIds.forEach(id => {
+          this.selectedStatus[id] = true;
+        });
       },
       handleNodeClick(data) {
         this.checkTree = data
@@ -196,9 +209,18 @@
         window.close()
       },
       async closeWindow() {
+        let saveArr = []
+        for (const key in this.selectedStatus) {
+          if (Object.hasOwnProperty.call(this.selectedStatus, key)) {
+            const element = this.selectedStatus[key];
+            if(element){
+              saveArr.push(key)
+            }
+          }
+        }
         let idStrArr = []
-        if (this.selectedRows && this.selectedRows.length > 0) {
-          this.selectedRows.forEach(element => {
+        if (saveArr && saveArr.length > 0) {
+          saveArr.forEach(element => {
             if (element) {
               idStrArr.push(element)
             }
@@ -207,7 +229,7 @@
         let userList = [];
         await getRedisDataNoStore({
           userIde: this.userIde,
-          userIdstr: this.userIde,
+          userIdStr: this.userIde,
           userName: this.userName,
           userPhone: this.userPhone,
           agencyId: this.agencyId,

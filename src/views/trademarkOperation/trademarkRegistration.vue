@@ -1279,6 +1279,7 @@ export default {
         this.$set(item, 'active', false);
       })
       this.selStoreArr = [];
+      this.checkedConditionObj.belongPort = '';
 
 
       this.$nextTick(() => {

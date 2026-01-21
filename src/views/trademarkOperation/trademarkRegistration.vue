@@ -1281,6 +1281,8 @@ export default {
       this.labelNameOpts.forEach(item => {
         this.$set(item, 'active', false);
       })
+      this.selStoreArr = [];
+      this.checkedConditionObj.belongPort = '';
 
 
       this.$nextTick(() => {

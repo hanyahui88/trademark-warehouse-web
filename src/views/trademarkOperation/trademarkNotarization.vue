@@ -448,8 +448,8 @@ export default {
       idStrList: [],
       intClsList: [],
 
-      imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
-      toBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
+      imgPrefix: 'https://files.quandashi.com/',
+      toBaseUrl: "https://other.quandashi.com/",
 
       lnIptFilter: '',
       labelNameOpts: [],
@@ -1494,7 +1494,7 @@ export default {
         this.homeLoading = false;
         if (res.code == '00000') {
           if (res.data) {
-            let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`
+            let url = `https://files.quandashi.com/${res.data}`
             // 创建一个隐藏的<a>标签
             var link = document.createElement('a');
             link.style.display = 'none';

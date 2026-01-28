@@ -304,7 +304,7 @@
         infoType:'1',
         wxPC: '',
         zfbPC: '',
-        imgBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
+        imgBaseUrl: "https://other.quandashi.com/",
         fileUrlMap:{},
         applicantData: {},
         imgKey: 1,

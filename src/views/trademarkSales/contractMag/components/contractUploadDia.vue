@@ -59,7 +59,7 @@ export default {
     return {
       loading: false,
       showRemark: false,
-      baseUrl: 'https://tm-other.oss-cn-beijing.aliyuncs.com/',
+      baseUrl: 'https://other.quandashi.com/',
       fileList: [],
     }
   },

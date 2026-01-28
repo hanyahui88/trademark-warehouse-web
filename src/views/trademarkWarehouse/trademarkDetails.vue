@@ -417,7 +417,7 @@
         applicantData: {},
         applicantIdMap: {},
         uploadUrl: `https://phoenix.quandashi.com/upload/upload`,
-        imgBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
+        imgBaseUrl: "https://other.quandashi.com/",
         eCert: '',
         pCert: '',
         designSketch: '',
@@ -767,7 +767,7 @@
       openOrigin(type){
         if(type=='leftOrigin'){
           if(this.leftOrigin){
-            window.open(this.leftOrigin.indexOf('http')>-1 ? this.leftOrigin : 'https://tm-other.oss-cn-beijing.aliyuncs.com/'+this.leftOrigin, "_blank");
+            window.open(this.leftOrigin.indexOf('http')>-1 ? this.leftOrigin : 'https://other.quandashi.com/'+this.leftOrigin, "_blank");
           } else {
             this.$alert('商标信息导入时未添加该源文件地址', '未添加提示', {
               confirmButtonText: '我知道了',
@@ -777,7 +777,7 @@
           }
         } else if(type=='rightOrigin'){
           if(this.rightOrigin){
-            window.open(this.rightOrigin.indexOf('http')>-1 ? this.rightOrigin : 'https://tm-other.oss-cn-beijing.aliyuncs.com/'+this.rightOrigin, "_blank");
+            window.open(this.rightOrigin.indexOf('http')>-1 ? this.rightOrigin : 'https://other.quandashi.com/'+this.rightOrigin, "_blank");
           } else {
             this.$alert('商标信息导入时未添加该源文件地址', '未添加提示', {
               confirmButtonText: '我知道了',

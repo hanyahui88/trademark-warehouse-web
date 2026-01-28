@@ -36,7 +36,7 @@
                   />
                 </span>
               </div>
-              
+
               <p>{{ material.name }}</p>
             </div>
           </div>
@@ -59,7 +59,7 @@
           <el-button class="btn" size="small" type="primary" v-preventReClick="2000" @click="handleSave()">确认合同</el-button>
         </div>
       </div>
-      
+
     </div>
     <el-dialog
       :visible.sync="innerVisible"
@@ -98,7 +98,7 @@
           <div class="label">邮箱</div>
           <el-input v-model="sellerContactEmail" type="mini" class="emailInput" placeholder="请输入买方邮箱"></el-input>
         </div>
-        
+
         <div class="dia-footer">
           <div>
             <el-button class="btn" size="small" type="plain" @click="handleCloseEmailDialog()">取消</el-button>
@@ -106,7 +106,7 @@
           </div>
         </div>
       </div>
-      
+
     </el-dialog>
   </el-dialog>
 </template>
@@ -127,14 +127,14 @@ export default {
     },
   },
   components: {
-    
+
   },
   data(){
     return {
       innerVisible: false,
       loading: false,
       showRemark: false,
-      UPLOAD_OSS_URL: 'https://tm-other.oss-cn-beijing.aliyuncs.com/',
+      UPLOAD_OSS_URL: 'https://other.quandashi.com/',
       materialList: [
         {name: '买方商标转让协议',cover: require('@/assets/images/tradeMarkSales/xy1.png'),role: 1, type: 5, hasGenerate: true},
         // {name: '商标转让协议-受让方',cover: require('@/assets/images/tradeMarkSales/xy2.png'),role: 2, type: 5, hasGenerate: false},
@@ -184,13 +184,13 @@ export default {
           this.seller = res.data.seller;
           this.sellerFile = res.data.sellerFile;
           this.isEdit = res.data.isEdit;
-      
+
           this.brandTransZrFile = this.UPLOAD_OSS_URL+this.sellerFile[5][0]['contractUrl'];
           this.materialList[0].hasGenerate = this.sellerFile[5] && this.sellerFile[5][0] && this.sellerFile[5][0]['contractUrl'] ? true : false;
 
           this.buyerContactEmail = this.buyer.contactEmail;
           this.sellerContactEmail = this.seller.contactEmail;
-          
+
           this.getBrandMaterial(1,5,true);
         } else {
           this.$toast.showToast(res.msg);
@@ -201,10 +201,10 @@ export default {
       var _this = this;
       switch (type){
         case 5:
-          this.previewFileUrl = _this.brandTransZrFile || 'https://tm-files.oss-cn-beijing.aliyuncs.com/pdf/2024/05/11/8db06e9c-0c68-47d1-a6c8-e9e5ef462630/商标转让协议-转让方.pdf';
+          this.previewFileUrl = _this.brandTransZrFile || 'https://files.quandashi.com/pdf/2024/05/11/8db06e9c-0c68-47d1-a6c8-e9e5ef462630/商标转让协议-转让方.pdf';
       }
     },
-    
+
     downloadZip(){
       this.loading = true;
       downMaterialZip({contractNo: this.contractNo}).then(res=>{
@@ -276,7 +276,7 @@ export default {
     box-sizing: border-box;
     background: #fff;
     position: relative;
-    
+
     .previewWra{
       display: flex;
       height: 680px;
@@ -400,9 +400,9 @@ export default {
         color: #FF7200;
       }
     }
-    
+
   }
-  
+
 }
 .loadingDia{
   &::v-deep .el-dialog__body, &::v-deep .el-dialog__header {

@@ -94,7 +94,7 @@ export default {
   },
   data() {
     return {
-      prefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
+      prefix: 'https://files.quandashi.com/',
       userId: this.$store.state.userInfo.warehouseLoginInfoOffice.userId,
       dialogVisible: false,
       showHoverPayload: false,

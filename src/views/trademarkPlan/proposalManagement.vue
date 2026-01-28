@@ -114,7 +114,7 @@
                     <i class="el-icon-check checkedIcon" v-if="isSelected(item)"></i>
                   </div>
                 </div>
-                
+
                 <div class="footer">
                   <span class="resetBtn" @click="resetDesigner()">重置</span>
                   <span class="confirmBtn" @click="confirmDesigner()">确认</span>
@@ -214,7 +214,7 @@
 
                         <el-input v-if="column.prop == 'planningDirectionName'" v-model="diyProposalDirectionIpt" class="diyFilterIpt"
                           placeholder="请输入筛选内容" size="small"></el-input>
-                        
+
                         <el-input v-if="column.prop == 'description'" v-model="diyDescribeIpt" class="diyFilterIpt"
                           placeholder="请输入筛选内容" size="small"></el-input>
 
@@ -505,7 +505,7 @@
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList" @openImportHistoryListDia="openImportHistoryListDia"></batch-upload-dia>
     <import-history-list-dia :dia-visible="importHistoryListVisible" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
     <setDataPermissionDia :show-visible="showSetDataDiaVisible" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></setDataPermissionDia>
- 
+
   </div>
 </template>
 <script>
@@ -1461,7 +1461,7 @@ export default {
         this.checkedConditionObj.hasBrandMeaning = null;
         this.checkedConditionObj.noHasBrandMeaning = null;
       }
-      
+
       if (type == 'brandNameEn') {
         this.diyBrandNameEnIpt = null;
         this.diyNoBrandNameEnIpt = null;
@@ -2317,7 +2317,7 @@ export default {
           this.$message.success("删除成功");
           this.closeDialog();
           this.refreshWarehouseList();
-        } 
+        }
       })
     },
     async copyProposalById(){
@@ -2349,7 +2349,7 @@ export default {
         this.homeLoading = false;
         if (res.code == '00000') {
           if (res.data) {
-            let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data.fileUrl}`
+            let url = `https://files.quandashi.com/${res.data.fileUrl}`
             // 创建一个隐藏的<a>标签
             var link = document.createElement('a');
             link.style.display = 'none';

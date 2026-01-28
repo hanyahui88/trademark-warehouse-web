@@ -1177,8 +1177,8 @@ let CHECKED_CON_MAP = new Map();
         imgUrl: '',
         imgShow: false,
         timer: null,
-        imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
-        toBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
+        imgPrefix: 'https://files.quandashi.com/',
+        toBaseUrl: "https://other.quandashi.com/",
 
         showBatchUploadDiaVisible: false,
         showBatchExportDiaVisible:false,

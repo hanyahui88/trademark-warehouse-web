@@ -256,7 +256,7 @@ import {
 export default {
   data() {
     return {
-      baseUrl: 'https://tm-other.oss-cn-beijing.aliyuncs.com/',
+      baseUrl: 'https://other.quandashi.com/',
       pdf: pdf,
       vague: '',
       payType: null,
@@ -342,7 +342,7 @@ export default {
       this.homePagination = params;
       this.getContractListData();
     },
-    
+
     getDepartmentList(){
       this.departmentList = [];
       this.belongDepartmentIds = [];
@@ -700,7 +700,7 @@ export default {
         }
       }
 
-      
+
 
       .departWra{
         &::v-deep .el-popover__reference-wrapper{

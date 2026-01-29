@@ -46,7 +46,7 @@ export default {
   },
   data() {
     return {
-      imgPrefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com',
+      imgPrefix: 'https://files.quandashi.com',
       breadCrumbName: '',
     }
   },

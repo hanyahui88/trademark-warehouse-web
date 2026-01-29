@@ -368,7 +368,7 @@
         selectBrandArr: [],
         brokerInfo: {},
         isFirstLoadPic: true,
-        prefix: "https://tm-files.oss-cn-beijing.aliyuncs.com/",
+        prefix: "https://files.quandashi.com/",
         defaultImg: 'this.src="' + require('@/assets/images/common/avatar.png') + '"',
         defImg: require('@/assets/images/common/avatar.png'),
         loadingFlag: false,
@@ -825,13 +825,13 @@
           })
         }))
         this.multiBrand = dataInfo;
-          
+
         this.total = this.multiBrand.length;
         this.isFirstLoadPic = false;
         this.loadingFlag = false;
         this.pageSize = this.picShareParams.rowNum * this.picShareParams.colNum;
         this.deepCloneBrandList = JSON.parse(JSON.stringify(this.multiBrand));
-        
+
         if (this.picShareParams.sortType == "default") {
           console.log(this.multiBrand);
           let filterArr = this.deepCloneBrandList.filter(bObj => this.multiBrand.some(aObj => aObj.id == bObj.id));
@@ -1546,29 +1546,29 @@
       },
       filterClasses() {
         this.ifFiltered = !this.ifFiltered;
-        
-        const filteredMap = new Map();  
-        // 结果数组，用于存放最终展示的商标  
-        const result = [];  
-      
-        this.multiBrand.forEach(trademark => {  
-          if (trademark.tmName === "图形") {  
-            result.push(trademark);  
-          } else {  
+
+        const filteredMap = new Map();
+        // 结果数组，用于存放最终展示的商标
+        const result = [];
+
+        this.multiBrand.forEach(trademark => {
+          if (trademark.tmName === "图形") {
+            result.push(trademark);
+          } else {
             let tn = this.extractChineseChars(trademark.tmName);
-            let existing = filteredMap.get(tn);  
-  
-            // 如果没有现有记录，或者当前大类更靠前，或者大类相同但价格更低  
-            if (!existing ||   
-              (existing.intCls > trademark.intCls) ||   
-              (existing.intCls === trademark.intCls && existing.marketPrice > trademark.marketPrice)) {  
-              // 更新Map中的记录  
-              filteredMap.set(tn, trademark);  
-            }  
-          }  
-        });  
-      
-        // 将Map中的记录（即处理过的非“图形”商标）添加到结果数组中  
+            let existing = filteredMap.get(tn);
+
+            // 如果没有现有记录，或者当前大类更靠前，或者大类相同但价格更低
+            if (!existing ||
+              (existing.intCls > trademark.intCls) ||
+              (existing.intCls === trademark.intCls && existing.marketPrice > trademark.marketPrice)) {
+              // 更新Map中的记录
+              filteredMap.set(tn, trademark);
+            }
+          }
+        });
+
+        // 将Map中的记录（即处理过的非“图形”商标）添加到结果数组中
         result.push(...filteredMap.values());
         let trademarkArray = result;
 
@@ -1614,9 +1614,9 @@
 
         this.handleBrandList();
       },
-      extractChineseChars(str) {  
-        const chineseChars = str.match(/[\u4e00-\u9fa5]+/g);  
-        return chineseChars && chineseChars.length > 0 && chineseChars.join() || str;  
+      extractChineseChars(str) {
+        const chineseChars = str.match(/[\u4e00-\u9fa5]+/g);
+        return chineseChars && chineseChars.length > 0 && chineseChars.join() || str;
       },
       showCopyBrandNameDia(){
         this.copyBrandNameDiaVisible = true;
@@ -2258,7 +2258,7 @@
     ::v-deep .el-dialog__body {
       padding-top: 15px;
     }
-    
+
     .lineItem{
       display: flex;
       align-items: center;
@@ -2276,7 +2276,7 @@
           font-family: MicrosoftYaHei;
         }
       }
-      
+
     }
     .footer{
       text-align: right;

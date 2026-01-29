@@ -501,7 +501,7 @@
         viImageOriginal: '',
         applicantIdMap: {},
         applicantData: {},
-        imgBaseUrl: "https://tm-other.oss-cn-beijing.aliyuncs.com/",
+        imgBaseUrl: "https://other.quandashi.com/",
         detailObj: {
           baseLabelDtoList: [],
           struct: '0',

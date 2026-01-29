@@ -60,7 +60,7 @@ export default {
   },
   data() {
     return {
-      prefix: 'https://tm-files.oss-cn-beijing.aliyuncs.com/',
+      prefix: 'https://files.quandashi.com/',
       loading: false,
       showDialogVisible: false,
       previews: {},

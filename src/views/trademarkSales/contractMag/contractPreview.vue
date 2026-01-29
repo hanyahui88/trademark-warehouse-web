@@ -34,7 +34,7 @@
                 />
               </span>
             </div>
-            
+
             <p>{{ material.name }}</p>
           </div>
         </div>
@@ -111,7 +111,7 @@ export default{
       innerVisible: false,
       loading: false,
       showRemark: false,
-      UPLOAD_OSS_URL: 'https://tm-other.oss-cn-beijing.aliyuncs.com/',
+      UPLOAD_OSS_URL: 'https://other.quandashi.com/',
       materialList: [
         {name: '买方商标转让协议',cover: require('@/assets/images/tradeMarkSales/xy1.png'),role: 1, type: 5, hasGenerate: true},
         // {name: '商标转让协议-受让方',cover: require('@/assets/images/tradeMarkSales/xy2.png'),role: 2, type: 5, hasGenerate: false},
@@ -218,7 +218,7 @@ export default{
 .contractPreview{
   background: #FAFAFA;
   padding-bottom: 60px;
-  
+
 
   .previewWra{
     display: flex;
@@ -316,7 +316,7 @@ export default{
       }
     }
   }
-  
+
 
   .optFooter{
     position: fixed;

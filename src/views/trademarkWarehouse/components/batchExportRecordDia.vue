@@ -128,7 +128,7 @@
       },
       handleDownload(attachmentUrl){
         var that = this;
-        let url = attachmentUrl.indexOf('http') > -1 ? attachmentUrl : `https://tm-files.oss-cn-beijing.aliyuncs.com/${attachmentUrl}`;
+        let url = attachmentUrl.indexOf('http') > -1 ? attachmentUrl : `https://files.quandashi.com/${attachmentUrl}`;
         // 创建一个隐藏的<a>标签
         var link = document.createElement('a');
         link.style.display = 'none';
@@ -159,7 +159,7 @@
           id: this.delId
         }).then(res => {
           this.loading = false;
-          
+
           if (res.code === '00000') {
             this.$message.success("删除成功");
             this.removeFlag = false;
@@ -234,6 +234,6 @@
       padding: 0 !important;
       height: 0 !important;
     }
-    
+
   }
 </style>

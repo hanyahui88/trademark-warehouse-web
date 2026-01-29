@@ -31,7 +31,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="footer">
         <div class="tip">
           <img src="@/assets/images/tradeMarkSales/tishi-danger.png" alt="" />
@@ -41,7 +41,7 @@
           <el-button class="btn" size="small" type="plain" @click="handleCloseDialog()">取消</el-button>
           <el-button class="btn" size="small" type="primary" v-preventReClick="2000" @click="handleSubmit()">确认</el-button>
         </div>
-        
+
       </div>
     </div>
   </el-dialog>
@@ -158,7 +158,7 @@ import draggable from 'vuedraggable';
           if(res.code == '00000'){
             localStorage.setItem('consultExportFieldList_'+document.domain, JSON.stringify(exportArr));
             if(res.data){
-            let url = `https://tm-files.oss-cn-beijing.aliyuncs.com/${res.data}`
+            let url = `https://files.quandashi.com/${res.data}`
             // 创建一个隐藏的<a>标签
             var link = document.createElement('a');
             link.style.display = 'none';

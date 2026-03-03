@@ -712,12 +712,14 @@
       },
       // 下载
       downLoadFile(type) {
-        let filename = ''
+        let filename = '';
+        // 1. 拼接完整URL
         let url =
           this.applicantData[type].indexOf("http://") > -1 ||
           this.applicantData[type].indexOf("https://") > -1 ?
           this.applicantData[type] :
           this.imgBaseUrl + this.applicantData[type];
+        // 2. 根据类型设置基础文件名
         switch (type) {
           case 'eCert':
             filename = '电子版注册证';
@@ -732,22 +734,53 @@
             filename = '应用效果图';
             break;
           default:
+            filename = '下载文件';
             break;
         }
-        let httpsUrl = url.replace('http://', 'https://')
+
+        // 3. 从URL中提取文件扩展名（核心修复点）
+        const getFileExtension = (url) => {
+          // 移除URL中的参数部分
+          const pureUrl = url.split('?')[0];
+          // 提取最后一个.后的扩展名（只取前5位，防止异常）
+          const ext = pureUrl.split('.').pop().toLowerCase();
+          // 只保留常见的图片扩展名，其他情况默认jpg
+          const validExts = ['jpg', 'jpeg', 'png', 'gif', 'bmp'];
+          return validExts.includes(ext) ? ext : 'jpg';
+        };
+
+        // 4. 拼接完整的文件名（名称+扩展名）
+        const fileExt = getFileExtension(url);
+        filename = `${filename}.${fileExt}`;
+
+        let httpsUrl = url.replace('http://', 'https://');
+        
+        // 5. 下载逻辑（增加异常提示）
         fetch(httpsUrl)
-          .then(response => response.blob()) // 获取Blob对象
-          .then(blob => {
-            const objectUrl = URL.createObjectURL(blob); // 创建可下载的URL
-            const link = document.createElement('a'); // 创建a标签
-            link.href = objectUrl;
-            link.download = filename; // 设置下载的文件名
-            document.body.appendChild(link); // 将a标签添加到DOM中
-            link.click(); // 触发点击事件，开始下载
-            document.body.removeChild(link); // 下载完成后移除a标签
+          .then(response => {
+            // 增加响应状态校验
+            if (!response.ok) {
+              throw new Error(`请求失败：${response.status}`);
+            }
+            return response.blob();
           })
-          .catch(error => console.error(error));
-      },
+          .then(blob => {
+            const objectUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = objectUrl;
+            link.download = filename; // 此时filename已包含正确扩展名
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            // 释放URL对象，避免内存泄漏
+            URL.revokeObjectURL(objectUrl);
+          })
+          .catch(error => {
+            console.error('下载失败：', error);
+            // 给用户友好提示
+            alert(`文件下载失败：${error.message}`);
+          });
+    },
       // 重新上传
       againUpload(name) {
         let self = this;

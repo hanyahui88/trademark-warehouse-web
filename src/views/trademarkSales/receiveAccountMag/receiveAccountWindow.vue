@@ -335,6 +335,9 @@
           this.$set(this.enterpriseForm, 'zfbName', this.checkRow.zfbAccount)
           this.wxPC = this.checkRow.wxPaymentCodeUrl
           this.zfbPC = this.checkRow.zfbPaymentCodeUrl
+
+          this.applicantData['wxPC'] = this.checkRow.wxPaymentCodeUrl || '';
+          this.applicantData['zfbPC'] = this.checkRow.zfbPaymentCodeUrl || '';
         }
       }
     },
@@ -624,15 +627,15 @@
       downLoadFile(type) {
         let filename = ''
         let url =
-          this.applicantData[type].indexOf("http://") > -1 ||
-          this.applicantData[type].indexOf("https://") > -1 ?
+          this.applicantData[type] && this.applicantData[type].indexOf("http://") > -1 ||
+          this.applicantData[type] && this.applicantData[type].indexOf("https://") > -1 ?
           this.applicantData[type] :
           this.imgBaseUrl + this.applicantData[type];
         switch (type) {
-          case 'wx':
+          case 'wxPC':
             filename = '微信收款码';
             break;
-          case 'zfb':
+          case 'zfbPC':
             filename = '支付宝收款码';
             break;
           default:
@@ -642,6 +645,8 @@
         fetch(httpsUrl)
           .then(response => response.blob())
           .then(blob => {
+            const extension = url.split('.').pop().split(/\#|\?/)[0];
+            filename = `${filename}.${extension}`; // 例如 "黑白图.jpg"
             const objectUrl = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = objectUrl;

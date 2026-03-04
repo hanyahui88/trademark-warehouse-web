@@ -738,21 +738,6 @@
             break;
         }
 
-        // 3. 从URL中提取文件扩展名（核心修复点）
-        const getFileExtension = (url) => {
-          // 移除URL中的参数部分
-          const pureUrl = url.split('?')[0];
-          // 提取最后一个.后的扩展名（只取前5位，防止异常）
-          const ext = pureUrl.split('.').pop().toLowerCase();
-          // 只保留常见的图片扩展名，其他情况默认jpg
-          const validExts = ['jpg', 'jpeg', 'png', 'gif', 'bmp'];
-          return validExts.includes(ext) ? ext : 'jpg';
-        };
-
-        // 4. 拼接完整的文件名（名称+扩展名）
-        const fileExt = getFileExtension(url);
-        filename = `${filename}.${fileExt}`;
-
         let httpsUrl = url.replace('http://', 'https://');
         
         // 5. 下载逻辑（增加异常提示）
@@ -765,6 +750,8 @@
             return response.blob();
           })
           .then(blob => {
+            const extension = url.split('.').pop().split(/\#|\?/)[0];
+            filename = `${filename}.${extension}`; // 例如 "黑白图.jpg"
             const objectUrl = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = objectUrl;

@@ -499,9 +499,9 @@
 
     <batchSetJPDia :show-visible="showSetJPDiaVisible" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchSetJPDia>
     <batchSubmitDia :show-visible="showBatchSubmitDiaVisible" :active-tab="curStatus" :id-str-list="batchSubmitIdList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchSubmitDia>
-    <batchAuditDia :show-visible="showBatchAuditDiaVisible" :active-tab="curStatus" :id-str-list="batchAuditIdList" :checkedInfoList="batchInfoList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchAuditDia>
-    <batchCancelDia :show-visible="showBatchCancelDiaVisible" :active-tab="curStatus" :id-str-list="batchCancelIdList" :checkedInfoList="batchCancelInfoList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchCancelDia>
-    <proposalEditDia :show-visible="showProposalEditVisible" :editProposalId="editProposalId" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></proposalEditDia>
+    <batchAuditDia :show-visible="showBatchAuditDiaVisible" :active-tab="curStatus" :id-str-list="batchAuditIdList" :checked-info-list="batchInfoList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchAuditDia>
+    <batchCancelDia :show-visible="showBatchCancelDiaVisible" :active-tab="curStatus" :id-str-list="batchCancelIdList" :checked-info-list="batchCancelInfoList" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></batchCancelDia>
+    <proposalEditDia :show-visible="showProposalEditVisible" :edit-proposal-id="editProposalId" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></proposalEditDia>
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList" @openImportHistoryListDia="openImportHistoryListDia"></batch-upload-dia>
     <import-history-list-dia :dia-visible="importHistoryListVisible" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
     <setDataPermissionDia :show-visible="showSetDataDiaVisible" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></setDataPermissionDia>

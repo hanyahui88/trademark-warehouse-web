@@ -64,7 +64,7 @@
                   >
                     <div class="filter-li">
                       <span class="conditionName">{{ item.conditionName }}</span>
-                      <img @click.stop="deleteFilter(item)" src="@/assets/images/common/delete.png" alt=""/>
+                      <img @click.stop="deleteFilter(item)" src="@/assets/images/common/delete.png" alt="" />
                     </div>
                   </div>
                 </div>
@@ -126,7 +126,7 @@
             </div>
             <div class="prependSelect">
               <span class="label">挂售状态</span>
-              <el-select v-model="checkedConditionObj.upOrDown" size="small" class="selectWra" @change="changeCondition('saleStatusName')" >
+              <el-select v-model="checkedConditionObj.upOrDown" size="small" class="selectWra" @change="changeCondition('saleStatusName')">
                 <el-option
                   v-for="item in upOrDownOpts"
                   :key="item.dictValue"
@@ -632,10 +632,6 @@
             <!-- <div class="associatSearchIcon" @click="handleSelIpt()">
               <img src="@/assets/images/trademarkWarehouse/icon-search-white.png" class="searchBtn" alt="" />
             </div> -->
-            <div class="graphicRetrieval" @click="showImageCropper=true">
-              <img src="@/assets/images/trademarkWarehouse/camera.png" class="searchBtn" alt="" />
-              图形检索
-            </div>
             <div class="mainSearchBtn" @click="handleSelIpt()">
               <img src="@/assets/images/trademarkWarehouse/icon-search-white.png" class="searchBtn" alt="" /> 搜索
             </div>
@@ -1154,24 +1150,6 @@
       </div>
     </div>
 
-    <div v-if="imgStr" id="search-img" v-commonDrag class="search-img-box">
-      <div class="img-title">检索原图 <img class="closeImg" @click="closePicture()" src="@/assets/images/common/icon-close-ccc.png" alt="" /></div>
-      <div class="img-bottom-box">
-        <el-upload
-          action=""
-          ref="qlUpload"
-          :auto-upload="false"
-          :on-change="onCertificateChange"
-          :show-file-list="false">
-          <div id="reUploadCover" class="before-upload" @mouseover="handleMouseover" @mouseleave="handleMouseleave">
-            <img alt="" class="upload-img" :src="imgStr" />
-            <div class="mouseoverBox" v-if="showHoverPayload" @click.stop="reUploadCover()">
-              <span class="reLoadBtn" @click.stop="reUploadCover()">重新上传</span>
-            </div>
-          </div>
-        </el-upload>
-      </div>
-    </div>
     <el-dialog
       v-loading="homeLoading"
       :visible.sync="showSaveConditionDiaVisible"
@@ -1233,13 +1211,11 @@
     <batch-export-record-dia :show-visible="showBatchExportRecordVisible" @closeDialog="closeDialog"></batch-export-record-dia>
     <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeExportDialog" @updateSuccess="refreshWarehouseList"></batch-export-dia>
     <import-history-list-dia :dia-visible="importHistoryListVisible" :file-type="fileTypeHis" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
-    <!-- 图形检索 -->
-    <picture-cropper-dia ref="pictureCropperDia" :show-visible="showImageCropper" @closeDialog="closeDialog" @searchListByTmid="searchListByTmid"></picture-cropper-dia>
   </div>
 </template>
 <script>
 import base from '@/utils/js/base';
-import PictureCropperDia from './components/pictureCropperDia.vue'
+import { agencyQueryString } from "@/config/agency";
 import GPagination from '@/components/g-pagination';
 import NiceAllTypeDialog from "./components/niceAllTypeDialog.vue";
 import BatchRemarkDia from "./components/batchRemarkDia.vue";
@@ -1254,7 +1230,7 @@ import pdf from "@/assets/images/common/icon-pdf.png";
 import * as type from "@/store/mutation-types";
 import { mapState } from 'vuex';
 
-import { sysDict, addRedisData, imgUpload } from '@/apis/common/common';
+import { sysDict, addRedisData } from '@/apis/common/common';
 import { getWarehousePageList, getBaseAttrList, getBaseLabelList, getWarehouseFieldCount, brandUpOrDown, getConditionList, saveCondition, getBrandEncryptionKey, batchRemove } from '@/apis/trademarkWarehouse/trademarkWarehouse';
 let CHECKED_CON_MAP = new Map();
   export default {
@@ -1268,14 +1244,11 @@ let CHECKED_CON_MAP = new Map();
       BatchLabelDia,
       BatchUploadDia,
       BatchExportDia,
-      PictureCropperDia,
       importHistoryListDia,
       BatchExportRecordDia,
     },
     data() {
       return {
-        imgStr: null,
-        searchTmids:'',
         getBaseLabelListFnThrot:false,
         chosenGroupIds: [],
         brandAttrDictValue: [],
@@ -1289,11 +1262,8 @@ let CHECKED_CON_MAP = new Map();
           inputType: 1,
           format: 'json',
         },
-        showHoverPayload: false,
         removeTagFlag:false,
         deleteFilterObj:null,
-        initialImg: null,  // 本地图片用require,链接地址不用
-        showImageCropper: false,
         homeLoading: false,
         homePagination: {
           pageSize: 100,
@@ -1849,9 +1819,6 @@ let CHECKED_CON_MAP = new Map();
           pageSize: that.homePagination.pageSize,
           userIdStr: that.warehouseLoginInfoOffice.userId
         }
-        if(this.searchTmids.length>0){
-          params['regNosByGraphSearch'] = this.searchTmids
-        }
         getWarehousePageList(params).then(res=>{
           that.homeLoading = false;
           if(res.code=='00000'){
@@ -1872,9 +1839,6 @@ let CHECKED_CON_MAP = new Map();
           pageNo: 1,
           pageSize: 999,
           userIdStr: that.warehouseLoginInfoOffice.userId
-        }
-        if(this.searchTmids.length>0){
-          params['regNosByGraphSearch'] = this.searchTmids
         }
         getWarehouseFieldCount(params).then(res=>{
           if(res.code=='00000'){
@@ -3250,7 +3214,6 @@ let CHECKED_CON_MAP = new Map();
         this.showBatchAddLabelDiaVisible = false;
         this.showBatchAttrDiaVisible = false;
         this.showBatchExportDiaVisible = false;
-        this.showImageCropper = false;
         this.showBatchExportRecordVisible = false;
       },
       closeExportDialog(type){
@@ -3629,7 +3592,7 @@ let CHECKED_CON_MAP = new Map();
       },
 
       goBrandInfo(curBrand) {
-        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.idStr}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
+        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.idStr}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&${agencyQueryString()}`;
         window.open(brandInfoPage, '_blank', 'width=1200, height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
 
@@ -3664,7 +3627,7 @@ let CHECKED_CON_MAP = new Map();
         })
         addRedisData({type: 'girdShareData', content: JSON.stringify(checkedBrandArr)}).then(res=>{
           if(res.code=='00000'){
-            let nineGridPage = `${location.protocol}//${location.host}/nineGridShare?satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
+            let nineGridPage = `${location.protocol}//${location.host}/nineGridShare?satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&${agencyQueryString()}`;
             window.open(nineGridPage, '_blank', 'width=1350, height=830,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
           }
         })
@@ -3687,60 +3650,6 @@ let CHECKED_CON_MAP = new Map();
           }
         })
       },
-      changeImgStr(img){
-        this.imgStr = img
-      },
-      async onCertificateChange(file) {
-        let type = ["jpg", "jpeg", "png"];
-        const suffix = file.name.substring(file.name.lastIndexOf(".") + 1);
-        const isType = type.includes(suffix);
-        const isLimit = file.size / 1024 < 300;//小于300kb,参照权搜
-        if (!isType) {
-          this.$toast.showToast(`上传文件只能是 ${type.join(",")} 格式!`);
-          return
-        }
-        if (!isLimit) {
-          this.$toast.showToast(`请上传小于300KB的图片!`);
-          return
-        }
-        let { code, subCode, data, subMessage } = await this.uploadFile(file);
-        if (code == 9091 && subCode == 10002) {
-          if (data.urls[0].length > 0) {
-            this.showImageCropper = true;
-            this.initialImg = this.prefix + data.urls[0];
-          } else {
-            this.$toast.showToast("上传失败");
-          }
-        } else {
-          this.$toast.showToast(subMessage);
-        }
-      },
-      handleMouseover() {
-        this.showHoverPayload = true;
-      },
-      handleMouseleave() {
-        this.showHoverPayload = false;
-      },
-      reUploadCover() {
-        this.showImageCropper = true;
-      },
-      async uploadFile(file) {
-        if(file.raw){
-          this.fileRawSize = file.raw.size;
-        }
-        let params = Object.assign({}, this.baseQueryParams, {
-          chunk: 0,
-          chunks: 1,
-          type: 15,
-          name: file.name,
-          fileSize: this.fileRawSize,
-          file: file.raw,
-          timestamp: new Date().getTime(),
-          sign: new Date().getTime()
-        });
-        let res = await imgUpload(params);
-        return res;
-      },
       openImportHistoryListDia(payload){
         this.fileTypeHis = payload;
         this.showBatchUploadDiaVisible = false
@@ -3749,27 +3658,6 @@ let CHECKED_CON_MAP = new Map();
       closeImpHisDialog(){
         this.fileTypeHis = '';
         this.importHistoryListVisible = false
-      },
-      searchListByTmid(tmid,img){
-        this.homePagination.pageNo = 1;
-        this.homePagination.pageSize = 100;
-        this.searchTmids = tmid
-        this.showImageCropper = false
-        this.imgStr = img
-        this.getWarehouseFieldCountFn();
-        this.getList()
-      },
-      closePicture(){
-        this.showImageCropper = false;
-        this.initialImg = null;
-        this.imgStr = null;
-        this.searchTmids = '';
-        this.homePagination.pageNo = 1;
-        this.homePagination.pageSize = 100;
-        this.getWarehouseFieldCountFn();
-        this.getList()
-        this.$refs['pictureCropperDia'].clearSaveImg(false);
-        this.$refs['pictureCropperDia'].clearInitialImg();
       },
     },
   }

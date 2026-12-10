@@ -5,48 +5,22 @@ import qs from "qs";
 import {
   Message
 } from "element-ui";
-import initGeetest from "@/assets/js/gt";
 import base from "@/utils/js/base";
+import { buildAuthHeaders } from "./authHeaders";
 import * as type from "@/store/mutation-types";
 import Vue from 'vue';
 
 const baseUrlMap = new Map([
-  ["localhost", `http://${location.host}/`],
-  ["172.19.154.128", "http://172.19.154.128:8080/"],
-  ["172.19.154.106", "http://172.19.154.106:30012/"],
-  ["apre-wh.quandashi.com", "https://apre-wh.quandashi.com/"],
-  ["test-wh.quandashi.com", "https://test-wh.quandashi.com/"],
-  ["wh.quandashi.com", "https://wh.quandashi.com/"]
+  ["localhost", `http://${location.host}/`]
 ]);
 
 //如果有上面的几个走上面几个，没有的话走默认，可扩展性强一些
-const rootbBaseUrl = baseUrlMap.get(location.hostname) ?
-  baseUrlMap.get(location.hostname) :
-  location.hostname.indexOf("apre") > -1 ?
-  "https://apre-wh.quandashi.com/" :
-  "https://wh.quandashi.com/";
+const rootbBaseUrl = process.env.VUE_APP_API_BASE_URL || '';
 // 全局设置
 axios.defaults.withCredentials = true;
 // axios.defaults.timeout = 100;
-const errHandler = msg => {
-  msg != "" ? Message.error(msg) : Message.error("服务异常");
-};
-
 let MessageBox = null; //定义全局的错误弹窗提示 用于关闭上一个
 let timeoutCount = 0;
-
-const createUUId = () => {
-  let d = new Date().getTime();
-  let uuid = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
-    /[xy]/g,
-    function (c) {
-      let r = (d + Math.random() * 16) % 16 | 0;
-      d = Math.floor(d / 16);
-      return (c == "x" ? r : (r & 0x3) | 0x8).toString(16);
-    }
-  );
-  return uuid;
-};
 
 let ipTemp = "";
 
@@ -69,10 +43,9 @@ export default class BaseRequest {
         let whTokenName = base.localStorageGet("whTokenName");
         let qds_version_id = base.getCookie('qds_version_id');
         config.headers["ip"] = localStorage.getItem("IP_CITY");
-        if (whTokenValue != "") {
-          config.headers['token'] = whTokenValue;
-          config.headers['qdsToken'] = whTokenValue;
-        }
+        // 只有有效 token 才发鉴权头：旧写法 `if (whTokenValue != "")` 在 token 为
+        // undefined/null 时同样成立，会把字符串 "undefined" 当 token 发出去（后端判 S0202）
+        Object.assign(config.headers, buildAuthHeaders(whTokenValue));
         if (qds_version_id && qds_version_id != "" && qds_version_id != undefined) {
           config.headers['qds_version_id'] = 'v2';
         } else {
@@ -157,6 +130,10 @@ export default class BaseRequest {
               base.clearCookie("warehouseLoginInfoOffice_" + document.domain);
 
               window.parent.postMessage("logout", "*");
+              // token 失效强制登出后跳转登录页。用整页跳转而非 router.replace：
+              // 一是 http 封装引入 router 会形成 http -> router -> apis -> http 循环依赖；
+              // 二是整页刷新可彻底重置内存中的菜单/用户态，避免残留旧会话数据。
+              window.location.href = "/login";
               return Promise.resolve(response.data);
             }
           });
@@ -212,113 +189,8 @@ export default class BaseRequest {
 
           // window.parent.postMessage("logout", "*");
           // return Promise.resolve(response.data);
-        } else {
-          let geeTestInterface = [
-            "/api/source/brandSourceList",
-          ]; // 定义过极验的接口
-          // 走极验 这里的处理是只要拦截到接口报A0020就弹极验弹窗，然后验证完成后重新请求失败的接口即可
-          if (
-            response.data.code == "A0020" &&
-            geeTestInterface.includes(response.config.url)
-          ) {
-            // /api/system/geeTest
-            this.post("/bsapi/shield/geeTestClick", {
-              ...store.state.common.oldInterfaceParams,
-              userId: store.state.userInfo.warehouseLoginInfoOffice.userId,
-              timestamp: new Date().getTime(),
-              sign: new Date().getTime(),
-              uniqueCode: createUUId(),
-              partnerId: "geetest_pc_search"
-            }).then(geeRes => {
-              // 调用 initGeetest 进行初始化
-              // 参数1：配置参数
-              // 参数2：回调，回调的第一个参数验证码对象，之后可以使用它调用相应的接口
-              initGeetest({
-                  // 以下 4 个配置参数为必须，不能缺少
-                  gt: geeRes && geeRes.data && geeRes.data.gt,
-                  challenge: geeRes && geeRes.data && geeRes.data.challenge,
-                  offline: !geeRes.data.success, // 表示用户后台检测极验服务器是否宕机
-                  new_captcha: geeRes && geeRes.data && geeRes.data.new_captcha, // 用于宕机时表示是新验证码的宕机
-
-                  product: "bind", // 产品形式，包括：float，popup
-                  width: "300px"
-                  // 更多配置参数说明请参见：http://docs.geetest.com/install/client/web-front/
-                },
-                captchaObj => {
-                  let _self = this;
-                  captchaObj
-                    .onReady(function () {
-                      captchaObj.verify();
-                    })
-                    .onSuccess(function () {
-                      let result = captchaObj.getValidate();
-                      if (!result) {
-                        errHandler("请完成验证");
-                        return;
-                      }
-                      console.log(response);
-                      // 校验极验是否验证成功
-                      // /api/system/geeTest
-                      _self
-                        .post("/bsapi/shield/validateGeeTest", {
-                          ...store.state.common.oldInterfaceParams,
-                          timestamp: new Date().getTime(),
-                          sign: new Date().getTime(),
-                          challenge: result.geetest_challenge,
-                          validate: result.geetest_validate,
-                          seccode: result.geetest_seccode,
-                          partnerId: "geetest_pc_search",
-                          uri: response.config &&
-                            response.config.url.replace(/\/api/, ""),
-                          uniqueCode: geeRes.data.uniqueCode,
-                          userId: response.config &&
-                            response.config.headers &&
-                            response.config.headers["userId"]
-                        })
-                        .then(verifyRes => {
-                          if (verifyRes.subCode == 10002) {
-                            console.log(response.config && response.config.url);
-                            if (
-                              response.config.url.endsWith(
-                                "source/brandSourceList"
-                              )
-                            ) {
-                              let responseObject = JSON.parse(
-                                response.config.data
-                              );
-
-                            }
-                            window.location.reload();
-                            // let queryMethords = response.config.method;
-                            // let methodUrl = response.config && response.config.url;
-                            // let methodParams = response.config.data;
-                            // if (queryMethords == 'post') {
-                            //   try {
-                            //     _self.post(methodUrl, JSON.parse(methodParams));
-                            //   } catch (error) {
-                            //     _self.post(methodUrl, methodParams);
-                            //   }
-                            // }
-                            // if (queryMethords == 'get') {
-                            //   try {
-                            //     _self.post(methodUrl, JSON.parse(methodParams));
-                            //   } catch (error) {
-                            //     _self.post(methodUrl, methodParams);
-                            //   }
-                            // }
-                          } else {
-                            errHandler("校验失败，请完成验证");
-                            captchaObj.reset();
-                          }
-                        });
-                    });
-                }
-              );
-            });
-          } else {
-            return Promise.resolve(response.data);
-          }
         }
+        return Promise.resolve(response.data);
       },
       error => {
         if (

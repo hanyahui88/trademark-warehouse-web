@@ -1,8 +1,6 @@
 import BaseRequest from "@/utils/http/index";
+import { API_PREFIX as prefix } from '@/apis/prefix';
 let request = new BaseRequest('');
-let qdsuaa = '/qdsuaa'
-let prefix = '/api/warehouse';
-let bsPreFix = '/bsapi';
 
 // 创建合同 - 根据咨询列表
 export const createContract = (params) => {
@@ -28,11 +26,6 @@ export const getHistoricalSearch = params => {
 export const saveHistoricalSearch = params => {
   return request.post(prefix + '/client/saveHistoricalSearch', params)
 }
-// 查询工商信息
-export const queryCompanyByKeyword = params => {
-  return request.post(bsPreFix + '/account/queryCompanyByKeyword',params)
-}
-
 // 根据名称查询列表-合同配置使用
 export const getReceivingPageByName = params => {
   return request.post(prefix + '/receivingAccount/getReceivingPageByName', params)
@@ -55,7 +48,7 @@ export const saveOneContractFile = (params) => {
 };
 //查询客户列表-分页
 export const downMaterialZip = (params) => {
-  return request.post(prefix + '/attachment/downMaterial', params);
+  return request.post(prefix + '/contractAttachment/downMaterial', params);
 };
 //删除合同
 export const deleteContract = (params) => {
@@ -77,7 +70,7 @@ export const confirmContract = (params) => {
 
 // 发送材料到邮箱
 export const sendFileMail = params => {
-  return request.post(prefix + '/attachment/sendFileMail',params);
+  return request.post(prefix + '/contractAttachment/sendFileMail',params);
 }
 // 确认合同
 export const saveTmSourceOrder = params => {

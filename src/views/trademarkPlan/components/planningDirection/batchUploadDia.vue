@@ -38,7 +38,7 @@
         <div class="tipTit">
           <img src="@/assets/images/trademarkWarehouse/icon-tishi.png" alt="" /> 导入须知
         </div>
-        <div >
+        <div>
           <p>1、下载模板并根据模板要求填写内容;</p>
           <p>2、保存填好的内容表格，将保存的表格上传;</p>
           <p>3、上传文件小于500K；</p>
@@ -47,8 +47,8 @@
       <div class="footer">
         <span class="batchUplBtn" @click="batchUpl">历史导入记录</span>
         <span style="display: flex;">
-          <a :href="downloadTemplateUrl" >
-            <el-button class="normalBtn btn" size="small" > 下载模板 </el-button>
+          <a :href="downloadTemplateUrl">
+            <el-button class="normalBtn btn" size="small"> 下载模板 </el-button>
           </a>
           <el-upload
             ref="upload"

@@ -310,8 +310,8 @@
     </div>
 
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
-    <batchUpdateSubmitStatus :show-visible="showBatchUpdateStatusDiaVisible" :idStrList="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitStatus>
-    <batchUpdateSubmitPerson :show-visible="showBatchUpdatePersonDiaVisible" :idStrList="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitPerson>
+    <batchUpdateSubmitStatus :show-visible="showBatchUpdateStatusDiaVisible" :id-str-list="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitStatus>
+    <batchUpdateSubmitPerson :show-visible="showBatchUpdatePersonDiaVisible" :id-str-list="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitPerson>
   </div>
 </template>
 <script>

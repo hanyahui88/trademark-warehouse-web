@@ -70,7 +70,7 @@
                   <el-button type="primary" v-preventReClick="2000" @click="updateReserveTime(scope.row)">确认</el-button>
                 </div>
               </div>
-              <img slot="reference" class="edit" src="@/assets/images/tradeMarkSales/edit.png" alt=""/>
+              <img slot="reference" class="edit" src="@/assets/images/tradeMarkSales/edit.png" alt="" />
             </el-popover>
           </template>
         </el-table-column>
@@ -131,6 +131,7 @@
 
 <script>
   import base from '@/utils/js/base';
+import { agencyQueryString } from "@/config/agency";
   import {
     getConsultById,
     cancelReservation,
@@ -274,7 +275,7 @@
         })
       },
       goBrandInfo(curBrand) {
-        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.warehouseId}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
+        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.warehouseId}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&${agencyQueryString()}`;
         window.open(brandInfoPage, '_blank', 'width=1200, height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
       async updateReserveTime(row){

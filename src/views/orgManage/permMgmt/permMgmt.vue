@@ -137,6 +137,7 @@
 
 <script>
   import base from '@/utils/js/base';
+  import { agencyParams } from "@/config/agency";
   import store from "@/store/index";
   import {
     mapState
@@ -418,8 +419,7 @@
               userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
               userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
               userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || '',
-              agencyId: localStorage.getItem('storageWhAgencyId') || '',
-              agencyName: localStorage.getItem('storageWhAgencyName') || '',
+              ...agencyParams(),
             }
           });
           window.open(href, "_blank",
@@ -474,8 +474,7 @@
               userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
               userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
               userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || '',
-              agencyId: localStorage.getItem('storageWhAgencyId') || '',
-              agencyName: localStorage.getItem('storageWhAgencyName') || '',
+              ...agencyParams(),
             }
           });
           window.open(href, "_blank",

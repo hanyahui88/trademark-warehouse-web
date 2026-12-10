@@ -315,7 +315,7 @@
     </div>
 
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
-    <batchUpdateSubmitPerson :show-visible="showBatchUpdatePersonDiaVisible" :idStrList="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitPerson>
+    <batchUpdateSubmitPerson :show-visible="showBatchUpdatePersonDiaVisible" :id-str-list="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitPerson>
   </div>
 </template>
 <script>

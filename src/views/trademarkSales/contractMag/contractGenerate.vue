@@ -148,7 +148,7 @@
         </div>
       </div>
       <div v-if="signedPaymentType == 2">
-        <div class="receiveCon" >
+        <div class="receiveCon">
           <div class="label">签约主体：</div>
           <el-select v-model="signingIdStr" size="small" :disabled="flow2State > 30" class="receiveSel" filterable placeholder="请选择签约主体">
             <el-option
@@ -159,7 +159,7 @@
             ></el-option>
           </el-select>
         </div>
-        <div class="receiveCon" >
+        <div class="receiveCon">
           <div class="label">收款主体：</div>
           <el-select v-model="receiveIdStr2" size="small" :disabled="flow2State > 30" class="receiveSel" filterable placeholder="请选择收款主体" @change="changeReceiveType(2)">
             <el-option
@@ -448,10 +448,11 @@
 
 <script>
   import base from '@/utils/js/base';
+import { agencyQueryString } from "@/config/agency";
   import pdf from "@/assets/images/common/icon-pdf.png";
   import { sysDict } from '@/apis/common/common';
   import {
-    queryContractInfo, updatePayInfo, getHistoricalSearch, saveHistoricalSearch, getSaleCustomerPage,queryCompanyByKeyword, getReceivingPageByName,
+    queryContractInfo, updatePayInfo, getHistoricalSearch, saveHistoricalSearch, getSaleCustomerPage, getReceivingPageByName,
      updateContract, saveOrUpdateClientBuyer, checkCustomerPhone
   } from '@/apis/trademarkSales/contractMag';
   import { mapState } from 'vuex';
@@ -460,15 +461,6 @@
     data() {
       return {
         homeLoading: false,
-        baseQueryParams: {
-          appKey: 'quandashi4106565062',
-          signMethod: 'md5',
-          inputType: 1,
-          v: '1.0',
-          executor: "140fcf1dfb9b6368d33e1d16d14fcad3",
-          inputType: 1,
-          format: 'json'
-        },
         contractNo: '',
         orderNo: '',
         actType: '',
@@ -792,7 +784,7 @@
       },
 
       goBrandInfo(curBrand) {
-        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?regNo=${curBrand && curBrand.regNo}&intCls=${curBrand && curBrand.intCls}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
+        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?regNo=${curBrand && curBrand.regNo}&intCls=${curBrand && curBrand.intCls}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&${agencyQueryString()}`;
         window.open(brandInfoPage, '_blank', 'width=1200, height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
 
@@ -816,15 +808,8 @@
             type: '',
             name: name,
           }
-          let param2 = Object.assign({},this.baseQueryParams,{
-            timestamp: new Date().getTime(),
-            sign: new Date().getTime(),
-            keyword: name
-          })
           let res1 = await getSaleCustomerPage(param);
-          let res2 = await queryCompanyByKeyword(param2);
           let data1 = res1.data && res1.data.records && res1.data.records ? res1.data.records : [];
-          let data2 = res2.data && res2.data ? res2.data : [];
           // _this.srListOpts = res.data.records;
           let opts = [];
           if(data1.length > 0){
@@ -832,23 +817,6 @@
               item.sourceFrom = '客户管理';
               opts.push(item)
             })
-          }
-          if(data2.length > 0){
-            let extLen = 10 - data1.length;
-            for(let i = 0;i < data2.length; i++){
-              if(i < extLen){
-                let obj = {
-                  type: 1,
-                  name: data2[i].name,
-                  idNumber: data2[i]['creditNo'] ||'',
-                  address: data2[i]['contact']&&data2[i]['contact']['address']?data2[i]['contact']['address']:data2[i]['address'] ||'',
-                  contactName: data2[i].operName ||'',
-                  contactPhone: data2[i]['contact']&&data2[i]['contact']['telephone'] || '',
-                  sourceFrom: '企业工商',
-                }
-                opts.push(obj)
-              }
-            }
           }
           _this.srListOpts = opts;
           if(this.srListOpts.length === 0){

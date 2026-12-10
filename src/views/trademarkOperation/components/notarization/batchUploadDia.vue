@@ -20,7 +20,7 @@
         <div class="con">导入数据处理中，请稍后刷新页面查看数据处理结果。</div>
       </div>
     </div> -->
-    <importHistory :diaVisible="importHistoryDiaVisible" :historyListData="historyListData" @closeImpHisDialog="closeImpHisDialog"></importHistory>
+    <importHistory :dia-visible="importHistoryDiaVisible" :history-list-data="historyListData" @closeImpHisDialog="closeImpHisDialog"></importHistory>
     <el-dialog
       width="570px"
       title="批量导入"
@@ -45,7 +45,7 @@
         <div class="tipTit">
           <img src="@/assets/images/trademarkWarehouse/icon-tishi.png" alt="" /> 导入须知
         </div>
-        <div >
+        <div>
           <p>1、下载模板并根据模板要求填写内容;</p>
           <p>2、保存填好的内容表格，将保存的表格上传;</p>
           <p>3、上传文件小于500K；</p>
@@ -54,8 +54,8 @@
       <div class="footer">
         <span class="historys" @click="getHistorys()">历史导入记录</span>
         <span style="display: flex;">
-          <a :href="downloadTemplateUrl" >
-            <el-button class="normalBtn btn" size="small" > 下载模板 </el-button>
+          <a :href="downloadTemplateUrl">
+            <el-button class="normalBtn btn" size="small"> 下载模板 </el-button>
           </a>
           <el-upload
             ref="upload"

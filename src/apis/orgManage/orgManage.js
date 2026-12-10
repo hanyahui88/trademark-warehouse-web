@@ -1,8 +1,6 @@
 import BaseRequest from "@/utils/http/index";
+import { API_PREFIX as prefix } from '@/apis/prefix';
 let request = new BaseRequest('');
-let qdsuaa = '/qdsuaa'
-let prefix = '/api/warehouse';
-let bsPreFix = '/bsapi';
 
 // 查询岗位列表
 export const getRoleList = (params) => {

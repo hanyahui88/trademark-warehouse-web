@@ -93,10 +93,10 @@
                         <el-input size="small" placeholder="输入关键字检索" v-model="planningDirectionNameIpt" suffix-icon="el-input__icon el-icon-search" @input="handleSearchPlanningDirection"></el-input>
 
                         <div class="dirListWra">
-                          <div v-for="(item, index) in planningDirectionList" :key="index" class="dirItem" :class="{'activeDir': item.idStr == planningDirection}" @click="handleSelectPlanningDirection(item)"  @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
+                          <div v-for="(item, index) in planningDirectionList" :key="index" class="dirItem" :class="{'activeDir': item.idStr == planningDirection}" @click="handleSelectPlanningDirection(item)" @mouseover="handleMouseover(item)" @mouseout="handleMouseout()">
                             <span class="dirLabel" :title="item.keywords">{{ item.keywords }}</span>
                             <div class="dirIcon">
-                              <span class="rightIcon" ></span>
+                              <span class="rightIcon"></span>
                             </div>
 
                           </div>

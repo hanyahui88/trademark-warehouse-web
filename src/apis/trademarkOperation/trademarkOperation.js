@@ -1,8 +1,6 @@
 import BaseRequest from "@/utils/http/index";
+import { API_PREFIX as prefix } from '@/apis/prefix';
 let request = new BaseRequest('');
-let qdsuaa = '/qdsuaa'
-let prefix = '/api/warehouse';
-let bsPreFix = '/bsapi';
 
 // 商标注册
 // 查询商标注册列表

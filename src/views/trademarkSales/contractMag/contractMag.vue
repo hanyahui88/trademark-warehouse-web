@@ -63,7 +63,7 @@
               </div>
               <span slot="reference" class="brandType" @click="departPopoverVisible = true, checkedDepart = belongDepartmentIds">
                 {{ belongDepartmentIds.length ? `已选 ${belongDepartmentIds.length} 个` : '请选择' }}
-                <i :class="belongDepartmentIds.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'" class="icon-down" ></i>
+                <i :class="belongDepartmentIds.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'" class="icon-down"></i>
               </span>
             </el-popover>
           </div>
@@ -154,7 +154,7 @@
                 <div class="ellipsis" :title="`${scope.row.agentName}(${scope.row.departmentName})`">{{ scope.row.agentName }}({{ scope.row.departmentName }})</div>
               </template>
             </el-table-column>
-            <el-table-column label="合同附件" min-width="14%" >
+            <el-table-column label="合同附件" min-width="14%">
               <template slot-scope="scope">
                 <div v-if="scope.row.attachmentDo && scope.row.attachmentDo.contractUrl" class="attActBox">
                   <span class="actBox" @click="viewFile(scope.row)"><img src="@/assets/images/tradeMarkSales/icon-ck.png" alt="" /> 查看</span>

@@ -1,9 +1,6 @@
 import BaseRequest from "@/utils/http/index";
+import { API_PREFIX as prefix } from '@/apis/prefix';
 let request = new BaseRequest('');
-let qdsuaa = '/qdsuaa'
-let prefix = '/api/warehouse';
-let bsPreFix = '/bsapi';
-let mock = "/mock"
 
 //组织员工管理-查找部门树
 export const getDepartmentTreeByUserId = (params) => {

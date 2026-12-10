@@ -129,8 +129,8 @@
       </div>
     </div>
 
-    <materialsEditDia :show-visible="editDiaVisible" :editType="editType" :intCls="activeIntCls" :intClsName="activeIntClsName" :editId="editId" :oldContent="oldContent" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></materialsEditDia>
-    <storyEditDia :show-visible="editStoryDiaVisible" :editStoryInfo="editStoryInfo" :intCls="activeIntCls" :intClsName="activeIntClsName" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></storyEditDia>
+    <materialsEditDia :show-visible="editDiaVisible" :edit-type="editType" :int-cls="activeIntCls" :int-cls-name="activeIntClsName" :edit-id="editId" :old-content="oldContent" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></materialsEditDia>
+    <storyEditDia :show-visible="editStoryDiaVisible" :edit-story-info="editStoryInfo" :int-cls="activeIntCls" :int-cls-name="activeIntClsName" @closeDialog="closeDialog" @updateSuccess="refreshWarehouseList"></storyEditDia>
   </div>
 </template>
 <script>

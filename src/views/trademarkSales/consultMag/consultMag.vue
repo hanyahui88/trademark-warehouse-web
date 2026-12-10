@@ -56,7 +56,7 @@
               </div>
               <span slot="reference" class="brandType" @click="intClsPopoverVisible = true, checkedSmallType = checkedConditionObj.intCls " :title="checkedConditionObj.intCls.length ? checkedConditionObj.intCls.join(',') : ''">
                 {{ checkedConditionObj.intCls.length ? checkedConditionObj.intCls.join(',') : '请选择' }}
-                <i :class="checkedConditionObj.intCls.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'" class="icon-down" ></i>
+                <i :class="checkedConditionObj.intCls.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'" class="icon-down"></i>
               </span>
             </el-popover>
           </div>
@@ -124,7 +124,7 @@
               </div>
               <span slot="reference" class="brandType" @click="departPopoverVisible = true, checkedDepart = checkedConditionObj.belongDepartmentIds">
                 {{ checkedConditionObj.belongDepartmentIds.length ? `已选 ${checkedConditionObj.belongDepartmentIds.length} 个` : '请选择' }}
-                <i :class="checkedConditionObj.belongDepartmentIds.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'" class="icon-down" ></i>
+                <i :class="checkedConditionObj.belongDepartmentIds.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'" class="icon-down"></i>
               </span>
             </el-popover>
           </div>
@@ -200,7 +200,7 @@
               </div>
               <span slot="reference" class="brandType" @click="intClsPopoverVisible = true, checkedSmallType = checkedConditionObj.intCls " :title="checkedConditionObj.intCls.length ? checkedConditionObj.intCls.join(',') : ''">
                 {{ checkedConditionObj.intCls.length ? checkedConditionObj.intCls.join(',') : '请选择' }}
-                <i :class="checkedConditionObj.intCls.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'" class="icon-down" ></i>
+                <i :class="checkedConditionObj.intCls.length ? 'el-icon-arrow-down' : 'el-icon-arrow-upIcon'" class="icon-down"></i>
               </span>
             </el-popover>
           </div>
@@ -779,12 +779,12 @@
       </div>
     </el-dialog>
 
-    <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog" ></batch-export-dia>
+    <batch-export-dia :show-visible="showBatchExportDiaVisible" :id-str-list="idStrList" @closeDialog="closeDialog"></batch-export-dia>
     <consult-edit-dia :show-visible="showConsultEditDia" :id-str="idStr" :batch-no="batchNo" @closeDialog="closeDialog" @updateSuccess="refreshConsultList"></consult-edit-dia>
 
     <el-dialog :visible.sync="consRecEntryShow" class="consRecEntryShow" width="1200px" title="录入咨询记录" :show-close="true"
       :append-to-body="false" :close-on-click-modal="true">
-      <consRec-entry v-if="consRecEntryShow" @closeDialog="closeDialog" @updateSuccess="refreshConsultList" :loginUserName="loginUserName"></consRec-entry>
+      <consRec-entry v-if="consRecEntryShow" @closeDialog="closeDialog" @updateSuccess="refreshConsultList" :login-user-name="loginUserName"></consRec-entry>
     </el-dialog>
 
     <el-dialog
@@ -807,7 +807,7 @@
     </el-dialog>
     <el-dialog :visible.sync="trademarkTagShow" class="trademarkTag" width="500px" title="商标标签" :show-close="true"
       :append-to-body="false" :close-on-click-modal="true" @close="resetTTPage">
-      <trademarkTag ref="trademarkTag" :trademarkTagObj="trademarkTagObj" :pageType="'consultMag'" @refreshConsultList="refreshTTConsultList"></trademarkTag>
+      <trademarkTag ref="trademarkTag" :trademark-tag-obj="trademarkTagObj" :page-type="'consultMag'" @refreshConsultList="refreshTTConsultList"></trademarkTag>
     </el-dialog>
   </div>
 </template>

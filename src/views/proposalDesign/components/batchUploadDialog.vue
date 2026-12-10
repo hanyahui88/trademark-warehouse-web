@@ -37,7 +37,7 @@
         </el-upload>
       </span>
     </div>
-    <importHistory :diaVisible="importHistoryDiaVisible" :historyListData="historyListData" @closeImpHisDialog="closeImpHisDialog"></importHistory>
+    <importHistory :dia-visible="importHistoryDiaVisible" :history-list-data="historyListData" @closeImpHisDialog="closeImpHisDialog"></importHistory>
     <el-dialog width="570px" title="批量导入" top="25vh" :visible.sync="innerVisible" class="innerDialogWrapper"
       @close="delImg" :close-on-click-modal="false" append-to-body>
       <div class="successWra">

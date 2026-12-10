@@ -7,21 +7,12 @@ function resolve(dir) {
   return path.join(__dirname, './', dir)
 }
 
-function getProxyUrl(env) {
-  let proxyMap = {
-    pre: 'https://apre-qds.quandashi.com',
-    test: 'https://test-qds.quandashi.com',
-    pro: 'https://qds.quandashi.com'
-  }
-  if (env) {
-    return proxyMap[env];
-  }
-  return 'https://apre-qds.quandashi.com';
-}
+// 本地后端地址：默认本机 30600，可用 API_TARGET 覆盖（容器/远程联调）
+const apiTarget = process.env.API_TARGET || 'http://127.0.0.1:30600'
 
 module.exports = defineConfig({
   transpileDependencies: true,
-  publicPath: '/',
+  publicPath: './',
   css: {
     loaderOptions: {
       sass: {
@@ -42,35 +33,13 @@ module.exports = defineConfig({
   },
   devServer: {
     proxy: {
-      '^/bsapi': {
-        target: 'https://apre-phoenix.quandashi.com',
-        changeOrigin: true,
-        https: true,
-        secure: false,
-        pathRewrite: {
-          '^/bsapi': ''
-        }
+      // 前端所有业务接口统一为 /warehouse/xxx，后端 context-path 同为 /warehouse，原样透传。
+      // 注意：webpack-dev-server 4 的 key 是字符串前缀匹配，不要写 '^/warehouse'，否则永远命中不了。
+      '/warehouse': {
+        target: apiTarget,
+        changeOrigin: true
       },
-      '^/qdsuaa': {
-        target: getProxyUrl(process.env.PROXY_URL),
-        changeOrigin: true,
-        https: true,
-        secure: false,
-        pathRewrite: {
-          '^/qdsuaa': ''
-        }
-      },
-      '^/api/': {
-        // target: 'http://172.19.154.182:30100',
-        target: getProxyUrl(process.env.PROXY_URL),
-        https: true,
-        secure: false,
-        changeOrigin: true,
-        pathRewrite:{
-          '^/api/':""
-        }
-      },
-      "^/mock/": {
+      "/mock/": {
         target: "http://localhost:3000",
         changeOrigin: true,
         pathRewrite: {

@@ -548,20 +548,20 @@
     <el-dialog :visible.sync="proposalDesignDialogShow" class="proposalDesignDialog" width="1000px" title="提案设计"
       top="36px" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
       <proposalDesignDialog ref="proposalDesignDialog" v-if="proposalDesignDialogShow"
-        :proposalDesignDialogObj="proposalDesignDialogObj" :brandStructOptsMap="brandStructOptsMap" :pageType="pageType"
+        :proposal-design-dialog-obj="proposalDesignDialogObj" :brand-struct-opts-map="brandStructOptsMap" :page-type="pageType"
         @cancelDialog="cancelDialog" @submited="submited">
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="allocationDialogShow" class="allocationDialog" width="500px" title="分配设计"
       :show-close="true" :append-to-body="false" :close-on-click-modal="true" top="30vh">
       <allocationDialog ref="allocationDialog" @cancelDialog="cancelDialog" @submited="submitedNoDelSearchCon"
-        :allocationDialogArr="allocationDialogArr"
-        :designerStrlabelNameOptsAllocation="designerStrlabelNameOptsAllocation"></allocationDialog>
+        :allocation-dialog-arr="allocationDialogArr"
+        :designer-strlabel-name-opts-allocation="designerStrlabelNameOptsAllocation"></allocationDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchUploadDialogShow" class="batchUploadDialog" width="520px" title="批量上传图片"
       :show-close="true" :append-to-body="false" :close-on-click-modal="false" top="22vh">
       <batchUploadDialog ref="batchUploadDialog" @cancelDialog="cancelDialog" @submited="submited"
-        :batchUploadDialogShow="batchUploadDialogShow"></batchUploadDialog>
+        :batch-upload-dialog-show="batchUploadDialogShow"></batchUploadDialog>
     </el-dialog>
     <el-dialog :visible.sync="updPropBoutDialogShow" class="updPropBoutDialog" width="520px" title="设置精品设计"
       :show-close="true" :append-to-body="false" :close-on-click-modal="true" top="28vh">

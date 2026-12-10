@@ -5,7 +5,7 @@
     <div class="dialogContent">
       <div class="uploadWra">
         <el-upload ref="contract" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'contract')" :auto-upload="false"
-          :show-file-list="false" :limit="1" >
+          :show-file-list="false" :limit="1">
           <div class="upload-item">
             <div class="upload-item-no">
               <img class="icon-add" src="@/assets/images/tradeMarkSales/icon-add.png" alt="" />

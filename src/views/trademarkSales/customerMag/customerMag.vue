@@ -208,7 +208,7 @@
     </div>
     <el-dialog class="customerWindow" :visible.sync="customerWindowShow" width="1000px" height="562px"
       :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true" top="5vh">
-      <customer-window v-if="customerWindowShow" :checkRow="checkRow" @closeDialog="closeDialog"></customer-window>
+      <customer-window v-if="customerWindowShow" :check-row="checkRow" @closeDialog="closeDialog"></customer-window>
     </el-dialog>
     <el-dialog class="custLeveDiscountWindow" :visible.sync="custLeveDiscountWindowShow" width="420px" height="286px"
       title="客户等级与折扣" :show-close="true" :append-to-body="false" :close-on-click-modal="true" top="25vh">

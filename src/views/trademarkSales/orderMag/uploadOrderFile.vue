@@ -10,7 +10,7 @@
       <upload-transfereedocs :limit="100"></upload-transfereedocs>
     </div>
     <div class="uploadAppReceipt">
-      <upload-transfereedocs ref="paymentVoucher" :uploadType="uploadType" :uploadId="uploadId" :uploadRow="uploadRow" :limit="1"></upload-transfereedocs>
+      <upload-transfereedocs ref="paymentVoucher" :upload-type="uploadType" :upload-id="uploadId" :upload-row="uploadRow" :limit="1"></upload-transfereedocs>
     </div>
     <div class="section bottom">
       <el-button @click="windowClose">取消</el-button>

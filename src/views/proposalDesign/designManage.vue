@@ -9,8 +9,8 @@
       <el-menu-item index="4">已完成</el-menu-item>
     </el-menu>
     <div class="design-content">
-      <designImgs ref="designImgs" v-if="activeIndex =='3'" :pageType="activeIndex"></designImgs>
-      <designTable ref="designtable" v-else :pageType="activeIndex"></designTable>
+      <designImgs ref="designImgs" v-if="activeIndex =='3'" :page-type="activeIndex"></designImgs>
+      <designTable ref="designtable" v-else :page-type="activeIndex"></designTable>
     </div>
   </div>
 </template>

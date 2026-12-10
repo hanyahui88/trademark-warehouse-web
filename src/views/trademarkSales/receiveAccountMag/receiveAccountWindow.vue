@@ -125,7 +125,7 @@
           </el-form-item>
           <el-form-item class="formWrap addMargin" style="margin-bottom: 0;" label="支付宝收款码：" :key="2">
             <el-upload ref="zfbPC" v-show="!zfbPC" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'zfbPC')" :auto-upload="false"
-              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
@@ -138,8 +138,8 @@
                   zfbPC.indexOf('https://') > -1
                   ? zfbPC
                   : imgBaseUrl + zfbPC
-              " alt="" v-if="zfbPC.indexOf('.pdf')==-1"/>
-              <img class="file-img" :src="pdf" alt="" v-else/>
+              " alt="" v-if="zfbPC.indexOf('.pdf')==-1" />
+              <img class="file-img" :src="pdf" alt="" v-else />
               <div class="upload-hove-loading">
                 <p @click="onPreview('zfbPC')">查看</p>
                 <p @click="downLoadFile('zfbPC')">下载</p>
@@ -155,7 +155,7 @@
           </el-form-item>
           <el-form-item style="margin-bottom: 0;" class="addMargin" label="微信收款码：" :key="2">
             <el-upload ref="wxPC" v-show="!wxPC" action="" :on-change="(file, fileList)=>onUploadChange(file, fileList, 'wxPC')" :auto-upload="false"
-              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1" >
+              :before-upload="beforeAvatarPJUpload" :show-file-list="false" :limit="1">
               <div class="upload-item">
                 <div class="upload-item-no">
                   <i class="el-icon-plus icon-size"></i>
@@ -168,8 +168,8 @@
                   wxPC.indexOf('https://') > -1
                   ? wxPC
                   : imgBaseUrl + wxPC
-              " alt="" v-if="wxPC.indexOf('.pdf')==-1"/>
-              <img class="file-img" :src="pdf" alt="" v-else/>
+              " alt="" v-if="wxPC.indexOf('.pdf')==-1" />
+              <img class="file-img" :src="pdf" alt="" v-else />
               <div class="upload-hove-loading">
                 <p @click="onPreview('wxPC')">查看</p>
                 <p @click="downLoadFile('wxPC')">下载</p>

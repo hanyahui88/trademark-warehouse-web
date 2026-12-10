@@ -57,28 +57,28 @@
       </div>
       <div class="content">
         <!-- 商标转让协议 -->
-        <tm-transfer-agmt class="contentItem" v-if="stepsNo == 1" :detailInfo="detailInfo"
+        <tm-transfer-agmt class="contentItem" v-if="stepsNo == 1" :detail-info="detailInfo"
           @getOrderDetail="getOrderDetail"></tm-transfer-agmt>
         <!-- 商标公证信息 -->
         <tm-notary-data v-if="detailInfo.order.notarizationType != 0 && stepsNo == 3" class="contentItem"
-          :detailInfo="detailInfo" @getOrderDetail="getOrderDetail">
+          :detail-info="detailInfo" @getOrderDetail="getOrderDetail">
         </tm-notary-data>
         <!-- 商标转让信息 -->
-        <tm-transfer-data v-if="stepsNo == 4" class="contentItem" :stepsNo="stepsNo" @getOrderDetail="getOrderDetail"
-          ref="tmtransferdata" :detailInfo="detailInfo"></tm-transfer-data>
+        <tm-transfer-data v-if="stepsNo == 4" class="contentItem" :steps-no="stepsNo" @getOrderDetail="getOrderDetail"
+          ref="tmtransferdata" :detail-info="detailInfo"></tm-transfer-data>
         <!-- 订单信息 -->
-        <order-info @getOrderDetail="getOrderDetail" class="contentItem" :detailInfo="detailInfo"></order-info>
+        <order-info @getOrderDetail="getOrderDetail" class="contentItem" :detail-info="detailInfo"></order-info>
         <!-- 转让商标信息 -->
-        <transferred-tm class="contentItem" :detailInfo="detailInfo"></transferred-tm>
+        <transferred-tm class="contentItem" :detail-info="detailInfo"></transferred-tm>
         <!-- 买卖方信息 -->
-        <buyer-seller-info class="contentItem" :detailInfo="detailInfo"></buyer-seller-info>
+        <buyer-seller-info class="contentItem" :detail-info="detailInfo"></buyer-seller-info>
         <!-- 相关文件展示 -->
         <docs-exhibition v-if="orderFileList.length>0" class="contentItem" @getOrderDetail="getOrderDetail"
-          :detailInfo="detailInfo" :stepsNo="stepsNo">
+          :detail-info="detailInfo" :steps-no="stepsNo">
         </docs-exhibition>
         <!-- 商标转让信息 -->
-        <tm-transfer-data v-if="stepsNo == 5|| stepsNo == 6" :stepsNo="stepsNo" class="contentItem"
-          @getOrderDetail="getOrderDetail" :detailInfo="detailInfo">
+        <tm-transfer-data v-if="stepsNo == 5|| stepsNo == 6" :steps-no="stepsNo" class="contentItem"
+          @getOrderDetail="getOrderDetail" :detail-info="detailInfo">
         </tm-transfer-data>
       </div>
     </div>
@@ -90,7 +90,7 @@
       </el-button>
       <el-button class="nextStep" v-if="from=='list'&&stepsNo < 5" @click="nextStep">下一步</el-button>
     </div>
-    <cancel-order :cancelOrderChange="cancelOrderChange" :cancelOrderId="cancelOrderId"></cancel-order>
+    <cancel-order :cancel-order-change="cancelOrderChange" :cancel-order-id="cancelOrderId"></cancel-order>
   </div>
 </template>
 

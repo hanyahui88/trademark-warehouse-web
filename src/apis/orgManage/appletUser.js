@@ -1,6 +1,6 @@
 import BaseRequest from "@/utils/http/index";
+import { API_PREFIX as prefix } from '@/apis/prefix';
 let request = new BaseRequest('');
-let prefix = '/api/warehouse';
 
 // 根据类型统计用户
 export const countUserByType = (params) => {

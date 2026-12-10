@@ -1,5 +1,7 @@
 'use strict';
 import store from "../../store/index";
+import { resolveAgencyId, resolveAgencyName } from "@/config/agency";
+import { resolveUserId } from "@/utils/session";
 var base;
 base = {
     isEmptyObject: function (obj) {
@@ -9,13 +11,16 @@ base = {
         return true;
     },
     getBaseParam: function () {
+        // userIde / userIdStr 后端都会 AES 解密，必须是登录返回的加密 id；
+        // 刷新后 store 为空，交给 resolveUserId 从登录信息恢复
+        const userId = resolveUserId();
         return {
-            userIde: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
-            userIdStr: store.state.userInfo.warehouseLoginInfoOffice.userId || '',
+            userIde: userId,
+            userIdStr: userId,
             userName: store.state.userInfo.warehouseLoginInfoOffice.userName || '',
             userPhone: store.state.userInfo.warehouseLoginInfoOffice.userPhone || '',
-            agencyId: localStorage.getItem('storageWhAgencyId') || '',
-            agencyName: localStorage.getItem('storageWhAgencyName') || '',
+            agencyId: resolveAgencyId(),
+            agencyName: resolveAgencyName(),
         }
     },
 

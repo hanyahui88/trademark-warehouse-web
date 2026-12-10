@@ -111,6 +111,7 @@
 
 <script>
   import { countUserByType, getAppletUserPageList, getBaseStoreList, updateAppletUser } from '@/apis/orgManage/appletUser';
+  import { responseData } from '@/utils/http/response';
   import GPagination from '@/components/g-pagination';
   export default {
     name: 'AppletUserMag',
@@ -176,7 +177,9 @@
       async getUserType(type) { 
         this.appletUserLoading = true;
         await countUserByType().then(res => {
-          let data = res.data;
+          // 接口业务失败（如后端 NPE 返回 A0001）时 data 为 null，
+          // 直接 forEach 会抛 TypeError 打挂整页，这里统一取回退空数组
+          const data = responseData(res, []);
           this.userTypeOpts = JSON.parse(JSON.stringify(data));
           let count = 0;
           data.forEach(el => {

@@ -26,7 +26,7 @@
       <div class="dateSelect" :key="dateKey">
         <span>到款日期：</span>
         <el-date-picker :disabled="uploadId.length>0" v-model="dateSelect" value-format="yyyy-MM-dd HH:mm:ss" type="datetime" placeholder="选择日期时间"></el-date-picker>
-        <img src="@/assets/images/tradeMarkSales/icon-calendar1.png" alt=""/>
+        <img src="@/assets/images/tradeMarkSales/icon-calendar1.png" alt="" />
       </div>
     </div>
   </div>

@@ -1,10 +1,11 @@
 import BaseRequest from "@/utils/http/index";
+import { API_PREFIX as prefix } from '@/apis/prefix';
 let request = new BaseRequest('');
-let qdsuaa = '/qdsuaa'
-let prefix = '/api/warehouse';
-let bsPreFix = '/bsapi';
-let mock = '/mock';
 
+// 账密登录：本系统自行签发会话，不依赖主站 UAA
+export const login = (params) => {
+  return request.post(prefix + '/user/login',params)
+};
 // 查询顶部菜单接口
 export const getTopMenuTree = (params) => {
   return request.post(prefix + '/menu/getTopMenuTree',params)
@@ -18,45 +19,32 @@ export const getUserInfo = (params) => {
   return request.post(prefix + '/user/getUserInfo',params)
 };
 
-// 获取灰度账号
-export const queryConstantOptimizeInfo = (params) => {
-  return request.post(bsPreFix + '/legend4/common/queryConstantOptimizeInfo', params);
-};
 
 // 退出
 export const logout = params => {
-  return request.post(qdsuaa + '/uaa/auth/user/logout',params)
-}
-// 根据token获取登录用户信息
-export const getLoginInfo = params =>{
-  return request.post(qdsuaa +'/uaa/auth/sap/getLoginInfo',params)
+  return request.post(prefix + '/user/logout',params)
 }
 
 // 获取字典的值
 export const sysDict = (params) => {
-  return request.post("/api/brace/dict/findByEntity", params);
+  return request.post(prefix + '/dict/findByEntity', params);
 };
 // 图片上传
 export const imgUpload = (params) => {
-  return request.postMul('/bsapi/upload/upload',params);
+  return request.postMul(prefix + '/upload/upload',params);
 }
 // zy图片上传
 export const zyImgUpload = (params) => {
-  return request.postMul('/bsapi/zuul/upload/upload2other',params);
+  return request.postMul(prefix + '/upload/upload2other',params);
 }
-// 分享商标
-export const addShare = (params) => {
-  return request.post('/api/source/share/addShare', params);
-};
-
 // 二维码操作
 export const createQrcode = (params) => {
-  return request.post('/api/brace/bsMa/wxaCode', params);
+  return request.post(prefix + '/bsMa/wxaCode', params);
 };
 
 // 图片转为base64
 export const oss2Base64 = (params) => {
-  return request.post('/api/brace/tools/oss2Base64', params);
+  return request.post(prefix + '/tools/oss2Base64', params);
 };
 
 
@@ -79,11 +67,11 @@ export const getRedisDataNoStore = (params) => {
 };
 // 获取中国省市区 https://apre-phoenix.quandashi.com/
 export function getRegion(params) {
-  return request.post('https://apre-phoenix.quandashi.com/common/queryRegionsMills', params);
+  return request.post(prefix + '/common/queryRegionsMills', params);
 }
-// 图形检索_返回所有数据
-export const getRegNosByBase64 = (params) => {
-  return request.post(bsPreFix + '/brand/图形检索_返回所有数据', params);
+// 微信九宫格分享页（外部微信打开，无登录态，后端只放行只读分享数据）
+export const getWxGridShareData = (params) => {
+  return request.post(prefix + '/share/wxGrid', params)
 };
 // 商标咨询、订单管理 标签保存
 export const saveBrandLabel = (params) => {

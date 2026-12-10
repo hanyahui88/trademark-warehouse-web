@@ -342,10 +342,10 @@
     </div>
 
     <batch-upload-dia :show-visible="showBatchUploadDiaVisible" @closeUploadDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batch-upload-dia>
-    <batchUpdateSubmitStatus :show-visible="showBatchUpdateStatusDiaVisible" :idStrList="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitStatus>
-    <batchUpdateSubmitPerson :show-visible="showBatchUpdatePersonDiaVisible" :idStrList="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitPerson>
-    <storeSyncDia :show-visible="storeSyncDiaVisible" :storeSyncResult="storeSyncResult" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></storeSyncDia>
-    <cancelProposal :show-visible="cancelProposalSyncDiaVisible" :allocationDialogArr="multipleSelection1" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></cancelProposal>
+    <batchUpdateSubmitStatus :show-visible="showBatchUpdateStatusDiaVisible" :id-str-list="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitStatus>
+    <batchUpdateSubmitPerson :show-visible="showBatchUpdatePersonDiaVisible" :id-str-list="idStrList" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></batchUpdateSubmitPerson>
+    <storeSyncDia :show-visible="storeSyncDiaVisible" :store-sync-result="storeSyncResult" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></storeSyncDia>
+    <cancelProposal :show-visible="cancelProposalSyncDiaVisible" :allocation-dialog-arr="multipleSelection1" @closeDialog="closeUploadDialog" @updateSuccess="refreshWarehouseList"></cancelProposal>
   </div>
 </template>
 <script>

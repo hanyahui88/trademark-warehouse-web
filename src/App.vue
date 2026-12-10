@@ -21,7 +21,7 @@ export default {
   data() {
     return {
       whiteBgRouter: ['/nineGridShare'], // 背景为白色的
-      noHeaderRouter: ['/otherData', '/trademarkDetails', '/nineGridShare', '/consRecEntry', '/wechat-grid-share'], // 没有头部
+      noHeaderRouter: ['/otherData', '/trademarkDetails', '/nineGridShare', '/consRecEntry', '/wechat-grid-share', '/login'], // 没有头部
     }
   },
   computed: {

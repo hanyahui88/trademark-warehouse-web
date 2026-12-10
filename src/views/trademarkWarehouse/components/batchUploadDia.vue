@@ -58,8 +58,8 @@
       <div class="footer">
         <span class="batchUplBtn" @click="batchUpl">导入历史</span>
         <span style="display: flex;">
-          <a :href="downloadTemplateUrl" >
-            <el-button class="normalBtn btn" size="small" > 下载模板 </el-button>
+          <a :href="downloadTemplateUrl">
+            <el-button class="normalBtn btn" size="small"> 下载模板 </el-button>
           </a>
           <el-upload
             ref="upload"

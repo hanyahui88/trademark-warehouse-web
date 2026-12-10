@@ -97,7 +97,7 @@
     </div>
     <el-dialog class="uploadOrderfile" :visible.sync="uploadOrderfileShow" width="520px" height="562px"
       :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <upload-orderfile v-if="uploadOrderfileShow" :uploadRow="uploadRow" :uploadType="uploadType" :uploadId="uploadId"
+      <upload-orderfile v-if="uploadOrderfileShow" :upload-row="uploadRow" :upload-type="uploadType" :upload-id="uploadId"
         @closeDialog="closeDialog">
       </upload-orderfile>
     </el-dialog>

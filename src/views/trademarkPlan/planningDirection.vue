@@ -256,8 +256,8 @@
 
     <import-history-list-dia :dia-visible="importHistoryListVisible" @closeImpHisDialog="closeImpHisDialog"></import-history-list-dia>
 
-    <direction-edit-dia :show-visible="showDirectionEditDiaVisible" :editId="editId" @updateSuccess="refreshWarehouseList" @closeDialog="closeDialog"></direction-edit-dia>
-    <proposal-edit-dia :show-visible="showProposalDiaVisible" :otherInfo="otherInfo" @updateSuccess="refreshWarehouseList" @closeDialog="closeDialog"></proposal-edit-dia>
+    <direction-edit-dia :show-visible="showDirectionEditDiaVisible" :edit-id="editId" @updateSuccess="refreshWarehouseList" @closeDialog="closeDialog"></direction-edit-dia>
+    <proposal-edit-dia :show-visible="showProposalDiaVisible" :other-info="otherInfo" @updateSuccess="refreshWarehouseList" @closeDialog="closeDialog"></proposal-edit-dia>
   </div>
 </template>
 <script>

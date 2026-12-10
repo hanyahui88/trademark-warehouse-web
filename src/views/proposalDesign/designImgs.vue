@@ -166,7 +166,7 @@
             <!-- 所属端口 -->
             <div class="prependSelect" v-if="pageType == '3'">
               <span class="label">所属端口</span>
-              <el-select v-model="checkedConditionObj.belongPort" filterable  @change="changeCondition('belongPort')"
+              <el-select v-model="checkedConditionObj.belongPort" filterable @change="changeCondition('belongPort')"
                 placeholder="请选择" size="small" class="selectWra">
                 <el-option v-for="item in belongPortOpts" :key="item.dictValue" :label="item.dictLabel"
                   :value="item.dictValue"></el-option>
@@ -227,7 +227,7 @@
             <el-checkbox v-model="checkAll">全选</el-checkbox>
           </div>
           <div class="right-btn">
-            <span class="batchAllocation" @click='batchAllocation()'
+            <span class="batchAllocation" @click="batchAllocation()"
               v-if="rolePermissionList.some(obj => obj.code == 'brand_design_manage_examine')">
               <img src="@/assets/images/trademarkWarehouse/icon-to-examine.png" alt="" />
               批量审核
@@ -313,13 +313,13 @@
     </el-dialog>
     <el-dialog :visible.sync="proposalDesignDialogShow" top="36px" class="proposalDesignDialog" width="1000px"
       title="提案设计" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <proposalDesignDialog ref="proposalDesignDialog" :proposalDesignDialogObj="proposalDesignDialogObj"
-        :brandStructOptsMap="brandStructOptsMap" :pageType="'3'" @cancelDialog="cancelDialog" @submited="submited">
+      <proposalDesignDialog ref="proposalDesignDialog" :proposal-design-dialog-obj="proposalDesignDialogObj"
+        :brand-struct-opts-map="brandStructOptsMap" :page-type="'3'" @cancelDialog="cancelDialog" @submited="submited">
       </proposalDesignDialog>
     </el-dialog>
     <el-dialog :visible.sync="batchReviewDialogShow" class="batchReviewDialog confirmDialog" width="380px" title=""
       :show-close="false " :append-to-body="false" :close-on-click-modal="true" top="35vh">
-      <batchReviewDialog @cancelDialog="cancelDialog" :batchReviewDialogArr="batchReviewDialogArr" @submited="submited">
+      <batchReviewDialog @cancelDialog="cancelDialog" :batch-review-dialog-arr="batchReviewDialogArr" @submited="submited">
       </batchReviewDialog>
     </el-dialog>
   </div>

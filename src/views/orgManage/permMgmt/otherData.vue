@@ -37,7 +37,7 @@
 </template>
 
 <script>
-  import base from '@/utils/js/base';
+  import { resolveUserId, acceptTokenFromQuery } from '@/utils/session';
   import store from "@/store/index";
   import {
     getDepartmentDataTreeNoStore
@@ -86,8 +86,11 @@
     watch: {},
     created() {},
     mounted() {
-      base.localStorageSet("whTokenValue", this.$route.query.qdsToken);
-      this.userIde = this.$route.query.userIde
+      // 本页是弹窗专用页：只有 URL 确实带了有效 qdsToken 才允许覆盖本地会话。
+      // 之前无条件写入会在菜单直连/刷新时把有效 token 覆盖成 undefined，
+      // 导致后续请求全部 S0202、守卫清空会话，整个应用（含其它标签页）被登出。
+      acceptTokenFromQuery(this.$route.query.qdsToken);
+      this.userIde = this.$route.query.userIde || resolveUserId()
       this.userName = this.$route.query.userName
       this.userPhone = this.$route.query.userPhone
 

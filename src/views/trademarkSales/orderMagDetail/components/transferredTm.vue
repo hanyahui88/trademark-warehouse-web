@@ -37,6 +37,7 @@
     sysDict
   } from '@/apis/common/common';
   import base from '@/utils/js/base';
+import { agencyQueryString } from "@/config/agency";
   export default {
     props: {
       detailInfo: {
@@ -69,7 +70,7 @@
         })
       },
       goBrandInfo(regNo,intCls) {
-        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}&regNo=${regNo}&intCls=${intCls}`;
+        let brandInfoPage = `${location.protocol}//${location.host}/trademarkDetails?satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&${agencyQueryString()}&regNo=${regNo}&intCls=${intCls}`;
         window.open(brandInfoPage, '_blank', 'width=1200, height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
     },

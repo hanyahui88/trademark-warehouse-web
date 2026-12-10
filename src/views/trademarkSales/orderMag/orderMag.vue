@@ -318,17 +318,17 @@
         </div>
       </span>
     </div>
-    <cancel-order :cancelOrderChange="cancelOrderChange" @getOrderPageList="getOrderPageList"
-      :cancelOrderId="cancelOrderId"></cancel-order>
+    <cancel-order :cancel-order-change="cancelOrderChange" @getOrderPageList="getOrderPageList"
+      :cancel-order-id="cancelOrderId"></cancel-order>
     <el-dialog class="uploadOrderfile" :visible.sync="uploadOrderfileShow" width="520px" height="562px"
       :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <upload-orderfile v-if="uploadOrderfileShow" :uploadId="uploadId" :uploadRow="uploadRow" :uploadType="uploadType"
+      <upload-orderfile v-if="uploadOrderfileShow" :upload-id="uploadId" :upload-row="uploadRow" :upload-type="uploadType"
         @closeDialog="closeDialog">
       </upload-orderfile>
     </el-dialog>
     <el-dialog :visible.sync="trademarkTagShow" class="trademarkTag" width="500px" title="商标标签" :show-close="true"
       :append-to-body="false" :close-on-click-modal="true" @close="resetTTPage">
-      <trademarkTag ref="trademarkTag" :trademarkTagObj="trademarkTagObj" :pageType="'orderMag'" @refreshConsultList="refreshTTConsultList"></trademarkTag>
+      <trademarkTag ref="trademarkTag" :trademark-tag-obj="trademarkTagObj" :page-type="'orderMag'" @refreshConsultList="refreshTTConsultList"></trademarkTag>
     </el-dialog>
   </div>
 </template>

@@ -308,32 +308,32 @@
           <el-tabs v-model="activeTab">
             <el-tab-pane label="设计信息" name="1">
               <el-descriptions border :column="1" size="small">
-                <el-descriptions-item :labelStyle="labelStyle" label="商标名称"
+                <el-descriptions-item :label-style="labelStyle" label="商标名称"
                   ><span class="descriptInfo">{{
                     detailObj.tmName ? detailObj.tmName : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="所属标签"
+                <el-descriptions-item :label-style="labelStyle" label="所属标签"
                   ><span class="descriptInfo">{{
                     detailObj.labelNames ? detailObj.labelNames : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="商标形式"
+                <el-descriptions-item :label-style="labelStyle" label="商标形式"
                   ><span class="descriptInfo">{{
                     detailObj.structName ? detailObj.structName : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="商标属性"
+                <el-descriptions-item :label-style="labelStyle" label="商标属性"
                   ><span class="descriptInfo">{{
                     detailObj.attrName ? detailObj.attrName : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="来源方式"
+                <el-descriptions-item :label-style="labelStyle" label="来源方式"
                   ><span class="descriptInfo">{{
                     detailObj.source ? detailObj.source : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="品牌释义"
+                <el-descriptions-item :label-style="labelStyle" label="品牌释义"
                   ><span class="descriptInfo">{{
                     detailObj.brandDefinition ? detailObj.brandDefinition : "--"
                   }}</span>
@@ -343,7 +343,7 @@
             <el-tab-pane label="销售信息" name="2">
               <el-descriptions border :column="1" size="small">
                 <el-descriptions-item
-                  :labelStyle="labelStyle"
+                  :label-style="labelStyle"
                   v-if="
                     rolePermissionList.some(
                       obj => obj.code == 'brand_wh_wh_detail_price'
@@ -354,42 +354,42 @@
                     fen2yuanFixed(detailObj.sellPrice)
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="销售状态"
+                <el-descriptions-item :label-style="labelStyle" label="销售状态"
                   ><span class="descriptInfo">{{
                     detailObj.sellStatus ? detailObj.sellStatus : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="挂售状态"
+                <el-descriptions-item :label-style="labelStyle" label="挂售状态"
                   ><span class="descriptInfo">{{
                     detailObj.saleStatusName ? detailObj.saleStatusName : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="所属仓库"
+                <el-descriptions-item :label-style="labelStyle" label="所属仓库"
                   ><span class="descriptInfo">{{
                     detailObj.storeName ? detailObj.storeName : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="销售备注"
+                <el-descriptions-item :label-style="labelStyle" label="销售备注"
                   ><span class="descriptInfo">{{
                     detailObj.remark ? detailObj.remark : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="咨询次数"
+                <el-descriptions-item :label-style="labelStyle" label="咨询次数"
                   ><span class="descriptInfo">{{
                     detailObj.consultNum ? detailObj.consultNum : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="上架日期"
+                <el-descriptions-item :label-style="labelStyle" label="上架日期"
                   ><span class="descriptInfo">{{
                     detailObj.upDate ? detailObj.upDate : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="下架日期"
+                <el-descriptions-item :label-style="labelStyle" label="下架日期"
                   ><span class="descriptInfo">{{
                     detailObj.downDate ? detailObj.downDate : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="下架原因"
+                <el-descriptions-item :label-style="labelStyle" label="下架原因"
                   ><span class="descriptInfo">{{
                     detailObj.downReason ? detailObj.downReason : "--"
                   }}</span>
@@ -399,7 +399,7 @@
             <el-tab-pane label="交易信息" name="3">
               <el-descriptions border :column="1" size="small">
                 <el-descriptions-item
-                  :labelStyle="labelStyle"
+                  :label-style="labelStyle"
                   v-if="
                     rolePermissionList.some(
                       obj => obj.code == 'brand_wh_wh_detail_price'
@@ -410,22 +410,22 @@
                     fen2yuanFixed(detailObj.tradePrice)
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="成交日期"
+                <el-descriptions-item :label-style="labelStyle" label="成交日期"
                   ><span class="descriptInfo">{{
                     detailObj.tradeDate ? detailObj.tradeDate : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="交易状态"
+                <el-descriptions-item :label-style="labelStyle" label="交易状态"
                   ><span class="descriptInfo">{{
                     detailObj.tradeStatus ? detailObj.tradeStatus : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="交易渠道"
+                <el-descriptions-item :label-style="labelStyle" label="交易渠道"
                   ><span class="descriptInfo">{{
                     detailObj.tradeChannel ? detailObj.tradeChannel : "--"
                   }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item :labelStyle="labelStyle" label="交易人员"
+                <el-descriptions-item :label-style="labelStyle" label="交易人员"
                   ><span class="descriptInfo">{{
                     detailObj.tradePerson ? detailObj.tradePerson : "--"
                   }}</span>
@@ -676,6 +676,7 @@ import {
 import { zyImgUpload } from "@/apis/common/common";
 import _validate from "@/utils/js/validate.js";
 import { mapState } from "vuex";
+import { isOkResponse, responseData } from '@/utils/http/response';
 export default {
   data() {
     return {
@@ -741,13 +742,20 @@ export default {
         regNo: this.$route.query.regNo,
         intCls: this.$route.query.intCls
       }).then(res => {
+        // 缺少 regNo/intCls 时后端返回 A0004 且 data 为 null，
+        // 旧代码直接取 res.data.idStr 会抛 TypeError 打挂整页
+        const warehouse = responseData(res, {});
+        this.prarmIdStr = warehouse.idStr;
+        if (!isOkResponse(res)) {
+          this.belongLabelLoading = false;
+          return;
+        }
         this.belongLabelLoading = true;
-        this.prarmIdStr = res.data.idStr;
         this.getWarehouseById();
         this.getOperateLoglist();
         this.getAttachmentListByWarehouseId();
-        if (res.data.length > 0) {
-          res.data.forEach(element => {
+        if (Array.isArray(warehouse) && warehouse.length > 0) {
+          warehouse.forEach(element => {
             if (element.attachmentType == "1") {
               this.appEffect = element.attachmentUrl;
               this.applicantData["appEffect"] = element.attachmentUrl;

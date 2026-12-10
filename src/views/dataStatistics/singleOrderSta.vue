@@ -118,6 +118,7 @@
   import {
     getDataPermissionUserList
   } from '@/apis/trademarkSales/consultMag';
+  import { resolveStatisticalDimension } from './statisticalDimension';
   import {
     mapState
   } from 'vuex';
@@ -205,35 +206,14 @@
           userIdStr: this.warehouseLoginInfoOffice.userId,
           menuCode: 'data_statistics'
         }).then(res => {
-          let arr = res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
-          arr.forEach(item => {
-            item.value = item.departmentId;
-            item.label = item.departmentName;
-          })
-          arr = arr.filter((item, index) => {
-            return !arr.some((i, ind) => {
-              return item.departmentId == i.departmentId && index > ind;
-            });
-          })
-          if (this.warehouseLoginInfoOffice.roleCode == 1) {
-            this.options = [{
-              value: 'department',
-              label: '按部门',
-            }, {
-              value: 'staff',
-              label: '按人员',
-              children: arr
-            }]
-            this.statisticalDimension = 'department'
-          } else {
-            this.options = [{
-              value: 'staff',
-              label: '按人员',
-              children: arr
-            }]
-            this.statisticalDimension = ['staff', arr[0].departmentId]
-          }
-          this.salesmanList = arr;
+          const loginInfo = this.warehouseLoginInfoOffice || {};
+          const userDtoList = res && res.data && res.data.length > 0 ? res.data[0].userDtoList : [];
+          // 维度初始化收敛到纯函数：部门列表为空、或本地账密登录态没有 roleCode 时
+          // 也要给出可用默认值，不能再直接取 arr[0].departmentId
+          const resolved = resolveStatisticalDimension(userDtoList, loginInfo.roleCode);
+          this.options = resolved.options;
+          this.statisticalDimension = resolved.statisticalDimension;
+          this.salesmanList = resolved.salesmanList;
           this.getOrderStatisticList()
         })
       },

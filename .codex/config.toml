@@ -1,0 +1,7 @@
+[mcp_servers.filesystem]
+command = "npx"
+args = [
+    "-y",
+    "@modelcontextprotocol/server-filesystem",
+    "/Users/alvin/IdeaProjects/myself/trademark-warehouse-web_pro",
+]

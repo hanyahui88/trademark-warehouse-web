@@ -348,7 +348,6 @@
     mapState
   } from 'vuex';
   import {
-    addShare,
     createQrcode,
     oss2Base64,
     sysDict,
@@ -359,6 +358,8 @@
   import JSZip from "jszip";
   import FileSaver from "file-saver";
   import base from '@/utils/js/base';
+import { agencyQueryString } from "@/config/agency";
+  import { parseJsonSafely } from '@/utils/js/safeJson';
   export default {
     components: {
       singleUpload
@@ -372,7 +373,6 @@
         defaultImg: 'this.src="' + require('@/assets/images/common/avatar.png') + '"',
         defImg: require('@/assets/images/common/avatar.png'),
         loadingFlag: false,
-        sharePriceVisible: false,
         brandInfo: "",
         brandInfoCount: 0,
         activePriceName: "percent",
@@ -382,7 +382,6 @@
         priceRangeDesc: "", // 市场价
         marketPrice: "", // 改价后市场价
         multiPriceArr: [], // 多个商标价格区间的两个值
-        showShareUrl: require("@/assets/images/common/noSharePic.png"),
 
         rowNumOptions: [{
           label: 1,
@@ -742,7 +741,7 @@
       // 去商标详情页面
       goBrandInfo(curBrand) {
         let brandInfoPage =
-          `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.id}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&agencyId=${localStorage.getItem('storageWhAgencyId')}&agencyName=${localStorage.getItem('storageWhAgencyName')}`;
+          `${location.protocol}//${location.host}/trademarkDetails?brandId=${curBrand && curBrand.id}&satoken=${localStorage.getItem('storageWhSaToken')}&qdsToken=${base.localStorageGet('whTokenValue')}&${agencyQueryString()}`;
         window.open(brandInfoPage, '_blank', 'width=1200, height=800,status=yes,toolbar=no,menubar=no,location=no,addressbar=no,resizable=yes');
       },
       delCur(index, type, allIdx) {
@@ -791,11 +790,11 @@
         var that = this;
         let redisData = await getRedisData({type: 'girdShareData'});
         if(redisData.code == '00000'){
-          this.selectBrandArr = JSON.parse(redisData.data);
+          // redisData.data 为空串时 JSON.parse 会抛 SyntaxError 打挂整页
+          this.selectBrandArr = parseJsonSafely(redisData.data, []);
         }
         let originalData = JSON.parse(JSON.stringify(this.selectBrandArr));
         this.loadingFlag = true;
-        this.showShareUrl = require("@/assets/images/common/noSharePic.png");
         this.categoryOptions = [];
         sysDict({
           dictType: "BRAND_CLASS"
@@ -1048,101 +1047,6 @@
           return false;
         }
         return true;
-      },
-      // 创建改价入参
-      createPriceParams() {
-        let queryParams = {
-          contactName: this.users,
-          contactPhone: this.phoneNo,
-          markupType: 2,
-          markupId: "",
-          markupRecordId: "",
-          list: []
-        };
-        queryParams["markupScale"] = this.modifyPricePercent || 0;
-        if (this.multiBrand.length) {
-          this.multiBrand.forEach(item => {
-            queryParams["list"].push({
-              channelPrice: item.price,
-              esId: item.id
-            });
-          });
-        }
-
-        return queryParams;
-      },
-      // 查询分享接口获取id
-      async queryAddShare() {
-        let queryArr = [];
-        let params = {
-          contactName: this.users,
-          contactPhone: this.phoneNo,
-          userId: this.userInfo.userId
-        };
-        // 参数处理比较复杂直接分享直接拿值  改价分享1.加价需要计算加价后的钱， 减价最低减到20%然后计算减价后的钱，多选的话每个商标都得计算
-        if (this.multiBrand.length == 1) {
-          if (this.activePriceName == "percent" && !!this.modifyPricePercent) {
-            params = Object.assign({}, params, {
-              esId: this.multiBrand[0].id,
-              markupAfterPrice: parseInt(
-                this.multiBrand[0].price * Number(1 + Number(this.modifyPricePercent) / 100)
-              )
-            });
-            queryArr.push(params);
-          } else {
-            params = Object.assign({}, params, {
-              esId: this.multiBrand[0].id,
-              markupAfterPrice: parseInt(
-                this.multiBrand[0].price + Number(this.modifyPricePercent * 100)
-              )
-            });
-            queryArr.push(params);
-          }
-        } else {
-          this.multiBrand.forEach(item => {
-            if (this.activePriceName == "percent" && !!this.modifyPricePercent) {
-              queryArr.push({
-                ...params,
-                esId: item.id,
-                markupAfterPrice: parseInt(
-                  item.price * Number(1 + Number(this.modifyPricePercent) / 100)
-                )
-              });
-            } else {
-              queryArr.push({
-                ...params,
-                esId: item.id,
-                markupAfterPrice: parseInt(
-                  item.price + Number(this.modifyPricePercent * 100)
-                )
-              });
-            }
-          });
-        }
-        const {
-          code,
-          data,
-          subCode
-        } = await addShare({
-          list: queryArr
-        });
-        if (code == "00000") {
-          createQrcode({
-            width: 150,
-            path: `pages/shareList/shareList?id=${data}`,
-            type: "BRAND_SOURCE"
-          }).then(
-            res => {
-              let base64PreFix = "data:image/jpeg;base64,";
-              if (res.code == "00000") {
-                this.showShareUrl = base64PreFix + res.data.data;
-              }
-            },
-            err => {
-              console.log(err);
-            }
-          );
-        }
       },
       // 恢复弹窗初始值
       resetShareDialog() {

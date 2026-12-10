@@ -113,7 +113,7 @@
     </el-dialog>
     <el-dialog class="applicantWindow" :visible.sync="applicantWindowShow" top="9vh" width="1000px" height="635px"
       :title="dialogTitle" :show-close="true" :append-to-body="false" :close-on-click-modal="true">
-      <applicant-window v-if="applicantWindowShow" :checkRow="checkRow" @closeDialog="closeDialog"></applicant-window>
+      <applicant-window v-if="applicantWindowShow" :check-row="checkRow" @closeDialog="closeDialog"></applicant-window>
     </el-dialog>
   </div>
 </template>

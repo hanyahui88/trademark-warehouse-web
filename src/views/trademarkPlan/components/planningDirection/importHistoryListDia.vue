@@ -17,7 +17,7 @@
         <el-table-column min-width="25%" prop="createTime" label="导入时间" :show-overflow-tooltip="true"></el-table-column>
         <el-table-column min-width="30%" prop="fileName" label="文件名" :show-overflow-tooltip="true"></el-table-column>
         <el-table-column min-width="18%" prop="type" label="类型">
-          <template >
+          <template>
             <span>策划方向</span>
           </template>
         </el-table-column>

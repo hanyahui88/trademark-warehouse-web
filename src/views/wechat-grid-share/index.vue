@@ -11,8 +11,8 @@
               <div class="sub-title">{{gridConfig.title}}</div>
               <div class="grid-item-box" :style="`--realCol:${gridConfig.col}`">
                 <div class="grid-item" v-for="(subItem,subIndex) in item" :key="subItem.idStr">
-                    <div class="delete-btn" v-if="!shotStatus" :class="{'hide-for-screenshot':shotStatus}" @click="deleteItem(index,subIndex)" >
-                      <img src="@/assets/images/wechat-grid-share/delete.svg"/>
+                    <div class="delete-btn" v-if="!shotStatus" :class="{'hide-for-screenshot':shotStatus}" @click="deleteItem(index,subIndex)">
+                      <img src="@/assets/images/wechat-grid-share/delete.svg" />
                     </div>
                     <div class="logo-box">
                       <img class="logo" :src="subItem.brandDrawImage || subItem.defaultBrandDrawImage" alt="" />
@@ -43,8 +43,8 @@
             预览及下载
         </div>
     </div>
-    <GridImageShareSet :isShow="showSetDialog" :config="gridConfig" @close="closeSetDialog" @submit="submitSetDialog"> </GridImageShareSet>
-    <GridImageShareCopyName :isShow="showCopyDialog" :content="copyContent" @close="closeCopyDialog" ></GridImageShareCopyName>
+    <GridImageShareSet :is-show="showSetDialog" :config="gridConfig" @close="closeSetDialog" @submit="submitSetDialog"> </GridImageShareSet>
+    <GridImageShareCopyName :is-show="showCopyDialog" :content="copyContent" @close="closeCopyDialog"></GridImageShareCopyName>
 </div>
 </template>
 <script>
@@ -52,7 +52,7 @@ import { ImagePreview, Toast } from 'vant';
 import html2canvas from 'html2canvas';
 import GridImageShareSet from './components/GridImageShareSet'
 import GridImageShareCopyName from './components/GridImageShareCopyName'
-import axios from "axios";
+import { getWxGridShareData } from "@/apis/common/common";
 export default {
   components: {
     GridImageShareSet,
@@ -60,7 +60,6 @@ export default {
   },
   data() {
     return {
-      wgToken: '',
       userIde: '',
       userName: '',
       userPhone: '',
@@ -121,7 +120,6 @@ export default {
   },
   created() {
     const urlParams = new URLSearchParams(window.location.search);
-    this.wgToken = urlParams.get('wgToken');
     this.userIde = urlParams.get('userIde');
     this.userName = urlParams.get('userName');
     this.userPhone = urlParams.get('userPhone');
@@ -129,36 +127,22 @@ export default {
   },
   methods: {
     get(hasTit) {
-      const baseUrlMap = new Map([
-        ["localhost", `https://apre-qds.quandashi.com`],
-        ["wh.quandashi.com", "https://qds.quandashi.com"]
-      ]);
-
-      //如果有上面的几个走上面几个，没有的话走默认，可扩展性强一些
-      const rootbBaseUrl = baseUrlMap.get(location.hostname) ?
-        baseUrlMap.get(location.hostname) :
-        location.hostname.indexOf("apre") > -1 ?
-        "https://apre-qds.quandashi.com" :
-        "https://qds.quandashi.com";
-
-      axios.post(rootbBaseUrl+'/warehouse/common/getRedisDataList', {
-        agencyId: 15991,
-        agencyName: "广东中圆知识产权有限公司",
-        userIdStr: this.userIde,
-        userName: this.userName,
-        userPhone: this.userPhone,
-        type: 'wechatGridShare'
-      }, {headers: {qdsToken: this.wgToken}}).then(res => {
-        res.data.data.forEach(item => {
+      // 分享页在微信内打开，没有 warehouse 登录态：走免登录只读分享接口
+      getWxGridShareData({ userIde: this.userIde }).then(res => {
+        if (res.code !== '00000' || !res.data) {
+          return
+        }
+        const dataList = res.data
+        dataList.forEach(item => {
           if (item.defaultBrandDrawImage) {
             item.defaultBrandDrawImage = this.noLogo
           }
           item.sellPriceYuan = this.centToYuan(item.sellPrice)
         })
-        this.originList = res.data.data
+        this.originList = dataList
         this.configContactInfo()
         this.configList()
-        this.handleTitle(res.data.data, hasTit)
+        this.handleTitle(dataList, hasTit)
       })
     },
     deleteItem(index, subIndex) {

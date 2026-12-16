@@ -111,7 +111,7 @@ export default{
       innerVisible: false,
       loading: false,
       showRemark: false,
-      UPLOAD_OSS_URL: 'https://other.quandashi.com/',
+      UPLOAD_OSS_URL: 'https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/',
       materialList: [
         {name: '买方商标转让协议',cover: require('@/assets/images/tradeMarkSales/xy1.png'),role: 1, type: 5, hasGenerate: true},
         // {name: '商标转让协议-受让方',cover: require('@/assets/images/tradeMarkSales/xy2.png'),role: 2, type: 5, hasGenerate: false},

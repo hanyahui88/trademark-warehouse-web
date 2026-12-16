@@ -204,7 +204,7 @@ import draggable from 'vuedraggable';
             this.$message.success('导出成功，请在导出记录中下载...')
             that.handleCloseDialog(1);
             // if(res.data){
-            //   let url = `https://files.quandashi.com/${res.data}`
+            //   let url = `https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/${res.data}`
             //   // 创建一个隐藏的<a>标签
             //   var link = document.createElement('a');
             //   link.style.display = 'none';

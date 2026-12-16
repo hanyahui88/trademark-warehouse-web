@@ -2724,7 +2724,10 @@
         }
         await exportDesign(params).then(res => {
           if (res.code == '00000') {
-            let fileUrl = 'https://files.quandashi.com/' + res.data.fileUrl
+            // 后端可能直接返回完整地址，只有相对路径才拼前缀
+            let fileUrl = res.data.fileUrl.indexOf('http') > -1
+              ? res.data.fileUrl
+              : 'https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/' + res.data.fileUrl
             window.open(fileUrl, '_blank');
             this.$message.success('导出成功');
           }

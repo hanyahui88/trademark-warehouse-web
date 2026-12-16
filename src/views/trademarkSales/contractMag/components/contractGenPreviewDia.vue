@@ -134,7 +134,7 @@ export default {
       innerVisible: false,
       loading: false,
       showRemark: false,
-      UPLOAD_OSS_URL: 'https://other.quandashi.com/',
+      UPLOAD_OSS_URL: 'https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/',
       materialList: [
         {name: '买方商标转让协议',cover: require('@/assets/images/tradeMarkSales/xy1.png'),role: 1, type: 5, hasGenerate: true},
         // {name: '商标转让协议-受让方',cover: require('@/assets/images/tradeMarkSales/xy2.png'),role: 2, type: 5, hasGenerate: false},
@@ -185,7 +185,9 @@ export default {
           this.sellerFile = res.data.sellerFile;
           this.isEdit = res.data.isEdit;
 
-          this.brandTransZrFile = this.UPLOAD_OSS_URL+this.sellerFile[5][0]['contractUrl'];
+          // 后端可能直接返回完整地址，只有相对路径才拼前缀
+          let sellerContractUrl = this.sellerFile[5][0]['contractUrl'];
+          this.brandTransZrFile = sellerContractUrl.indexOf('http') > -1 ? sellerContractUrl : this.UPLOAD_OSS_URL + sellerContractUrl;
           this.materialList[0].hasGenerate = this.sellerFile[5] && this.sellerFile[5][0] && this.sellerFile[5][0]['contractUrl'] ? true : false;
 
           this.buyerContactEmail = this.buyer.contactEmail;
@@ -201,7 +203,7 @@ export default {
       var _this = this;
       switch (type){
         case 5:
-          this.previewFileUrl = _this.brandTransZrFile || 'https://files.quandashi.com/pdf/2024/05/11/8db06e9c-0c68-47d1-a6c8-e9e5ef462630/商标转让协议-转让方.pdf';
+          this.previewFileUrl = _this.brandTransZrFile || 'https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/pdf/2024/05/11/8db06e9c-0c68-47d1-a6c8-e9e5ef462630/商标转让协议-转让方.pdf';
       }
     },
 

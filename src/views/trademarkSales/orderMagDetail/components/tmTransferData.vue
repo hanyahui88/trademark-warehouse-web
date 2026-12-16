@@ -283,7 +283,7 @@
         }, 500);
       },
       watchZrslmb() {
-        window.open('https://files.quandashi.com/moban/2024/05/13/5a13e430-d46e-4f43-84b4-8bca6b3f2a24/zrslmb.png');
+        window.open('https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/moban/2024/05/13/5a13e430-d46e-4f43-84b4-8bca6b3f2a24/zrslmb.png');
       },
     },
   }

@@ -60,7 +60,7 @@ export default {
   },
   data() {
     return {
-      imgPrefix: 'https://files.quandashi.com',
+      imgPrefix: 'https://qianfan-file.oss-cn-guangzhou.aliyuncs.com',
       breadCrumbName: '',
     }
   },

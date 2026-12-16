@@ -256,7 +256,7 @@ import {
 export default {
   data() {
     return {
-      baseUrl: 'https://other.quandashi.com/',
+      baseUrl: 'https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/',
       pdf: pdf,
       vague: '',
       payType: null,

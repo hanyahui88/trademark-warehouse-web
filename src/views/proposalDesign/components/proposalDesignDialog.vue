@@ -501,7 +501,7 @@
         viImageOriginal: '',
         applicantIdMap: {},
         applicantData: {},
-        imgBaseUrl: "https://other.quandashi.com/",
+        imgBaseUrl: "https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/",
         detailObj: {
           baseLabelDtoList: [],
           struct: '0',

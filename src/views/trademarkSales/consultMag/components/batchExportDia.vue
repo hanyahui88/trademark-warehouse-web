@@ -158,7 +158,10 @@ import draggable from 'vuedraggable';
           if(res.code == '00000'){
             localStorage.setItem('consultExportFieldList_'+document.domain, JSON.stringify(exportArr));
             if(res.data){
-            let url = `https://files.quandashi.com/${res.data}`
+            // 后端可能直接返回完整地址，只有相对路径才拼前缀
+            let url = res.data.indexOf('http') > -1
+              ? res.data
+              : `https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/${res.data}`
             // 创建一个隐藏的<a>标签
             var link = document.createElement('a');
             link.style.display = 'none';

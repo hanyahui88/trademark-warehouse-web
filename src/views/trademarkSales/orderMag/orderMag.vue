@@ -297,7 +297,7 @@
                   <div class="uploadFile" @click="uploadFile(scope.row, 2)">上传公证书</div>
                   <div class="uploadFile" @click="uploadFile(scope.row, 3)">上传申请回执</div>
                   <div class="uploadFile" style="color: #999;"
-                    @click="downLoadFile('https://other.quandashi.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
+                    @click="downLoadFile('https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/zhongyuan/logo_effect/74337254/43/74337254.jpg')">
                     下载公证材料</div> -->
                   <div class="uploadFile" style="display: block;"
                     v-if="rolePermissionList.some(obj => obj.code == 'brand_sell_order_detail')"

@@ -1502,8 +1502,8 @@ let CHECKED_CON_MAP = new Map();
         imgUrl: '',
         imgShow: false,
         timer: null,
-        imgPrefix: 'https://files.quandashi.com/',
-        toBaseUrl: "https://other.quandashi.com/",
+        imgPrefix: 'https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/',
+        toBaseUrl: "https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/",
 
         showBatchUploadDiaVisible: false,
         showBatchExportDiaVisible:false,

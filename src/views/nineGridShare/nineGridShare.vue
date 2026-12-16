@@ -138,7 +138,7 @@
           <div class="share-header-wrapper">
             <div class="header-img">
               <img v-if="picShareParams.headerBgImg"
-                :src="picShareParams.headerBgImg ? prefix + picShareParams.headerBgImg : ''" alt="" />
+                :src="fullFileUrl(picShareParams.headerBgImg)" alt="" />
             </div>
             <div class="share-header" :style="{
                 color: picShareParams.fontColor ? picShareParams.fontColor : '#000000',
@@ -214,9 +214,8 @@
             <!-- @click="singleCopyImg(index)" -->
             <div class="share-header-wrapper">
               <div class="header-img">
-                <img v-if="picShareParams.headerBgImg" :src="
-                    picShareParams.headerBgImg ? prefix + picShareParams.headerBgImg : ''
-                  " alt="" />
+                <img v-if="picShareParams.headerBgImg" :src="fullFileUrl(picShareParams.headerBgImg)"
+                  alt="" />
               </div>
               <div class="share-header" :style="{
                   color: picShareParams.fontColor ? picShareParams.fontColor : '#000000',
@@ -369,7 +368,7 @@ import { agencyQueryString } from "@/config/agency";
         selectBrandArr: [],
         brokerInfo: {},
         isFirstLoadPic: true,
-        prefix: "https://files.quandashi.com/",
+        prefix: "https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/",
         defaultImg: 'this.src="' + require('@/assets/images/common/avatar.png') + '"',
         defImg: require('@/assets/images/common/avatar.png'),
         loadingFlag: false,
@@ -738,6 +737,10 @@ import { agencyQueryString } from "@/config/agency";
 
     },
     methods: {
+      // 后端可能直接返回完整地址，只有相对路径才拼前缀
+      fullFileUrl(url) {
+        return url && url.indexOf('http') == -1 ? this.prefix + url : url;
+      },
       // 去商标详情页面
       goBrandInfo(curBrand) {
         let brandInfoPage =
@@ -803,7 +806,7 @@ import { agencyQueryString } from "@/config/agency";
             this.categoryOptions = res.data;
           }
         });
-        this.brokerInfo.userAvatarBase64 = await this.renderOss2Base(this.brokerInfo.userAvatar ? this.prefix + this.brokerInfo.userAvatar : '')
+        this.brokerInfo.userAvatarBase64 = await this.renderOss2Base(this.brokerInfo.userAvatar ? this.fullFileUrl(this.brokerInfo.userAvatar) : '')
         // if (this.brokerInfo && this.brokerInfo.name) {
         //   this.users = this.brokerInfo.name;
         // }

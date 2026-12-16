@@ -687,7 +687,7 @@ export default {
       applicantData: {},
       applicantIdMap: {},
       uploadUrl: `https://phoenix.quandashi.com/upload/upload`,
-      imgBaseUrl: "https://other.quandashi.com/",
+      imgBaseUrl: "https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/",
       eCert: "",
       pCert: "",
       designSketch: "",
@@ -1088,7 +1088,7 @@ export default {
           window.open(
             this.leftOrigin.indexOf("http") > -1
               ? this.leftOrigin
-              : "https://other.quandashi.com/" + this.leftOrigin,
+              : "https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/" + this.leftOrigin,
             "_blank"
           );
         } else {
@@ -1102,7 +1102,7 @@ export default {
           window.open(
             this.rightOrigin.indexOf("http") > -1
               ? this.rightOrigin
-              : "https://other.quandashi.com/" + this.rightOrigin,
+              : "https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/" + this.rightOrigin,
             "_blank"
           );
         } else {

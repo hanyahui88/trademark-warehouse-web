@@ -59,7 +59,7 @@ export default {
     return {
       loading: false,
       showRemark: false,
-      baseUrl: 'https://other.quandashi.com/',
+      baseUrl: 'https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/',
       fileList: [],
     }
   },

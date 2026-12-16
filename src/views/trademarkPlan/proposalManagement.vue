@@ -2349,7 +2349,10 @@ export default {
         this.homeLoading = false;
         if (res.code == '00000') {
           if (res.data) {
-            let url = `https://files.quandashi.com/${res.data.fileUrl}`
+            // 后端可能直接返回完整地址，只有相对路径才拼前缀
+            let url = res.data.fileUrl.indexOf('http') > -1
+              ? res.data.fileUrl
+              : `https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/${res.data.fileUrl}`
             // 创建一个隐藏的<a>标签
             var link = document.createElement('a');
             link.style.display = 'none';

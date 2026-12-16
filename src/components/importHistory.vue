@@ -87,9 +87,10 @@
       },
       handleDownload(errorPath){
         var that = this;
-        let url = `https://files.quandashi.com/${errorPath}`;
-        // let url = `https://other.quandashi.com/${errorPath}`;
-        // let url = errorPath;
+        // 后端可能直接返回完整地址，只有相对路径才拼前缀
+        let url = errorPath.indexOf('http') > -1
+          ? errorPath
+          : `https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/${errorPath}`;
         // 创建一个隐藏的<a>标签
         var link = document.createElement('a');
         link.style.display = 'none';

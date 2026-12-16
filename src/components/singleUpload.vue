@@ -94,7 +94,7 @@ export default {
   },
   data() {
     return {
-      prefix: 'https://files.quandashi.com/',
+      prefix: 'https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/',
       userId: this.$store.state.userInfo.warehouseLoginInfoOffice.userId,
       dialogVisible: false,
       showHoverPayload: false,
@@ -178,7 +178,8 @@ export default {
     },
     preview(file){
       this.dialogVisible = true;
-      this.dialogImageUrl =  this.prefix + file.url
+      // 后端可能直接返回完整地址，只有相对路径才拼前缀
+      this.dialogImageUrl = file.url.indexOf('http') > -1 ? file.url : this.prefix + file.url
     },
     remove(){
       this.uploadFileList = [];

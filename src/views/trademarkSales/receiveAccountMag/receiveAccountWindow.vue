@@ -304,7 +304,7 @@
         infoType:'1',
         wxPC: '',
         zfbPC: '',
-        imgBaseUrl: "https://other.quandashi.com/",
+        imgBaseUrl: "https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/",
         fileUrlMap:{},
         applicantData: {},
         imgKey: 1,

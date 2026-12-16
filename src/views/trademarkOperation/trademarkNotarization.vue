@@ -448,8 +448,8 @@ export default {
       idStrList: [],
       intClsList: [],
 
-      imgPrefix: 'https://files.quandashi.com/',
-      toBaseUrl: "https://other.quandashi.com/",
+      imgPrefix: 'https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/',
+      toBaseUrl: "https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/",
 
       lnIptFilter: '',
       labelNameOpts: [],
@@ -1494,7 +1494,10 @@ export default {
         this.homeLoading = false;
         if (res.code == '00000') {
           if (res.data) {
-            let url = `https://files.quandashi.com/${res.data}`
+            // 后端可能直接返回完整地址，只有相对路径才拼前缀
+            let url = res.data.indexOf('http') > -1
+              ? res.data
+              : `https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/${res.data}`
             // 创建一个隐藏的<a>标签
             var link = document.createElement('a');
             link.style.display = 'none';

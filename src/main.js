@@ -32,7 +32,7 @@ Vue.config.productionTip = false
 
 Vue.prototype.$store = store;
 
-Vue.prototype.$UPLOAD_OSS_URL = 'https://files.quandashi.com/';
+Vue.prototype.$UPLOAD_OSS_URL = 'https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/';
 
 window.addEventListener("message", function(event) {
   try {

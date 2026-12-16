@@ -128,7 +128,7 @@
       },
       handleDownload(attachmentUrl){
         var that = this;
-        let url = attachmentUrl.indexOf('http') > -1 ? attachmentUrl : `https://files.quandashi.com/${attachmentUrl}`;
+        let url = attachmentUrl.indexOf('http') > -1 ? attachmentUrl : `https://qianfan-file.oss-cn-guangzhou.aliyuncs.com/${attachmentUrl}`;
         // 创建一个隐藏的<a>标签
         var link = document.createElement('a');
         link.style.display = 'none';
